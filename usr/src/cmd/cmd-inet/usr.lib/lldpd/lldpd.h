@@ -16,9 +16,15 @@
 #ifndef _LLDPD_H
 #define	_LLDPD_H
 
+#include <synch.h>
+#include <liblldp.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+extern lldp_config_t lldp_config;
+extern mutex_t lldp_config_lock;
 
 typedef struct fd_cb {
 	void	(*fc_fn)(int, void *);
