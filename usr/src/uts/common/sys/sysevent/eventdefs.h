@@ -59,6 +59,7 @@ extern "C" {
 #define	EC_PCIE		"EC_pcie"	/* PCIe event */
 #define	EC_ZONE		"EC_zone"	/* zone event */
 #define	EC_STMF		"EC_stmf"	/* STMF (COMSTAR) config event */
+#define	EC_LLDP		"EC_lldp"	/* LLDP event */
 
 /*
  * The following event class is reserved for exclusive use
@@ -285,6 +286,12 @@ extern "C" {
 /* A logical unit or target port was brought online/offline by an admin */
 #define	ESC_STMF_LU_STATE_CHANGE	"ESC_stmf_lu_state_change"
 #define	ESC_STMF_TARGET_STATE_CHANGE	"ESC_stmf_target_state_change"
+
+/*
+ * LLDP subclass definitions. Supporting attributes (name/value pairs), and
+ * the event channel they're published on, are found in sys/sysevent/lldp.h.
+ */
+#define	ESC_LLDP_REMOTE_CHANGE	"ESC_lldp_remote_change" /* neighbors */
 
 #ifdef	__cplusplus
 }
