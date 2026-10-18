@@ -393,18 +393,27 @@ smbios_enum_memory(smbios_hdl_t *shp, const smbios_struct_t *sp, void *arg)
 	 * we skip creating a child dimm node and return.
 	 */
 	if (smb_md.smbmd_size == 0) {
-		smed->sme_slot_inst++;
+		if (++smed->sme_slot_inst > smed->sme_slot_maxinst)
+			return (1);
 		return (0);
 	}
 
+	/*
+	 * smb_info lives on our stack, so make sure we never leave
+	 * sme_smb_info pointing at a previous invocation's (now dead)
+	 * smbios_info_t if smbios_info_common() fails for this record.
+	 */
+	smed->sme_smb_info = NULL;
 	if (smbios_info_common(shp, sp->smbstr_id, &smb_info) == 0)
 		smed->sme_smb_info = &smb_info;
 
 	if (smbios_make_dimm(smed, &smb_md) == NULL) {
+		smed->sme_smb_info = NULL;
 		topo_mod_dprintf(mod, "failed to create %s node", DIMM);
 		/* errno set */
 		return (-1);
 	}
+	smed->sme_smb_info = NULL;
 	/*
 	 * If we've exceeded our max inst then return non-zero to cause
 	 * the walk to terminate.

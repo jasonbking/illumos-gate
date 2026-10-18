@@ -20,6 +20,7 @@ DTDFILE = topology.dtd.1
 TOPOFILE = \
 	SYS-5028D-TN4T-hc-topology.xml \
 	SYS-5028D-TN4T-chassis-hc-topology.xml \
+	SYS-5028D-TN4T-chip-hc-topology.xml \
 	SYS-5028D-TN4T-disk-hc-topology.xml \
 	SYS-5028D-TN4T-slot-hc-topology.xml \
 	SYS-5028D-TN4T-usb.usbtopo \

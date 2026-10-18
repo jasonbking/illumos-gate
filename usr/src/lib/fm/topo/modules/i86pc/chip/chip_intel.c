@@ -590,7 +590,13 @@ mc_dimm_create_v1(topo_mod_t *mod, tnode_t *pnode, nvlist_t *auth,
 		return (-1);
 	}
 
-	if (topo_node_fru_set(dimm, NULL, 0, &err) != 0) {
+	/*
+	 * A DIMM is a FRU in its own right. Passing NULL here would cause the
+	 * DIMM to inherit the FRU of its parent, which is ultimately the
+	 * processor (chip) node, and any diagnosed DIMM fault would then
+	 * implicate the CPU rather than the DIMM.
+	 */
+	if (topo_node_fru_set(dimm, fmri, 0, &err) != 0) {
 		whinge(mod, NULL, "mc_dimm_create_v1: fru set failed: "
 		    "%d\n", err);
 		nvlist_free(fmri);

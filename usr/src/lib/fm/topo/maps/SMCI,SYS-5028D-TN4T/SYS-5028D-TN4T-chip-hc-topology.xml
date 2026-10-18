@@ -1,0 +1,111 @@
+<?xml version="1.0"?>
+<!DOCTYPE topology SYSTEM "/usr/share/lib/xml/dtd/topology.dtd.1">
+<!--
+
+ This file and its contents are supplied under the terms of the
+ Common Development and Distribution License ("CDDL"), version 1.0.
+ You may only use this file in accordance with the terms of version
+ 1.0 of the CDDL.
+
+ A full copy of the text of the CDDL should have accompanied this
+ source.  A copy of the CDDL is also available via the Internet at
+ http://www.illumos.org/license/CDDL.
+
+ Copyright 2026 Jason King
+
+-->
+
+<!--
+  When the imc(4D) driver is attached (the Xeon D-1500 is a Broadwell
+  generation part and imc claims it), the smbios enumerator defers memory
+  enumeration to the memory controller driver and the DIMMs appear as
+  chip=0/memory-controller=0/dram-channel=N/dimm=M rather than as
+  motherboard/slot/dimm nodes. Those nodes carry no labels, so supply them
+  here, along with the IPMI DIMM temperature sensors. (The slot propmap
+  still covers the case where imc is not attached.)
+
+  XXX: verify the channel/slot to silkscreen mapping against the SMBIOS
+  type 17 'Bank Locator' strings (smbios -t 17), which should be of the
+  form 'P0_Node0_ChannelC_DimmD'.
+-->
+
+<topology name='chip' scheme='hc'>
+  <range name='chip' min='0' max='0'>
+    <node instance='0' static='true'>
+      <dependents grouping='children'>
+      <range name='memory-controller' min='0' max='1'>
+      <node instance='0' static='true'>
+        <dependents grouping='children'>
+        <range name='dram-channel' min='0' max='3'>
+          <node instance='0' static='true'>
+            <dependents grouping='children'>
+              <range name='dimm' min='0' max='2'>
+                <node instance='0' static='true'>
+                  <fac-enum provider='fac_prov_ipmi' />
+                  <propgroup name='protocol' version='1'
+                      name-stability='Private' data-stability='Private' >
+                    <propval name='label' type='string' value='DIMMA1' />
+                  </propgroup>
+                  <propgroup name='ipmi' version='1'
+                      name-stability='Private' data-stability='Private' >
+                    <propval name='entity-list' type='string_array' >
+                      <propitem value='DIMMA1 Temp' />
+                    </propval>
+                  </propgroup>
+                </node>
+                <node instance='1' static='true'>
+                  <fac-enum provider='fac_prov_ipmi' />
+                  <propgroup name='protocol' version='1'
+                      name-stability='Private' data-stability='Private' >
+                    <propval name='label' type='string' value='DIMMA2' />
+                  </propgroup>
+                  <propgroup name='ipmi' version='1'
+                      name-stability='Private' data-stability='Private' >
+                    <propval name='entity-list' type='string_array' >
+                      <propitem value='DIMMA2 Temp' />
+                    </propval>
+                  </propgroup>
+                </node>
+              </range>
+            </dependents>
+          </node>
+          <node instance='1' static='true'>
+            <dependents grouping='children'>
+              <range name='dimm' min='0' max='2'>
+                <node instance='0' static='true'>
+                  <fac-enum provider='fac_prov_ipmi' />
+                  <propgroup name='protocol' version='1'
+                      name-stability='Private' data-stability='Private' >
+                    <propval name='label' type='string' value='DIMMB1' />
+                  </propgroup>
+                  <propgroup name='ipmi' version='1'
+                      name-stability='Private' data-stability='Private' >
+                    <propval name='entity-list' type='string_array' >
+                      <propitem value='DIMMB1 Temp' />
+                    </propval>
+                  </propgroup>
+                </node>
+                <node instance='1' static='true'>
+                  <fac-enum provider='fac_prov_ipmi' />
+                  <propgroup name='protocol' version='1'
+                      name-stability='Private' data-stability='Private' >
+                    <propval name='label' type='string' value='DIMMB2' />
+                  </propgroup>
+                  <propgroup name='ipmi' version='1'
+                      name-stability='Private' data-stability='Private' >
+                    <propval name='entity-list' type='string_array' >
+                      <propitem value='DIMMB2 Temp' />
+                    </propval>
+                  </propgroup>
+                </node>
+              </range>
+            </dependents>
+          </node>
+        </range>
+        </dependents>
+      </node>
+      </range>
+      </dependents>
+    </node>
+  </range>
+</topology>

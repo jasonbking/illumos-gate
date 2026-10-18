@@ -21,6 +21,7 @@
 
 /*
  * Copyright (c) 2007, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright 2026 Jason King
  */
 
 /*
@@ -103,6 +104,46 @@ uint8_t	err_counter_index[MAX_CPU_NODES];
 #define	NEHALEM_EP_MEMORY_CONTROLLER_DEV	0x3
 #define	NEHALEM_EP_MEMORY_CONTROLLER_FUNC	0x2
 
+/*
+ * Haswell-EP (Xeon E5 v3), Broadwell-EP (Xeon E5 v4) and Broadwell-DE (Xeon
+ * D-1500) report integrated memory controller errors in banks 9 through 16,
+ * one bank per DDR channel: banks 9-12 are channels 0-3 of IMC 0 and banks
+ * 13-16 are channels 0-3 of IMC 1 (Broadwell-DE only implements banks 9 and
+ * 10). The model-specific error code (MSCOD) in these banks uses a different
+ * layout from the Nehalem-era one described by the MSCOD_MEM_* definitions
+ * above, and IA32_MCi_MISC does not hold the Nehalem channel/DIMM/syndrome
+ * fields. See the Intel SDM, Vol. 3B, "Intel IMC MC Error Codes for
+ * IA32_MCi_STATUS (i = 9-16)" for these processor families.
+ */
+#define	INTEL_HASWELL_EP_CPU_MODEL_ID	0x3f
+#define	INTEL_BROADWELL_EP_CPU_MODEL_ID	0x4f
+#define	INTEL_BROADWELL_DE_CPU_MODEL_ID	0x56
+
+#define	HSX_IMC_BANK_FIRST		9
+#define	HSX_IMC_BANK_LAST		16
+#define	HSX_IMC_CHAN_PER_MC		4
+#define	HSX_IMC_BANK_MC(bank)	\
+	(((bank) - HSX_IMC_BANK_FIRST) / HSX_IMC_CHAN_PER_MC)
+#define	HSX_IMC_BANK_CHAN(bank)	\
+	(((bank) - HSX_IMC_BANK_FIRST) % HSX_IMC_CHAN_PER_MC)
+
+#define	HSX_MSCOD_ADDR_PARITY		0x0001	/* DDR3 address parity */
+#define	HSX_MSCOD_HA_WR_DATA_PARITY	0x0002	/* HA write data parity */
+#define	HSX_MSCOD_HA_WR_BE_PARITY	0x0004	/* HA write byte enable par. */
+#define	HSX_MSCOD_CE_PATROL_SCRUB	0x0008	/* corrected patrol scrub */
+#define	HSX_MSCOD_UE_PATROL_SCRUB	0x0010	/* uncorrected patrol scrub */
+#define	HSX_MSCOD_CE_SPARE		0x0020	/* corrected spare */
+#define	HSX_MSCOD_UE_SPARE		0x0040	/* uncorrected spare */
+#define	HSX_MSCOD_CE_MEM_READ		0x0080	/* corrected memory read */
+#define	HSX_MSCOD_WDB_PARITY		0x0100	/* iMC write data buffer par. */
+#define	HSX_MSCOD_DDR4_CA_PARITY	0x0200	/* DDR4 cmd/address parity */
+
+/*
+ * The memory controller compound error code transaction type for scrubbing
+ * (MMM = 100b) is not defined in <sys/mca_x86.h>.
+ */
+#define	HSX_ERRCODE_MMM_SCRUB		0x4
+
 /*ARGSUSED*/
 int
 gintel_init(cmi_hdl_t hdl, void **datap)
@@ -161,6 +202,91 @@ gintel_init(cmi_hdl_t hdl, void **datap)
 	return (0);
 }
 
+/*
+ * Is this one of the per-channel integrated memory controller banks on a
+ * Haswell-EP, Broadwell-EP or Broadwell-DE processor?
+ */
+static boolean_t
+gintel_hsx_imc_bank(cmi_hdl_t hdl, int bank)
+{
+	if (cmi_hdl_family(hdl) != INTEL_CPU_6_ID)
+		return (B_FALSE);
+
+	switch (cmi_hdl_model(hdl)) {
+	case INTEL_HASWELL_EP_CPU_MODEL_ID:
+	case INTEL_BROADWELL_EP_CPU_MODEL_ID:
+	case INTEL_BROADWELL_DE_CPU_MODEL_ID:
+		break;
+	default:
+		return (B_FALSE);
+	}
+
+	return (bank >= HSX_IMC_BANK_FIRST && bank <= HSX_IMC_BANK_LAST);
+}
+
+/*
+ * Classify an error from a Haswell/Broadwell integrated memory controller
+ * bank. Demand read corrected errors only set HSX_MSCOD_CE_MEM_READ when the
+ * IMC's additional error logging mode is enabled by firmware; otherwise the
+ * MSCOD is zero, in which case we fall back to the compound error code's
+ * transaction type and the UC bit.
+ */
+static cms_cookie_t
+gintel_hsx_imc_disp_match(uint64_t status)
+{
+	uint16_t mcacode = MCAX86_ERRCODE(status);
+	uint16_t mscode = MCAX86_MSERRCODE(status);
+	boolean_t uc = (status & MSR_MC_STATUS_UC) != 0;
+
+	if (!MCAX86_ERRCODE_ISMEMORY_CONTROLLER(mcacode))
+		return ((cms_cookie_t)NULL);
+
+	if (mscode & (HSX_MSCOD_ADDR_PARITY | HSX_MSCOD_DDR4_CA_PARITY))
+		return ((cms_cookie_t)GINTEL_ERR_MEM_ADDR_PARITY);
+
+	if (mscode & (HSX_MSCOD_HA_WR_DATA_PARITY | HSX_MSCOD_HA_WR_BE_PARITY |
+	    HSX_MSCOD_WDB_PARITY))
+		return ((cms_cookie_t)GINTEL_ERR_MEM_PARITY);
+
+	if (mscode & (HSX_MSCOD_UE_PATROL_SCRUB | HSX_MSCOD_UE_SPARE))
+		return ((cms_cookie_t)GINTEL_ERR_MEM_UE);
+
+	if (mscode & (HSX_MSCOD_CE_PATROL_SCRUB | HSX_MSCOD_CE_SPARE |
+	    HSX_MSCOD_CE_MEM_READ)) {
+		if (uc)
+			return ((cms_cookie_t)GINTEL_ERR_MEM_UE);
+		return ((cms_cookie_t)GINTEL_ERR_MEM_CE);
+	}
+
+	if (mscode != 0)
+		return ((cms_cookie_t)GINTEL_ERR_MEM_UNKNOWN);
+
+	switch (MCAX86_ERRCODE_MMM(mcacode)) {
+	case MCAX86_ERRCODE_MMM_GEN:
+	case MCAX86_ERRCODE_MMM_RD:
+	case HSX_ERRCODE_MMM_SCRUB:
+		if (uc)
+			return ((cms_cookie_t)GINTEL_ERR_MEM_UE);
+		return ((cms_cookie_t)GINTEL_ERR_MEM_CE);
+	case MCAX86_ERRCODE_MMM_ADRCMD:
+		return ((cms_cookie_t)GINTEL_ERR_MEM_ADDR_PARITY);
+	default:
+		return ((cms_cookie_t)GINTEL_ERR_MEM_UNKNOWN);
+	}
+}
+
+/*
+ * The memory-controller instance used in ereport detector FMRIs. Only the
+ * Haswell/Broadwell IMC banks tell us which controller reported the error.
+ */
+static int
+gintel_detector_mc(cmi_hdl_t hdl, int bank)
+{
+	if (gintel_hsx_imc_bank(hdl, bank))
+		return (HSX_IMC_BANK_MC(bank));
+	return (0);
+}
+
 /*ARGSUSED*/
 uint32_t
 gintel_error_action(cmi_hdl_t hdl, int ismc, int bank,
@@ -190,6 +316,10 @@ gintel_disp_match(cmi_hdl_t hdl, int ismc, int bank, uint64_t status,
 	cms_cookie_t rt = (cms_cookie_t)NULL;
 	uint16_t mcacode = MCAX86_ERRCODE(status);
 	uint16_t mscode = MCAX86_MSERRCODE(status);
+
+	if (gintel_hsx_imc_bank(hdl, bank)) {
+		return (gintel_hsx_imc_disp_match(status));
+	}
 
 	if (MCAX86_ERRCODE_ISMEMORY_CONTROLLER(mcacode)) {
 		/*
@@ -274,8 +404,8 @@ gintel_ereport_class(cmi_hdl_t hdl, cms_cookie_t mscookie,
 }
 
 static nvlist_t *
-gintel_gentopo_ereport_detector(cmi_hdl_t hdl, cms_cookie_t mscookie,
-    nv_alloc_t *nva)
+gintel_gentopo_ereport_detector(cmi_hdl_t hdl, int bankno,
+    cms_cookie_t mscookie, nv_alloc_t *nva)
 {
 	nvlist_t *nvl = (nvlist_t *)NULL;
 	nvlist_t *board_list = (nvlist_t *)NULL;
@@ -297,7 +427,8 @@ gintel_gentopo_ereport_detector(cmi_hdl_t hdl, cms_cookie_t mscookie,
 			fm_fmri_hc_create(nvl, FM_HC_SCHEME_VERSION,
 			    NULL, NULL, board_list, 2,
 			    "chip", cmi_hdl_smb_chipid(hdl),
-			    "memory-controller", 0);
+			    "memory-controller",
+			    gintel_detector_mc(hdl, bankno));
 		}
 	}
 	return (nvl);
@@ -311,7 +442,8 @@ gintel_ereport_detector(cmi_hdl_t hdl, int bankno, cms_cookie_t mscookie,
 	nvlist_t *nvl = (nvlist_t *)NULL;
 
 	if (!x86gentopo_legacy) {
-		nvl = gintel_gentopo_ereport_detector(hdl, mscookie, nva);
+		nvl = gintel_gentopo_ereport_detector(hdl, bankno, mscookie,
+		    nva);
 		return (nvl);
 	}
 
@@ -327,7 +459,8 @@ gintel_ereport_detector(cmi_hdl_t hdl, int bankno, cms_cookie_t mscookie,
 			fm_fmri_hc_set(nvl, FM_HC_SCHEME_VERSION, NULL, NULL, 3,
 			    "motherboard", 0,
 			    "chip", cmi_hdl_chipid(hdl),
-			    "memory-controller", 0);
+			    "memory-controller",
+			    gintel_detector_mc(hdl, bankno));
 		}
 	}
 	return (nvl);
@@ -484,7 +617,16 @@ gintel_ereport_add_logout(cmi_hdl_t hdl, nvlist_t *ereport,
 		unum.unum_cs = -1;
 		unum.unum_rank = -1;
 		unum.unum_offset = -1ULL;
-		if (status & MSR_MC_STATUS_MISCV) {
+		if (gintel_hsx_imc_bank(hdl, banknum)) {
+			/*
+			 * Each of these banks covers exactly one channel, so
+			 * the bank number identifies the controller and channel
+			 * even when no address was logged. MC_MISC does not use
+			 * the Nehalem layout decoded below.
+			 */
+			unum.unum_mc = HSX_IMC_BANK_MC(banknum);
+			unum.unum_chan = HSX_IMC_BANK_CHAN(banknum);
+		} else if (status & MSR_MC_STATUS_MISCV) {
 			unum.unum_chan =
 			    (misc & MSR_MC_MISC_MEM_CHANNEL_MASK) >>
 			    MSR_MC_MISC_MEM_CHANNEL_SHIFT;

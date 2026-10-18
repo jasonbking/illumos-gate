@@ -10971,6 +10971,7 @@ f usr/platform/i86pc/lib/fm/topo/maps/SYS-2028U-E1CNRT+-chassis-hc-topology.xml 
 f usr/platform/i86pc/lib/fm/topo/maps/SYS-2028U-E1CNRT+-hc-topology.xml 0444 root sys
 f usr/platform/i86pc/lib/fm/topo/maps/SYS-2028U-E1CNRT+-usb.usbtopo 0444 root sys
 f usr/platform/i86pc/lib/fm/topo/maps/SYS-5028D-TN4T-chassis-hc-topology.xml 0444 root sys
+f usr/platform/i86pc/lib/fm/topo/maps/SYS-5028D-TN4T-chip-hc-topology.xml 0444 root sys
 f usr/platform/i86pc/lib/fm/topo/maps/SYS-5028D-TN4T-disk-hc-topology.xml 0444 root sys
 f usr/platform/i86pc/lib/fm/topo/maps/SYS-5028D-TN4T-hc-topology.xml 0444 root sys
 f usr/platform/i86pc/lib/fm/topo/maps/SYS-5028D-TN4T-slot-hc-topology.xml 0444 root sys

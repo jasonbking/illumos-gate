@@ -22,12 +22,16 @@
 /*
  * Copyright (c) 2006, 2010, Oracle and/or its affiliates. All rights reserved.
  * Copyright 2019 Joyent, Inc.
+ * Copyright 2026 Jason King
  */
 
 #include <alloca.h>
 #include <assert.h>
 #include <fm/topo_mod.h>
+#include <fm/topo_hc.h>
+#include <libdevinfo.h>
 #include <libnvpair.h>
+#include <stdio.h>
 #include <string.h>
 #include <sys/fm/protocol.h>
 
@@ -416,6 +420,109 @@ pci_slot_label_lookup(topo_mod_t *mod, tnode_t *node, did_t *dp, did_t *pdp)
 	return (l);
 }
 
+/*
+ * Look for a label override for a PCI(e) function supplied by the platform
+ * topology map. The map attaches a "pci-labels" property group to the
+ * motherboard node holding two parallel string arrays, "match" and "label".
+ * Each "match" entry is one of:
+ *
+ *   bb:dd.f		PCI bus, device and function in hex (e.g. "03:00.1"),
+ *			as shown by prtconf -d, pcieadm show-devs, etc.
+ *
+ *   /pci@0,0/...	The function's absolute /devices path, without the
+ *			leading "/devices" and without a minor name. Unlike a
+ *			bus number, this does not change if the firmware
+ *			renumbers buses (e.g. when an add-in card is
+ *			installed), so it is the more robust choice.
+ *
+ * This is only consulted for function nodes so that each port of a
+ * multi-function device (e.g. a dual-port NIC) can get its own label. It
+ * deliberately has no effect on FRU computation: an on-board device keeps
+ * inheriting the motherboard as its FRU.
+ *
+ * The caller must free the returned string with topo_mod_strfree().
+ */
+static char *
+pci_label_override_lookup(topo_mod_t *mod, tnode_t *node, did_t *dp)
+{
+	tnode_t *mb;
+	char **match = NULL, **labels = NULL, *path = NULL, *ret = NULL;
+	uint_t nmatch = 0, nlabels = 0;
+	int bus, dev, fn, err;
+
+	for (mb = topo_node_parent(node); mb != NULL;
+	    mb = topo_node_parent(mb)) {
+		if (strcmp(topo_node_name(mb), MOTHERBOARD) == 0)
+			break;
+	}
+	if (mb == NULL)
+		return (NULL);
+
+	if (topo_prop_get_string_array(mb, TOPO_PGROUP_PCI_LABELS,
+	    TOPO_PROP_PCI_LABELS_MATCH, &match, &nmatch, &err) != 0)
+		return (NULL);
+
+	if (topo_prop_get_string_array(mb, TOPO_PGROUP_PCI_LABELS,
+	    TOPO_PROP_PCI_LABELS_LABEL, &labels, &nlabels, &err) != 0) {
+		topo_mod_dprintf(mod, "%s: %s has %s but no %s property\n",
+		    __func__, TOPO_PGROUP_PCI_LABELS,
+		    TOPO_PROP_PCI_LABELS_MATCH, TOPO_PROP_PCI_LABELS_LABEL);
+		goto out;
+	}
+
+	if (nmatch != nlabels) {
+		topo_mod_dprintf(mod, "%s: %s/%s has %u entries but %s has "
+		    "%u; ignoring overrides\n", __func__,
+		    TOPO_PGROUP_PCI_LABELS, TOPO_PROP_PCI_LABELS_MATCH, nmatch,
+		    TOPO_PROP_PCI_LABELS_LABEL, nlabels);
+		goto out;
+	}
+
+	did_BDF(dp, &bus, &dev, &fn);
+
+	for (uint_t i = 0; i < nmatch; i++) {
+		if (match[i][0] == '/') {
+			if (path == NULL) {
+				char *p;
+
+				if ((p = di_devfs_path(did_dinode(dp))) == NULL)
+					continue;
+				path = topo_mod_strdup(mod, p);
+				di_devfs_path_free(p);
+				if (path == NULL)
+					continue;
+			}
+			if (strcmp(match[i], path) != 0)
+				continue;
+		} else {
+			uint_t b, d, f;
+			char extra;
+
+			if (sscanf(match[i], "%x:%x.%x%c", &b, &d, &f,
+			    &extra) != 3) {
+				topo_mod_dprintf(mod, "%s: ignoring malformed "
+				    "match entry '%s'\n", __func__, match[i]);
+				continue;
+			}
+			if (b != bus || d != dev || f != fn)
+				continue;
+		}
+
+		topo_mod_dprintf(mod, "%s: %d/%d/%d matched '%s', label=%s\n",
+		    __func__, bus, dev, fn, match[i], labels[i]);
+		ret = topo_mod_strdup(mod, labels[i]);
+		break;
+	}
+
+out:
+	topo_mod_strfree(mod, path);
+	if (match != NULL)
+		topo_mod_strfreev(mod, match, nmatch);
+	if (labels != NULL)
+		topo_mod_strfreev(mod, labels, nlabels);
+	return (ret);
+}
+
 int
 pci_label_cmn(topo_mod_t *mod, tnode_t *node, nvlist_t *in, nvlist_t **out)
 {
@@ -433,6 +540,33 @@ pci_label_cmn(topo_mod_t *mod, tnode_t *node, nvlist_t *in, nvlist_t **out)
 	 */
 	*out = NULL;
 	nm = topo_node_name(node);
+
+	/*
+	 * Functions normally just inherit the label of their device, but the
+	 * platform topology map may override that (see
+	 * pci_label_override_lookup()).
+	 */
+	if ((strcmp(nm, PCI_FUNCTION) == 0 ||
+	    strcmp(nm, PCIEX_FUNCTION) == 0) &&
+	    nvlist_lookup_uint64(in, TOPO_METH_LABEL_ARG_NVL, &ptr) == 0 &&
+	    (l = pci_label_override_lookup(mod, node,
+	    (did_t *)(uintptr_t)ptr)) != NULL) {
+		nvlist_t *rnvl;
+
+		if (topo_mod_nvalloc(mod, &rnvl, NV_UNIQUE_NAME) != 0) {
+			topo_mod_strfree(mod, l);
+			return (topo_mod_seterrno(mod, EMOD_FMRI_NVL));
+		}
+		if (nvlist_add_string(rnvl, TOPO_METH_LABEL_RET_STR, l) != 0) {
+			nvlist_free(rnvl);
+			topo_mod_strfree(mod, l);
+			return (topo_mod_seterrno(mod, EMOD_FMRI_NVL));
+		}
+		topo_mod_strfree(mod, l);
+		*out = rnvl;
+		return (0);
+	}
+
 	if (strcmp(nm, PCI_DEVICE) != 0 && strcmp(nm, PCIEX_DEVICE) != 0 &&
 	    strcmp(nm, PCIEX_BUS) != 0) {
 		if (topo_node_label_set(node, NULL, &err) < 0)

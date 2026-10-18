@@ -21,6 +21,7 @@
 
 /* 
  * Copyright (c) 2007, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright 2026 Jason King
  */ 
  
 #pragma dictionary "INTEL" 
@@ -507,6 +508,9 @@ prop fault.memory.intel.dimm_ce@CHIPDIMM
 	    ereport.cpu.intel.quickpath.mem_ce@ \
 	    chip/memory-controller;
 
+CPU_MEM_DIMM_CE("128G", 128, 1week, 2000)
+CPU_MEM_DIMM_CE("64G", 64, 1week, 2000)
+CPU_MEM_DIMM_CE("32G", 32, 1week, 2000)
 CPU_MEM_DIMM_CE("16G", 16, 1week, 2000)
 CPU_MEM_DIMM_CE("8G", 8, 1week, 2000)
 CPU_MEM_DIMM_CE("4G", 4, 1week, 1500)

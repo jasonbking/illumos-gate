@@ -102,6 +102,17 @@ typedef struct missing_names {
 	struct pdevlabs *mn_names;	/* platform entries */
 } missing_names_t;
 
+/*
+ * A platform topology map may supply labels for specific PCI(e) functions
+ * (typically on-board devices such as NICs that would otherwise inherit the
+ * motherboard's "MB" label) via this property group on the motherboard node.
+ * It holds two parallel string arrays: "match" and "label". See
+ * pci_label_override_lookup() for the accepted "match" formats.
+ */
+#define	TOPO_PGROUP_PCI_LABELS		"pci-labels"
+#define	TOPO_PROP_PCI_LABELS_MATCH	"match"
+#define	TOPO_PROP_PCI_LABELS_LABEL	"label"
+
 extern int pci_label_cmn(topo_mod_t *mod, tnode_t *, nvlist_t *, nvlist_t **);
 extern int pci_fru_cmn(topo_mod_t *mod, tnode_t *, nvlist_t *, nvlist_t **);
 extern char *pci_slot_label_lookup(topo_mod_t *, tnode_t *, did_t *, did_t *);

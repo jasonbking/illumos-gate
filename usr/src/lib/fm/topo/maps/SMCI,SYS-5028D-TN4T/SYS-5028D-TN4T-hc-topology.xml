@@ -11,7 +11,7 @@
  source.  A copy of the CDDL is also available via the Internet at
  http://www.illumos.org/license/CDDL.
 
- Copyright 2022 Jason King
+ Copyright 2026 Jason King
 
 -->
 
@@ -41,11 +41,32 @@
                 <propitem value='3.3V Aux' />
            </propval>
         </propgroup>
+        <!--
+          Labels for the on-board NIC ports, which would otherwise inherit
+          the 'MB' label. These are applied to the pciexfn nodes (and so to
+          the nic port nodes beneath them); FRUs are unaffected.
+        -->
+        <propgroup name='pci-labels' version='1'
+            name-stability='Private' data-stability='Private' >
+            <propval name='match' type='string_array' >
+                <propitem value='/pci@0,0/pci8086,6f06@2,2/pci15d9,15ad@0' />
+                <propitem value='/pci@0,0/pci8086,6f06@2,2/pci15d9,15ad@0,1' />
+                <propitem value='/pci@0,0/pci8086,8c10@1c/pci15d9,1521@0' />
+                <propitem value='/pci@0,0/pci8086,8c10@1c/pci15d9,1521@0,1' />
+            </propval>
+            <propval name='label' type='string_array' >
+                <propitem value='LAN1' />
+                <propitem value='LAN2' />
+                <propitem value='LAN3' />
+                <propitem value='LAN4' />
+            </propval>
+        </propgroup>
     </node>
 
     <dependents grouping='children'>
       <range name='chip' min='0' max='0'>
         <enum-method name='chip' version='1' />
+        <propmap name='SYS-5028D-TN4T-chip' />
       </range>
       <range name='hostbridge' min='0' max='254'>
         <enum-method name='hostbridge' version='1' />
