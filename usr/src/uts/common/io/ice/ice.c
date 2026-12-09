@@ -1854,6 +1854,7 @@ ice_rx_ring_init(ice_t *ice, ice_rx_ring_t *rxr, uint_t index)
 	    DDI_INTR_PRI(ice->ice_intr_pri));
 	rxr->irxr_ice = ice;
 	rxr->irxr_index = index;
+	rxr->irxr_shutdown = true;
 	rxr->irxr_size = ice->ice_rx_rsize;
 
 	(void) snprintf(buf, sizeof (buf), "rx_%u", index);
@@ -2270,11 +2271,7 @@ ice_prepare_for_reset(ice_t *ice)
 		}
 	}
 
-	if (started) {
-		ice_tx_stop(ice);
-		ice_rx_stop(ice);
-	}
-
+	/* The rebuilt rings draw from the same PF-wide packet pools. */
 	ice_cmdq_quiesce(ice);
 	ice_controlq_fini(ice);
 	ice->ice_seq &= ~ICE_ATTACH_CONTROLQ;
