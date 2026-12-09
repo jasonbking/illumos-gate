@@ -68,6 +68,7 @@ ice_ice_walk_step(mdb_walk_state_t *wsp)
 typedef struct mdb_ice {
 	int			ice_inst;
 	ice_state_t		ice_state;
+	uint_t			ice_first_txq;
 	uint_t			ice_num_vsis;
 	uint_t			ice_num_txq;
 	uint_t			ice_num_rxq_per_vsi;
