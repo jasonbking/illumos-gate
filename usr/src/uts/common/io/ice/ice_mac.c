@@ -53,6 +53,7 @@
 #define	ICE_DEV_ID_E830_QSFP56		0x12D2
 /* Intel(R) Ethernet Controller E830-CC for SFP */
 #define	ICE_DEV_ID_E830_SFP		0x12D3
+#define	ICE_DEV_ID_E830CC_SFP_DD	0x12D4
 /* Intel(R) Ethernet Controller E830-C for backplane */
 #define	ICE_DEV_ID_E830C_BACKPLANE	0x12D5
 /* Intel(R) Ethernet Controller E830-L for backplane */
@@ -181,6 +182,7 @@ ice_set_mac(ice_t *ice)
 	case ICE_DEV_ID_E830_BACKPLANE:
 	case ICE_DEV_ID_E830_QSFP56:
 	case ICE_DEV_ID_E830_SFP:
+	case ICE_DEV_ID_E830CC_SFP_DD:
 	case ICE_DEV_ID_E830C_BACKPLANE:
 	case ICE_DEV_ID_E830_L_BACKPLANE:
 	case ICE_DEV_ID_E830C_QSFP:
