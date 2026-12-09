@@ -2088,9 +2088,13 @@ ice_tx_teardown_bufs(ice_tx_ring_t *txr)
 	 */
 	while (txr->itxr_avail < txr->itxr_size) {
 		tcb = txr->itxr_tcbs[txr->itxr_head];
-		ASSERT3P(tcb, !=, NULL);
+		while (tcb != NULL) {
+			ice_tx_ctrl_block_t *next = tcb->itcb_next;
 
-		ice_tcb_free(tcb);
+			tcb->itcb_next = NULL;
+			ice_tcb_free(tcb);
+			tcb = next;
+		}
 		txr->itxr_tcbs[txr->itxr_head] = NULL;
 		txr->itxr_avail++;
 
