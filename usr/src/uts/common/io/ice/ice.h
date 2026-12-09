@@ -535,6 +535,7 @@ typedef struct ice_tx_ring {
 	uint_t			itxr_active;
 	bool			itxr_quiesce;
 	bool			itxr_blocked;
+	timeout_id_t		itxr_retry_timer;
 
 	ice_tx_ctrl_block_t	**itxr_tcbs;
 	ice_tx_desc_t		*itxr_descs;

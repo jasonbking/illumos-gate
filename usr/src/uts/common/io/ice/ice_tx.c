@@ -501,12 +501,60 @@ ice_tx_exit(ice_tx_ring_t *txr)
 }
 
 /*
+ * Packet-cache and shared-pool shortages can clear without a completion on
+ * this ring. Give MAC another chance even if this ring receives no interrupt.
+ */
+static void
+ice_tx_retry(void *arg)
+{
+	ice_tx_ring_t *txr = arg;
+
+	mutex_enter(&txr->itxr_lock);
+	txr->itxr_retry_timer = NULL;
+	if (txr->itxr_quiesce || !txr->itxr_blocked) {
+		mutex_exit(&txr->itxr_lock);
+		return;
+	}
+
+	txr->itxr_active++;
+	txr->itxr_blocked = false;
+	ice_tx_recycle_ring(txr);
+	mutex_exit(&txr->itxr_lock);
+
+	mac_tx_ring_update(txr->itxr_ice->ice_mac_hdl, txr->itxr_mactxring);
+	ice_tx_exit(txr);
+}
+
+static void
+ice_tx_arm_retry(ice_tx_ring_t *txr)
+{
+	ASSERT(MUTEX_HELD(&txr->itxr_lock));
+
+	if (!txr->itxr_quiesce && txr->itxr_retry_timer == NULL) {
+		txr->itxr_retry_timer = timeout(ice_tx_retry, txr,
+		    drv_usectohz(10000));
+	}
+}
+
+static void
+ice_tx_resource_shortage(ice_tx_ring_t *txr)
+{
+	mutex_enter(&txr->itxr_lock);
+	txr->itxr_blocked = true;
+	txr->itxr_stats.ictxs_blocked.value.ui64++;
+	ice_tx_arm_retry(txr);
+	mutex_exit(&txr->itxr_lock);
+}
+
+/*
  * Wait for all TX activity to quiesce. Returns true if already quiesced,
  * false otherwise.
  */
 bool
 ice_tx_quiesce(ice_tx_ring_t *txr)
 {
+	timeout_id_t timer;
+
 	mutex_enter(&txr->itxr_lock);
 	if (txr->itxr_quiesce) {
 		/* Ring is already shutdown */
@@ -519,7 +567,11 @@ ice_tx_quiesce(ice_tx_ring_t *txr)
 	while (txr->itxr_active > 0)
 		cv_wait(&txr->itxr_cv, &txr->itxr_lock);
 
+	timer = txr->itxr_retry_timer;
+	txr->itxr_retry_timer = NULL;
 	mutex_exit(&txr->itxr_lock);
+	if (timer != NULL)
+		(void) untimeout(timer);
 
 	return (false);
 }
@@ -990,12 +1042,8 @@ ice_tx_bind_fragment(ice_tx_pkt_t *pkt, ice_tx_ctrl_block_t *tcb, mblk_t **mpp,
 	return (true);
 }
 
-/*
- * Initialize pkt to transmit mp. Sets initial values in preparation for
- * copying & mapping mblk segments. Returns true on success. Returns false
- * if mp is malformed (and should be dropped).
- */
-static bool
+/* Return EAGAIN for transient shortages so MAC retains the message. */
+static int
 ice_tx_pkt_init(ice_tx_ring_t *txr, ice_tx_pkt_t *pkt, mblk_t *mp)
 {
 	ice_t			*ice = txr->itxr_ice;
@@ -1017,18 +1065,18 @@ ice_tx_pkt_init(ice_tx_ring_t *txr, ice_tx_pkt_t *pkt, mblk_t *mp)
 
 	/* XXX log this? make it an ASSERT or VERIFY()?, dtrace probe ? */
 	if (pkt->itxp_meo.meoi_len < pkt->itxp_hdrlen)
-		return (false);
+		return (EINVAL);
 
 	/* There is no useful packet to transmit. */
 	if (pkt->itxp_meo.meoi_len == 0)
-		return (false);
+		return (EINVAL);
 
 	if (pkt->itxp_meo.meoi_len > ICE_TX_LSO_MAXLEN) {
 		mutex_enter(&txr->itxr_lock);
 		txr->itxr_stats.ictxs_toobig.value.ui64++;
 		mutex_exit(&txr->itxr_lock);
 
-		return (false);
+		return (EINVAL);
 	}
 
 	pkt->itxp_mp = mp;
@@ -1078,7 +1126,7 @@ ice_tx_pkt_init(ice_tx_ring_t *txr, ice_tx_pkt_t *pkt, mblk_t *mp)
 			txr->itxr_stats.ictxs_toobig.value.ui64++;
 			mutex_exit(&txr->itxr_lock);
 
-			return (false);
+			return (EINVAL);
 		}
 
 		/*
@@ -1101,7 +1149,7 @@ ice_tx_pkt_init(ice_tx_ring_t *txr, ice_tx_pkt_t *pkt, mblk_t *mp)
 		bcopy(st, &pkt->itxp_state[ITXP_CURR], sizeof (*st));
 		bcopy(st, &pkt->itxp_state[ITXP_PREV], sizeof (*st));
 
-		return (true);
+		return (0);
 	}
 
 	/*
@@ -1115,7 +1163,7 @@ ice_tx_pkt_init(ice_tx_ring_t *txr, ice_tx_pkt_t *pkt, mblk_t *mp)
 		txr->itxr_stats.ictxs_toobig.value.ui64++;
 		mutex_exit(&txr->itxr_lock);
 
-		return (false);
+		return (EINVAL);
 	}
 
 	pkt->itxp_mss = (uint16_t)mss;
@@ -1132,7 +1180,7 @@ ice_tx_pkt_init(ice_tx_ring_t *txr, ice_tx_pkt_t *pkt, mblk_t *mp)
 	/* Use a small buffer if possible */
 	tcb = ice_tcb_alloc_buf(txr, (pkt->itxp_hdrlen <= ICE_TX_SMALL_PKT));
 	if (tcb == NULL)
-		return (false);
+		return (EAGAIN);
 
 	/* It's a copy tcb, so there better only be 1 cookie */
 	ASSERT3U(ice_tcb_ncookies(tcb), ==, 1);
@@ -1176,7 +1224,7 @@ ice_tx_pkt_init(ice_tx_ring_t *txr, ice_tx_pkt_t *pkt, mblk_t *mp)
 
 	pkt->itxp_flags |= ITPF_LSO;
 
-	return (true);
+	return (0);
 }
 
 static void
@@ -1788,6 +1836,7 @@ ice_ring_tx(void *arg, mblk_t *mp)
 	pkt = kmem_cache_alloc(ice_tx_pkt_cache, KM_NOSLEEP);
 	if (pkt == NULL) {
 		txr->itxr_stats.ictxs_no_pkt_cache.value.ui64++;
+		ice_tx_resource_shortage(txr);
 		ice_tx_exit(txr);
 		return (mp);
 	}
@@ -1799,17 +1848,17 @@ ice_ring_tx(void *arg, mblk_t *mp)
 
 		mp->b_next = NULL;
 
-		if (!ice_tx_pkt_init(txr, pkt, mp)) {
-			/* mp was malformed in some way, drop and continue */
-			txr->itxr_stats.ictxs_drops.value.ui64++;
+		n = ice_tx_pkt_init(txr, pkt, mp);
+		if (n == EINVAL) {
 			freemsg(mp);
+			txr->itxr_stats.ictxs_drops.value.ui64++;
 			bzero(pkt, sizeof (*pkt));
 			mp = mp_next;
 			continue;
 		}
 
-		if (!ice_tx_prepare_pkt(txr, pkt)) {
-			/* No resources right now, reschedule */
+		if (n == EAGAIN || !ice_tx_prepare_pkt(txr, pkt)) {
+			ice_tx_resource_shortage(txr);
 			ice_tx_pkt_fini(pkt);
 			mp->b_next = mp_next;
 			break;
@@ -2185,6 +2234,8 @@ ice_ring_tx_start(mac_ring_driver_t mri, uint64_t gen)
 	txr->itxr_doorbell = 0;
 	txr->itxr_avail = txr->itxr_size;
 	txr->itxr_quiesce = false;
+	if (txr->itxr_blocked)
+		ice_tx_arm_retry(txr);
 
 	mutex_exit(&txr->itxr_lock);
 
