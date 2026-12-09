@@ -533,6 +533,9 @@ ice_caps_fetch(ice_t *ice)
 		goto err;
 	}
 	ice->ice_rss_table_size = cap->icap_number;
+	/* The PF LUT command supplies one byte per queue index. */
+	ice->ice_max_rxq = MIN(ice->ice_max_rxq,
+	    1U << MIN(LE_32(cap->icap_logid), 8));
 
 	return (B_TRUE);
 
