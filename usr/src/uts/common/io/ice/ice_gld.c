@@ -200,6 +200,35 @@ done:
 	return (ret);
 }
 
+/* Serialize MAC's ring lifetime with hardware reset and replay. */
+static int
+ice_m_rx_ring_start(mac_ring_driver_t rh, uint64_t gen)
+{
+	ice_rx_ring_t *rxr = (ice_rx_ring_t *)rh;
+	ice_t *ice = rxr->irxr_ice;
+	int err = EBUSY;
+
+	mutex_enter(&ice->ice_reset_lock);
+	if (!ice->ice_reset_prepared)
+		err = ice_ring_rx_start(rh, gen);
+	if (err == 0)
+		rxr->irxr_mac_started = true;
+	mutex_exit(&ice->ice_reset_lock);
+	return (err);
+}
+
+static void
+ice_m_rx_ring_stop(mac_ring_driver_t rh)
+{
+	ice_rx_ring_t *rxr = (ice_rx_ring_t *)rh;
+	ice_t *ice = rxr->irxr_ice;
+
+	mutex_enter(&ice->ice_reset_lock);
+	rxr->irxr_mac_started = false;
+	ice_ring_rx_stop(rh);
+	mutex_exit(&ice->ice_reset_lock);
+}
+
 static void
 ice_fill_rx_ring(void *arg, mac_ring_type_t rtype, const int group_index,
     const int ring_index, mac_ring_info_t *infop, mac_ring_handle_t rh)
@@ -215,8 +244,8 @@ ice_fill_rx_ring(void *arg, mac_ring_type_t rtype, const int group_index,
 	rxr->irxr_macrxring = rh;
 
 	infop->mri_driver = (mac_ring_driver_t)rxr;
-	infop->mri_start = ice_ring_rx_start;
-	infop->mri_stop = ice_ring_rx_stop;
+	infop->mri_start = ice_m_rx_ring_start;
+	infop->mri_stop = ice_m_rx_ring_stop;
 	infop->mri_poll = ice_ring_rx_poll;
 	infop->mri_stat = ice_ring_rx_stat;
 	infop->mri_intr.mi_handle = (mac_intr_handle_t)rxr;
@@ -229,6 +258,35 @@ ice_fill_rx_ring(void *arg, mac_ring_type_t rtype, const int group_index,
 		infop->mri_intr.mi_ddi_handle =
 		    ice->ice_intr_handles[rxr->irxr_vec];
 	}
+}
+
+/* Serialize MAC's ring lifetime with hardware reset and replay. */
+static int
+ice_m_tx_ring_start(mac_ring_driver_t rh, uint64_t gen)
+{
+	ice_tx_ring_t *txr = (ice_tx_ring_t *)rh;
+	ice_t *ice = txr->itxr_ice;
+	int err = EBUSY;
+
+	mutex_enter(&ice->ice_reset_lock);
+	if (!ice->ice_reset_prepared)
+		err = ice_ring_tx_start(rh, gen);
+	if (err == 0)
+		txr->itxr_mac_started = true;
+	mutex_exit(&ice->ice_reset_lock);
+	return (err);
+}
+
+static void
+ice_m_tx_ring_stop(mac_ring_driver_t rh)
+{
+	ice_tx_ring_t *txr = (ice_tx_ring_t *)rh;
+	ice_t *ice = txr->itxr_ice;
+
+	mutex_enter(&ice->ice_reset_lock);
+	txr->itxr_mac_started = false;
+	ice_ring_tx_stop(rh);
+	mutex_exit(&ice->ice_reset_lock);
 }
 
 static void
@@ -248,8 +306,8 @@ ice_fill_tx_ring(void *arg, mac_ring_type_t rtype,
 	txr->itxr_mactxring = rh;
 
 	infop->mri_driver = (mac_ring_driver_t)txr;
-	infop->mri_start = ice_ring_tx_start;
-	infop->mri_stop = ice_ring_tx_stop;
+	infop->mri_start = ice_m_tx_ring_start;
+	infop->mri_stop = ice_m_tx_ring_stop;
 	infop->mri_tx = ice_ring_tx;
 	infop->mri_stat = ice_ring_tx_stat;
 	infop->mri_intr.mi_handle = (mac_intr_handle_t)txr;
@@ -313,8 +371,10 @@ ice_m_stop(void *arg)
 
 	ice_intr_hw_fini(ice);
 
-	ice_tx_stop(ice);
-	ice_rx_stop(ice);
+	if (ice->ice_dma_held == 0) {
+		ice_tx_stop(ice);
+		ice_rx_stop(ice);
+	}
 
 	atomic_and_uint(&ice->ice_state, ~ICE_STARTED);
 
@@ -331,6 +391,11 @@ ice_m_start(void *arg)
 	ASSERT3P(vsi, !=, NULL);
 
 	mutex_enter(&ice->ice_reset_lock);
+
+	if (ice->ice_reset_prepared || ice->ice_dma_held != 0) {
+		mutex_exit(&ice->ice_reset_lock);
+		return (EBUSY);
+	}
 
 	/*
 	 * The mac framework serializes calls to m_start and m_stop, so

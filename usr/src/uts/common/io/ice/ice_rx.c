@@ -370,7 +370,7 @@ ice_rx_bind(ice_rx_ring_t *rxr, uint16_t idx, uint_t len)
 		return (NULL);
 	}
 
-	/* The frame refill loop resets the descriptor after checksum processing. */
+	/* Refill resets the descriptor after checksum processing. */
 	rxr->irxr_rcbs[idx] = replacement;
 
 	rcb->ircb_state = IRXB_ONLOAN;
@@ -766,7 +766,7 @@ ice_ring_rx(ice_rx_ring_t *rxr, int poll_bytes)
 
 	ASSERT(MUTEX_HELD(&rxr->irxr_lock));
 
-	if (!ice_is_running(ice))
+	if (rxr->irxr_shutdown || !ice_is_running(ice))
 		return (NULL);
 
 	mp_head = mp_tail = NULL;
@@ -1017,13 +1017,26 @@ ice_ring_rx_ctrl(ice_rx_ring_t *rxr, bool enable)
 		return (false);
 	}
 
-	if (ICE_QRX_CTRL_QENA_STAT(val) != enable) {
+	if (ice_regs_check(rxr->irxr_ice) != DDI_FM_OK ||
+	    ICE_QRX_CTRL_QENA_STAT(val) != enable) {
 		ice_error(rxr->irxr_ice, "%s RX queue %u finised in an "
 		    "inconsistent state", op, rxr->irxr_index);
 		return (false);
 	}
 
 	return (true);
+}
+
+void
+ice_rx_release_held(ice_rx_ring_t *rxr)
+{
+	mutex_enter(&rxr->irxr_lock);
+	if (rxr->irxr_dma_held) {
+		ice_rx_teardown_bufs(rxr);
+		rxr->irxr_dma_held = false;
+		atomic_dec_32(&rxr->irxr_ice->ice_dma_held);
+	}
+	mutex_exit(&rxr->irxr_lock);
 }
 
 int
@@ -1036,6 +1049,10 @@ ice_ring_rx_start(mac_ring_driver_t rh, uint64_t gen_num)
 	ice_hw_rxq_context_t	rctx;
 
 	mutex_enter(&rxr->irxr_lock);
+	if (rxr->irxr_dma_held) {
+		mutex_exit(&rxr->irxr_lock);
+		return (EBUSY);
+	}
 
 	rxr->irxr_rxgen = gen_num;
 	rxr->irxr_size = ice->ice_rx_rsize;
@@ -1137,7 +1154,10 @@ fail:
 	reg = ICE_REG_PFINT_CAUSE_ENA_SET(reg, 0);
 	ice_reg_write(ice, ice_qint_rqctl(rxr), reg);
 
-	ice_rx_teardown_bufs(rxr);
+	if (ice_ring_rx_ctrl(rxr, false))
+		ice_rx_teardown_bufs(rxr);
+	else
+		ice_hold_queue_dma(ice, &rxr->irxr_dma_held);
 	mutex_exit(&rxr->irxr_lock);
 	return (-1);
 
@@ -1151,19 +1171,20 @@ ice_ring_rx_stop(mac_ring_driver_t rh)
 	uint32_t	reg;
 
 	mutex_enter(&rxr->irxr_lock);
+	if (rxr->irxr_shutdown) {
+		mutex_exit(&rxr->irxr_lock);
+		return;
+	}
 	rxr->irxr_shutdown = true;
 
 	reg = ice_reg_read(ice, ice_qint_rqctl(rxr));
 	reg = ICE_REG_PFINT_CAUSE_ENA_SET(reg, 0);
 	ice_reg_write(ice, ice_qint_rqctl(rxr), reg);
 
-	// XXX Should we release the lock and disable the queue outside
-	// of holding the lock?
-
-	// XXX Should failure here error out the whole NIC?
-	(void) ice_ring_rx_ctrl(rxr, false);
-
-	ice_rx_teardown_bufs(rxr);
+	if (ice_ring_rx_ctrl(rxr, false))
+		ice_rx_teardown_bufs(rxr);
+	else
+		ice_hold_queue_dma(ice, &rxr->irxr_dma_held);
 	mutex_exit(&rxr->irxr_lock);
 }
 

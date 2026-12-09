@@ -2136,7 +2136,7 @@ ice_tx_teardown_bufs(ice_tx_ring_t *txr)
 	 * There might have been packets in flight that haven't been
 	 * recycled. Put those back on the free list now.
 	 */
-	while (txr->itxr_avail < txr->itxr_size) {
+	while (txr->itxr_tcbs != NULL && txr->itxr_avail < txr->itxr_size) {
 		tcb = txr->itxr_tcbs[txr->itxr_head];
 		while (tcb != NULL) {
 			ice_tx_ctrl_block_t *next = tcb->itcb_next;
@@ -2176,6 +2176,18 @@ ice_tx_teardown_bufs(ice_tx_ring_t *txr)
 	}
 }
 
+void
+ice_tx_release_held(ice_tx_ring_t *txr)
+{
+	mutex_enter(&txr->itxr_lock);
+	if (txr->itxr_dma_held) {
+		ice_tx_teardown_bufs(txr);
+		txr->itxr_dma_held = false;
+		atomic_dec_32(&txr->itxr_ice->ice_dma_held);
+	}
+	mutex_exit(&txr->itxr_lock);
+}
+
 int
 ice_ring_tx_start(mac_ring_driver_t mri, uint64_t gen)
 {
@@ -2188,6 +2200,10 @@ ice_ring_tx_start(mac_ring_driver_t mri, uint64_t gen)
 	ASSERT3P(vsi, !=, NULL);
 
 	mutex_enter(&txr->itxr_lock);
+	if (txr->itxr_dma_held) {
+		mutex_exit(&txr->itxr_lock);
+		return (EBUSY);
+	}
 
 	if (!ice_tx_setup_bufs(txr)) {
 		ice_tx_teardown_bufs(txr);
@@ -2224,7 +2240,8 @@ ice_ring_tx_start(mac_ring_driver_t mri, uint64_t gen)
 	ctx.ihtc_tso_queue = txr->itxr_index;
 
 	if (!ice_cmd_add_txq_grp(ice, vsi, txr, &ctx)) {
-		ice_tx_teardown_bufs(txr);
+		/* A timed-out command may have reached the device. */
+		ice_hold_queue_dma(ice, &txr->itxr_dma_held);
 		mutex_exit(&txr->itxr_lock);
 		return (-1);
 	}
@@ -2249,11 +2266,16 @@ ice_ring_tx_stop(mac_ring_driver_t mri)
 	ice_tx_ring_t		*txr = (ice_tx_ring_t *)mri;
 	ice_t			*ice = txr->itxr_ice;
 
-	(void) ice_tx_quiesce(txr);
+	if (ice_tx_quiesce(txr))
+		return;
 
 	if (!ice_cmd_disable_queue(ice, txr)) {
 		ice_error(ice, "failed to disable TX queue %u",
 		    txr->itxr_index);
+		mutex_enter(&txr->itxr_lock);
+		ice_hold_queue_dma(ice, &txr->itxr_dma_held);
+		mutex_exit(&txr->itxr_lock);
+		return;
 	}
 
 	mutex_enter(&txr->itxr_lock);

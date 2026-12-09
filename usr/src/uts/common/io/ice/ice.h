@@ -534,6 +534,8 @@ typedef struct ice_tx_ring {
 	kcondvar_t		itxr_cv;
 	uint_t			itxr_active;
 	bool			itxr_quiesce;
+	bool			itxr_dma_held;
+	bool			itxr_mac_started;
 	bool			itxr_blocked;
 	timeout_id_t		itxr_retry_timer;
 
@@ -619,6 +621,8 @@ typedef struct ice_rx_ring {
 	ice_intr_handler_t	irxr_intr;
 	struct ice		*irxr_ice;
 	bool			irxr_shutdown;
+	bool			irxr_dma_held;
+	bool			irxr_mac_started;
 
 	kmutex_t		irxr_lock;
 
@@ -1082,6 +1086,7 @@ typedef struct ice {
 	 * servers to debounce multiple reset notifications.
 	 */
 	bool		ice_reset_prepared;
+	uint32_t	ice_dma_held;	/* rings awaiting a DMA fence */
 
 	/*
 	 * Device information
@@ -1296,6 +1301,9 @@ extern void ice_reg_write(ice_t *, uintptr_t, uint32_t);
 extern int ice_regs_check(ice_t *);
 extern void ice_error(ice_t *, const char *, ...);
 extern void ice_schedule(ice_t *, ice_work_task_t);
+extern void ice_hold_queue_dma(ice_t *, bool *);
+extern void ice_rx_release_held(ice_rx_ring_t *);
+extern void ice_tx_release_held(ice_tx_ring_t *);
 
 extern boolean_t ice_link_status_update(ice_t *);
 

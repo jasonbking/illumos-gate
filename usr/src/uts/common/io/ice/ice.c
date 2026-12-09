@@ -1368,6 +1368,18 @@ start:
 }
 
 void
+ice_hold_queue_dma(ice_t *ice, bool *held)
+{
+	/* Only the first failed queue needs to request a PF reset. */
+	if (!*held) {
+		*held = true;
+		if (atomic_inc_32_nv(&ice->ice_dma_held) == 1 &&
+		    !ice->ice_reset_prepared)
+			ice_schedule(ice, ICE_WORK_NEED_RESET);
+	}
+}
+
+void
 ice_schedule(ice_t *ice, ice_work_task_t work)
 {
 	ice_task_t *task = &ice->ice_task;
@@ -2189,6 +2201,26 @@ fail_rx:
 	return (false);
 }
 
+static void
+ice_stop_hw_rings(ice_t *ice)
+{
+	for (uint_t i = 0; i < ice->ice_num_txq; i++) {
+		ice_tx_ring_t *txr = &ice->ice_txr[i];
+
+		if (!txr->itxr_quiesce) {
+			ice_ring_tx_stop((mac_ring_driver_t)txr);
+		}
+	}
+
+	for (uint_t i = 0; i < ice->ice_num_rxq_per_vsi; i++) {
+		ice_rx_ring_t *rxr = &ice->ice_rxr[i];
+
+		if (!rxr->irxr_shutdown) {
+			ice_ring_rx_stop((mac_ring_driver_t)rxr);
+		}
+	}
+}
+
 /*
  * Quiesce the device in preparation for a PF/CORE/GLOBAL reset. This must be
  * called before triggering (ICE_WORK_NEED_RESET) or waiting out
@@ -2211,7 +2243,6 @@ ice_prepare_for_reset(ice_t *ice)
 {
 	ice_vsi_t *vsi;
 	bool started;
-	uint_t i;
 
 	mutex_enter(&ice->ice_reset_lock);
 
@@ -2220,6 +2251,7 @@ ice_prepare_for_reset(ice_t *ice)
 		return;
 	}
 
+	ice->ice_reset_prepared = true;
 	vsi = list_head(&ice->ice_vsi);
 	ASSERT3P(vsi, !=, NULL);
 
@@ -2255,30 +2287,33 @@ ice_prepare_for_reset(ice_t *ice)
 	 * point of view) the device stays up across a reset, we have to do
 	 * it ourselves here and then undo it in ice_rebuild().
 	 */
-	for (i = 0; i < ice->ice_num_txq; i++) {
-		ice_tx_ring_t *txr = &ice->ice_txr[i];
-
-		if (!txr->itxr_quiesce) {
-			ice_ring_tx_stop((mac_ring_driver_t)txr);
-		}
-	}
-
-	for (i = 0; i < ice->ice_num_rxq_per_vsi; i++) {
-		ice_rx_ring_t *rxr = &ice->ice_rxr[i];
-
-		if (!rxr->irxr_shutdown) {
-			ice_ring_rx_stop((mac_ring_driver_t)rxr);
-		}
-	}
+	ice_stop_hw_rings(ice);
 
 	/* The rebuilt rings draw from the same PF-wide packet pools. */
 	ice_cmdq_quiesce(ice);
 	ice_controlq_fini(ice);
 	ice->ice_seq &= ~ICE_ATTACH_CONTROLQ;
 
-	ice->ice_reset_prepared = true;
 	ice_cmdq_resume(ice, true);
 	mutex_exit(&ice->ice_reset_lock);
+}
+
+/* Called only after a successful reset has fenced all packet DMA. */
+static void
+ice_release_held_dma(ice_t *ice)
+{
+	if (ice->ice_dma_held == 0)
+		return;
+
+	for (uint_t i = 0; i < ice->ice_num_txq; i++)
+		ice_tx_release_held(&ice->ice_txr[i]);
+	for (uint_t i = 0; i < ice->ice_num_rxq_per_vsi * ice->ice_num_vsis; i++)
+		ice_rx_release_held(&ice->ice_rxr[i]);
+
+	if ((ice->ice_state & ICE_STARTED) == 0 && ice->ice_rcbs != NULL) {
+		ice_tx_stop(ice);
+		ice_rx_stop(ice);
+	}
 }
 
 /*
@@ -2320,6 +2355,12 @@ ice_rebuild(ice_t *ice, bool global)
 	started = (ice->ice_state & ICE_STARTED) != 0;
 
 	ice_cmdq_quiesce(ice);
+
+	if (ice_regs_check(ice) != DDI_FM_OK) {
+		ok = false;
+		goto done;
+	}
+	ice_release_held_dma(ice);
 
 	/* A previous rebuild may have failed after recreating the queues. */
 	if (ice->ice_seq & ICE_ATTACH_CONTROLQ) {
@@ -2473,6 +2514,8 @@ ice_rebuild(ice_t *ice, bool global)
 		for (i = 0; i < ice->ice_num_rxq_per_vsi; i++) {
 			ice_rx_ring_t *rxr = &ice->ice_rxr[i];
 
+			if (!rxr->irxr_mac_started)
+				continue;
 			if (ice_ring_rx_start((mac_ring_driver_t)rxr,
 			    rxr->irxr_rxgen) != 0) {
 				ice_error(ice, "failed to restart RX ring %u "
@@ -2484,6 +2527,8 @@ ice_rebuild(ice_t *ice, bool global)
 		for (i = 0; i < ice->ice_num_txq; i++) {
 			ice_tx_ring_t *txr = &ice->ice_txr[i];
 
+			if (!txr->itxr_mac_started)
+				continue;
 			if (ice_ring_tx_start((mac_ring_driver_t)txr, 0) !=
 			    0) {
 				ice_error(ice, "failed to restart TX ring %u "
@@ -2518,6 +2563,7 @@ done:
 	if (ok) {
 		ice->ice_reset_prepared = false;
 	} else {
+		ice_stop_hw_rings(ice);
 		atomic_or_32(&ice->ice_state, ICE_ERROR);
 	}
 
@@ -3024,6 +3070,13 @@ ice_cleanup(ice_t *ice)
 
 	/* Reset work must finish before its rings and VSIs are freed. */
 	if (ice->ice_seq & ICE_ATTACH_TASK) {
+		taskq_wait(ice->ice_task.itk_tq);
+		if (ice->ice_dma_held != 0) {
+			if (!ice_reset(ice, ICE_RESET_PFR) ||
+			    ice_regs_check(ice) != DDI_FM_OK)
+				return (B_FALSE);
+			ice_release_held_dma(ice);
+		}
 		ice_task_fini(ice);
 		ice->ice_seq &= ~ICE_ATTACH_TASK;
 	}
