@@ -1069,7 +1069,7 @@ ice_tx_pkt_init(ice_tx_ring_t *txr, ice_tx_pkt_t *pkt, mblk_t *mp)
 	 * proceed as a normal packet.
 	 */
 	if ((lsoflags & HW_LSO) == 0 || !ice->ice_tx_lso_enable ||
-	    mss < ICE_TX_LSO_MIN_MSS ||
+	    !ice->ice_tx_hcksum_enable || mss < ICE_TX_LSO_MIN_MSS ||
 	    pkt->itxp_meo.meoi_len < ICE_TX_MIN_PKT_SIZE) {
 
 		/* A non-LSO packet has to respect the packet limits */

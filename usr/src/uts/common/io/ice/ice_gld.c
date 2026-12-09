@@ -666,7 +666,7 @@ ice_m_getcapab(void *arg, mac_capab_t capab, void *cap_data)
 	case MAC_CAPAB_LSO: {
 		mac_capab_lso_t *cap_lso = cap_data;
 
-		if (!ice->ice_tx_lso_enable)
+		if (!ice->ice_tx_lso_enable || !ice->ice_tx_hcksum_enable)
 			return (B_FALSE);
 
 		cap_lso->lso_flags =
