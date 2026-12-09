@@ -681,14 +681,6 @@ ice_tx_pkt_add_tcb(ice_tx_pkt_t *pkt, ice_tx_ctrl_block_t *tcb, mblk_t *mp,
 		 */
 		ASSERT3U(st->itps_seglen, <, pkt->itxp_mss);
 
-		if (ice_tcb_is_copy(tcb)) {
-			st->itps_copy_bytes += tcb->itcb_len;
-			st->itps_copy_segs++;
-		} else {
-			st->itps_bind_bytes += tcb->itcb_len;
-			st->itps_bind_segs += n;
-		}
-
 		goto done;
 	}
 
@@ -769,6 +761,14 @@ ice_tx_pkt_add_tcb(ice_tx_pkt_t *pkt, ice_tx_ctrl_block_t *tcb, mblk_t *mp,
 	ASSERT3U(st->itps_segcnt, <=, ICE_TX_MAX_COOKIE - 1);
 
 done:
+	if (ice_tcb_is_copy(tcb)) {
+		st->itps_copy_bytes += tcb->itcb_len;
+		st->itps_copy_segs++;
+	} else {
+		st->itps_bind_bytes += tcb->itcb_len;
+		st->itps_bind_segs += n;
+	}
+
 	if (st->itps_tail != NULL) {
 		st->itps_tail->itcb_next = tcb;
 		st->itps_tail = tcb;
