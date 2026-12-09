@@ -932,7 +932,7 @@ typedef struct ice_sched_node {
 	bool			isn_used;
 	uint16_t		isn_vsi;
 	uint8_t			isn_level;
-	uint8_t			isn_nchildren;
+	uint16_t		isn_nchildren;
 	uint8_t			isn_type;
 } ice_sched_node_t;
 

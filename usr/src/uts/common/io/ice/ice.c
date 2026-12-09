@@ -1439,18 +1439,24 @@ ice_tx_scheduler_query(ice_t *ice)
 		    "than allowed", buflen);
 		goto fail;
 	}
+	if (buflen < offsetof(ice_hw_tx_sched_gen_t, ihtsg_layer_prop)) {
+		ice_error(ice, "truncated scheduler resource header");
+		goto fail;
+	}
 	gen = (ice_hw_tx_sched_gen_t *)buf;
 
 	ice->ice_tx_max_layers = LE_16(gen->ihtsg_nphys_layers);
 
 	ice->ice_tx_max_sw_layers = LE_16(gen->ihtsg_nlayers);
-	if (ice->ice_tx_max_sw_layers > ICE_SCHED_NODE_MAX_DEPTH) {
+	if (ice->ice_tx_max_sw_layers < 3 ||
+	    ice->ice_tx_max_sw_layers > ICE_SCHED_NODE_MAX_DEPTH) {
 		ice_error(ice, "hardware reported invalid number of scheduling "
 		    "layers (%u)", ice->ice_tx_max_sw_layers);
 		goto fail;
 	}
 
-	if (buflen < sizeof (*gen)) {
+	if (buflen < offsetof(ice_hw_tx_sched_gen_t, ihtsg_layer_prop) +
+	    ice->ice_tx_max_sw_layers * sizeof (gen->ihtsg_layer_prop[0])) {
 		ice_error(ice, "hardware truncated scheduling data: "
 		    "returned %zu bytes with %u layers ", buflen,
 		    ice->ice_tx_max_sw_layers);
@@ -1459,7 +1465,11 @@ ice_tx_scheduler_query(ice_t *ice)
 
 	for (uint_t i = 0; i < ice->ice_tx_max_sw_layers; i++) {
 		ice->ice_tx_sched_max_sibs[i] =
-		    gen->ihtsg_layer_prop[i].ihtsl_max_sibling;
+		    LE_16(gen->ihtsg_layer_prop[i].ihtsl_max_sibling);
+		if (i > 0 && ice->ice_tx_sched_max_sibs[i] == 0) {
+			ice_error(ice, "empty TX scheduler layer %u", i);
+			goto fail;
+		}
 	}
 
 	buflen = ICE_TX_SCHED_DEFAULT_TOPO_SIZE;

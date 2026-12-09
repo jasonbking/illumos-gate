@@ -126,9 +126,9 @@ ice_tx_sched_txq_parent(ice_vsi_t *vsi)
 
 	/*
 	 * The very bottom layer (where the TX nodes are added) is
-	 * ice_tx_max_layers - 1, so we want the one just above that.
+	 * ice_tx_max_sw_layers - 1, so we want the one just above that.
 	 */
-	parent_layer = ice->ice_tx_max_layers - 2;
+	parent_layer = ice->ice_tx_max_sw_layers - 2;
 
 	return (ice_tx_sched_txq_parent_impl(ice, vsi_node, parent_layer));
 }
@@ -222,7 +222,7 @@ ice_parse_tx_sched(ice_t *ice, const uint8_t *buf, size_t buflen,
 			    ice->ice_tx_sched_root, pteid);
 
 			if (parent != NULL &&
-			    parent->isn_level == ICE_SCHED_NODE_MAX_DEPTH) {
+			    parent->isn_level + 1 >= ice->ice_tx_max_sw_layers) {
 				ice_error(ice, "default TX scheduler node "
 				    "TEID 0x%x depth is the maximum but has "
 				    "children", pteid);
@@ -432,7 +432,7 @@ ice_tx_sched_add_vsi_node(ice_t *ice, ice_vsi_t *vsi)
 	 * become more sophisticated. We might also need to look at
 	 * how supporting multiple VSIs might impact the topology.
 	 */
-	qgrp_layer = ice->ice_tx_max_layers - 2;
+	qgrp_layer = ice->ice_tx_max_sw_layers - 2;
 
 	per_node = vsi->ivsi_ntxq;
 	ASSERT3U(per_node, !=, 0);
@@ -517,15 +517,14 @@ ice_tx_sched_add_children(ice_t *ice, ice_sched_node_t *parent, uint8_t *buf,
 	 */
 	ASSERT3U(parent->isn_nchildren, ==, 0);
 
-	if (parent->isn_level + 1 >= ICE_SCHED_NODE_MAX_DEPTH - 1) {
+	n = cb(parent, arg);
+	if (parent->isn_level + 1 >= ice->ice_tx_max_sw_layers - 1) {
 		/* We shouldn't go past the last level */
 		ASSERT3U(parent->isn_level + 1, ==,
-		    ICE_SCHED_NODE_MAX_DEPTH - 1);
+		    ice->ice_tx_max_sw_layers - 1);
 
-		return (true);
+		return (n == 0);
 	}
-
-	n = cb(parent, arg);
 
 	/*
 	 * Since we reuse buf when recursing, we must first all all
@@ -726,7 +725,7 @@ ice_tx_sched_alloc_node(ice_t *ice, ice_sched_node_t *parent, uint32_t teid,
 {
 	ice_sched_node_t	*node;
 	size_t			childsz;
-	uint8_t			max_children;
+	uint16_t		max_children;
 	uint8_t			level;
 
 	ASSERT(MUTEX_HELD(&ice->ice_tx_sched_lock));
@@ -736,7 +735,7 @@ ice_tx_sched_alloc_node(ice_t *ice, ice_sched_node_t *parent, uint32_t teid,
 
 	if (parent != NULL) {
 		level = parent->isn_level + 1;
-		VERIFY3U(level, <, ice->ice_tx_max_layers);
+		VERIFY3U(level, <, ice->ice_tx_max_sw_layers);
 
 		/* We should never be adding a node to a full parent */
 		max_children =
@@ -747,7 +746,8 @@ ice_tx_sched_alloc_node(ice_t *ice, ice_sched_node_t *parent, uint32_t teid,
 		level = 0;
 	}
 
-	max_children = ice->ice_tx_sched_max_sibs[level + 1];
+	max_children = level + 1 < ice->ice_tx_max_sw_layers ?
+	    ice->ice_tx_sched_max_sibs[level + 1] : 0;
 	childsz = max_children * sizeof (ice_sched_node_t *);
 	IMPLY(childsz == 0, type == ICE_TX_SCHED_ET_LEAF);
 
@@ -795,10 +795,10 @@ ice_tx_sched_free_nodes(ice_t *ice, ice_sched_node_t *node)
 	 * If we're at the deepest level, there should never be any
 	 * children.
 	 */
-	IMPLY(node->isn_level + 1 == ICE_SCHED_NODE_MAX_DEPTH,
+	IMPLY(node->isn_level + 1 == ice->ice_tx_max_sw_layers,
 	    node->isn_nchildren == 0);
 
-	if (node->isn_level + 1 < ICE_SCHED_NODE_MAX_DEPTH) {
+	if (node->isn_level + 1 < ice->ice_tx_max_sw_layers) {
 		max_kids = ice->ice_tx_sched_max_sibs[node->isn_level + 1];
 	} else {
 		max_kids = 0;
@@ -849,7 +849,7 @@ ice_tx_sched_prune_defaults(ice_t *ice, ice_sched_node_t *node)
 static uint8_t
 ice_tx_vsi_layer(ice_t *ice)
 {
-	switch (ice->ice_tx_max_layers) {
+	switch (ice->ice_tx_max_sw_layers) {
 	case 9:
 		return (5);
 	case 7:
