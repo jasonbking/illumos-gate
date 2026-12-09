@@ -2362,6 +2362,19 @@ ice_rebuild(ice_t *ice, bool global)
 	}
 	ice_release_held_dma(ice);
 
+	/* A DMA fault can be on a buffer shared across multiple rings. */
+	if (started && (ice->ice_state & ICE_ERROR) != 0) {
+		if (ice->ice_rcbs != NULL) {
+			ice_tx_stop(ice);
+			ice_rx_stop(ice);
+		}
+		if (!ice_rx_start(ice)) {
+			ok = false;
+			goto done;
+		}
+		ice_tx_start(ice);
+	}
+
 	/* A previous rebuild may have failed after recreating the queues. */
 	if (ice->ice_seq & ICE_ATTACH_CONTROLQ) {
 		ice_controlq_fini(ice);
@@ -2561,6 +2574,7 @@ ice_rebuild(ice_t *ice, bool global)
 
 done:
 	if (ok) {
+		atomic_and_32(&ice->ice_state, ~ICE_ERROR);
 		ice->ice_reset_prepared = false;
 	} else {
 		ice_stop_hw_rings(ice);

@@ -835,16 +835,17 @@ ice_ring_rx(ice_rx_ring_t *rxr, int poll_bytes)
 	 * sees the changes. Only the descriptors between start_head and our
 	 * new head position were reset, so that's all we need to sync.
 	 *
-	 * If this fails, we don't have any recovery at this point, just
-	 * let ice_dma_sync do the FMA updates and finish whatever we
-	 * managed to get.
+	 * On failure the reset path replaces the damaged mapping. Return any
+	 * packets already assembled without publishing the new tail.
 	 */
 	if (!ice_dma_sync_ring(ice, &rxr->irxr_desc_dma, start_head,
 	    (rxr->irxr_head >= start_head) ?
 	    (rxr->irxr_head - start_head) :
 	    (rxr->irxr_size - start_head + rxr->irxr_head),
-	    sizeof (ice_rx_desc_t), rxr->irxr_size, DDI_DMA_SYNC_FORDEV))
+	    sizeof (ice_rx_desc_t), rxr->irxr_size, DDI_DMA_SYNC_FORDEV)) {
+		ice_schedule(ice, ICE_WORK_NEED_RESET);
 		goto done;
+	}
 
 	EQUIV(bytes == 0, npkts == 0);
 

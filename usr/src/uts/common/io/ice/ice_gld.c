@@ -371,7 +371,7 @@ ice_m_stop(void *arg)
 
 	ice_intr_hw_fini(ice);
 
-	if (ice->ice_dma_held == 0) {
+	if (ice->ice_dma_held == 0 && ice->ice_rcbs != NULL) {
 		ice_tx_stop(ice);
 		ice_rx_stop(ice);
 	}

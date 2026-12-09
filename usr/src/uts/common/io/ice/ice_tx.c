@@ -1698,8 +1698,10 @@ ice_tx_send_pkt(ice_tx_ring_t *txr, ice_tx_pkt_t *pkt)
 	ASSERT3U(desc_needed, >, 0);
 	ASSERT3U(desc_needed, <=, txr->itxr_avail);
 
-	if (!ice_tx_pkt_sync(pkt))
+	if (!ice_tx_pkt_sync(pkt)) {
+		ice_schedule(ice, ICE_WORK_NEED_RESET);
 		return (-1);
+	}
 
 	tx_ctx_desc.itxd_qw0 = 0;
 	tx_ctx_desc.itxd_qw1 = 0;
