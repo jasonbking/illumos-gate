@@ -1007,6 +1007,23 @@ ice_link_prop_update(ice_t *ice)
 	}
 }
 
+static bool
+ice_phy_ready(ice_t *ice)
+{
+	if (ice->ice_mac_type != ICE_MAC_E830)
+		return (true);
+
+	for (uint_t i = 0; i < 3000; i++) {
+		if ((ice_reg_read(ice, ICE_REG_MNG_FWSM) &
+		    ICE_REG_MNG_FWSM_FW_LOADING) == 0)
+			return (true);
+		delay(drv_usectohz(10000));
+	}
+
+	ice_error(ice, "timed out waiting for E830 PHY firmware");
+	return (false);
+}
+
 boolean_t
 ice_link_status_update(ice_t *ice)
 {
@@ -1032,7 +1049,8 @@ ice_link_status_update(ice_t *ice)
 	}
 	mutex_exit(&ice->ice_lse_lock);
 
-	if (!ice_cmd_get_phy_abilities(ice, &phy, B_TRUE)) {
+	if (!ice_phy_ready(ice) ||
+	    !ice_cmd_get_phy_abilities(ice, &phy, B_TRUE)) {
 		goto out;
 	}
 

@@ -500,6 +500,7 @@ ice_bitset64(uint64_t reg, uint_t high, uint_t low, uint64_t val)
  */
 #define	ICE_REG_MNG_FWSM		0x000B6134
 #define	ICE_REG_MNG_FWSM_FW_MODES(x)		BITX(x, 1, 0)
+#define	ICE_REG_MNG_FWSM_FW_LOADING	(1U << 30)
 #define	ICE_REG_MNG_FWSM_NORMAL			0
 #define	ICE_REG_MNG_FWSM_DEBUG			1
 #define	ICE_REG_MNG_FWSM_RECOVERY		2
