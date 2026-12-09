@@ -1492,7 +1492,7 @@ ice_tx_hcksum_init(ice_tx_pkt_t *pkt, ice_tx_desc_t *tx_ctx, uint64_t *qw1p)
 {
 	const mac_ether_offload_info_t	*meo = &pkt->itxp_meo;
 	ice_txq_stat_t			*stats = &pkt->itxp_ring->itxr_stats;
-	uint64_t			cmd = 0;
+	uint64_t			cmd = ICE_TX_DESC_CMD_RESV;
 	uint64_t			offset = 0;
 	uint32_t			start, chkflags;
 
