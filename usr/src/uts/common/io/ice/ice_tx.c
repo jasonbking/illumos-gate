@@ -1698,7 +1698,8 @@ ice_tx_send_pkt(ice_tx_ring_t *txr, ice_tx_pkt_t *pkt)
 	ASSERT3U(desc_needed, >, 0);
 	ASSERT3U(desc_needed, <=, txr->itxr_avail);
 
-	(void) ice_tx_pkt_sync(pkt);
+	if (!ice_tx_pkt_sync(pkt))
+		return (-1);
 
 	tx_ctx_desc.itxd_qw0 = 0;
 	tx_ctx_desc.itxd_qw1 = 0;
@@ -1891,6 +1892,7 @@ ice_ring_tx(void *arg, mblk_t *mp)
 			/* Asked to drop packet */
 			mutex_exit(&txr->itxr_lock);
 
+			ice_tx_pkt_fini(pkt);
 			freemsg(mp);
 
 			if ((ice->ice_state & ICE_ERROR) != 0) {
@@ -1904,7 +1906,6 @@ ice_ring_tx(void *arg, mblk_t *mp)
 			 * being in an error state, we'll just move on to
 			 * the next packet.
 			 */
-			ice_tx_pkt_fini(pkt);
 			mp = mp_next;
 			continue;
 		}

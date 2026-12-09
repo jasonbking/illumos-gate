@@ -838,11 +838,12 @@ ice_ring_rx(ice_rx_ring_t *rxr, int poll_bytes)
 	 * let ice_dma_sync do the FMA updates and finish whatever we
 	 * managed to get.
 	 */
-	(void) ice_dma_sync_ring(ice, &rxr->irxr_desc_dma, start_head,
+	if (!ice_dma_sync_ring(ice, &rxr->irxr_desc_dma, start_head,
 	    (rxr->irxr_head >= start_head) ?
 	    (rxr->irxr_head - start_head) :
 	    (rxr->irxr_size - start_head + rxr->irxr_head),
-	    sizeof (ice_rx_desc_t), rxr->irxr_size, DDI_DMA_SYNC_FORDEV);
+	    sizeof (ice_rx_desc_t), rxr->irxr_size, DDI_DMA_SYNC_FORDEV))
+		goto done;
 
 	EQUIV(bytes == 0, npkts == 0);
 
@@ -868,6 +869,7 @@ ice_ring_rx(ice_rx_ring_t *rxr, int poll_bytes)
 		}
 	}
 
+done:
 	rxr->irxr_stats.icrxs_bytes.value.ui64 += bytes;
 	rxr->irxr_stats.icrxs_packets.value.ui64 += npkts;
 
