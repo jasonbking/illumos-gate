@@ -298,6 +298,8 @@ ice_tx_sched_init_elt(ice_hw_sched_elem_t *elt)
 	 */
 	elt->ihse_valid = ICE_TX_SCHED_SECT_GENERIC | ICE_TX_SCHED_SECT_CIR_BW |
 	    ICE_TX_SCHED_SECT_EIR_BW;
+	elt->ihse_cir_bw_weight = LE_16(ICE_SCHED_DEFAULT_WEIGHT);
+	elt->ihse_eir_bw_weight = LE_16(ICE_SCHED_DEFAULT_WEIGHT);
 }
 
 typedef struct add_vsi_args {
