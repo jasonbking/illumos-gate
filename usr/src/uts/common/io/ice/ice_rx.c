@@ -628,6 +628,8 @@ ice_ring_rx_frame(ice_rx_ring_t *rxr, uint_t max_size, uint_t *lenp)
 		return (NULL);
 	}
 
+	*lenp = total;
+
 	/*
 	 * From 10.4.2.2, any error indication (being one of the 'other'
 	 * fields will only be valid on the last descriptor of the packet,
@@ -724,7 +726,6 @@ ice_ring_rx_frame(ice_rx_ring_t *rxr, uint_t max_size, uint_t *lenp)
 	ASSERT3U(orig_total, ==, total);
 
 discard:
-	*lenp = total;
 
 	/*
 	 * Reset all of the descriptors used. If we've not copied the contents
@@ -757,7 +758,7 @@ ice_ring_rx(ice_rx_ring_t *rxr, int poll_bytes)
 {
 	ice_t *ice = rxr->irxr_ice;
 	mblk_t *mp_head, *mp_tail;
-	uint_t bytes, npkts;
+	uint_t bytes, npkts, serviced;
 	uint16_t new_tail;
 	uint16_t start_head;
 	uint_t posted;
@@ -769,7 +770,7 @@ ice_ring_rx(ice_rx_ring_t *rxr, int poll_bytes)
 
 	mp_head = mp_tail = NULL;
 	bytes = 0;
-	npkts = 0;
+	npkts = serviced = 0;
 
 	start_head = rxr->irxr_head;
 
@@ -790,37 +791,26 @@ ice_ring_rx(ice_rx_ring_t *rxr, int poll_bytes)
 	for (;;) {
 		mblk_t *mp;
 		uint_t len;
+		uint16_t head = rxr->irxr_head;
 
 		ASSERT3S(poll_bytes, >=, 0);
 		mp = ice_ring_rx_frame(rxr, poll_bytes, &len);
 
-		/*
-		 * Either no packet is available, or the packet that
-		 * is available is larger than poll_bytes. Either way
-		 * we stop.
-		 */
-		if (mp == NULL)
+		/* A discard advances the consumer and also uses service budget. */
+		if (rxr->irxr_head == head)
 			break;
-
-		/*
-		 * If we were given a packet, it should have some
-		 * data in it.
-		 */
-		ASSERT3U(len, >, 0);
-
-		/* And the resulting size should match our expectations */
-		ASSERT3U(msgdsize(mp), ==, len);
-
-		if (mp_tail != NULL) {
-			mp_tail->b_next = mp;
+		serviced++;
+		if (mp != NULL) {
+			ASSERT3U(len, >, 0);
+			ASSERT3U(msgdsize(mp), ==, len);
+			if (mp_tail == NULL)
+				mp_head = mp;
+			else
+				mp_tail->b_next = mp;
 			mp_tail = mp;
-		} else {
-			ASSERT3P(mp_head, ==, NULL);
-			mp_head = mp_tail = mp;
+			npkts++;
+			bytes += len;
 		}
-
-		npkts++;
-		bytes += len;
 
 		if (poll_bytes > 0) {
 			ASSERT3S(poll_bytes, >=, len);
@@ -829,7 +819,7 @@ ice_ring_rx(ice_rx_ring_t *rxr, int poll_bytes)
 			/* If we're polling, but reach our limit, we stop */
 			if (poll_bytes == 0)
 				break;
-		} else if (npkts == ice->ice_rx_limit_per_intr) {
+		} else if (serviced >= ice->ice_rx_limit_per_intr) {
 			/*
 			 * Likewise, if we're retrieved enough packets to
 			 * reach our limit per interrupt, we stop.
