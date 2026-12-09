@@ -906,7 +906,7 @@ ice_rx_interrupt(ice_t *ice, ice_intr_handler_t *h)
 	mblk_t		*mp;
 
 	mutex_enter(&rxr->irxr_lock);
-	if (rxr->irxr_shutdown) {
+	if (rxr->irxr_shutdown || rxr->irxr_poll) {
 		mutex_exit(&rxr->irxr_lock);
 		return;
 	}
