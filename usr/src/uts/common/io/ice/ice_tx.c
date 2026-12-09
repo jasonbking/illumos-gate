@@ -1816,14 +1816,15 @@ ice_ring_tx(void *arg, mblk_t *mp)
 
 		mutex_enter(&txr->itxr_lock);
 
+		/* Keep the producer distinct from the consumer on a full ring. */
 		desc_needed = ice_tx_pkt_desc_needed(pkt);
-		if (txr->itxr_avail < desc_needed) {
+		if (txr->itxr_avail <= desc_needed) {
 			/*
 			 * Try to recycle and re-check if we can
 			 * send
 			 */
 			ice_tx_recycle_ring(txr);
-			if (txr->itxr_avail < desc_needed) {
+			if (txr->itxr_avail <= desc_needed) {
 				txr->itxr_blocked = true;
 				txr->itxr_stats.ictxs_blocked.value.ui64++;
 
@@ -1962,7 +1963,7 @@ ice_tx_recycle_ring(ice_tx_ring_t *txr)
 	 */
 	n = 0;
 	head = tail = txr->itxr_head;
-	while (head != ice_tx_prev(txr, txr->itxr_head)) {
+	while (head != txr->itxr_tail) {
 		tcb = txr->itxr_tcbs[head];
 		if (tcb == NULL) {
 			head = ice_tx_next(txr, head, 1);
@@ -1999,7 +2000,7 @@ ice_tx_recycle_ring(ice_tx_ring_t *txr)
 
 	// XXX add tx update threshold?
 
-	if (txr->itxr_blocked && txr->itxr_avail > 0) {
+	if (txr->itxr_blocked && txr->itxr_avail > 1) {
 		txr->itxr_blocked = false;
 
 		mutex_exit(&txr->itxr_lock);
