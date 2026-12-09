@@ -1210,7 +1210,7 @@ ice_handle_mal(ice_t *ice)
 
 		/* Clear the error if it matches our PF */
 		if (ice->ice_pci_func == ICE_GL_MDET_PF_NUM(v)) {
-			ice_reg_write(ice, ICE_PF_MDET_RX, UINT32_MAX);
+			ice_reg_write(ice, ICE_GL_MDET_RX, UINT32_MAX);
 		}
 
 		v = ice_reg_read(ice, ICE_PF_MDET_RX);
