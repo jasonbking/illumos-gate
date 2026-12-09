@@ -1637,6 +1637,9 @@ typedef struct ice_hw_tx_branch {
 #define	ICE_PF_MDET_TX_PQM		0x002D2C80
 #define	ICE_PF_MDET_TX_PQM_VALID(x)	ice_bitx32(x, 0, 0)
 
+#define	ICE_GL_MDET_TX_TDPU		0x00049350
+#define	ICE_PF_MDET_TX_TDPU		0x00040800
+
 #define	ICE_PF_MDET_RX			0x00294280
 #define	ICE_GL_MDET_RX			0x00294C00
 

@@ -1211,6 +1211,19 @@ ice_handle_mal(ice_t *ice)
 		reset = true;
 	}
 
+	/* TDPU drops the offending packet without stopping the queue. */
+	v = ice_reg_read(ice, ICE_GL_MDET_TX_TDPU);
+	if (ICE_GL_MDET_VALID(v)) {
+		ice_error(ice, "TX data event %u on PF %u queue %u",
+		    ICE_GL_MDET_EVENT(v), ICE_GL_MDET_PF_NUM(v),
+		    ICE_GL_MDET_QNUM(v));
+		if (ice->ice_pf_id == ICE_GL_MDET_PF_NUM(v))
+			ice_reg_write(ice, ICE_GL_MDET_TX_TDPU, UINT32_MAX);
+	}
+	v = ice_reg_read(ice, ICE_PF_MDET_TX_TDPU);
+	if (ICE_PF_MDET_VALID(v))
+		ice_reg_write(ice, ICE_PF_MDET_TX_TDPU, 0xffff);
+
 	v = ice_reg_read(ice, ICE_GL_MDET_RX);
 	if (ICE_GL_MDET_VALID(v)) {
 		eventstr = "unknown";
