@@ -1135,10 +1135,11 @@ static const char *ice_mal_tx_pqm_str[] = {
  * of a driver bug, so reporting these can be useful regardless of the
  * intent.
  */
-static void
+static bool
 ice_handle_mal(ice_t *ice)
 {
 	const char *eventstr = "";
+	bool reset = false;
 	uint32_t v;
 	uint32_t event;
 	uint32_t gl_tclan = ICE_GL_MDET_TX_TCLAN;
@@ -1165,19 +1166,19 @@ ice_handle_mal(ice_t *ice)
 		    ICE_GL_MDET_VF_NUM(v),
 		    ICE_GL_MDET_QNUM(v));
 
-		ice_tx_mal(ice, v, ice_reg_read(ice, ICE_PF_MDET_TX_TCLAN), 0);
+		ice_tx_mal(ice, v, ice_reg_read(ice, pf_tclan), 0);
 
 		/* Clear the error if it matches our PF */
-		if (ice->ice_pci_func == ICE_GL_MDET_PF_NUM(v)) {
+		if (ice->ice_pf_id == ICE_GL_MDET_PF_NUM(v)) {
 			ice_reg_write(ice, gl_tclan, UINT32_MAX);
 		}
 
-		v = ice_reg_read(ice, pf_tclan);
-		if (ICE_PF_MDET_VALID(v)) {
-			ice_reg_write(ice, pf_tclan, 0xffff);
-			ice_error(ice, "need reinit");
-			/* XXX need reinit */
-		}
+	}
+
+	v = ice_reg_read(ice, pf_tclan);
+	if (ICE_PF_MDET_VALID(v)) {
+		ice_reg_write(ice, pf_tclan, 0xffff);
+		reset = true;
 	}
 
 	v = ice_reg_read(ice, ICE_GL_MDET_TX_PQM);
@@ -1198,16 +1199,16 @@ ice_handle_mal(ice_t *ice)
 		ice_tx_mal(ice, v, ice_reg_read(ice, ICE_PF_MDET_TX_PQM), 1);
 
 		/* Clear the error if it matches our PF */
-		if (ice->ice_pci_func == ICE_GL_MDET_TX_PQM_PF_NUM(v)) {
+		if (ice->ice_pf_id == ICE_GL_MDET_TX_PQM_PF_NUM(v)) {
 			ice_reg_write(ice, ICE_GL_MDET_TX_PQM, UINT32_MAX);
 		}
 
-		v = ice_reg_read(ice, ICE_PF_MDET_TX_PQM);
-		if (ICE_PF_MDET_TX_PQM_VALID(v)) {
-			ice_reg_write(ice, ICE_PF_MDET_TX_PQM, 0xffff);
-			ice_error(ice, "need reinit");
-			/* XXX need reinit */
-		}
+	}
+
+	v = ice_reg_read(ice, ICE_PF_MDET_TX_PQM);
+	if (ICE_PF_MDET_TX_PQM_VALID(v)) {
+		ice_reg_write(ice, ICE_PF_MDET_TX_PQM, 0xffff);
+		reset = true;
 	}
 
 	v = ice_reg_read(ice, ICE_GL_MDET_RX);
@@ -1230,17 +1231,19 @@ ice_handle_mal(ice_t *ice)
 		    ICE_GL_MDET_QNUM(v));
 
 		/* Clear the error if it matches our PF */
-		if (ice->ice_pci_func == ICE_GL_MDET_PF_NUM(v)) {
+		if (ice->ice_pf_id == ICE_GL_MDET_PF_NUM(v)) {
 			ice_reg_write(ice, ICE_GL_MDET_RX, UINT32_MAX);
 		}
 
-		v = ice_reg_read(ice, ICE_PF_MDET_RX);
-		if (ICE_PF_MDET_VALID(v)) {
-			ice_reg_write(ice, ICE_PF_MDET_RX, 0xffff);
-			ice_error(ice, "need reinit");
-			/* XXX need reinit */
-		}
 	}
+
+	v = ice_reg_read(ice, ICE_PF_MDET_RX);
+	if (ICE_PF_MDET_VALID(v)) {
+		ice_reg_write(ice, ICE_PF_MDET_RX, 0xffff);
+		reset = true;
+	}
+
+	return (reset);
 }
 
 static void
@@ -1284,7 +1287,8 @@ start:
 	}
 
 	if ((work & ICE_WORK_MAL_DETECTED) != 0) {
-		ice_handle_mal(ice);
+		if (ice_handle_mal(ice))
+			work |= ICE_WORK_NEED_RESET;
 		work &= ~ICE_WORK_MAL_DETECTED;
 	}
 

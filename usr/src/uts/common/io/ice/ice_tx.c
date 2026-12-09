@@ -2411,12 +2411,12 @@ ice_tx_mal(ice_t *ice, uint32_t raw, uint32_t pfraw, uint32_t source)
 	ice_mal_snapshot_t *s;
 	uint_t n, i;
 
-	if (pf != ice->ice_pci_func || q < ice->ice_first_txq ||
+	if (pf != ice->ice_pf_id || q < ice->ice_first_txq ||
 	    q - ice->ice_first_txq >= ice->ice_num_txq ||
 	    ice->ice_txr == NULL) {
 		ice_error(ice, "MDET raw=0x%x PFraw=0x%x: queue %u "
 		    "not mapped (PF=%u base=%u count=%u)", raw, pfraw, q,
-		    ice->ice_pci_func, ice->ice_first_txq, ice->ice_num_txq);
+		    ice->ice_pf_id, ice->ice_first_txq, ice->ice_num_txq);
 		return;
 	}
 	txr = &ice->ice_txr[q - ice->ice_first_txq];
