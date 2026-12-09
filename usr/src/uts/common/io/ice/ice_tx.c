@@ -848,6 +848,7 @@ ice_tx_pkt_retry_mss_seg(ice_tx_pkt_t *pkt, mblk_t **mpp, uint16_t *offp)
 	 */
 	if (to->itps_tail != NULL) {
 		tcb = to->itps_tail->itcb_next;
+		to->itps_tail->itcb_next = NULL;
 	} else {
 		ASSERT(!ice_tx_pkt_lso(pkt));
 		tcb = pkt->itxp_head;
