@@ -1160,6 +1160,7 @@ typedef struct ice {
 	uint_t			ice_rx_dma_min;
 	uint_t			ice_rx_limit_per_intr;
 	uint_t			ice_rx_maxloan;
+	uint_t			ice_rx_loan_reserve;
 	uint_t			ice_rx_rsize;
 	uint_t			ice_rx_bufsize;
 	bool			ice_rx_hcksum_enable;

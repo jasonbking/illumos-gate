@@ -207,7 +207,8 @@ ice_rcb_alloc(ice_rx_ring_t *rxr, bool loan_replacement)
 
 	mutex_enter(&ice->ice_rxbuf_lock);
 	if (loan_replacement) {
-		if (ice->ice_rxbuf_onloan == ice->ice_rx_maxloan) {
+		if (ice->ice_rxbuf_onloan >= ice->ice_rx_maxloan ||
+		    ice->ice_rxbuf_onloan >= ice->ice_rx_loan_reserve) {
 			mutex_exit(&ice->ice_rxbuf_lock);
 			return (NULL);
 		}
@@ -1259,12 +1260,13 @@ ice_rx_start(ice_t *ice)
 	 * without hurting performance
 	 */
 
-	n_rcbs = 0;
+	/* Leave a full set of buffers available for starting other rings. */
+	ice->ice_rx_loan_reserve = ice->ice_rx_maxloan;
+	n_rcbs = ice->ice_rx_loan_reserve;
 	for (i = 0; i < ice->ice_num_rxq_per_vsi * ice->ice_num_vsis; i++) {
 		ice_rx_ring_t *rxr = &ice->ice_rxr[i];
 
 		n_rcbs += rxr->irxr_size;
-		n_rcbs += ice->ice_rx_maxloan;
 	}
 
 	sz = n_rcbs * sizeof (ice_rx_ctrl_block_t);
