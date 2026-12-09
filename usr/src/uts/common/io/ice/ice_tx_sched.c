@@ -440,7 +440,7 @@ ice_tx_sched_add_vsi_node(ice_t *ice, ice_vsi_t *vsi)
 	for (i = qgrp_layer; i > args.ava_vsi_layer; i--) {
 		uint16_t max = ice->ice_tx_sched_max_sibs[i + 1];
 
-		per_node = P2ROUNDUP(per_node, max) / max;
+		per_node = (per_node + max - 1) / max;
 		ASSERT3U(per_node, !=, 0);
 
 		total[i] = per_node;
@@ -448,7 +448,7 @@ ice_tx_sched_add_vsi_node(ice_t *ice, ice_vsi_t *vsi)
 
 	parents = 1;
 	for (i = args.ava_vsi_layer + 1; i <= qgrp_layer; i++) {
-		uint16_t want = P2ROUNDUP(total[i], parents) / parents;
+		uint16_t want = (total[i] + parents - 1) / parents;
 
 		ASSERT3U(want, <=, ice->ice_tx_sched_max_sibs[i]);
 
