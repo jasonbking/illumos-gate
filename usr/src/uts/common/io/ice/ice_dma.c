@@ -172,7 +172,8 @@ ice_pkt_dma_attr(ice_t *ice, ddi_dma_attr_t *attrp)
 	attrp->dma_attr_addr_lo = 0;
 	attrp->dma_attr_addr_hi = UINT64_MAX;
 
-	attrp->dma_attr_count_max = ICE_TX_MAX_BUFSZ;
+	/* The DDI count limit is the maximum cookie length minus one. */
+	attrp->dma_attr_count_max = ICE_TX_MAX_BUFSZ - 1;
 
 	attrp->dma_attr_align = ICE_DMA_ALIGNMENT;
 	attrp->dma_attr_seg = UINT64_MAX;
