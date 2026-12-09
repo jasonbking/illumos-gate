@@ -388,6 +388,7 @@ ice_m_start(void *arg)
 		mutex_exit(&ice->ice_lse_lock);
 
 		(void) ice_link_status_update(ice);
+		goto err;
 	}
 
 	/*
