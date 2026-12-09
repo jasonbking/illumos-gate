@@ -1120,8 +1120,15 @@ ice_handle_mal(ice_t *ice)
 	const char *eventstr = "";
 	uint32_t v;
 	uint32_t event;
+	uint32_t gl_tclan = ICE_GL_MDET_TX_TCLAN;
+	uint32_t pf_tclan = ICE_PF_MDET_TX_TCLAN;
 
-	v = ice_reg_read(ice, ICE_GL_MDET_TX_TCLAN);
+	if (ice->ice_mac_type == ICE_MAC_E830) {
+		gl_tclan = ICE_E830_GL_MDET_TX_TCLAN;
+		pf_tclan = ICE_E830_PF_MDET_TX_TCLAN;
+	}
+
+	v = ice_reg_read(ice, gl_tclan);
 
 	if (ICE_GL_MDET_VALID(v)) {
 		eventstr = "unknown";
@@ -1141,12 +1148,12 @@ ice_handle_mal(ice_t *ice)
 
 		/* Clear the error if it matches our PF */
 		if (ice->ice_pci_func == ICE_GL_MDET_PF_NUM(v)) {
-			ice_reg_write(ice, ICE_GL_MDET_TX_TCLAN, UINT32_MAX);
+			ice_reg_write(ice, gl_tclan, UINT32_MAX);
 		}
 
-		v = ice_reg_read(ice, ICE_PF_MDET_TX_TCLAN);
+		v = ice_reg_read(ice, pf_tclan);
 		if (ICE_PF_MDET_VALID(v)) {
-			ice_reg_write(ice, ICE_PF_MDET_TX_TCLAN, 0xffff);
+			ice_reg_write(ice, pf_tclan, 0xffff);
 			ice_error(ice, "need reinit");
 			/* XXX need reinit */
 		}

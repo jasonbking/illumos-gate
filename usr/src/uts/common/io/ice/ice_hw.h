@@ -1611,9 +1611,11 @@ typedef struct ice_hw_tx_branch {
  * in the datasheet.
  */
 #define	ICE_PF_MDET_TX_TCLAN		0x00FC000
+#define	ICE_E830_PF_MDET_TX_TCLAN	0x00FCC00
 #define	ICE_PF_MDET_VALID(x)		ice_bitx32(x, 0, 0)
 
 #define	ICE_GL_MDET_TX_TCLAN		0x00FC068
+#define	ICE_E830_GL_MDET_TX_TCLAN	0x00FCCC0
 #define	ICE_GL_MDET_QNUM(x)		ice_bitx32(x, 14, 0)
 #define	ICE_GL_MDET_VF_NUM(x)		ice_bitx32(x, 22, 15)
 #define	ICE_GL_MDET_PF_NUM(x)		ice_bitx32(x, 25, 23)
