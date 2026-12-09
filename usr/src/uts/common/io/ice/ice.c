@@ -2015,7 +2015,8 @@ ice_ring_init(ice_t *ice)
 	size_t nrxq;
 	size_t len;
 	uint_t i;
-	uint32_t vector = 1;	/* Vec 0 is for the controlq */
+	/* Only MSI-X reserves vector zero for the control queue. */
+	uint32_t vector = ice->ice_intr_type == DDI_INTR_TYPE_MSIX ? 1 : 0;
 
 	nrxq = ice->ice_num_rxq_per_vsi * ice->ice_num_vsis;
 	len = nrxq * sizeof (ice_rx_ring_t);
