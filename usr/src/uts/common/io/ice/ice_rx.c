@@ -369,8 +369,8 @@ ice_rx_bind(ice_rx_ring_t *rxr, uint16_t idx, uint_t len)
 		return (NULL);
 	}
 
+	/* The frame refill loop resets the descriptor after checksum processing. */
 	rxr->irxr_rcbs[idx] = replacement;
-	ice_rx_reset_desc(rxr, idx);
 
 	rcb->ircb_state = IRXB_ONLOAN;
 	rcb->ircb_ring = rxr;
@@ -689,9 +689,6 @@ ice_ring_rx_frame(ice_rx_ring_t *rxr, uint_t max_size, uint_t *lenp)
 		 * we can loan it out in the mblk_t. That way we can
 		 * simply reset the entire span of descriptors for this
 		 * packet (see the `discard` label) once we're done.
-		 *
-		 * It also means we should grab any info we need from
-		 * the descriptor by now.
 		 */
 		if (loan_ok && len >= dma_min)
 			mp = ice_rx_bind(rxr, head, len);
