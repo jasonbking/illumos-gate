@@ -7016,6 +7016,8 @@ zone_shutdown_global(void)
 	mutex_exit(&zonehash_lock);
 }
 
+static zone_dataset_t *zone_dataset_aliased_zd(zone_t *, const char *);
+
 /*
  * Gets the un-aliased system name for an aliased dataset within a zone.
  *
@@ -7062,9 +7064,14 @@ zone_dataset_unalias_inzone(const char *alias, char *dataset, size_t sz,
 	/*
 	 * If we didn't find any zone_dataset_t that matched, assume the
 	 * dataset's system name is the same as the name the zone used
-	 * (ie, assume no aliasing is in effect).
+	 * (ie, assume no aliasing is in effect).  However, an aliased dataset
+	 * is only known to the zone by its alias: refuse its real name, and
+	 * the real names of anything under it.
 	 */
 	if (!found) {
+		if (zone_dataset_aliased_zd(zone, alias) != NULL)
+			return (ENOENT);
+
 		len = strlen(alias);
 		if (len >= sz - 1)
 			return (ENOSPC);
@@ -7083,6 +7090,53 @@ zone_dataset_unalias_inzone(const char *alias, char *dataset, size_t sz,
 	(void) strcpy(suffix, asuffix);
 
 	return (0);
+}
+
+/*
+ * Return the zone_dataset_t delegated with an alias whose real name is
+ * 'dataset' or an ancestor of it (including a snapshot or bookmark of it),
+ * or NULL if there is none.
+ */
+static zone_dataset_t *
+zone_dataset_aliased_zd(zone_t *zone, const char *dataset)
+{
+	zone_dataset_t *zd;
+	size_t len;
+
+	for (zd = list_head(&zone->zone_datasets); zd != NULL;
+	    zd = list_next(&zone->zone_datasets, zd)) {
+		if (zd->zd_alias == NULL)
+			continue;
+
+		len = strlen(zd->zd_dataset);
+		if (strncmp(dataset, zd->zd_dataset, len) == 0 &&
+		    (dataset[len] == '\0' || dataset[len] == '/' ||
+		    dataset[len] == '@' || dataset[len] == '#'))
+			return (zd);
+	}
+	return (NULL);
+}
+
+/*
+ * Returns B_TRUE if the real dataset name 'dataset' is, or is under, a
+ * dataset delegated to the current zone with an alias.
+ */
+boolean_t
+zone_dataset_is_aliased(const char *dataset)
+{
+	return (zone_dataset_aliased_zd(curzone, dataset) != NULL);
+}
+
+/*
+ * Returns B_TRUE if 'dataset' is the real name of a dataset delegated to the
+ * current zone with an alias.
+ */
+boolean_t
+zone_dataset_is_alias_root(const char *dataset)
+{
+	zone_dataset_t *zd = zone_dataset_aliased_zd(curzone, dataset);
+
+	return (zd != NULL && strcmp(zd->zd_dataset, dataset) == 0);
 }
 
 int

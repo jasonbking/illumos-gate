@@ -15,10 +15,15 @@
 # Copyright 2022 Jason King
 #
 
-. $STF_SUITE/include/libtest.shlib
+. $STF_SUITE/tests/functional/alias/alias.kshlib
 
 verify_runnable "global"
 
-DISK=${DISKS%% *}
+set -A disks $DISKS
 
-default_setup $DISK
+default_setup_noexit ${disks[0]}
+
+# The test zone is installed on its own pool; see alias.cfg.
+log_must zpool create -f $ZONEPOOL ${disks[1]}
+
+log_pass

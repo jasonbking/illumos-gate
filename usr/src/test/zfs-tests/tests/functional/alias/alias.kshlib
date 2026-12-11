@@ -91,8 +91,9 @@ function alias_zone_install
 	# Not configured, or left configured/incomplete by an earlier run.
 	alias_zone_cleanup
 
-	if ! datasetexists $TESTPOOL/zones; then
-		log_must zfs create -o mountpoint=$ZONEROOT $TESTPOOL/zones
+	poolexists $ZONEPOOL || log_fail "$ZONEPOOL does not exist (see setup)"
+	if ! datasetexists $ZONEPOOL/zones; then
+		log_must zfs create -o mountpoint=$ZONEROOT $ZONEPOOL/zones
 	fi
 	log_must chmod 700 $ZONEROOT
 
@@ -237,6 +238,55 @@ function alias_destroy_datasets
 	for ds in "$@"; do
 		datasetexists $ds && log_must zfs destroy -r $ds
 	done
+}
+
+#
+# Configure $TESTZONE to delegate the given datasets, then boot it.  Each
+# argument is "name" or "name:alias".  The zone must already be installed.
+#
+function alias_zone_boot_with
+{
+	typeset ds
+
+	alias_zone_reset
+	alias_cmd_begin
+	for ds in "$@"; do
+		if [[ $ds == *:* ]]; then
+			alias_cmd_add_ds ${ds%%:*} ${ds#*:}
+		else
+			alias_cmd_add_ds $ds
+		fi
+	done
+	alias_cmd "commit"
+	log_must alias_zonecfg_run
+	log_must alias_zone_boot
+}
+
+#
+# Print the value of property $1 of dataset $2, as seen inside $TESTZONE.
+#
+function alias_zone_get
+{
+	zlogin $TESTZONE zfs get -H -o value $1 $2
+}
+
+#
+# Print the source of property $1 of dataset $2, as seen inside $TESTZONE.
+#
+function alias_zone_source
+{
+	zlogin $TESTZONE zfs get -H -o source $1 $2
+}
+
+#
+# Fail unless 'actual' equals 'expected'.
+#	$1	description
+#	$2	actual value
+#	$3	expected value
+#
+function alias_expect
+{
+	[[ "$2" == "$3" ]] || log_fail "$1: got '$2', expected '$3'"
 }
 
 #

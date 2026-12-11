@@ -214,6 +214,12 @@ file path=opt/zfs-tests/tests/functional/alias/alias_boot_001_pos mode=0555
 file path=opt/zfs-tests/tests/functional/alias/alias_boot_002_neg mode=0555
 file path=opt/zfs-tests/tests/functional/alias/alias_boot_003_pos mode=0555
 file path=opt/zfs-tests/tests/functional/alias/alias_boot_004_pos mode=0555
+file path=opt/zfs-tests/tests/functional/alias/alias_get_001_pos mode=0555
+file path=opt/zfs-tests/tests/functional/alias/alias_get_002_pos mode=0555
+file path=opt/zfs-tests/tests/functional/alias/alias_list_001_pos mode=0555
+file path=opt/zfs-tests/tests/functional/alias/alias_list_002_pos mode=0555
+file path=opt/zfs-tests/tests/functional/alias/alias_list_003_neg mode=0555
+file path=opt/zfs-tests/tests/functional/alias/alias_list_004_pos mode=0555
 file path=opt/zfs-tests/tests/functional/alias/alias_zonecfg_001_pos mode=0555
 file path=opt/zfs-tests/tests/functional/alias/alias_zonecfg_002_pos mode=0555
 file path=opt/zfs-tests/tests/functional/alias/alias_zonecfg_003_pos mode=0555
@@ -222,6 +228,7 @@ file path=opt/zfs-tests/tests/functional/alias/alias_zonecfg_005_neg mode=0555
 file path=opt/zfs-tests/tests/functional/alias/alias_zonecfg_006_neg mode=0555
 file path=opt/zfs-tests/tests/functional/alias/alias_zonecfg_007_pos mode=0555
 file path=opt/zfs-tests/tests/functional/alias/alias_zonecfg_008_neg mode=0555
+file path=opt/zfs-tests/tests/functional/alias/alias_zpool_001_pos mode=0555
 file path=opt/zfs-tests/tests/functional/alias/cleanup mode=0555
 file path=opt/zfs-tests/tests/functional/alias/setup mode=0555
 dir  path=opt/zfs-tests/tests/functional/alloc_class

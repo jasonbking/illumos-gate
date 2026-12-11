@@ -596,12 +596,17 @@ zfs_alias_poolname(zfs_cmd_t *zc, nvlist_t **innvl, nvlist_t **outnvl,
 		return (0);
 
 	zd = (zone_dataset_t *)(uintptr_t)zc->zc_dataset;
-	VERIFY(zd != NULL);
 
 	/* Zero it so we don't leak the pointer back to userland. */
 	zc->zc_dataset = 0;
 
-	if (zd->zd_alias == NULL)
+	/*
+	 * zfs_unalias_poolname() leaves zd NULL for a pool name that is
+	 * neither an alias nor the pool of a dataset delegated without one.
+	 * Some ioctls (e.g. "sync") can still succeed for such a name; there
+	 * is nothing to alias.
+	 */
+	if (zd == NULL || zd->zd_alias == NULL)
 		return (0);
 
 	(void) strcpy(zc->zc_name, zd->zd_alias);
@@ -926,8 +931,16 @@ zfs_secpolicy_read(zfs_cmd_t *zc, nvlist_t *innvl, cred_t *cr)
 static int
 zfs_secpolicy_read_pool(zfs_cmd_t *zc, nvlist_t *innvl, cred_t *cr)
 {
-	if (INGLOBALZONE(curproc) ||
-	    zone_dataset_visible(zc->zc_name, NULL, B_TRUE))
+	if (INGLOBALZONE(curproc))
+		return (0);
+
+	/*
+	 * If zfs_unalias_poolname() matched a delegated dataset (by alias or
+	 * by pool name), the pool is visible as the parent of that dataset.
+	 * Otherwise the zone used the pool's real name, which it may only do
+	 * if something in the pool is visible other than through an alias.
+	 */
+	if (zone_dataset_visible(zc->zc_name, NULL, zc->zc_dataset != 0))
 		return (0);
 
 	return (SET_ERROR(ENOENT));
@@ -2298,10 +2311,7 @@ zfs_ioc_pool_stats(zfs_cmd_t *zc)
 	 */
 	if (config != NULL && !INGLOBALZONE(curproc)) {
 		zd = (zone_dataset_t *)(uintptr_t)zc->zc_dataset;
-		if (zd == NULL)
-			return (EINVAL);
-
-		if (zd->zd_alias != NULL)
+		if (zd != NULL && zd->zd_alias != NULL)
 			VERIFY0(nvlist_add_string(config, "name",
 			    zd->zd_alias));
 	}
@@ -2717,13 +2727,77 @@ zfs_ioc_vdev_setfru(zfs_cmd_t *zc)
 	return (error);
 }
 
+/*
+ * Translate the names of a snapshot's clones (the keys of the "clones"
+ * property's value) to the names the zone knows them by.  A clone the zone
+ * has no name for is left out if the snapshot is in an aliased dataset, and
+ * otherwise reported under its real name, as before aliases existed.
+ */
 static int
-zfs_alias_propsrcs(nvlist_t **outnvl)
+zfs_alias_clones(nvlist_t *prop, boolean_t aliased)
+{
+	nvlist_t *clones, *nclones = NULL;
+	nvpair_t *pair;
+	char *name;
+	int error;
+
+	if ((error = nvlist_lookup_nvlist(prop, "value", &clones)) != 0)
+		return (error);
+	if ((error = nvlist_alloc(&nclones, NV_UNIQUE_NAME, KM_SLEEP)) != 0)
+		return (error);
+
+	name = kmem_alloc(MAXPATHLEN * 2, KM_SLEEP);
+	for (pair = nvlist_next_nvpair(clones, NULL); pair != NULL;
+	    pair = nvlist_next_nvpair(clones, pair)) {
+		const char *cname = nvpair_name(pair);
+
+		error = zone_dataset_alias(cname, name, MAXPATHLEN * 2);
+		if (error == EINVAL) {
+			error = 0;
+			if (aliased)
+				continue;
+			(void) strlcpy(name, cname, MAXPATHLEN * 2);
+		} else if (error != 0) {
+			goto out;
+		}
+
+		if ((error = nvlist_add_named_nvpair(nclones, name, pair)) != 0)
+			goto out;
+	}
+
+	/*
+	 * 'clones' belongs to 'prop'; this replaces (and frees) it.  It must
+	 * not be freed here.
+	 */
+	error = nvlist_add_nvlist(prop, "value", nclones);
+
+out:
+	nvlist_free(nclones);
+	kmem_free(name, MAXPATHLEN * 2);
+	return (error);
+}
+
+/*
+ * Rewrite the dataset names in the properties of 'dsname' (the dataset's
+ * real name) that are returned to a non-global zone: property sources,
+ * origin, prevsnap and clones.
+ *
+ * Names under a delegated dataset are given as the zone knows them.  For a
+ * dataset delegated with an alias, names the zone has no name for (datasets
+ * above the alias, or elsewhere in the pool) are hidden: an inherited
+ * property's source becomes "global zone", and origin and prevsnap are
+ * removed.  For a dataset delegated without an alias, such names are left
+ * alone, as they were before aliases existed.
+ */
+static int
+zfs_alias_propsrcs(const char *dsname, nvlist_t **outnvl)
 {
 	nvlist_t *prop;
 	nvpair_t *pair;
 	int error = 0;
+	boolean_t aliased = zone_dataset_is_aliased(dsname);
 	boolean_t remorigin = B_FALSE;
+	boolean_t remprevsnap = B_FALSE;
 	char *src;
 	char *newsrc = kmem_zalloc(MAXPATHLEN * 2, KM_SLEEP);
 
@@ -2747,25 +2821,24 @@ zfs_alias_propsrcs(nvlist_t **outnvl)
 				goto out;
 			error = zone_dataset_alias(src, newsrc, MAXPATHLEN * 2);
 			if (error == EINVAL) {
-				remorigin = B_TRUE;
+				error = 0;
+				if (aliased) {
+					if (name[0] == 'o')
+						remorigin = B_TRUE;
+					else
+						remprevsnap = B_TRUE;
+				}
 			} else if (error != 0) {
 				goto out;
+			} else {
+				error = nvlist_add_string(prop, "value",
+				    newsrc);
+				if (error != 0)
+					goto out;
 			}
-			error = nvlist_add_string(prop, "value", newsrc);
-			if (error != 0)
-				goto out;
 		}
 		if (strcmp(name, "clones") == 0) {
-			nvlist_t *clones;
-			error = nvlist_lookup_nvlist(prop, "value", &clones);
-			if (error != 0)
-				goto out;
-			error = zfs_alias_nvl_common(&clones, B_FALSE);
-			if (error != 0)
-				goto out;
-			error = nvlist_add_nvlist(prop, "value", clones);
-			nvlist_free(clones);
-			if (error != 0)
+			if ((error = zfs_alias_clones(prop, aliased)) != 0)
 				goto out;
 		}
 
@@ -2776,9 +2849,12 @@ zfs_alias_propsrcs(nvlist_t **outnvl)
 
 		error = zone_dataset_alias(src, newsrc, MAXPATHLEN * 2);
 		if (error == EINVAL) {
+			error = 0;
+			if (!aliased)
+				continue;
 			/*
-			 * This is a parent of an aliased dataset and has no
-			 * representation in the zone.
+			 * Inherited from above the alias: that dataset has no
+			 * name in the zone.
 			 */
 			(void) strcpy(newsrc, "global zone");
 		} else if (error != 0) {
@@ -2790,11 +2866,13 @@ zfs_alias_propsrcs(nvlist_t **outnvl)
 	}
 
 	/*
-	 * If the dataset has an origin that's outside the namespace available
-	 * to this zone, just drop the origin property.
+	 * Drop origin/prevsnap if they are outside the namespace available
+	 * to this (aliased) dataset.
 	 */
 	if (remorigin)
-		error = nvlist_remove_all(*outnvl, "origin");
+		(void) nvlist_remove_all(*outnvl, "origin");
+	if (remprevsnap)
+		(void) nvlist_remove_all(*outnvl, "prevsnap");
 
 out:
 	kmem_free(newsrc, MAXPATHLEN * 2);
@@ -2827,7 +2905,7 @@ zfs_ioc_objset_stats_impl(zfs_cmd_t *zc, objset_t *os)
 			VERIFY0(error);
 		}
 		if (!INGLOBALZONE(curproc))
-			error = zfs_alias_propsrcs(&nv);
+			error = zfs_alias_propsrcs(zc->zc_name, &nv);
 		if (error == 0)
 			error = put_nvlist(zc, nv);
 		nvlist_free(nv);
@@ -2974,6 +3052,14 @@ dataset_name_hidden(const char *name)
 	    B_FALSE)) {
 		return (B_TRUE);
 	}
+	/*
+	 * An aliased dataset is only listed under its alias, never as a
+	 * child of its real parent (which can be visible if a sibling is
+	 * delegated without an alias).  Its descendants can only be reached
+	 * through the alias, so they need no check.
+	 */
+	if (!INGLOBALZONE(curproc) && zone_dataset_is_alias_root(name))
+		return (B_TRUE);
 	return (B_FALSE);
 }
 
@@ -3682,10 +3768,7 @@ zfs_ioc_pool_get_props(zfs_cmd_t *zc)
 		zone_dataset_t *zd;
 
 		zd = (zone_dataset_t *)(uintptr_t)zc->zc_dataset;
-		if (zd == NULL)
-			return (EINVAL);
-
-		if (zd->zd_alias != NULL)
+		if (zd != NULL && zd->zd_alias != NULL)
 			VERIFY0(nvlist_add_string(prop, "value",
 			    zd->zd_alias));
 	}
@@ -7644,6 +7727,7 @@ zfs_ioctl_init(void)
 
 	zfs_ioctl_register("wait", ZFS_IOC_WAIT,
 	    zfs_ioc_wait, zfs_secpolicy_none, POOL_NAME,
+	    zfs_unalias_poolname, zfs_alias_poolname,
 	    POOL_CHECK_SUSPENDED | POOL_CHECK_READONLY, B_FALSE, B_FALSE,
 	    zfs_keys_pool_wait, ARRAY_SIZE(zfs_keys_pool_wait));
 
@@ -8044,6 +8128,9 @@ zfsdev_ioctl(dev_t dev, int cmd, intptr_t arg, int flag, cred_t *cr, int *rvalp)
 
 	/* Make certain zc_name is NULL-terminated. */
 	zc->zc_name[sizeof (zc->zc_name) - 1] = '\0';
+
+	/* zc_dataset is internal: never trust a value from userland. */
+	zc->zc_dataset = 0;
 
 	/*
 	 * Non-global zones can have dataset aliases which need to be applied

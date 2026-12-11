@@ -904,6 +904,8 @@ extern int zone_dataset_alias(const char *, char *, size_t);
 extern int zone_dataset_unalias(const char *, char *, size_t);
 extern int zone_dataset_alias_inzone(const char *, char *, size_t, zone_t *);
 extern int zone_dataset_unalias_inzone(const char *, char *, size_t, zone_t *);
+extern boolean_t zone_dataset_is_aliased(const char *);
+extern boolean_t zone_dataset_is_alias_root(const char *);
 
 /*
  * zone version of kadmin()

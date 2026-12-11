@@ -18,4 +18,5 @@
 . $STF_SUITE/tests/functional/alias/alias.kshlib
 
 alias_zone_cleanup
+destroy_pool $ZONEPOOL
 default_cleanup
