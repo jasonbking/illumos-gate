@@ -434,6 +434,7 @@ verbose_8021(const lldp_pdu_t *pdu)
 
 	if (pdu->lp_present & LLDP_PDU_AGGR) {
 		const lldp_link_aggr_t *la = &pdu->lp_aggr;
+		const char *pt;
 
 		if (la->lla_status & LLDP_LINK_AGGR_STATUS) {
 			(void) snprintf(buf, sizeof (buf),
@@ -443,6 +444,25 @@ verbose_8021(const lldp_pdu_t *pdu)
 			    (la->lla_status & LLDP_LINK_AGGR_CAP) ?
 			    gettext("capable, not aggregated") :
 			    gettext("not capable"), sizeof (buf));
+		}
+		switch (LLDP_LINK_AGGR_PORT_TYPE(la->lla_status)) {
+		case LLDP_LINK_AGGR_PT_PORT:
+			pt = gettext("aggregation port");
+			break;
+		case LLDP_LINK_AGGR_PT_AGGREGATOR:
+			pt = gettext("aggregator");
+			break;
+		case LLDP_LINK_AGGR_PT_SINGLE:
+			pt = gettext("single-port aggregator");
+			break;
+		default:
+			pt = NULL;
+			break;
+		}
+		if (pt != NULL) {
+			(void) strlcat(buf, gettext(", sent by "),
+			    sizeof (buf));
+			(void) strlcat(buf, pt, sizeof (buf));
 		}
 		vline(SUB_INDENT, gettext("Link aggregation"), buf);
 	}

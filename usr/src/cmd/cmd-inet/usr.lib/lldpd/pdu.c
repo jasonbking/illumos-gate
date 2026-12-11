@@ -66,6 +66,7 @@ static bool write_native_vlan(agent_t *, buf_t *);
 static bool write_vlans(agent_t *, buf_t *);
 static bool write_vlan_name(agent_t *, buf_t *);
 static bool write_mgmt_vlan(agent_t *, buf_t *);
+static bool write_link_aggr(agent_t *, buf_t *);
 
 static bool write_phycfg(agent_t *, buf_t *);
 static bool write_mtu(agent_t *, buf_t *);
@@ -90,6 +91,7 @@ static tlv_tbl_t tlv_8021_tlv_tbl[] = {
 	{ LLDP_TX_X1_VLANS, write_vlans },
 	{ LLDP_TX_X1_VLAN_NAME, write_vlan_name },
 	{ LLDP_TX_X2_MGMT_VLAN, write_mgmt_vlan },
+	{ LLDP_TX_X1_LINK_AGGR, write_link_aggr },
 };
 
 static tlv_tbl_t tlv_8023_tlv_tbl[] = {
@@ -678,6 +680,39 @@ write_native_vlan(agent_t *a __unused, buf_t *w __unused)
 {
 	/* XXX: Not yet implemented; send nothing */
 	return (true);
+}
+
+/*
+ * The Link Aggregation TLV (802.1Q-2018 D.2.7), as sent for an aggregation
+ * as a whole. Since 802.1AX-2014, its status gives the kind of port it's
+ * sent from: an individual aggregation port (a member link), or the
+ * aggregator. lldpd doesn't run agents on member links (see
+ * lldp_agent_add()), so only an aggregation's agent sends it, as the
+ * aggregator; for any other link, nothing is sent. The aggregated port id
+ * (nominally an ifIndex, which datalinks don't have) is the aggregation's
+ * datalink id.
+ */
+static bool
+write_link_aggr(agent_t *a, buf_t *w)
+{
+	static const uint8_t oui_8021[3] = { 0x00, 0x80, 0xc2 };
+	uint16_t	tv = make_tlv(LLDP_TLV_ORG_SPEC, 9);
+	uint8_t		status;
+
+	VERIFY(MUTEX_HELD(&a->a_lock));
+
+	if (!a->a_aggr)
+		return (true);
+
+	status = LLDP_LINK_AGGR_CAP | LLDP_LINK_AGGR_STATUS |
+	    LLDP_LINK_AGGR_PORT_TYPE_SET(LLDP_LINK_AGGR_PT_AGGREGATOR);
+
+	return (buf_put16(w, tv) &&
+	    buf_putbytes(w, oui_8021, sizeof (oui_8021)) &&
+	    buf_put8(w, (uint8_t)LLDP_8021_AGGR) &&
+	    buf_put8(w, status) &&
+	    buf_put16(w, (uint16_t)(a->a_linkid >> 16)) &&
+	    buf_put16(w, (uint16_t)(a->a_linkid & 0xffff)));
 }
 
 static bool

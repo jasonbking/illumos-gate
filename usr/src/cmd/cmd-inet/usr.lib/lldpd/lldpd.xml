@@ -94,8 +94,7 @@
 	</property_group>
 
 	<property_group name='daemon' type='application'>
-		<propval name='log_level' type='astring' value='info'
-		  override='true'/>
+		<propval name='log_level' type='astring' value='info' />
 		<propval name='modify_authorization' type='astring'
 		  value='solaris.smf.manage.lldp' />
 		<propval name='value_authorization' type='astring'
@@ -633,7 +632,7 @@
 						transmitted LLDPDUs.
 					</loctext>
 				</description>
-				<cardinality min='0' max='4' />
+				<cardinality min='0' max='5' />
 				<values>
 					<value name='native-vlan'>
 						<description>
@@ -665,6 +664,16 @@
 							</loctext>
 						</description>
 					</value>
+					<value name='link-aggr'>
+						<description>
+							<loctext xml:lang='C'>
+								Link
+								Aggregation (sent
+								by aggregations
+								only)
+							</loctext>
+						</description>
+					</value>
 					<value name='none'>
 						<description>
 							<loctext xml:lang='C'>
@@ -679,6 +688,7 @@
 					<value name='vlans' />
 					<value name='vlan-name' />
 					<value name='mgmt-vlan' />
+					<value name='link-aggr' />
 					<value name='none' />
 				</constraints>
 				<choices>
@@ -1165,7 +1175,7 @@
 						transmitted LLDPDUs.
 					</loctext>
 				</description>
-				<cardinality min='0' max='4' />
+				<cardinality min='0' max='5' />
 				<values>
 					<value name='native-vlan'>
 						<description>
@@ -1197,6 +1207,16 @@
 							</loctext>
 						</description>
 					</value>
+					<value name='link-aggr'>
+						<description>
+							<loctext xml:lang='C'>
+								Link
+								Aggregation (sent
+								by aggregations
+								only)
+							</loctext>
+						</description>
+					</value>
 					<value name='none'>
 						<description>
 							<loctext xml:lang='C'>
@@ -1211,6 +1231,7 @@
 					<value name='vlans' />
 					<value name='vlan-name' />
 					<value name='mgmt-vlan' />
+					<value name='link-aggr' />
 					<value name='none' />
 				</constraints>
 				<choices>

@@ -168,7 +168,9 @@ agent_ofmt_cb(ofmt_arg_t *arg, char *buf, uint_t buflen)
 		(void) strlcpy(buf, g->g_link, buflen);
 		break;
 	case AF_DEVICE:
-		(void) strlcpy(buf, ai->lai_link, buflen);
+		/* An aggregation has no device (hardware) name */
+		if (!ai->lai_aggr)
+			(void) strlcpy(buf, ai->lai_link, buflen);
 		break;
 	case AF_MODE:
 		(void) strlcpy(buf, lldp_admin_status_str(ai->lai_status),
@@ -303,9 +305,14 @@ agent_print_verbose(const agt_t *g)
 	char			t[LLDP_TYPESTR_LEN];
 	const char		*note;
 
-	/* "net0 (igb0): txrx, active", or just "disabled" */
+	/*
+	 * "net0 (igb0): txrx, active", or just "disabled"; an aggregation is
+	 * "aggr0 (aggregation): ..."
+	 */
 	(void) printf("%s", g->g_link);
-	if (strcmp(g->g_link, ai->lai_link) != 0)
+	if (ai->lai_aggr)
+		(void) printf(" (%s)", gettext("aggregation"));
+	else if (strcmp(g->g_link, ai->lai_link) != 0)
 		(void) printf(" (%s)", ai->lai_link);
 	if (ai->lai_state == LLDP_AGENT_DISABLED) {
 		(void) printf(": %s\n", lldp_agent_state_str(ai->lai_state));
@@ -350,9 +357,12 @@ agent_print_verbose(const agt_t *g)
 		vline(TOP_INDENT, gettext("MAC address"), buf);
 	}
 
-	/* What we know of the link is only current while it's up */
-	if (ai->lai_state == LLDP_AGENT_ACTIVE ||
-	    ai->lai_state == LLDP_AGENT_CHANGING) {
+	/*
+	 * What we know of the link is only current while it's up. An
+	 * aggregation has no single MAU.
+	 */
+	if (!ai->lai_aggr && (ai->lai_state == LLDP_AGENT_ACTIVE ||
+	    ai->lai_state == LLDP_AGENT_CHANGING)) {
 		lldp_mau_mode_t	m;
 		const char	*mau = mau_name(ai, &m);
 		const char	*mode = NULL;

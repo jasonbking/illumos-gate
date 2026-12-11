@@ -92,6 +92,7 @@ typedef struct target {
 	bool	t_default;
 	char	t_pg[MAXLINKNAMELEN];	/* Property group (hardware name) */
 	char	t_link[MAXLINKNAMELEN];	/* As shown (datalink name) */
+	bool	t_aggr;			/* An aggregation */
 } target_t;
 
 /* A -p prop=value (or prop+=value, prop-=value) */
@@ -408,7 +409,9 @@ prop_lookup(const char *name, uint_t kind)
 static bool
 target_get(const char *operand, target_t *t)
 {
-	int ret;
+	int		ret;
+	link_kind_t	kind;
+	char		aggr[MAXLINKNAMELEN];
 
 	(void) memset(t, '\0', sizeof (*t));
 
@@ -424,14 +427,21 @@ target_get(const char *operand, target_t *t)
 		return (false);
 	}
 
-	ret = link_hwname(operand, t->t_pg, sizeof (t->t_pg));
+	ret = link_hwname(operand, t->t_pg, sizeof (t->t_pg), &kind, aggr,
+	    sizeof (aggr));
 	switch (ret) {
 	case 0:
 		(void) strlcpy(t->t_link, operand, sizeof (t->t_link));
+		t->t_aggr = (kind == LINK_AGGR);
+		if (kind == LINK_AGGR_PORT) {
+			warnx(gettext("warning: %s is a port of aggregation "
+			    "%s; lldpd doesn't run an agent on it (but does on "
+			    "%s)"), operand, aggr, aggr);
+		}
 		return (true);
 	case ENOTSUP:
-		warnx(gettext("%s isn't a physical link (lldpd only has "
-		    "agents for physical links)"), operand);
+		warnx(gettext("%s isn't a physical link or an aggregation "
+		    "(lldpd only has agents for those)"), operand);
 		return (false);
 	default:
 		/* Not a datalink: it may be a hardware name */
@@ -621,6 +631,46 @@ sys_has_chassis_id(const void *arg __unused)
 	return (found);
 }
 
+static bool
+vals_has(const lsmf_vals_t *v, const char *name)
+{
+	for (uint_t i = 0; i < v->lv_n; i++) {
+		if (strcmp(v->lv_v[i], name) == 0)
+			return (true);
+	}
+	return (false);
+}
+
+/*
+ * Check the TLVs to send make sense for the kind of link t is. An
+ * aggregation's agent doesn't send TLVs that describe a single physical
+ * link (lldpd ignores them): the 802.3 MAC/PHY Configuration/Status TLV.
+ * The Link Aggregation TLV (link-aggr) lldpd sends is the aggregator's, so
+ * only an aggregation's agent sends it.
+ */
+static void
+tlv_check(const pset_t *ps, const target_t *t)
+{
+	const char *name = ps->ps_pi->lpi_name;
+	const char *phycfg = lldp_prop_name(LLDP_PROP_TX_8023_TLVS,
+	    LLDP_TX_X3_PHYCFG);
+	const char *aggr = lldp_prop_name(LLDP_PROP_TX_8021_TLVS,
+	    LLDP_TX_X1_LINK_AGGR);
+
+	if (t->t_aggr && strcmp(name, "tx_8023_tlvs") == 0 &&
+	    vals_has(&ps->ps_vals, phycfg)) {
+		errx(EXIT_FAILURE, gettext("%s is an aggregation: %s can't "
+		    "include %s (it describes a physical link)"), t->t_link,
+		    name, phycfg);
+	}
+
+	if (!t->t_aggr && strcmp(name, "tx_8021_tlvs") == 0 &&
+	    vals_has(&ps->ps_vals, aggr)) {
+		warnx(gettext("warning: %s isn't an aggregation; it won't "
+		    "send %s"), t->t_link, aggr);
+	}
+}
+
 /* Set the agent properties psets for t (without refreshing) */
 static void
 agent_set(const target_t *t, pset_t *psets, uint_t n)
@@ -645,6 +695,9 @@ agent_set(const target_t *t, pset_t *psets, uint_t n)
 		if (!pset_parse(ps, &cur))
 			exit(EXIT_FAILURE);
 		lsmf_vals_free(&cur);
+
+		if (!t->t_default)
+			tlv_check(ps, t);
 	}
 
 	if (!t->t_default && !local_id_check(psets, n, "port_id_type",
@@ -1212,7 +1265,7 @@ all_targets(target_t **tsp, uint_t *np)
 	char		**links, **pgs;
 	uint_t		nlinks, npgs, n = 0;
 
-	phys_links(&links, &nlinks);
+	agent_links(&links, &nlinks);
 	if (!lsmf_pgs(LSMF_RUNNING, &pgs, &npgs))
 		smf_die(gettext("failed to read properties"));
 

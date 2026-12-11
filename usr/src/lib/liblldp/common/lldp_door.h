@@ -130,7 +130,7 @@ extern "C" {
 /* If set, overrides LLDP_DOOR_PATH (for both lldpd and liblldp) */
 #define	LLDP_DOOR_ENV		"LLDP_DOOR"
 
-#define	LLDP_DOOR_VERSION	5
+#define	LLDP_DOOR_VERSION	6
 
 /*
  * Maximum size of a reply. This is large enough for a record with the

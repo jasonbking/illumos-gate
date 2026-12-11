@@ -183,11 +183,13 @@ typedef struct agent {
 	 * canonical name: it's used for SMF property groups, logging, and
 	 * door replies. If the datalink has been renamed, a_linkname is its
 	 * current datalink name (otherwise it's the same as a_name); lookups
-	 * by link (agent_find(), topo) accept either.
+	 * by link (agent_find(), topo) accept either. An aggregation
+	 * (a_aggr) has no hardware name, so both are its datalink name.
 	 */
 	char			*a_name;	/* RO */
 	char			*a_linkname;	/* RO */
 	datalink_id_t		a_linkid;	/* RO */
+	bool			a_aggr;		/* RO */
 	struct log		*a_log;		/* RW */
 	thread_t		a_tid;		/* RO */
 
@@ -280,7 +282,7 @@ extern uu_list_t	*agent_list;
 
 void	agent_init(void);
 
-agent_t	*agent_create(const char *, const char *, datalink_id_t);
+agent_t	*agent_create(const char *, const char *, datalink_id_t, bool);
 agent_t	*agent_find(const char *);
 agent_t	*agent_find_linkid(datalink_id_t);
 void	agent_start(agent_t *);

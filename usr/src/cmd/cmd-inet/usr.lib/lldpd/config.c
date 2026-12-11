@@ -92,8 +92,12 @@
  *					send: port-desc, sys-name, sys-desc,
  *					sys-cap, mgmt-addr, or none
  *	tx_8021_tlvs		astring	(multi-valued) native-vlan, vlans,
- *					vlan-name, mgmt-vlan, or none
- *	tx_8023_tlvs		astring	(multi-valued) phy-cfg, mtu, or none
+ *					vlan-name, mgmt-vlan, link-aggr, or
+ *					none. link-aggr is only sent by an
+ *					aggregation's agent.
+ *	tx_8023_tlvs		astring	(multi-valued) phy-cfg, mtu, or none.
+ *					phy-cfg describes a physical link, so
+ *					an aggregation's agent doesn't send it.
  *	tx_interval		count	msgTxInterval
  *	tx_hold_multiplier	count	msgTxHold
  *	reinit_delay		count	reinitDelay
@@ -1148,11 +1152,9 @@ config_agent_default_read(void)
  * responsible for any system-derived fields (topo info, etc).
  */
 static void
-config_agent_build(const agent_t *a, agent_cfg_t *cfg)
+config_agent_build_pg(const agent_t *a, agent_cfg_t *cfg)
 {
 	log_t *l = a->a_log;
-
-	config_agent_copy(cfg, &default_agent_cfg);
 
 	if (!config_get_pg(l, a->a_name, scf_pg))
 		return;
@@ -1185,6 +1187,33 @@ config_agent_build(const agent_t *a, agent_cfg_t *cfg)
 	    LOG_T_STRING, "pg", a->a_name,
 	    LOG_T_END);
 	config_agent_apply_pg(l, cfg, scf_pg, true);
+}
+
+/*
+ * TLVs that describe a single physical link, which an aggregation's agent
+ * doesn't send: the 802.3 MAC/PHY Configuration/Status TLV (an aggregation
+ * has no single PHY). The per-port form of the Link Aggregation TLV is never
+ * sent (lldpd doesn't run agents on aggregation ports); an aggregation sends
+ * the aggregator form (link-aggr).
+ */
+#define	AGGR_TX_8023_DISALLOWED	(LLDP_TX_X3_PHYCFG)
+
+static void
+config_agent_build(const agent_t *a, agent_cfg_t *cfg)
+{
+	config_agent_copy(cfg, &default_agent_cfg);
+	config_agent_build_pg(a, cfg);
+
+	if (a->a_aggr && (cfg->ac_tx_8023_tlvs & AGGR_TX_8023_DISALLOWED)) {
+		log_warn(a->a_log, "TLV can't be sent by an aggregation; "
+		    "ignoring",
+		    LOG_T_STRING, "prop", AGENT_PROP_TX_8023_TLVS,
+		    LOG_T_STRING, "tlv", lldp_prop_name(LLDP_PROP_TX_8023_TLVS,
+		    LLDP_TX_X3_PHYCFG),
+		    LOG_T_END);
+		cfg->ac_tx_8023_tlvs = (lldp_tx_8023_tlv_t)
+		    (cfg->ac_tx_8023_tlvs & ~AGGR_TX_8023_DISALLOWED);
+	}
 }
 
 /*

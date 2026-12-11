@@ -143,6 +143,7 @@ typedef enum lldp_tx_8021_tlv {
 	LLDP_TX_X1_VLANS =		(1 << 1),
 	LLDP_TX_X1_VLAN_NAME =		(1 << 2),
 	LLDP_TX_X2_MGMT_VLAN =		(1 << 3),
+	LLDP_TX_X1_LINK_AGGR =		(1 << 4),	/* Aggregations only */
 } lldp_tx_8021_tlv_t;
 
 extern const uint8_t lldp_oui_8023[3];
@@ -440,7 +441,7 @@ typedef struct lldp_agent_info {
 	uint32_t	lai_change_age;
 	uint16_t	lai_notify_interval;
 	uint8_t		lai_notify;		/* boolean */
-	uint8_t		lai_pad3;
+	uint8_t		lai_aggr;		/* An aggregation (boolean) */
 
 	/* Where the port is (from topo), if known: empty, or UINT32_MAX */
 	char		lai_label[LLDP_PORT_DESC_MAX + 1];
@@ -631,6 +632,13 @@ typedef struct lldp_vlan_name {
 #define	LLDP_LINK_AGGR_CAP	0x01	/* Aggregation capability */
 #define	LLDP_LINK_AGGR_STATUS	0x02	/* Currently aggregated */
 #define	LLDP_LINK_AGGR_PORT_TYPE(s)	(((s) >> 2) & 0x3)
+#define	LLDP_LINK_AGGR_PORT_TYPE_SET(t)	(((t) & 0x3) << 2)
+
+/* What sent a Link Aggregation TLV (LLDP_LINK_AGGR_PORT_TYPE()) */
+#define	LLDP_LINK_AGGR_PT_NONE		0	/* Not specified */
+#define	LLDP_LINK_AGGR_PT_PORT		1	/* An aggregation port (link) */
+#define	LLDP_LINK_AGGR_PT_AGGREGATOR	2	/* The aggregation itself */
+#define	LLDP_LINK_AGGR_PT_SINGLE	3	/* Single-port aggregator */
 
 typedef struct lldp_link_aggr {
 	uint8_t		lla_status;

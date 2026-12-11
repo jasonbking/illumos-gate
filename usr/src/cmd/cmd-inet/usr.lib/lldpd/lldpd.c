@@ -41,6 +41,7 @@
 #include <sys/sysmacros.h>
 
 #include <libdladm.h>
+#include <libdlaggr.h>
 #include <libdllink.h>
 #include <liblldp.h>
 #include <libnvpair.h>
@@ -117,6 +118,7 @@ static void lldp_main(void);
 static void lldp_fini(void);
 static void lldp_drop_privs(void);
 static void lldp_create_agents(void);
+static void lldp_rescan_links(void);
 static bool lldp_agent_add(datalink_id_t);
 static void lldp_handle_sig(int, void *);
 static void lldp_task_done(lldp_task_t *);
@@ -526,9 +528,63 @@ lldp_fini(void)
 	TRACE_RETURN(log);
 }
 
+typedef struct aggr_member_arg {
+	datalink_id_t	ama_linkid;	/* The link to look for */
+	datalink_id_t	ama_aggrid;	/* Its aggregation, if any */
+} aggr_member_arg_t;
+
+static int
+aggr_member_cb(dladm_handle_t dlh, datalink_id_t aggrid, void *arg)
+{
+	aggr_member_arg_t	*ama = arg;
+	dladm_aggr_grp_attr_t	ginfo = { 0 };
+	uint32_t		i;
+
+	if (dladm_aggr_info(dlh, aggrid, &ginfo, DLADM_OPT_ACTIVE) !=
+	    DLADM_STATUS_OK)
+		return (DLADM_WALK_CONTINUE);
+
+	for (i = 0; i < ginfo.lg_nports; i++) {
+		if (ginfo.lg_ports[i].lp_linkid == ama->ama_linkid) {
+			ama->ama_aggrid = aggrid;
+			break;
+		}
+	}
+	free(ginfo.lg_ports);
+
+	return (ama->ama_aggrid == DATALINK_INVALID_LINKID ?
+	    DLADM_WALK_CONTINUE : DLADM_WALK_TERMINATE);
+}
+
 /*
- * Create (and start) an agent for the physical link did. Only called from
- * the main thread.
+ * If the physical link did is a port of a link aggregation, return the
+ * aggregation's link id, otherwise DATALINK_INVALID_LINKID.
+ *
+ * For now, lldpd doesn't run agents on aggregation ports. LLDP is sent on
+ * each physical link (802.1AX-2014 6.1.3), but the aggr driver opens its
+ * ports exclusively, and an agent's DLPI stream on a port would have to be
+ * passive (DL_PASSIVE_REQ) so it doesn't block that; a passive client can't
+ * transmit. The aggregation itself gets an agent instead.
+ */
+static datalink_id_t
+lldp_aggr_of(datalink_id_t did)
+{
+	aggr_member_arg_t ama = {
+		.ama_linkid = did,
+		.ama_aggrid = DATALINK_INVALID_LINKID,
+	};
+
+	(void) dladm_walk_datalink_id(aggr_member_cb, dl_handle, &ama,
+	    DATALINK_CLASS_AGGR, DATALINK_ANY_MEDIATYPE, DLADM_OPT_ACTIVE);
+
+	return (ama.ama_aggrid);
+}
+
+/*
+ * Create (and start) an agent for the physical link or link aggregation
+ * did. Ports of an aggregation are skipped (see lldp_aggr_of()), as is a
+ * link that already has an agent. Returns false if an agent should have
+ * been created but wasn't. Only called from the main thread.
  */
 static bool
 lldp_agent_add(datalink_id_t did)
@@ -537,8 +593,21 @@ lldp_agent_add(datalink_id_t did)
 	dladm_status_t		ret;
 	char			link[MAXLINKNAMELEN] = { 0 };
 	dladm_phys_attr_t	dpa = { 0 };
+	const char		*name;
+	datalink_id_t		aggrid;
 	agent_t			*a;
 	uu_list_index_t		idx;
+
+	mutex_enter(&agent_list_lock);
+	a = agent_find_linkid(did);
+	mutex_exit(&agent_list_lock);
+	if (a != NULL) {
+		log_debug(log, "already have an agent for link; ignoring",
+		    LOG_T_UINT32, "id", did,
+		    LOG_T_STRING, "agent", a->a_name,
+		    LOG_T_END);
+		return (true);
+	}
 
 	ret = dladm_datalink_id2info(dl_handle, did, NULL, &class, NULL,
 	    link, sizeof (link));
@@ -554,8 +623,8 @@ lldp_agent_add(datalink_id_t did)
 		return (false);
 	}
 
-	if (class != DATALINK_CLASS_PHYS) {
-		log_debug(log, "not a physical link; ignoring",
+	if (class != DATALINK_CLASS_PHYS && class != DATALINK_CLASS_AGGR) {
+		log_debug(log, "not a physical link or aggregation; ignoring",
 		    LOG_T_UINT32, "id", did,
 		    LOG_T_STRING, "link", link,
 		    LOG_T_END);
@@ -570,6 +639,25 @@ lldp_agent_add(datalink_id_t did)
 	    LOG_T_STRING, "class", dladm_class2str(class, buf),
 	    LOG_T_UINT32, "classval", class,
 	    LOG_T_END);
+
+	if (class == DATALINK_CLASS_AGGR) {
+		/* An aggregation has no hardware name; use its link name */
+		name = link;
+		goto create;
+	}
+
+	if ((aggrid = lldp_aggr_of(did)) != DATALINK_INVALID_LINKID) {
+		char aggr[MAXLINKNAMELEN] = { 0 };
+
+		(void) dladm_datalink_id2info(dl_handle, aggrid, NULL, NULL,
+		    NULL, aggr, sizeof (aggr));
+		log_info(log, "link is an aggregation port; skipping",
+		    LOG_T_UINT32, "id", did,
+		    LOG_T_STRING, "link", link,
+		    LOG_T_STRING, "aggr", aggr,
+		    LOG_T_END);
+		return (true);
+	}
 
 	/*
 	 * If a datalink was renamed, 'link' is the name seen in the os
@@ -590,10 +678,13 @@ lldp_agent_add(datalink_id_t did)
 		return (false);
 	}
 
-	a = agent_create(dpa.dp_dev, link, did);
+	name = dpa.dp_dev;
+
+create:
+	a = agent_create(name, link, did, class == DATALINK_CLASS_AGGR);
 	if (a == NULL) {
 		log_warn(log, "failed to create agent; skipping link",
-		    LOG_T_STRING, "agent", dpa.dp_dev,
+		    LOG_T_STRING, "agent", name,
 		    LOG_T_STRING, "link", link,
 		    LOG_T_END);
 		return (false);
@@ -607,7 +698,7 @@ lldp_agent_add(datalink_id_t did)
 	notify_change();
 
 	log_debug(log, "created agent",
-	    LOG_T_STRING, "agent", dpa.dp_dev,
+	    LOG_T_STRING, "agent", name,
 	    LOG_T_POINTER, "addr", a,
 	    LOG_T_END);
 
@@ -630,12 +721,77 @@ lldp_create_agents(void)
 {
 	TRACE_ENTER(log);
 
-	/*
-	 * Until the mac/aggr/dlpi issue is sorted out, we don't
-	 * include aggrs in our walk.
-	 */
+	/* Ports of aggregations are skipped by lldp_agent_add() */
 	(void) dladm_walk_datalink_id(dladm_cb, dl_handle, NULL,
-	    DATALINK_CLASS_PHYS, DATALINK_ANY_MEDIATYPE, DLADM_OPT_ACTIVE);
+	    DATALINK_CLASS_PHYS | DATALINK_CLASS_AGGR, DATALINK_ANY_MEDIATYPE,
+	    DLADM_OPT_ACTIVE);
+
+	TRACE_RETURN(log);
+}
+
+/*
+ * Why an existing agent should no longer exist (see lldp_rescan_links()),
+ * or NULL if it should.
+ */
+static const char *
+lldp_agent_stale(const agent_t *a)
+{
+	datalink_class_t class;
+
+	if (!a->a_aggr) {
+		return (lldp_aggr_of(a->a_linkid) != DATALINK_INVALID_LINKID ?
+		    "link is now an aggregation port" : NULL);
+	}
+
+	if (dladm_datalink_id2info(dl_handle, a->a_linkid, NULL, &class,
+	    NULL, NULL, 0) != DLADM_STATUS_OK ||
+	    class != DATALINK_CLASS_AGGR) {
+		return ("aggregation removed");
+	}
+	return (NULL);
+}
+
+/*
+ * Look for links again (on refresh). Nothing (no sysevent, no RCM)
+ * announces aggregations being created, deleted, or having ports added, so
+ * this is how an agent for a new aggregation gets created, and how agents
+ * are destroyed for an aggregation that's been deleted or a link that's
+ * since become an aggregation port. (The last two only happen if the agent
+ * was disabled: an enabled agent's open DLPI stream holds the aggregation,
+ * and makes the aggr driver's exclusive open of a new port fail.) Only
+ * called from the main thread, which is the only one that changes the
+ * agent list.
+ */
+static void
+lldp_rescan_links(void)
+{
+	agent_t		*a;
+	const char	*why = NULL;
+
+	TRACE_ENTER(log);
+
+	for (;;) {
+		mutex_enter(&agent_list_lock);
+		for (a = uu_list_first(agent_list); a != NULL;
+		    a = uu_list_next(agent_list, a)) {
+			if ((why = lldp_agent_stale(a)) != NULL)
+				break;
+		}
+		if (a != NULL)
+			uu_list_remove(agent_list, a);
+		mutex_exit(&agent_list_lock);
+
+		if (a == NULL)
+			break;
+
+		log_info(a->a_log, why,
+		    LOG_T_STRING, "action", "destroying agent",
+		    LOG_T_END);
+		notify_change();
+		agent_destroy(a);
+	}
+
+	lldp_create_agents();
 
 	TRACE_RETURN(log);
 }
@@ -750,21 +906,7 @@ lldp_tasks_drain(void)
 static void
 task_link_add(lldp_task_t *t)
 {
-	agent_t *a;
-
 	/* Only the main thread creates or destroys agents */
-	mutex_enter(&agent_list_lock);
-	a = agent_find_linkid(t->lt_linkid);
-	mutex_exit(&agent_list_lock);
-
-	if (a != NULL) {
-		log_debug(log, "already have an agent for new link; ignoring",
-		    LOG_T_UINT32, "id", t->lt_linkid,
-		    LOG_T_STRING, "agent", a->a_name,
-		    LOG_T_END);
-		return;
-	}
-
 	log_info(log, "new link",
 	    LOG_T_UINT32, "id", t->lt_linkid,
 	    LOG_T_END);
@@ -974,6 +1116,7 @@ lldp_handle_sig(int fd, void *arg __unused)
 
 		switch (si.ssi_signo) {
 		case SIGHUP:
+			lldp_rescan_links();
 			config_refresh();
 			break;
 		case SIGINT:

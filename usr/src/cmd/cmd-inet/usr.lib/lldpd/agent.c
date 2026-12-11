@@ -137,7 +137,8 @@ agent_max_pdu(const agent_t *a)
  * the link has been renamed).
  */
 agent_t *
-agent_create(const char *name, const char *linkname, datalink_id_t linkid)
+agent_create(const char *name, const char *linkname, datalink_id_t linkid,
+    bool aggr)
 {
 	agent_t *a;
 	int ret;
@@ -152,6 +153,7 @@ agent_create(const char *name, const char *linkname, datalink_id_t linkid)
 	a->a_name = xstrdup(name);
 	a->a_linkname = xstrdup((linkname != NULL) ? linkname : name);
 	a->a_linkid = linkid;
+	a->a_aggr = aggr;
 	a->a_port_enabled = false;
 
 	(void) log_child(log, &a->a_log,
@@ -1971,6 +1973,10 @@ agent_update_phy(agent_t *a)
 	uint32_t		media = ETHER_MEDIA_UNKNOWN;
 	uint8_t			v;
 
+	/* An aggregation has no single PHY (and doesn't send the TLV) */
+	if (a->a_aggr)
+		return;
+
 	/*
 	 * There's no property for whether a link supports auto-negotiation
 	 * (only the cap_autoneg kstat); a link whose driver implements the
@@ -2458,6 +2464,7 @@ agent_get_info(agent_t *a, lldp_agent_info_t *ai)
 		    NANOSEC, LLDP_NO_CHANGE - 1);
 	}
 	ai->lai_notify = cfg->ac_notify;
+	ai->lai_aggr = a->a_aggr;
 	ai->lai_notify_interval = cfg->ac_notify_interval;
 
 	if (cfg->ac_label != NULL) {

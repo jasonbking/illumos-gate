@@ -65,8 +65,14 @@ void vline(int, const char *, const char *);
 void vsection(int, const char *);
 
 void link_name(const char *, char *, size_t);
-int link_hwname(const char *, char *, size_t);
-void phys_links(char ***, uint_t *);
+typedef enum link_kind {
+	LINK_PHYS,		/* A physical link */
+	LINK_AGGR,		/* A link aggregation */
+	LINK_AGGR_PORT,		/* A physical link that's an aggregation port */
+} link_kind_t;
+
+int link_hwname(const char *, char *, size_t, link_kind_t *, char *, size_t);
+void agent_links(char ***, uint_t *);
 void age_str(uint32_t, char *, size_t);
 
 int do_show_neighbors(int, char **);

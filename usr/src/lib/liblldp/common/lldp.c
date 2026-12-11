@@ -156,6 +156,7 @@ static const prop_name_t tx_8021_tlv_names[] = {
 	{ "vlans",		LLDP_TX_X1_VLANS },
 	{ "vlan-name",		LLDP_TX_X1_VLAN_NAME },
 	{ "mgmt-vlan",		LLDP_TX_X2_MGMT_VLAN },
+	{ "link-aggr",		LLDP_TX_X1_LINK_AGGR },
 	{ NULL,			0 }
 };
 
