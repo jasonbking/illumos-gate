@@ -226,7 +226,7 @@ solaris.smf.manage.ipsec:::Manage IPsec Service States::\
 	help=SmfIPsecStates.html
 solaris.smf.manage.labels:::Manage label server::\
 	help=LabelServer.html
-solaris.smf.manage.lldp:::Manage LLDP Service STates::\
+solaris.smf.manage.lldp:::Manage LLDP Service States::\
 	help=SmfLLDPStates.html
 solaris.smf.manage.location:::Manage Network Location Service States::\
 	help=SmfLocationStates.html
