@@ -306,6 +306,8 @@ typedef struct ice_buf_pool {
 	size_t			ibp_buflen;
 	size_t			ibp_nbuf;
 	size_t			ibp_nfree;
+	size_t			ibp_min_free;
+	uint64_t		ibp_alloc_fails;
 } ice_buf_pool_t;
 
 typedef enum ice_controlq_flags {
@@ -1256,13 +1258,14 @@ typedef struct ice {
 
 	kmutex_t		ice_stats_lock;
 	kstat_t			*ice_pf_ks;
+	kstat_t			*ice_buf_ks;
 	ice_pf_stats_t		ice_pf_stats;
 
 	kmutex_t		ice_fwlog_lock;
 	bool			ice_fwlog_arq_ena;
 	ice_cq_fw_log_module_t	ice_fwlog_levels[ICE_CQ_FW_LOG_ID_MAX];
 
-	/* protects ice_rxbuf_onloan */
+	/* Protects the RX buffer pool and loan accounting. */
 	kmutex_t		ice_rxbuf_lock;
 	kcondvar_t		ice_rxbuf_cv;
 	ice_rx_ctrl_block_t	*ice_rcbs;

@@ -16,7 +16,7 @@
 .\"
 .\" This is largely identical to i40e(4D) and borrows heavily from it.
 .\"
-.Dd September 18, 2026
+.Dd December 15, 2026
 .Dt ICE 4D
 .Os
 .Sh NAME
@@ -360,6 +360,55 @@ The number of RX rings used may be further limited by the number of
 RX queues supported by the device.
 .Ed
 .El
+.Sh STATISTICS
+Each
+.Nm
+instance provides a read-only
+.Sy bufstats
+kstat for its DMA buffer pools.
+To sample instance 1 once per second, run
+.Bd -literal -offset indent
+kstat -p -m ice -i 1 -n bufstats 1
+.Ed
+.Pp
+The regular and small TX pools each report four values.
+.Bl -tag -width Ds
+.It Sy tx_buf_free , tx_small_buf_free
+Number of buffers currently available.
+.It Sy tx_buf_total , tx_small_buf_total
+Number of buffers in the pool.
+.It Sy tx_buf_min_free , tx_small_buf_min_free
+Lowest number of free buffers since the pool was initialized.
+The free, total, and minimum counts return to zero when the pool is freed.
+.It Sy tx_buf_alloc_fails , tx_small_buf_alloc_fails
+Number of allocation attempts that found the pool empty since driver
+attach.
+The driver tries the regular pool when the small pool is empty, so a
+failed allocation need not result in a dropped packet.
+.El
+.Pp
+The RX pool reports the following values.
+.Bl -tag -width Ds
+.It Sy rx_buf_free
+Number of buffers available for ring use or loan replacement.
+.It Sy rx_buf_total
+Total number of buffers, including those used by RX rings and the loan
+reserve.
+.It Sy rx_buf_onloan
+Number of buffers currently on loan to the network stack.
+.It Sy rx_buf_maxloan
+Current loan limit set by the
+.Sy _rx_dma_maxloan
+property.
+.It Sy rx_buf_loan_reserve
+Number of extra buffers allocated for loans when the RX pool was
+initialized.
+The driver stops making new loans when the number on loan reaches
+either the current limit or the reserve.
+The per-ring
+.Sy bind_no_rcb
+counter records failed attempts to obtain a replacement buffer.
+.El
 .Sh ARCHITECTURE
 The
 .Nm
@@ -382,4 +431,5 @@ The dynamic device personalization (DDP) package.
 .Xr dlpi 4P ,
 .Xr driver.conf 5 ,
 .Xr dladm 8 ,
+.Xr kstat 8 ,
 .Xr snoop 8

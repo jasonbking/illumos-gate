@@ -348,6 +348,110 @@ ice_stat_pf_kstat_update(kstat_t *ksp, int rw)
 	return (0);
 }
 
+typedef struct ice_tx_pool_kstats {
+	kstat_named_t	itpk_free;
+	kstat_named_t	itpk_total;
+	kstat_named_t	itpk_min_free;
+	kstat_named_t	itpk_alloc_fails;
+} ice_tx_pool_kstats_t;
+
+typedef struct ice_buf_kstats {
+	ice_tx_pool_kstats_t	ibk_tx;
+	ice_tx_pool_kstats_t	ibk_tx_small;
+	kstat_named_t		ibk_rx_free;
+	kstat_named_t		ibk_rx_total;
+	kstat_named_t		ibk_rx_onloan;
+	kstat_named_t		ibk_rx_maxloan;
+	kstat_named_t		ibk_rx_loan_reserve;
+} ice_buf_kstats_t;
+
+static void
+ice_stat_tx_pool_update(ice_buf_pool_t *pool, ice_tx_pool_kstats_t *ks)
+{
+	mutex_enter(&pool->ibp_lock);
+	ks->itpk_free.value.ui64 = pool->ibp_nfree;
+	ks->itpk_total.value.ui64 = pool->ibp_nbuf;
+	ks->itpk_min_free.value.ui64 = pool->ibp_min_free;
+	ks->itpk_alloc_fails.value.ui64 = pool->ibp_alloc_fails;
+	mutex_exit(&pool->ibp_lock);
+}
+
+/*
+ * The kstat lives from attach to detach, while MAC start and stop can
+ * rebuild the pools.  Snapshot each pool under its own lock without
+ * nesting locks or walking the rings.
+ */
+static int
+ice_stat_buf_kstat_update(kstat_t *ksp, int rw)
+{
+	ice_t			*ice = ksp->ks_private;
+	ice_buf_kstats_t	*ks = ksp->ks_data;
+
+	if (rw == KSTAT_WRITE)
+		return (EACCES);
+
+	ice_stat_tx_pool_update(&ice->ice_bufs, &ks->ibk_tx);
+	ice_stat_tx_pool_update(&ice->ice_small_bufs, &ks->ibk_tx_small);
+
+	mutex_enter(&ice->ice_rxbuf_lock);
+	ks->ibk_rx_free.value.ui64 = ice->ice_n_rcbs - ice->ice_used_rcbs_cnt;
+	ks->ibk_rx_total.value.ui64 = ice->ice_n_rcbs;
+	ks->ibk_rx_onloan.value.ui64 = ice->ice_rxbuf_onloan;
+	ks->ibk_rx_maxloan.value.ui64 = ice->ice_rx_maxloan;
+	ks->ibk_rx_loan_reserve.value.ui64 = ice->ice_n_rcbs == 0 ? 0 :
+	    ice->ice_rx_loan_reserve;
+	mutex_exit(&ice->ice_rxbuf_lock);
+
+	return (0);
+}
+
+static bool
+ice_stat_buf_init(ice_t *ice)
+{
+	ice_buf_kstats_t	*ks;
+	kstat_t			*ksp;
+
+	ksp = kstat_create(ICE_MODULE_NAME, ice->ice_inst, "bufstats", "net",
+	    KSTAT_TYPE_NAMED, sizeof (*ks) / sizeof (kstat_named_t), 0);
+	if (ksp == NULL) {
+		ice_error(ice, "Could not create buffer pool statistics");
+		return (false);
+	}
+
+	ice->ice_buf_ks = ksp;
+	ks = ksp->ks_data;
+	ksp->ks_update = ice_stat_buf_kstat_update;
+	ksp->ks_private = ice;
+
+	kstat_named_init(&ks->ibk_tx.itpk_free, "tx_buf_free",
+	    KSTAT_DATA_UINT64);
+	kstat_named_init(&ks->ibk_tx.itpk_total, "tx_buf_total",
+	    KSTAT_DATA_UINT64);
+	kstat_named_init(&ks->ibk_tx.itpk_min_free, "tx_buf_min_free",
+	    KSTAT_DATA_UINT64);
+	kstat_named_init(&ks->ibk_tx.itpk_alloc_fails, "tx_buf_alloc_fails",
+	    KSTAT_DATA_UINT64);
+	kstat_named_init(&ks->ibk_tx_small.itpk_free, "tx_small_buf_free",
+	    KSTAT_DATA_UINT64);
+	kstat_named_init(&ks->ibk_tx_small.itpk_total, "tx_small_buf_total",
+	    KSTAT_DATA_UINT64);
+	kstat_named_init(&ks->ibk_tx_small.itpk_min_free,
+	    "tx_small_buf_min_free", KSTAT_DATA_UINT64);
+	kstat_named_init(&ks->ibk_tx_small.itpk_alloc_fails,
+	    "tx_small_buf_alloc_fails", KSTAT_DATA_UINT64);
+	kstat_named_init(&ks->ibk_rx_free, "rx_buf_free", KSTAT_DATA_UINT64);
+	kstat_named_init(&ks->ibk_rx_total, "rx_buf_total", KSTAT_DATA_UINT64);
+	kstat_named_init(&ks->ibk_rx_onloan, "rx_buf_onloan",
+	    KSTAT_DATA_UINT64);
+	kstat_named_init(&ks->ibk_rx_maxloan, "rx_buf_maxloan",
+	    KSTAT_DATA_UINT64);
+	kstat_named_init(&ks->ibk_rx_loan_reserve, "rx_buf_loan_reserve",
+	    KSTAT_DATA_UINT64);
+
+	kstat_install(ksp);
+	return (true);
+}
+
 bool
 ice_stats_init(ice_t *ice)
 {
@@ -480,12 +584,22 @@ ice_stats_init(ice_t *ice)
 
 	kstat_install(ice->ice_pf_ks);
 
+	if (!ice_stat_buf_init(ice)) {
+		ice_stats_fini(ice);
+		return (false);
+	}
+
 	return (true);
 }
 
 void
 ice_stats_fini(ice_t *ice)
 {
+	if (ice->ice_buf_ks != NULL) {
+		kstat_delete(ice->ice_buf_ks);
+		ice->ice_buf_ks = NULL;
+	}
+
 	if (ice->ice_pf_ks != NULL) {
 		kstat_delete(ice->ice_pf_ks);
 		ice->ice_pf_ks = NULL;

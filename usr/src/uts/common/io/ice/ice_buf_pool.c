@@ -32,14 +32,22 @@ ice_buf_pool_init(ice_t *ice, ice_buf_pool_t *pool, size_t sz, size_t bufsz,
 	pool->ibp_free = kmem_zalloc(len, KM_SLEEP);
 
 	pool->ibp_buflen = bufsz;
-	pool->ibp_nbuf = sz;
-	pool->ibp_nfree = sz;
 
 	for (i = 0; i < sz; i++) {
 		VERIFY(ice_dma_alloc(ice, &pool->ibp_bufs[i], dma_attr, &acc,
 		    true, bufsz, true));
 		pool->ibp_free[i] = &pool->ibp_bufs[i];
 	}
+
+	/*
+	 * Publish the pool to bufstats only when it is ready.  The minimum
+	 * belongs to this pool, but failures accumulate until detach.
+	 */
+	mutex_enter(&pool->ibp_lock);
+	pool->ibp_nbuf = sz;
+	pool->ibp_nfree = sz;
+	pool->ibp_min_free = sz;
+	mutex_exit(&pool->ibp_lock);
 }
 
 void
@@ -66,6 +74,7 @@ ice_buf_pool_fini(ice_buf_pool_t *pool)
 	pool->ibp_buflen = 0;
 	pool->ibp_nbuf = 0;
 	pool->ibp_nfree = 0;
+	pool->ibp_min_free = 0;
 
 	mutex_exit(&pool->ibp_lock);
 }
@@ -78,12 +87,15 @@ ice_buf_pool_alloc(ice_buf_pool_t *pool)
 	mutex_enter(&pool->ibp_lock);
 
 	if (pool->ibp_nfree == 0) {
+		pool->ibp_alloc_fails++;
 		mutex_exit(&pool->ibp_lock);
 		return (NULL);
 	}
 
 	buf = pool->ibp_free[--pool->ibp_nfree];
 	pool->ibp_free[pool->ibp_nfree] = NULL;
+	if (pool->ibp_nfree < pool->ibp_min_free)
+		pool->ibp_min_free = pool->ibp_nfree;
 
 	mutex_exit(&pool->ibp_lock);
 

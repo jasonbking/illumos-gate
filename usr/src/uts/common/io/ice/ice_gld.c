@@ -813,8 +813,9 @@ ice_m_setprop_private(ice_t *ice, const char *pr_name, uint_t pr_valsize,
 			return (EINVAL);
 		}
 
+		mutex_enter(&ice->ice_rxbuf_lock);
 		ice->ice_rx_maxloan = val;
-		membar_producer();
+		mutex_exit(&ice->ice_rxbuf_lock);
 		return (0);
 	}
 
