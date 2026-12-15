@@ -119,11 +119,14 @@ extern "C" {
 /* The smallest supported MSS value when using LSO. */
 #define	ICE_TX_LSO_MIN_MSS	88
 
-/* The hardware limits a TSO header to 512 bytes. */
+/*
+ * TX uses 16-bit offsets within an mblk, which may hold the entire
+ * message.  mac(9E) asks for the TCP payload limit, so leave room for
+ * the largest combined L2/L3/L4 header the hardware accepts for TSO.
+ */
+#define	ICE_TX_MAX_MSGLEN	UINT16_MAX
 #define	ICE_TX_LSO_MAX_HDRLEN	512
-
-/* mac(9E) and the TX packet state represent lengths in 16 bits. */
-#define	ICE_TX_LSO_MAXLEN	UINT16_MAX
+#define	ICE_TX_LSO_MAX_PAYLOAD	(ICE_TX_MAX_MSGLEN - ICE_TX_LSO_MAX_HDRLEN)
 
 /*
  * Minimum alignment for TX/RX descriptor rings

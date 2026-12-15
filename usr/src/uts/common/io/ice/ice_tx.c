@@ -1069,7 +1069,7 @@ ice_tx_pkt_init(ice_tx_ring_t *txr, ice_tx_pkt_t *pkt, mblk_t *mp)
 	if (pkt->itxp_meo.meoi_len == 0)
 		return (EINVAL);
 
-	if (pkt->itxp_meo.meoi_len > ICE_TX_LSO_MAXLEN) {
+	if (pkt->itxp_meo.meoi_len > ICE_TX_MAX_MSGLEN) {
 		mutex_enter(&txr->itxr_lock);
 		txr->itxr_stats.ictxs_toobig.value.ui64++;
 		mutex_exit(&txr->itxr_lock);
