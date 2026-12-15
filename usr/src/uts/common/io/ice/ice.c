@@ -1166,8 +1166,6 @@ ice_handle_mal(ice_t *ice)
 		    ICE_GL_MDET_VF_NUM(v),
 		    ICE_GL_MDET_QNUM(v));
 
-		ice_tx_mal(ice, v, ice_reg_read(ice, pf_tclan), 0);
-
 		/* Clear the error if it matches our PF */
 		if (ice->ice_pf_id == ICE_GL_MDET_PF_NUM(v)) {
 			ice_reg_write(ice, gl_tclan, UINT32_MAX);
@@ -1195,8 +1193,6 @@ ice_handle_mal(ice_t *ice)
 		    ICE_GL_MDET_TX_PQM_PF_NUM(v),
 		    ICE_GL_MDET_TX_PQM_VF_NUM(v),
 		    ICE_GL_MDET_TX_PQM_QNUM(v));
-
-		ice_tx_mal(ice, v, ice_reg_read(ice, ICE_PF_MDET_TX_PQM), 1);
 
 		/* Clear the error if it matches our PF */
 		if (ice->ice_pf_id == ICE_GL_MDET_TX_PQM_PF_NUM(v)) {
