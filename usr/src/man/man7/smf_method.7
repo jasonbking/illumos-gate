@@ -17,8 +17,9 @@
 .\" Copyright 2017 RackTop Systems.
 .\" Copyright 2019 OmniOS Community Edition (OmniOSce) Association.
 .\" Copyright 2026 Oxide Computer Company
+.\" Copyright 2026 Jason King
 .\"
-.Dd July 18, 2026
+.Dd December 17, 2026
 .Dt SMF_METHOD 7
 .Os
 .Sh NAME
@@ -75,6 +76,11 @@ daemon supports
 and
 .Cm refresh
 methods.
+The
+.Xr svc.periodicd 8
+daemon, which runs periodic and scheduled services, supports only
+.Cm start
+methods, which it runs each time a service is due.
 .Pp
 A restarter might define other kinds of methods beyond those referenced in this
 page.
@@ -151,6 +157,9 @@ When defined in the
 string of the method by the restarter
 .Xr svc.startd 8 ,
 a set of tokens are parsed and expanded with appropriate value.
+The
+.Xr svc.periodicd 8
+restarter expands them too.
 Other restarters might not support method tokens.
 For example, the delegated restarter for inet services,
 .Xr inetd 8 ,
@@ -270,6 +279,10 @@ behalf of the restarter.
 Use of a precise exit code allows the responsible restarter to categorize an
 error response as likely to be intermittent and worth pursuing restart or
 permanent and request administrative intervention.
+How
+.Xr svc.periodicd 8
+treats the exit status of each run of a periodic or scheduled service is
+described on its manual page.
 .Ss Timeouts
 Each method can have an independent timeout, given in seconds.
 The choice of a particular timeout should be based on site expectations for
@@ -289,6 +302,12 @@ This setting is not preferred, but is available for services that absolutely
 require it.
 .Pp
 -1 is also accepted, but is a deprecated specification.
+.Pp
+For a periodic or scheduled service, the timeout applies to each run of its
+start method: if a run is still in progress when its timeout expires, every
+process in the run's contract is killed.
+See
+.Xr svc.periodicd 8 .
 .Ss Shell Programming Support
 A set of environment variables that define the above exit status values is
 provided with convenience shell functions in the file
@@ -524,6 +543,7 @@ Definitions of exit status codes.
 .Xr zones 7 ,
 .Xr coreadm 8 ,
 .Xr inetd 8 ,
+.Xr svc.periodicd 8 ,
 .Xr svc.startd 8 ,
 .Xr svcadm 8 ,
 .Xr svccfg 8

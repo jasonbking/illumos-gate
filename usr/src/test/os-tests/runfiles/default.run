@@ -114,6 +114,15 @@ tests = ['conn',
 [/opt/os-tests/tests/syscall]
 tests = ['fchmodat.32', 'fchmodat.64', 'open.32', 'open.64']
 
+[/opt/os-tests/tests/periodic]
+user = root
+timeout = 600
+tests = ['sched_test.64',
+         'periodic_svccfg',
+         'periodic_run',
+         'periodic_faults',
+         'periodic_adopt']
+
 [/opt/os-tests/tests/pf_key]
 user = root
 timeout = 180

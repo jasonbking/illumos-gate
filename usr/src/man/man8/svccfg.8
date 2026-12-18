@@ -16,8 +16,9 @@
 .\" Copyright (c) 2008, Sun Microsystems, Inc. All Rights Reserved
 .\" Copyright 2012, Joyent, Inc. All Rights Reserved
 .\" Copyright 2023 Oxide Computer Company
+.\" Copyright 2026 Jason King
 .\"
-.Dd June 1, 2023
+.Dd December 17, 2026
 .Dt SVCCFG 8
 .Os
 .Sh NAME
@@ -190,6 +191,14 @@ When the
 .Fl a
 option is specified, all values will be archived.
 An error results if there are insufficient privileges to read these values.
+.Pp
+The archive includes the
+.Sy periodic_restarter
+property groups in which
+.Xr svc.periodicd 8
+records when periodic and scheduled services run, which
+.Ic export
+leaves out.
 .It Ic export Oo Fl a Oc Ar service_FMRI Op > Ar file
 The service description for the specified service and its instances is written
 to standard output or redirected to the given file.
@@ -224,6 +233,44 @@ If you specify an abbreviation, such as
 or
 .Sq sendmail ,
 that specifies an instance, the command fails.
+.Pp
+A service or instance with a
+.Sy start
+method and a
+.Sy periodic
+property group of type
+.Sy periodic ,
+or a
+.Sy schedule
+property group of type
+.Sy schedule ,
+is exported with a
+.Sy periodic_method
+or
+.Sy scheduled_method
+element, as described in
+.Xr service_bundle 5 ,
+and without a
+.Sy restarter
+element naming
+.Xr svc.periodicd 8 ,
+which the element implies.
+If those property groups have properties that the element can't hold, they
+are exported as an
+.Sy exec_method
+element and a
+.Sy property_group
+element instead.
+Other property groups of type
+.Sy schedule
+are exported as
+.Sy property_group
+elements.
+The
+.Sy periodic_restarter
+property groups in which
+.Xr svc.periodicd 8
+records when the service runs are not exported.
 .It Ic import Oo Fl V Oc Ar file
 If
 .Ar file
@@ -236,6 +283,22 @@ for a description of service manifests.
 See
 .Xr smf_security 7
 for the privileges required to create and modify service configurations.
+.Pp
+A service or instance with a
+.Sy periodic_method
+or
+.Sy scheduled_method
+element is delegated to the periodic restarter: its
+.Sy general/restarter
+property is set to
+.Sy svc:/system/svc/periodic:default .
+If the manifest gives it a
+.Sy restarter
+element that names any other restarter, the import fails.
+See
+.Xr service_bundle 5
+and
+.Xr svc.periodicd 8 .
 .Pp
 Services and instances in the manifest will be validated against template data
 in the manifest and the repository, and warnings will be issued for all
@@ -786,4 +849,5 @@ is
 .Xr smf_template 7 ,
 .Xr zones 7 ,
 .Xr svc.configd 8 ,
+.Xr svc.periodicd 8 ,
 .Xr svcadm 8

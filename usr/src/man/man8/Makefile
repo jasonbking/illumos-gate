@@ -457,6 +457,7 @@ _MANFILES=	6to4relay.8		\
 		sulogin.8		\
 		svc.configd.8		\
 		svc.ipfd.8		\
+		svc.periodicd.8		\
 		svc.startd.8		\
 		svcadm.8		\
 		svccfg.8		\

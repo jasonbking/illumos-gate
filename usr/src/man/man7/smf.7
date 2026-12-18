@@ -3,7 +3,8 @@
 .\" The contents of this file are subject to the terms of the Common Development and Distribution License (the "License"). You may not use this file except in compliance with the License. You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE or http://www.opensolaris.org/os/licensing.
 .\"  See the License for the specific language governing permissions and limitations under the License. When distributing Covered Code, include this CDDL HEADER in each file and include the License file at usr/src/OPENSOLARIS.LICENSE. If applicable, add the following below this CDDL HEADER, with
 .\" the fields enclosed by brackets "[]" replaced with your own identifying information: Portions Copyright [yyyy] [name of copyright owner]
-.TH SMF 7 "Jul 6, 2009"
+.\" Copyright 2026 Jason King
+.TH SMF 7 "Dec 17, 2026"
 .SH NAME
 smf \- service management facility
 .SH DESCRIPTION
@@ -147,7 +148,11 @@ restarter that provides its service instances with an initial environment
 composed of a network connection as input and output file descriptors. Each
 instance delegated to \fBinetd\fR(8) is in the online state. While the daemon
 of a particular instance might not be running, the instance is available to
-run.
+run. Another delegated restarter, \fBsvc.periodicd\fR(8), manages services
+that run a task periodically or on a calendar schedule, rather than providing
+a long-running daemon. Each instance delegated to \fBsvc.periodicd\fR(8) is in
+the online state while it is enabled and its dependencies are satisfied, and
+its start method is run each time it is due.
 .sp
 .LP
 As dependencies are satisfied when instances move to the online state,
@@ -505,6 +510,7 @@ programs.
 .BR smf_security (7),
 .BR inetd (8),
 .BR svc.configd (8),
+.BR svc.periodicd (8),
 .BR svc.startd (8),
 .BR svcadm (8),
 .BR svccfg (8)

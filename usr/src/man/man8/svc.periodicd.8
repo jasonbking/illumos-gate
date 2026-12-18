@@ -1,0 +1,605 @@
+.\"
+.\" This file and its contents are supplied under the terms of the
+.\" Common Development and Distribution License ("CDDL"), version 1.0.
+.\" You may only use this file in accordance with the terms of version
+.\" 1.0 of the CDDL.
+.\"
+.\" A full copy of the text of the CDDL should have accompanied this
+.\" source.  A copy of the CDDL is also available via the Internet at
+.\" http://www.illumos.org/license/CDDL.
+.\"
+.\"
+.\" Copyright 2026 Jason King
+.\"
+.Dd December 17, 2026
+.Dt SVC.PERIODICD 8
+.Os
+.Sh NAME
+.Nm svc.periodicd
+.Nd restarter for periodic and scheduled services
+.Sh SYNOPSIS
+.Nm /lib/svc/bin/svc.periodicd
+.Sh DESCRIPTION
+.Nm
+is the delegated restarter, described in
+.Xr smf_restarter 7 ,
+for services that run a task repeatedly rather than providing a
+long-running daemon.
+A
+.Em periodic service
+runs at a fixed interval, such as every 6 hours.
+A
+.Em scheduled service
+runs at times of the calendar, such as at 03:15 every day, or on the
+first Monday of each month.
+.Pp
+.Nm
+runs as the service instance
+.Sy svc:/system/svc/periodic:default .
+It is started by
+.Xr svc.startd 8
+and should not be run directly.
+.Pp
+A service is delegated to
+.Nm
+by giving it a
+.Sy periodic_method
+or
+.Sy scheduled_method
+element in its manifest, as described in
+.Xr service_bundle 5 .
+When
+.Xr svccfg 8
+imports such a manifest, it sets the service's
+.Sy general/restarter
+property to
+.Sy svc:/system/svc/periodic:default .
+.Pp
+A periodic or scheduled service has one method, its
+.Sy start
+method, which
+.Nm
+runs each time the service is due.
+It behaves much like a transient service of
+.Xr svc.startd 8 :
+the instance is
+.Sy online
+while it is enabled and its dependencies are satisfied, and each time
+it is due its start method runs to completion and exits.
+While an instance is online, its
+.Sy restarter/auxiliary_state
+property is
+.Sy running
+while its start method runs, and
+.Sy scheduled
+otherwise.
+.Nm
+does not run stop or refresh methods.
+.Pp
+Refreshing a periodic or scheduled service with
+.Xr svcadm 8
+makes
+.Nm
+read its configuration again; an instance that is online carries on
+from its saved run times, as when
+.Nm
+restarts
+.Pq see below .
+A configuration that is not valid, such as a schedule with a month and
+a week of the year, or a start method whose method context names a user
+that does not exist, puts the instance into the
+.Sy maintenance
+state, and the reason is logged in the log of
+.Nm .
+.Ss Periodic Services
+A periodic service is configured by its
+.Sy periodic
+property group, of type
+.Sy periodic ,
+which has the following properties:
+.Bl -tag -width persistent
+.It Sy period Pq Vt time
+The time, in seconds, between runs.
+This is required, and must be greater than 0.
+.It Sy delay Pq Vt time
+The time, in seconds, between the service coming online and its first
+run.
+The default is 0.
+.It Sy jitter Pq Vt time
+The most time, in seconds, that is added to each run at random, so
+that services with the same period on many systems do not all run at
+the same moment.
+The default is 0.
+.It Sy persistent Pq Vt boolean
+Whether the service keeps its schedule across a reboot.
+The default is
+.Sy false .
+.It Sy recover Pq Vt boolean
+Whether a persistent service runs at once after a reboot if a run was
+missed while the system was down.
+The default is
+.Sy false .
+.El
+.Pp
+When a periodic service comes online, it first runs after
+.Sy delay
+seconds, plus up to
+.Sy jitter
+seconds.
+After that it runs at whole multiples of
+.Sy period
+after its first run, plus up to
+.Sy jitter
+seconds each time.
+.Pp
+After the system
+.Pq or the zone
+reboots:
+.Bl -bullet -offset indent
+.It
+If
+.Sy persistent
+is
+.Sy false ,
+the service starts afresh, as when it first came online.
+.It
+If
+.Sy persistent
+is
+.Sy true ,
+the schedule from before the reboot continues: the service next runs at
+the time it was next due to run, moved on by whole periods until it is
+in the future.
+.It
+If
+.Sy persistent
+and
+.Sy recover
+are both
+.Sy true
+and one or more runs were missed while the system was down, the service
+runs once as soon as it comes online, and then continues on the
+schedule from before the reboot.
+.El
+.Pp
+If
+.Nm
+itself restarts, a periodic service that is online next runs a whole
+number of periods after it last ran.
+If the instance is restarted, or disabled and enabled again, it starts
+afresh.
+.Ss Scheduled Services
+A scheduled service is configured by one or more property groups of type
+.Sy schedule .
+The
+.Sy scheduled_method
+element creates the property group named
+.Sy schedule ;
+further schedules are property groups of type
+.Sy schedule
+with other names, added with
+.Sy property_group
+elements.
+The service runs on each of its schedules, and the schedules share its
+start method.
+.Pp
+Each schedule has the following properties:
+.Bl -tag -width weekday_of_month
+.It Sy interval Pq Vt astring
+The unit of time a schedule runs once in:
+.Sy year ,
+.Sy month ,
+.Sy week ,
+.Sy day ,
+.Sy hour ,
+or
+.Sy minute .
+This is required.
+Weeks are ISO 8601 weeks, which start on Monday.
+.It Sy frequency Pq Vt count
+How many intervals there are between runs, from 1 to 1000000.
+The default is 1.
+.It Sy timezone Pq Vt astring
+The timezone the schedule's times are in: the name of a file under
+.Pa /usr/share/lib/zoneinfo ,
+such as
+.Sy America/New_York .
+The default is the system's timezone.
+.It Sy year Pq Vt count
+The year, from 1970 to 9999.
+.It Sy month Pq Vt astring
+The month: its name or the first three letters of its name, in any
+case, or its number, from 1 to 12.
+.It Sy week_of_year Pq Vt integer
+The ISO 8601 week of the year, from 1 to 53.
+.It Sy day_of_month Pq Vt integer
+The day of the month, from 1 to 31.
+.It Sy day Pq Vt astring
+The day of the week: its name or the first three letters of its name,
+in any case, or its number, from 1 for Sunday to 7 for Saturday.
+.It Sy weekday_of_month Pq Vt integer
+Which
+.Sy day
+of the month, from 1 for the first to 5 for the fifth.
+It requires
+.Sy day .
+.It Sy hour Pq Vt integer
+The hour, from 0 to 23.
+.It Sy minute Pq Vt integer
+The minute, from 0 to 59.
+.It Sy recover Pq Vt boolean
+Whether the service runs at once after a reboot if this schedule missed
+a run while the system was down.
+The default is
+.Sy false .
+.El
+.Pp
+The numbers of
+.Sy month ,
+.Sy week_of_year ,
+.Sy day_of_month ,
+.Sy day ,
+.Sy weekday_of_month ,
+.Sy hour ,
+and
+.Sy minute
+can also be negative, to count back from the end of the year, month,
+week, day, or hour: e.g. a
+.Sy day_of_month
+of \-1 is the last day of the month, and a
+.Sy weekday_of_month
+of \-1 with a
+.Sy day
+of
+.Sy friday
+is the last Friday of the month.
+A schedule may not have both
+.Sy month
+and
+.Sy week_of_year ,
+or both
+.Sy day
+and
+.Sy day_of_month .
+.Pp
+With a
+.Sy frequency
+of 1, the schedule runs once in every interval that its other properties
+allow.
+For example, an
+.Sy interval
+of
+.Sy day
+with an
+.Sy hour
+of 3 runs once each day in the hour from 03:00, and with a
+.Sy month
+of
+.Sy january
+too, once each day in January.
+.Pp
+With a
+.Sy frequency
+greater than 1, the schedule runs once every
+.Sy frequency
+intervals, counting from the first interval that the properties from
+.Sy year
+down to the
+.Sy interval
+select.
+Those properties must all be set: for an
+.Sy interval
+of
+.Sy day ,
+the schedule needs
+.Sy year ,
+.Sy month
+or
+.Sy week_of_year ,
+and
+.Sy day
+or
+.Sy day_of_month .
+The properties below the
+.Sy interval
+select a time within each interval.
+For example, a
+.Sy frequency
+of 2 with an
+.Sy interval
+of
+.Sy week ,
+a
+.Sy year
+of 2027, a
+.Sy week_of_year
+of 1, a
+.Sy day
+of
+.Sy monday ,
+and an
+.Sy hour
+of 9 runs every other Monday at 09:00, starting on the Monday of the
+first week of 2027.
+.Pp
+Within each interval it runs in, the schedule runs once, in a window
+given by the finest of its properties below the
+.Sy interval ,
+or the whole interval if there are none: e.g. the hour from 03:00 for an
+.Sy hour
+of 3, or the whole day for an
+.Sy interval
+of
+.Sy day
+alone.
+The first run is at a random time within the first window that has not
+yet ended, and every later run is at the same time into its window, so
+that services with the same schedule on many systems do not all run at
+the same moment, but each runs at a regular time.
+A schedule that can never run, such as the 30th of February, is logged
+in the log of
+.Nm ,
+and the service never runs on it.
+.Pp
+After the system
+.Pq or the zone
+reboots, each schedule continues from the time it was next due to run
+before the reboot; if
+.Sy recover
+is
+.Sy true
+for a schedule that missed a run while the system was down, the service
+runs once as soon as it comes online, and then continues on its
+schedules.
+If
+.Nm
+restarts, each schedule continues from the time it was next due to run.
+If the instance is restarted, or disabled and enabled again, each
+schedule starts afresh.
+.Ss Daylight Saving Time
+Scheduled services run by the wall clock of their timezone.
+When the clock springs forward, a time that is skipped runs at the first
+time after the change: e.g. a schedule for 02:30 runs at 03:00 on the
+day the clock goes from 02:00 to 03:00.
+When the clock falls back, a time that occurs twice runs only at its
+first occurrence.
+.Pp
+Hours and minutes count by the wall clock too.
+An hourly schedule runs once in the hour that occurs twice when the
+clock falls back, and not in the hour that is skipped when it springs
+forward; a schedule by the minute pauses while the clock repeats an hour.
+Every
+.Ar n
+hours or minutes counts wall clock hours or minutes.
+.Pp
+Periodic services are not affected by daylight saving time: their
+period is elapsed time.
+.Ss Running the Start Method
+Each time a service is due,
+.Nm
+runs its start method much as
+.Xr svc.startd 8
+runs the start method of a transient service.
+The method's
+.Sy exec
+string, with its method tokens expanded as described in
+.Xr smf_method 7 ,
+is run with
+.Pa /sbin/sh ,
+in a new process contract, with its standard input from
+.Pa /dev/null
+and its standard output and standard error appended to the instance's
+log.
+The method has the
+.Sy SMF_FMRI ,
+.Sy SMF_METHOD ,
+.Sy SMF_RESTARTER ,
+and
+.Sy SMF_ZONENAME
+environment variables, the environment from
+.Pa /etc/default/init ,
+and any environment from its method context.
+.Nm
+reads
+.Pa /etc/default/init
+when it starts and when it is refreshed.
+.Pp
+The method context is looked up afresh for each run, so a run uses the
+current definitions of the users, groups, projects, and resource pools it
+names.
+.Pp
+A run lasts until its process contract is empty: that is, until the
+start method and every process it started have exited.
+While a run is in progress, the instance's
+.Sy restarter/contract
+property is the run's contract, and
+.Sy restarter/start_pid
+and
+.Sy restarter/start_method_timestamp
+are the start method's process ID and when it started.
+If a run is still in progress after its start method's
+.Sy timeout_seconds ,
+every process in its contract is killed.
+A
+.Sy timeout_seconds
+of 0
+.Pq or \-1
+means a run is never killed.
+.Pp
+If a run is still in progress when the service is next due, that run is
+skipped, and the service runs at its next time after that.
+For a scheduled service, this applies to the service as a whole: while a
+run started by any of its schedules is in progress, every schedule that
+comes due is skipped.
+Each skipped run is logged in the instance's log.
+.Pp
+If the instance is restarted, disabled, or goes offline or into
+maintenance while a run is in progress, the run is left to finish,
+subject to its timeout.
+If
+.Nm
+itself restarts while runs are in progress, the new
+.Nm
+adopts their contracts and waits for them to finish; the exit status of
+such a run is not known.
+.Ss Exit Status and Faults
+The exit status of a run's start method, described in
+.Xr smf_method 7 ,
+decides what happens to the instance:
+.Bl -tag -width SMF_EXIT_TEMP_DISABLE
+.It Sy SMF_EXIT_OK , Sy SMF_EXIT_NODAEMON
+The run succeeded.
+.It Sy SMF_EXIT_MON_DEGRADE
+The instance is degraded until a later run succeeds.
+.It Sy SMF_EXIT_TEMP_DISABLE
+The instance is disabled until the next reboot, as with
+.Ql svcadm disable -t .
+.It Sy SMF_EXIT_MON_OFFLINE
+The instance is disabled, as with
+.Ql svcadm disable .
+.It Sy SMF_EXIT_ERR_FATAL , Sy SMF_EXIT_ERR_CONFIG , \
+Sy SMF_EXIT_ERR_PERM , Sy SMF_EXIT_ERR_NOSMF
+A fatal fault: the instance goes into maintenance.
+.It Any other exit status
+A fault.
+.El
+.Pp
+A run that is killed by a signal, or that times out, is also a fault, as
+is a failure to start the start method.
+If the start method's method context can't be looked up because of its
+configuration, such as a user that no longer exists, that is a fatal
+fault; if the lookup fails for want of memory or another resource, or
+because the repository is unavailable, it is a fault.
+The first fault degrades the instance; a successful run after it brings
+the instance back online.
+The third fault in a row puts the instance into maintenance.
+The count of faults is kept across restarts of
+.Nm ,
+and is reset when the instance comes online.
+.Ss Logs
+Each instance's log is named as
+.Xr svc.startd 8
+names it:
+.Sm off
+.Pa /var/svc/log/ Ar service : Ar instance Pa .log ,
+.Sm on
+with each
+.Ql /
+in the service's name replaced by
+.Ql - ,
+and its path is the instance's
+.Sy restarter/logfile
+property, which
+.Xr svcs 1
+shows with its
+.Fl L
+option.
+It holds the output of every run, with messages from
+.Nm
+about each run in square brackets.
+.Nm
+logs its own messages in its own log,
+.Pa /var/svc/log/system-svc-periodic:default.log .
+.Ss Properties
+As well as the properties of the
+.Sy restarter
+property group described above,
+.Nm
+records each instance's runs in its
+.Sy periodic_restarter
+property group, which persists across reboots:
+.Bl -tag -width "schedule_next_run"
+.It Sy last_run , Sy next_run
+When a periodic service last ran, and when it next runs.
+.It Ar schedule Ns Sy _last_run , Ar schedule Ns Sy _next_run
+When a scheduled service last ran on, and next runs on, the schedule
+whose property group is named
+.Ar schedule .
+.It Sy boot_time
+When the system
+.Pq or zone
+booted, as of when the run times were saved, which tells
+.Nm
+whether there has been a reboot since.
+.It Sy fault_count , Sy fault_degraded
+The instance's count of faults in a row, and whether a fault degraded
+it.
+.El
+.Pp
+These properties belong to
+.Nm ,
+and should not be changed.
+.Xr svccfg 8
+does not include them when it exports a service.
+.Sh FILES
+.Bl -tag -width Pa
+.It Pa /lib/svc/bin/svc.periodicd
+The restarter.
+.It Pa /lib/svc/manifest/system/svc/periodic.xml
+Its manifest, which also holds the templates for the property groups of
+periodic and scheduled services.
+.It Pa /etc/default/init
+The environment of start methods.
+.It Pa /usr/share/lib/zoneinfo
+The timezones scheduled services may use.
+.It Pa /var/svc/log
+Logs.
+.El
+.Sh EXAMPLES
+.Ss Example 1 A Periodic Service
+A service that runs every 6 hours, starting 10 minutes after it comes
+online, with up to 5 minutes added at random, and that keeps its
+schedule across reboots:
+.Bd -literal -offset indent
+<service name='site/cleanup' type='service' version='1'>
+	<create_default_instance enabled='true' />
+	<periodic_method period='21600' delay='600' jitter='300'
+	    persistent='true' exec='/opt/site/bin/cleanup'
+	    timeout_seconds='3600' />
+</service>
+.Ed
+.Ss Example 2 A Scheduled Service
+A service that runs each day in the hour from 03:00 New York time, and
+at 09:00 on the first Monday of each month, and that runs as soon as it
+can after a reboot if it missed its daily run:
+.Bd -literal -offset indent
+<service name='site/report' type='service' version='1'>
+	<create_default_instance enabled='true' />
+	<scheduled_method interval='day' hour='3'
+	    timezone='America/New_York' recover='true'
+	    exec='/opt/site/bin/report' timeout_seconds='1800' />
+	<property_group name='monthly' type='schedule'>
+		<propval name='interval' type='astring'
+		    value='month' />
+		<propval name='day' type='astring' value='monday' />
+		<propval name='weekday_of_month' type='integer'
+		    value='1' />
+		<propval name='hour' type='integer' value='9' />
+		<propval name='minute' type='integer' value='0' />
+		<propval name='timezone' type='astring'
+		    value='America/New_York' />
+	</property_group>
+</service>
+.Ed
+.Ss Example 3 Showing When a Service Runs
+.Bd -literal -offset indent
+$ svcprop -p periodic_restarter site/report:default
+periodic_restarter/schedule_last_run time 1797915600
+periodic_restarter/schedule_next_run time 1798002000
+periodic_restarter/monthly_last_run time 1797602400
+periodic_restarter/monthly_next_run time 1800021600
+periodic_restarter/boot_time time 1797840000
+.Ed
+.Sh INTERFACE STABILITY
+.Sy Uncommitted
+.Sh SEE ALSO
+.Xr svcprop 1 ,
+.Xr svcs 1 ,
+.Xr contract 5 ,
+.Xr service_bundle 5 ,
+.Xr smf 7 ,
+.Xr smf_method 7 ,
+.Xr smf_restarter 7 ,
+.Xr svc.startd 8 ,
+.Xr svcadm 8 ,
+.Xr svccfg 8

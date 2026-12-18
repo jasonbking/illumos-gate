@@ -247,6 +247,7 @@ file path=usr/share/man/man8/su.8
 file path=usr/share/man/man8/sulogin.8
 file path=usr/share/man/man8/svc.configd.8
 file path=usr/share/man/man8/svc.ipfd.8
+file path=usr/share/man/man8/svc.periodicd.8
 file path=usr/share/man/man8/svc.startd.8
 file path=usr/share/man/man8/svcadm.8
 file path=usr/share/man/man8/svccfg.8

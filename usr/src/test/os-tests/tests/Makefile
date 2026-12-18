@@ -44,6 +44,7 @@ SUBDIRS =       \
 		memlist \
 		minttl \
 		oclo \
+		periodic \
 		pf_key \
 		poll \
 		portfs \

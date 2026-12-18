@@ -3,7 +3,8 @@
 .\" The contents of this file are subject to the terms of the Common Development and Distribution License (the "License").  You may not use this file except in compliance with the License. You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE or http://www.opensolaris.org/os/licensing.
 .\"  See the License for the specific language governing permissions and limitations under the License. When distributing Covered Code, include this CDDL HEADER in each file and include the License file at usr/src/OPENSOLARIS.LICENSE.  If applicable, add the following below this CDDL HEADER, with
 .\" the fields enclosed by brackets "[]" replaced with your own identifying information: Portions Copyright [yyyy] [name of copyright owner]
-.TH SERVICE_BUNDLE 5 "Mar 6, 2009"
+.\" Copyright 2026 Jason King
+.TH SERVICE_BUNDLE 5 "Dec 17, 2026"
 .SH NAME
 service_bundle \- service manifest file format
 .SH SYNOPSIS
@@ -102,6 +103,49 @@ The document type definition for the service bundle provides markup to define
 each of these aspects of a service description, as well as a number of entities
 that identify regular features in describing a service, such as the
 \fB<create_default_instance>\fR tag.
+.SS "Periodic and Scheduled Services"
+.sp
+.LP
+A service that runs a task repeatedly, rather than providing a long-running
+daemon, can be described with one of two elements in place of an
+\fB<exec_method>\fR named \fBstart\fR:
+.RS +4
+.TP
+.ie t \(bu
+.el o
+\fB<periodic_method>\fR runs the service at a fixed interval, given by its
+\fBperiod\fR attribute, with an optional \fBdelay\fR before the first run and
+an optional random \fBjitter\fR. It creates a property group of type
+\fBperiodic\fR named \fBperiodic\fR to hold these attributes.
+.RE
+.RS +4
+.TP
+.ie t \(bu
+.el o
+\fB<scheduled_method>\fR runs the service at times of the calendar, given by
+its \fBinterval\fR attribute and attributes such as \fBmonth\fR, \fBday\fR,
+\fBhour\fR, and \fBminute\fR. It creates a property group of type
+\fBschedule\fR named \fBschedule\fR to hold these attributes. A service can
+run on further schedules, given by \fB<property_group>\fR elements of type
+\fBschedule\fR, each with its own name.
+.RE
+.sp
+.LP
+Each element also creates the \fBstart\fR method property group, from its
+\fBexec\fR and \fBtimeout_seconds\fR attributes and any
+\fB<method_context>\fR element it contains. A service or instance can have
+only one of an \fB<exec_method>\fR named \fBstart\fR, a
+\fB<periodic_method>\fR, and a \fB<scheduled_method>\fR.
+.sp
+.LP
+Either element delegates the service or instance to the periodic restarter,
+\fBsvc.periodicd\fR(8): when the manifest is imported, its \fBrestarter\fR
+is set to \fBsvc:/system/svc/periodic:default\fR. A \fB<restarter>\fR
+element that names any other restarter is an error.
+.sp
+.LP
+The attributes of these elements are described in the commented DTD, and how
+the services are run in \fBsvc.periodicd\fR(8).
 .SS "Manifest Handling During Packaging Operations"
 .sp
 .LP
@@ -146,6 +190,7 @@ Stability	Committed
 .BR smf_template (7),
 .BR pkgadd (8),
 .BR pkgrm (8),
+.BR svc.periodicd (8),
 .BR svc.startd (8),
 .BR svcadm (8),
 .BR svccfg (8)

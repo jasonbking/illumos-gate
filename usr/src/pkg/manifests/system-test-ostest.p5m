@@ -226,6 +226,13 @@ file path=opt/os-tests/tests/oclo/oclo_errors mode=0555
 file path=opt/os-tests/tests/oclo/ocloexec_verify mode=0555
 file path=opt/os-tests/tests/odirectory.32 mode=0555
 file path=opt/os-tests/tests/odirectory.64 mode=0555
+dir  path=opt/os-tests/tests/periodic
+file path=opt/os-tests/tests/periodic/periodic_adopt mode=0555
+file path=opt/os-tests/tests/periodic/periodic_common.kshlib mode=0444
+file path=opt/os-tests/tests/periodic/periodic_faults mode=0555
+file path=opt/os-tests/tests/periodic/periodic_run mode=0555
+file path=opt/os-tests/tests/periodic/periodic_svccfg mode=0555
+file path=opt/os-tests/tests/periodic/sched_test.64 mode=0555
 dir  path=opt/os-tests/tests/pf_key
 file path=opt/os-tests/tests/pf_key/15146 mode=0555
 file path=opt/os-tests/tests/pf_key/acquire-compare mode=0555

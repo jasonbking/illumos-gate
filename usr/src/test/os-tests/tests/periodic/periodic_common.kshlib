@@ -1,0 +1,227 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Copyright 2026 Jason King
+#
+
+#
+# Common functions for the svc.periodicd(8) tests. Each test creates its
+# own services, named site/periodictest-<name>, whose methods are scripts
+# in a scratch directory, and removes them when it exits.
+#
+
+export LC_ALL=C.UTF-8
+unalias -a
+set -o pipefail
+
+pt_arg0=$(basename $0)
+pt_exit=0
+pt_restarter="svc:/system/svc/periodic:default"
+pt_restarter_log="/var/svc/log/system-svc-periodic:default.log"
+pt_dtd="/usr/share/lib/xml/dtd/service_bundle.dtd.1"
+pt_dir="/var/tmp/$pt_arg0.$$"
+pt_svcs=""
+
+warn()
+{
+	typeset msg="$*"
+	[[ -z "$msg" ]] && msg="failed"
+	echo "TEST FAILED: $msg" >&2
+	pt_exit=1
+}
+
+pass()
+{
+	echo "TEST PASSED: $*"
+}
+
+fatal()
+{
+	typeset msg="$*"
+	[[ -z "$msg" ]] && msg="failed"
+	echo "$pt_arg0: $msg" >&2
+	exit 1
+}
+
+#
+# Remove every service this test created, and anything left running by
+# their methods.
+#
+pt_cleanup()
+{
+	typeset svc
+
+	for svc in $pt_svcs; do
+		svcadm disable -s "svc:/$svc:default" 2>/dev/null
+		svccfg delete -f "svc:/$svc" 2>/dev/null
+		rm -f "/var/svc/log/${svc//\//-}:default.log"
+	done
+	pkill -f "$pt_dir/" 2>/dev/null
+	rm -rf "$pt_dir"
+}
+
+pt_init()
+{
+	if [[ $(svcs -Ho state $pt_restarter 2>/dev/null) != "online" ]]; then
+		fatal "$pt_restarter is not online"
+	fi
+
+	trap pt_cleanup EXIT
+	mkdir -p "$pt_dir" || fatal "failed to create $pt_dir"
+}
+
+pt_fini()
+{
+	exit $pt_exit
+}
+
+#
+# The service name and the FMRI of the default instance of the test service
+# called name.
+#
+pt_svc()
+{
+	echo "site/periodictest-$1"
+}
+
+pt_fmri()
+{
+	echo "svc:/$(pt_svc $1):default"
+}
+
+#
+# Write a manifest for the test service called name to file. body is the
+# XML of everything in the service between its create_default_instance
+# element (the instance starts disabled) and its stability element.
+#
+pt_manifest()
+{
+	typeset name="$1" file="$2" body="$3"
+	typeset svc=$(pt_svc $name)
+
+	cat > "$file" <<-EOF
+	<?xml version="1.0"?>
+	<!DOCTYPE service_bundle SYSTEM "$pt_dtd">
+	<service_bundle type='manifest' name='$svc'>
+	<service name='$svc' type='service' version='1'>
+	<create_default_instance enabled='false' />
+	$body
+	<stability value='Unstable' />
+	</service>
+	</service_bundle>
+	EOF
+}
+
+#
+# Import a manifest for the test service called name (see pt_manifest()),
+# and remember to remove the service.
+#
+pt_import()
+{
+	typeset name="$1" body="$2"
+	typeset file="$pt_dir/$name.xml"
+
+	pt_manifest "$name" "$file" "$body"
+	pt_svcs="$pt_svcs $(pt_svc $name)"
+	svccfg import "$file" || fatal "failed to import $file"
+}
+
+#
+# Write a method script called name, whose body is the given ksh, and
+# print its path. Methods can use $dir, the scratch directory.
+#
+pt_method()
+{
+	typeset name="$1" body="$2"
+	typeset file="$pt_dir/$name"
+
+	cat > "$file" <<-EOF
+	#!/bin/ksh
+	dir="$pt_dir"
+	$body
+	EOF
+	chmod 0755 "$file" || fatal "failed to make $file executable"
+	echo "$file"
+}
+
+#
+# Wait for up to secs seconds for a command to succeed. Returns 0 if it
+# did.
+#
+pt_wait()
+{
+	typeset -i secs="$1"
+	shift
+
+	while ((secs-- > 0)); do
+		"$@" && return 0
+		sleep 1
+	done
+	"$@"
+}
+
+pt_state_is()
+{
+	[[ $(svcs -Ho state "$1" 2>/dev/null) == "$2" ]]
+}
+
+pt_aux_is()
+{
+	[[ $(svcprop -p restarter/auxiliary_state "$1" 2>/dev/null) == "$2" ]]
+}
+
+#
+# Whether the log of fmri has a line containing str.
+#
+pt_log_has()
+{
+	typeset log=$(svcs -L "$1" 2>/dev/null)
+
+	[[ -n "$log" ]] && grep -qF -- "$2" "$log"
+}
+
+#
+# The number of lines in file, or 0 if it doesn't exist.
+#
+pt_lines()
+{
+	if [[ -f "$1" ]]; then
+		wc -l < "$1" | tr -d ' '
+	else
+		echo 0
+	fi
+}
+
+#
+# Wait for fmri to reach state; warn with what (the check) if it doesn't.
+#
+pt_expect_state()
+{
+	typeset fmri="$1" state="$2" secs="$3" what="$4"
+
+	if pt_wait $secs pt_state_is "$fmri" "$state"; then
+		pass "$what"
+	else
+		warn "$what: $fmri is $(svcs -Ho state $fmri), not $state"
+	fi
+}
+
+pt_expect_log()
+{
+	typeset fmri="$1" str="$2" secs="$3" what="$4"
+
+	if pt_wait $secs pt_log_has "$fmri" "$str"; then
+		pass "$what"
+	else
+		warn "$what: log of $fmri has no \"$str\""
+	fi
+}
