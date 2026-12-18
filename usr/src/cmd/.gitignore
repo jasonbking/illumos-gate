@@ -307,6 +307,7 @@ cmd-crypto/elfsign/elfsign
 cmd-crypto/kmfcfg/kmfcfg
 cmd-crypto/pktool/pktool
 cmd-crypto/tpmadm/tpmadm
+cmd-crypto/tpm_version/tpm_version
 
 cmd-inet/etc/datemsk.ndpd
 cmd-inet/lib/ipmgmtd/ipmgmtd
