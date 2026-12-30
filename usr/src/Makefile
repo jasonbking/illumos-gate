@@ -109,11 +109,11 @@ all: mapfiles closedbins sgs .WAIT $(SUBDIRS) pkg
 # $(ROOT)/licenses.
 #
 install: install1 install2 _msg stage-licenses
-	@cd msg; pwd; $(MAKE) _msg
+	@$(MAKE) -w -C msg _msg
 	@rm -rf "$(ROOT)/catalog"
 
 stage-licenses: install2
-	@cd pkg; pwd; $(MAKE) stage-licenses
+	@$(MAKE) -w -C pkg stage-licenses
 
 install1: mapfiles closedbins sgs
 
@@ -121,18 +121,18 @@ install2: install1 .WAIT $(SUBDIRS)
 
 _msg: rootdirs FRC
 	@for m in $(MSGSUBDIRS); do \
-		cd $$m; pwd; $(MAKE) _msg; cd ..; \
+		$(MAKE) -w -C $$m _msg; \
 	done
 
 mapfiles: bldtools
-	@cd common/mapfiles; pwd; $(MAKE) install
+	@$(MAKE) -w -C common/mapfiles install
 
 clean: $(SUBDIRS) head pkg
 clobber: $(SUBDIRS) head pkg clobber_local
 clobber_local:
-	@cd tools; pwd; $(MAKE) clobber
-	@cd common/mapfiles; pwd; $(MAKE) clobber
-	@cd msg; pwd; $(MAKE) clobber
+	@$(MAKE) -w -C tools clobber
+	@$(MAKE) -w -C common/mapfiles clobber
+	@$(MAKE) -w -C msg clobber
 
 # If the tarballs are included inside ON_CLOSED_BINS, use those to extract and
 # preserve the permissions (in case a distro ships them).
@@ -170,7 +170,7 @@ closedbins: bldtools $(ROOTDIRS) FRC
 .PARALLEL: $(PARALLEL_DIRS) DUMMY
 
 $(SUBDIRS) head pkg: FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 # librpcsvc has a dependency on headers installed by
 # userheaders, hence the .WAIT before libheaders.
@@ -199,7 +199,7 @@ setup: closedbins bldtools sgs mapfiles
 # tools build.
 #
 bldtools:
-	@cd tools; pwd; $(MAKE) RELEASE_BUILD= install
+	@$(MAKE) -w -C tools RELEASE_BUILD= install
 
 # /var/mail/:saved is a special case because of the colon in the name.
 #
@@ -210,18 +210,18 @@ $(ROOTDIRS):
 	$(INS.dir)
 
 userheaders: FRC
-	@cd head; pwd; $(MAKE) install_h
+	@$(MAKE) -w -C head install_h
 
 libheaders: bldtools
-	@cd lib; pwd; $(MAKE) install_h
+	@$(MAKE) -w -C lib install_h
 
 sysheaders: FRC
-	@cd uts; pwd; $(MAKE) install_h
+	@$(MAKE) -w -C uts install_h
 
 cmdheaders: FRC
-	@cd cmd/devfsadm; pwd; $(MAKE) install_h
-	@cd cmd/fm; pwd; $(MAKE) install_h
-	@cd cmd/mdb; pwd; $(MAKE) install_h
+	@$(MAKE) -w -C cmd/devfsadm install_h
+	@$(MAKE) -w -C cmd/fm install_h
+	@$(MAKE) -w -C cmd/mdb install_h
 
 FRC:
 

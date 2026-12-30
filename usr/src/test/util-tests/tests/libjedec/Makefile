@@ -51,7 +51,7 @@ clean   :=      TARGET = clean
 clobber :=      TARGET = clobber
 
 $(SUBDIRS): FRC
-	cd $@; pwd; $(MAKE) $(TARGET)
+	$(MAKE) -w -C $@ $(TARGET)
 
 all: $(PROGS32) $(PROGS64) $(SUBDIRS)
 

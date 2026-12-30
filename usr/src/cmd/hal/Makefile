@@ -62,7 +62,7 @@ $(HAL_CONF): $(HAL_CONF).in
 		< $(HAL_CONF).in > $(HAL_CONF)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

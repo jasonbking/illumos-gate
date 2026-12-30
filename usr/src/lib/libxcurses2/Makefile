@@ -75,7 +75,7 @@ check: $(HDRS)
 install_h: $(ROOTHDRS)
 
 $(SUBDIRS):	$(GENERATED)
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 # derived C files
 # mknames.awk defines functions so needs nawk

@@ -73,7 +73,7 @@ $(ETCZONESD): $(ZI_SPECIAL)
 	$(CHMOD) $(FILEMODE) $(ZISPECIALS)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 $(DIRS):
 	$(INS.dir)

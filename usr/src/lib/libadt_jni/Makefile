@@ -47,7 +47,7 @@ CLEANFILES += $(GENSRCS)
 all install: $(GENSRCS) com/sun .WAIT $(SUBDIRS)
 
 com/sun $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 $(GENSRCS):  $(AUDITXML) $(ADTXMLFILE)
 	$(PERL) -I $(LIBBSMDIR) $(AUDITXML) $(ADTXMLFILE)

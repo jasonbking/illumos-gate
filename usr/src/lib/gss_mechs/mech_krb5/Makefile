@@ -75,7 +75,7 @@ clobber: $(SUBDIRS)
 check: $(CHECKHDRS)
 
 do_pkg:
-	cd pkg ; pwd ; $(MAKE) install
+	$(MAKE) -w -C pkg install
 
 $(ROOTLIBDIR):
 	$(INS.dir)
@@ -85,7 +85,7 @@ $(ROOTLIBDIR):
 # include ../../Makefile.targ
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

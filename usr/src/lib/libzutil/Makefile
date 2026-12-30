@@ -43,7 +43,7 @@ check: $(CHECKHDRS)
 _msg: $(MSGDOMAINPOFILE)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

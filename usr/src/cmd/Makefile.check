@@ -159,9 +159,9 @@ check: svccfg_check $(MANIFEST_TOPDIRS) $(MANIFEST_SUBDIRS) $(MISC_SUBDIRS)
 
 svccfg_check:
 	@$(ECHO) "building requirements for svccfg check ..."; \
-	(cd $(SRC)/cmd/svc/seed && pwd && $(MAKE) global.db)
+	$(MAKE) -w -C $(SRC)/cmd/svc/seed global.db
 
 $(MANIFEST_TOPDIRS) $(MANIFEST_SUBDIRS) $(MISC_SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) check
+	@$(MAKE) -w -C $@ check
 
 FRC:

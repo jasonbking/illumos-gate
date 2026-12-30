@@ -153,7 +153,7 @@ $(ROOTREMSHSYMLINK):
 	$(RM) $@; $(SYMLINK) rsh $@
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

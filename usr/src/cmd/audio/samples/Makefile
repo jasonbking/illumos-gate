@@ -63,6 +63,6 @@ $(SOUNDLINK):	FRC
 	-cd $(DEMODIR); pwd; $(SYMLINK) ../../$(SAMPSUBDIR)/au $(SOUNDS)
 
 $(SUBDIRS):	FRC
-		@cd $@; pwd; $(MAKE) $(TARGET)
+		@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

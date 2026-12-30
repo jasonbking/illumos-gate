@@ -39,6 +39,6 @@ TARGET =
 all clean clobber: $(SUBDIRS)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) -f ../Makefile.$@ $(TARGET)
+	@$(MAKE) -w -C $@ -f ../Makefile.$@ $(TARGET)
 
 FRC:

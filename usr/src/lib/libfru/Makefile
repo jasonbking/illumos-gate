@@ -70,9 +70,9 @@ po_clean:
 	$(RM) $(POFILE)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 install_h check: $(CHECKHDRS)
-	@cd libnvfru; pwd; $(MAKE) $@
+	@$(MAKE) -w -C libnvfru $@
 
 FRC:

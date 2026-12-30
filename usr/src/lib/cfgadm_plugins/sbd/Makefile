@@ -51,7 +51,7 @@ clobber: $(SUBDIRS)
 
 
 $(MACH) $(MACH64):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 _msg:	$(MSGDOMAIN) $(POFILE)
 	$(RM) $(MSGDOMAIN)/$(POFILE)

@@ -67,7 +67,7 @@ install_h: $(ROOTHDRDIR) .WAIT $(ROOTHDRS)
 check: $(CHECKHDRS)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 $(ROOTHDRDIR):
 	$(INS.dir)

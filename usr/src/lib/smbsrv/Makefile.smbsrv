@@ -53,7 +53,7 @@ check: $(CHECKHDRS)
 install_h: $(ROOTSMBHDRS)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; VERSION='$(VERSION)' $(MAKE) $(TARGET)
+	@VERSION='$(VERSION)' $(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

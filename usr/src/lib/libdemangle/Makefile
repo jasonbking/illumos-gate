@@ -29,7 +29,7 @@ install :=	TARGET= install
 all clean clobber install: $(SUBDIRS)
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 install_h:	$(ROOTHDRS)
 

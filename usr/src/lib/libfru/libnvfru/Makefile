@@ -62,7 +62,7 @@ install_h: $(ROOTHDRS)
 check: $(CHECKHDRS)
 
 $(MACH) $(MACH64): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

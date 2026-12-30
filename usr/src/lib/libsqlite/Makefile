@@ -55,7 +55,7 @@ sqlite.h: $(SRCDIR)/sqlite.h.in
 	    $(SRCDIR)/sqlite.h.in > $@
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

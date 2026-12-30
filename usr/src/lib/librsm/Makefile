@@ -60,7 +60,7 @@ install_h:	$(ROOTHDRS) $(ROOTSYSHDRS)
 check:	$(CHECKHDRS) $(CHECKSYSHDRS)
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

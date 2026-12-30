@@ -74,7 +74,7 @@ $(USR_PSM_LIB_DIR)/%: % $(USR_PSM_LIB_DIR)
 	$(INS.file)
 
 $(USR_PSM_LIB_DIR):
-	cd $(UTSBASE)/sun4u/cherrystone; pwd ; $(MAKE) $(USR_PSM_LIB_DIR)
+	$(MAKE) -w -C $(UTSBASE)/sun4u/cherrystone $(USR_PSM_LIB_DIR)
 
 $(LINKED_DIRS):	$(USR_PLAT_DIR)
 	-$(INS.dir)

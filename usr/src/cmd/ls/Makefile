@@ -50,7 +50,7 @@ install:	$(SUBDIRS)
 #	-$(LN) $(ISAEXEC) $(ROOTPROG)
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 $(DCFILE): $(PROG).c
 	$(RM) $(DCFILE)

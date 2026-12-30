@@ -81,7 +81,7 @@ all: $(LIBS) $(LIBLINKS)
 install:	all $(USR_PSM_LIBS)
 
 $(USR_PSM_LIB_DIR):
-	@cd $(UTSBASE)/sun4u/daktari; pwd; $(MAKE) $(USR_PSM_LIB_DIR)
+	@$(MAKE) -w -C $(UTSBASE)/sun4u/daktari $(USR_PSM_LIB_DIR)
 
 $(LIBLINKS):	FRC
 	$(RM) $(LIBLINKS); $(SYMLINK) $(DYNLIB) $(LIBLINKS)
@@ -106,6 +106,6 @@ $(USR_PSM_LIB_DIR)/%: % $(USR_PSM_LIB_DIR)
 lint :
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

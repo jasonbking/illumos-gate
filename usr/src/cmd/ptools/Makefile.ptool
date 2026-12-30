@@ -39,7 +39,7 @@ all install clean clobber:	$(SUBDIRS)
 
 $(SUBDIRS):	FRC
 	-@mkdir -p $@
-	@cd $@; pwd; $(MAKE) -f ../../Makefile.$@ $(TARGET)
+	@$(MAKE) -w -C $@ -f ../../Makefile.$@ $(TARGET)
 
 FRC:
 

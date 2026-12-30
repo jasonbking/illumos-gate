@@ -40,7 +40,7 @@ _msg := TARGET= _msg
 all clean clobber install install_h: $(SUBDIRS)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

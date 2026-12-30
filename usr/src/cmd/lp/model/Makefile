@@ -95,7 +95,7 @@ lint:
 			$(LINT.c) $(SRCS) $(LDLIBS)
 
 $(SUBDIRS) :	FRC
-		@cd $@; pwd; $(MAKE) $(TARGET)
+		@$(MAKE) -w -C $@ $(TARGET)
 
 include		../Makefile.lp.msg
 

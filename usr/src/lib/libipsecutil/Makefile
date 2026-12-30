@@ -55,7 +55,7 @@ _msg:		$(MSGDOMAINPOFILE)
 include ../../Makefile.msg.targ
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

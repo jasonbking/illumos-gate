@@ -46,6 +46,6 @@ all clean clobber lint: $(SUBDIRS1)
 install: $(SUBDIRS1) $(SUBDIRS2)
 
 $(SUBDIRS1) $(SUBDIRS2): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

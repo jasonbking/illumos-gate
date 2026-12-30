@@ -52,7 +52,7 @@ _msg: $(MSGDOMAINPOFILE)
 $(POFILE): pofile_MSGFILES
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

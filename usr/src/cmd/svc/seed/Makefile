@@ -139,7 +139,7 @@ SEEDFILEMODE = 0444
 all: global.db nonglobal.db miniroot.db
 
 ../milestone/console-login.xml:
-	@cd ../milestone; pwd; $(MAKE) console-login.xml
+	@$(MAKE) -w -C ../milestone console-login.xml
 
 CONFIGD_ENV = \
 	SVCCFG_DTD=../dtd/service_bundle.dtd.1 \

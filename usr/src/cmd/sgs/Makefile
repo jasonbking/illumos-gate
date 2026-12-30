@@ -133,7 +133,7 @@ $(POFILE):	$(POSUBDIRS)
 		cat $(POFILES) > $(POFILE)
 
 $(MSGDIR):	$(MSGSUBDIRS) FRC
-		@ cd $@; pwd; $(MAKE) $(TARGET)
+		@ $(MAKE) -w -C $@ $(TARGET)
 
 chkmsg:		libconv $(MSGSUBDIRS) FRC
 
@@ -141,13 +141,13 @@ check:		chkmsg $(CHKSUBDIRS)
 
 # built from lib/Makefile
 install_lib:	FRC
-		@ cd lex; pwd; $(MAKE) $@
-		@ cd yacc; pwd; $(MAKE) $@
+		@ $(MAKE) -w -C lex $@
+		@ $(MAKE) -w -C yacc $@
 
 clean clobber: $(SUBDIRS) $(MSGDIR)
 
 $(SUBDIRS):	FRC
-		@ cd $@; pwd; $(MAKE) $(TARGET)
+		@ $(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

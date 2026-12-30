@@ -88,7 +88,7 @@ def all: all_h $($(MACH)_ARCHITECTURES)
 install: all_h install_dirs $($(MACH)_ARCHITECTURES)
 
 install_dirs:
-	@cd ..; pwd; $(MAKE) rootdirs
+	@$(MAKE) -w -C .. rootdirs
 	@pwd
 
 #
@@ -101,14 +101,14 @@ install_dirs:
 #
 #
 %.prereq:
-	@cd $(@:%.prereq=%); pwd; $(MAKE) $(NO_STATE) $(TARGET).prereq
+	@$(MAKE) -w -C $(@:%.prereq=%) $(NO_STATE) $(TARGET).prereq
 
 #
 # Rule to build architecture files. Build all required prerequisites and then
 # build the rest (potentially in parallel).
 #
 $($(MACH)_ARCHITECTURES): $(PREREQ_TARGET) FRC
-	@cd $@; pwd; $(MAKE) $(NO_STATE) $(TARGET)
+	@$(MAKE) -w -C $@ $(NO_STATE) $(TARGET)
 
 #
 # The following is the list of directories which contain Makefiles with
@@ -167,18 +167,18 @@ HDRDIRS= $(COMMON_HDRDIRS) $($(MACH)_HDRDIRS)
 install_h check: $(HDRDIRS) $($(MACH)_ARCHITECTURES)
 
 $(HDRDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 # ensures that headers made by rpcgen and others are available in uts source
 # for kernel builds to reference without building install_h
 #
 all_h: FRC
-	@cd common/sys; pwd; $(MAKE) $@
-	@cd common/rpc; pwd; $(MAKE) $@
-	@cd common/rpcsvc; pwd; $(MAKE) $@
-	@cd common/gssapi; pwd; $(MAKE) $@
-	@cd common/idmap; pwd; $(MAKE) $@
-	@cd common/klm; pwd; $(MAKE) $@
+	@$(MAKE) -w -C common/sys $@
+	@$(MAKE) -w -C common/rpc $@
+	@$(MAKE) -w -C common/rpcsvc $@
+	@$(MAKE) -w -C common/gssapi $@
+	@$(MAKE) -w -C common/idmap $@
+	@$(MAKE) -w -C common/klm $@
 
 FRC:
 

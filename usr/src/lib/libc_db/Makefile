@@ -40,6 +40,6 @@ TEXT_DOMAIN=	SUNW_OST_OSLIB
 all install clean clobber: $(SUBDIRS)
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

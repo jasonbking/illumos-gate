@@ -44,7 +44,7 @@ install_h:
 check: $(CHECKHDRS)
 
 java $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 doc:
 	@cd java; pwd; make doc

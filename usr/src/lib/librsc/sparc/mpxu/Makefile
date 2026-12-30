@@ -42,4 +42,4 @@ LINKED_PLATFORMS += SUNW,Sun-Fire-V215
 include ../Makefile.com
 
 $(USR_PSM_LIB_DIR):
-	cd $(UTSBASE)/sun4u/mpxu; pwd; $(MAKE) $(USR_PSM_LIB_DIR)
+	$(MAKE) -w -C $(UTSBASE)/sun4u/mpxu $(USR_PSM_LIB_DIR)

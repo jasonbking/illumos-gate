@@ -36,6 +36,6 @@ install :=	TARGET= install
 all clean clobber install: $(SUBDIRS)
 
 $(MACH):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

@@ -28,6 +28,6 @@ all clean clobber install install_h check: $(SUBDIRS)
 direct files svp: libvarpd
 
 $(SUBDIRS):  FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

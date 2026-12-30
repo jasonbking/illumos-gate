@@ -164,7 +164,7 @@ _msg: $(MSGSUBDIRS)
 $(SUBDIRS): $(BOOT_SUBDIRS)
 
 $(BOOT_SUBDIRS) $(SUBDIRS): $$(DOROOTDIRS) $$(DOROOTONBLDLIBPY) FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 # Assume we don't have the install.bin available yet
 $(ROOTDIRS):

@@ -101,7 +101,7 @@ CLOBBERFILES += $(PRIVS_C)
 # i86pc/genassym and intel/genassym.
 #
 all.prereq install.prereq def.prereq: genunix FRC
-	@cd ../i86pc/genassym; pwd; $(MAKE) $(@:%.prereq=%)
+	@$(MAKE) -w -C ../i86pc/genassym $(@:%.prereq=%)
 
 #
 # Nothing to do for any other prerequisite targets.
@@ -111,15 +111,15 @@ all.prereq install.prereq def.prereq: genunix FRC
 genunix: $(PRIVS_C)
 
 $(KMODS) $(SUBDIRS) config:	FRC
-	@cd $@; pwd; $(MAKE) $(NO_STATE) $(TARGET)
+	@$(MAKE) -w -C $@ $(NO_STATE) $(TARGET)
 
 $(XMODS):	FRC
-	cd $@; pwd; $(MAKE) $(NO_STATE) $(TARGET)
+	$(MAKE) -w -C $@ $(NO_STATE) $(TARGET)
 
 install_h check:	FRC
-	@cd sys; pwd; $(MAKE) $(TARGET)
-	@cd asm; pwd; $(MAKE) $(TARGET)
-	@cd ia32/sys; pwd; $(MAKE) $(TARGET)
-	@cd amd64/sys; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C sys $(TARGET)
+	@$(MAKE) -w -C asm $(TARGET)
+	@$(MAKE) -w -C ia32/sys $(TARGET)
+	@$(MAKE) -w -C amd64/sys $(TARGET)
 
 include ../Makefile.targ

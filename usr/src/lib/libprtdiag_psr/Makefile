@@ -41,6 +41,6 @@ _msg :=		TARGET= _msg
 all clean clobber delete install package _msg: $(SUBDIRS)
 
 $(MACH) $(MACH64):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

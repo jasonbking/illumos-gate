@@ -161,16 +161,16 @@ $(MACH)/assym.h $(MACH64)/assym.h:
 	@cd $(@D); $(MAKE) assym.h
 
 $(VARIANTLIBS): FRC
-	@cd $(@D); pwd; VERSION='$(VERSION)' $(MAKE) $(@F)
+	@VERSION='$(VERSION)' $(MAKE) -w -C $(@D) $(@F)
 
 $(VARIANTLIBS64): FRC
-	@cd $(@D); pwd; VERSION='$(VERSION)' $(MAKE) $(@F)
+	@VERSION='$(VERSION)' $(MAKE) -w -C $(@D) $(@F)
 
 $($(MACH)_ETC): FRC
-	@cd $(@); pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $(@) $(TARGET)
 
 $($(MACH)_COMP): FRC
-	@cd $(@); pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $(@) $(TARGET)
 
 install:	all			\
 		etc			\
@@ -207,9 +207,9 @@ $(ROOTVARIANTDIR64)/%: $(ROOTVARIANTDIR64) $(VAR1_BLDDIR64)/%
 	$(INS.file)
 
 $(MACH)/$(LIB_PIC): FRC
-	@cd $(MACH); pwd; VERSION='$(VERSION)' $(MAKE) $(LIB_PIC)
+	@VERSION='$(VERSION)' $(MAKE) -w -C $(MACH) $(LIB_PIC)
 $(MACH64)/$(LIB_PIC): FRC
-	@cd $(MACH64); pwd; VERSION='$(VERSION)' $(MAKE) $(LIB_PIC)
+	@VERSION='$(VERSION)' $(MAKE) -w -C $(MACH64) $(LIB_PIC)
 
 all	:=	TARGET= all
 install	:=	TARGET= install
@@ -219,7 +219,7 @@ clobber	:=	TARGET= clobber
 .PARALLEL:	$(SUBDIRS)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; VERSION='$(VERSION)' $(MAKE) $(TARGET)
+	@VERSION='$(VERSION)' $(MAKE) -w -C $@ $(TARGET)
 
 clean: $(SUBDIRS)
 clobber: $(SUBDIRS) etc clobber_local

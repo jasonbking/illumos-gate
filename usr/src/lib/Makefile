@@ -540,7 +540,7 @@ install:		$(SUBDIRS) .WAIT install_extra
 
 # extra libraries kept in other source areas
 install_extra:
-	@cd ../cmd/sgs; pwd; $(MAKE) install_lib
+	@$(MAKE) -w -C ../cmd/sgs install_lib
 	@pwd
 
 clean clobber:		$(NOWAIT_SUBDIRS:%=%-nodepend)
@@ -738,9 +738,9 @@ varpd:		libavl libidspace libumem libnsl libnvpair libmd5 librename \
 # OpenSolaris).
 #
 $(SUBDIRS): FRC
-	cd $@; pwd; $(MAKE) $(TARGET)
+	$(MAKE) -w -C $@ $(TARGET)
 
 $(SUBDIRS:%=%-nodepend):
-	cd $(@:%-nodepend=%); pwd; $(MAKE) $(TARGET)
+	$(MAKE) -w -C $(@:%-nodepend=%) $(TARGET)
 
 FRC:

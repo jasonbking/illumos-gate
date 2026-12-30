@@ -59,7 +59,7 @@ $(POFILE):	$(MSGFILES)
 	$(BUILDPO.msgfiles)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 _msg:	$(MSGDOMAINPOFILE)
 

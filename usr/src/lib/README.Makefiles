@@ -226,7 +226,7 @@ ISA-specific Makefiles.  You can do this by:
 	2. Providing a common "descend into SUBDIRS" rule:
 
 		$(SUBDIRS): FRC
-			@cd $@; pwd; $(MAKE) $(TARGET)
+			@$(MAKE) -w -C $@ $(TARGET)
 
 		FRC:
 
@@ -271,7 +271,7 @@ top-level library Makefile (license notice and copyright omitted):
 	check:		$(CHECKHDRS)
 
 	$(SUBDIRS): FRC
-		@cd $@; pwd; $(MAKE) $(TARGET)
+		@$(MAKE) -w -C $@ $(TARGET)
 
 	FRC:
 

@@ -108,7 +108,7 @@ include $(SRC)/lib/Makefile.targ
 	$(COMPILE.c) -o $@ $<
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 $(ROOTLIBSYSEVENTDIR):
 	$(INS.dir)

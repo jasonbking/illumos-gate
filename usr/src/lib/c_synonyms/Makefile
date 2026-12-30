@@ -42,6 +42,6 @@ all install clean clobber: $(SUBDIRS)
 lint check install_h:
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

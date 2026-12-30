@@ -49,7 +49,7 @@ $(PROG): $(OBJS) $(HEAD)
 	$(POST_PROCESS)
 
 $(HEAD): FRC
-	cd $(@D); pwd; $(MAKE) $(@F)
+	$(MAKE) -w -C $(@D) $(@F)
 	@pwd
 
 install: all $(ROOTPROG)

@@ -71,7 +71,7 @@ lint:	$(SRCS) $(LINTLIBDUMP)
 	| sed -f lint.sed | grep -v '^[ 	]'
 
 $(LINTLIBDUMP):	FRC
-	cd ../lib; pwd; $(MAKE) lint
+	$(MAKE) -w -C ../lib lint
 	pwd
 
 check:
@@ -88,6 +88,6 @@ $(POFILE):	$(POFILES)
 	$(RM) $@; cat $(POFILES) > $@
 
 ../lib/libdump.po:
-	cd ../lib ; pwd ; $(MAKE)  libdump.po
+	$(MAKE) -w -C ../lib libdump.po
 
 include ../Makefile.targ

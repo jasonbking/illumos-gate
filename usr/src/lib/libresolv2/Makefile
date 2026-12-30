@@ -99,7 +99,7 @@ $(POFILES):
 	$(RM) messages.po
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET); echo
+	@$(MAKE) -w -C $@ $(TARGET); echo
 
 FRC:
 

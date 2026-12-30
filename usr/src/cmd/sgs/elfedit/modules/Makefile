@@ -42,9 +42,9 @@ all chkmsg catalog clean clobber install: \
 	$(SUBDIRS)
 
 $(SUBDIRS):	FRC
-		@cd $@; pwd; $(MAKE) $(TARGET)
+		@$(MAKE) -w -C $@ $(TARGET)
 		@if [ -d $(MACH64) ]; then                      \
-			cd $(MACH64); pwd; $(MAKE) $(TARGET);   \
+			$(MAKE) -w -C $(MACH64) $(TARGET);   \
 		else /bin/true; fi
 
 

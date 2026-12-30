@@ -46,6 +46,6 @@ all clean clobber install:	$(SUBDIRS) .WAIT $(SAMPLES)
 _msg:	$(MACH)
 
 $(SUBDIRS) $(SAMPLES):	FRC
-		@cd $@; pwd; $(MAKE) $(TARGET)
+		@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

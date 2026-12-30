@@ -207,7 +207,7 @@ THIRDPARTYLICENSE.arp: arp.c
 CLOBBERFILES += THIRDPARTYLICENSE.arp
 
 $(SUBDIRS): FRC
-	cd $@; pwd; $(MAKE) $(TARGET)
+	$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

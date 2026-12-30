@@ -84,10 +84,10 @@ all install clean: $(SUBDIRS)
 clobber: $(SUBDIRS)
 
 $(NEW_SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) PTOOL_TYPE=NEW -f ../Makefile.ptool $(TARGET)
+	@$(MAKE) -w -C $@ PTOOL_TYPE=NEW -f ../Makefile.ptool $(TARGET)
 
 $(LEGACY_SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) PTOOL_TYPE=LEGACY -f ../Makefile.ptool $(TARGET)
+	@$(MAKE) -w -C $@ PTOOL_TYPE=LEGACY -f ../Makefile.ptool $(TARGET)
 
 #
 # Combine all messages files into a single file and copy it to

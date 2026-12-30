@@ -149,6 +149,6 @@ clobber: $(SUBDIRS)
 	$(RM) $(PROGS32) $(PROGS64)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

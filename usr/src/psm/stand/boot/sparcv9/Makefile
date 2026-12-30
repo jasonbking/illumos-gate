@@ -43,6 +43,6 @@ all install clean clobber lint: $(SUBDIRS)
 FRC:
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 include ../../../../Makefile.xref

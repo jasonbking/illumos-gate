@@ -29,6 +29,6 @@ all clean clobber install: $(SUBDIRS)
 .PARALLEL:
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

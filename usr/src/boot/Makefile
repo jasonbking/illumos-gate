@@ -40,6 +40,6 @@ install: all .WAIT $(INSTDIRS)
 .PARALLEL: libsa libficl
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

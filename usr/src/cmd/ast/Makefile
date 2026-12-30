@@ -51,7 +51,7 @@ SUBDIRS= \
 all clean clobber install install_h _msg _feature: $(SUBDIRS)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

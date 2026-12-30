@@ -201,7 +201,7 @@ adt_xlate.po: $(COMMONDIR)/adt_xlate.c
 $(SUBDIRS):	$(GENSRCS)
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

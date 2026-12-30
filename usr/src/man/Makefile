@@ -114,6 +114,6 @@ check		:= TARGET = check
 all check clean clobber install: $(SUBDIRS)
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

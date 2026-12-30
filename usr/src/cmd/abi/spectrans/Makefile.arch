@@ -43,7 +43,7 @@ lint		:=	TARGET= lint
 all install clean clobber lint: $($(MACH)_ARCHITECTURES)
 
 $($(MACH)_ARCHITECTURES): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

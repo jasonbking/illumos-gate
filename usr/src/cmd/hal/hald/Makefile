@@ -87,7 +87,7 @@ clean: $(SUBDIRS)
 	$(RM) $(OBJS) $(OBJS_SOL) $(OBJS_COMMON)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

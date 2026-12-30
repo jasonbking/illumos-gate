@@ -49,7 +49,7 @@ install: all .WAIT $(SUBDIRS)
 install_h: $(ROOTHDRS)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

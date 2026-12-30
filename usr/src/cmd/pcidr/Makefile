@@ -63,7 +63,7 @@ all clean clobber: $(SUBDIRS)
 install: .WAIT $(SUBDIRS)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 FRC:
 
 include $(SRC)/cmd/Makefile.targ

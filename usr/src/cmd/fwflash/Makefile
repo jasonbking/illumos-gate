@@ -45,6 +45,6 @@ all clean clobber install _msg: $(SUBDIRS)
 check install_h: $(COMMON_SUBDIRS)
 
 $(SUBDIRS): FRC
-	cd $@; pwd; $(MAKE) $(TARGET)
+	$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

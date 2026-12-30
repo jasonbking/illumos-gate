@@ -43,7 +43,7 @@ install_h:	$(ROOTHDRS)
 check:
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

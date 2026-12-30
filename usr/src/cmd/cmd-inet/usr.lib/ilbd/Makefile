@@ -96,6 +96,6 @@ all install clean clobber: $(ILBSUBDIRS)
 include		../../../Makefile.targ
 
 $(ILBSUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

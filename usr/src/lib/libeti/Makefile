@@ -55,11 +55,11 @@ install_h: $(ROOTHDRS) $(HDRSUBDIRS)
 check:	$(CHECKHDRS) $(HDRSUBDIRS)
 
 xxx:
-	@cd form; pwd; $(MAKE) $(TARGET)
-	@cd menu; pwd; $(MAKE) $(TARGET)
-	@cd panel; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C form $(TARGET)
+	@$(MAKE) -w -C menu $(TARGET)
+	@$(MAKE) -w -C panel $(TARGET)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

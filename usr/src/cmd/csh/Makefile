@@ -76,6 +76,6 @@ local_clean:
 	$(RM) $(CLEANFILES)
 
 $(MACH): sh.tconst.h .WAIT FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

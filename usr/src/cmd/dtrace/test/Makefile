@@ -35,7 +35,7 @@ include Makefile.subdirs
 install: $(ROOTOPTPKG)/README $(SUBDIRS)
 
 pkg: install
-	@cd $(SRC)/pkg; pwd; $(MAKE) SUNWdtrt.pub
+	@$(MAKE) -w -C $(SRC)/pkg SUNWdtrt.pub
 
 $(ROOTOPTPKG)/% := FILEMODE = 0444
 

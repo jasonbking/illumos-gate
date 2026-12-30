@@ -34,7 +34,7 @@ clobber	:=	TARGET= clobber
 all clean clobber install: $(SUBDIRS)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; VERSION='$(VERSION)' $(MAKE) $(TARGET)
+	@VERSION='$(VERSION)' $(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

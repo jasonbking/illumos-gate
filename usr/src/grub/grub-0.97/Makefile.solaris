@@ -40,7 +40,7 @@ clobber	:= TARGET = clobber
 all install clean clobber: $(SUBDIRS)
 
 $(SUBDIRS): _FORCE
-	@cd $@; pwd; $(MAKE) -f Makefile.solaris $(TARGET)
+	@$(MAKE) -w -C $@ -f Makefile.solaris $(TARGET)
 
 
 install: $(INSTALL_TARGETS)

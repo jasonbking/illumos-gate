@@ -30,6 +30,6 @@ $(ALGS): FRC
 	$(MAKE) -e -f Makefile.digest BASEPROG=$@ $(TARGET)
 
 $(SUBDIRS): FRC
-	cd $@; pwd; $(MAKE) $(TARGET)
+	$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

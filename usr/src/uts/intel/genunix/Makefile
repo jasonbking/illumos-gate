@@ -142,7 +142,7 @@ $(LIBGEN):	$(LIBGENUNIX_O) $(LIBSTUBS)
 	$(BUILD.SO) $(LIBGENUNIX_O) $(LIBSTUBS)
 
 $(IPCTF_TARGET) ipctf_target: FRC
-	@cd $(IPDRV_DIR); pwd; $(MAKE) ipctf.$(OBJS_DIR)
+	@$(MAKE) -w -C $(IPDRV_DIR) ipctf.$(OBJS_DIR)
 	@pwd
 
 $(GENUNIX): $(IPCTF_TARGET) $(OBJECTS)

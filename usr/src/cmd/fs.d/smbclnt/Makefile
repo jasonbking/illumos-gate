@@ -58,6 +58,6 @@ catalog: $(SUBDIRS_CATALOG)
 	cat $(POFILES) > $(POFILE)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

@@ -85,4 +85,4 @@ _msg: $(MSGSUBDIRS)
 FRC:
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)

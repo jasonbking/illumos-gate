@@ -44,7 +44,7 @@ clobber: $(SUBDIRS)
 	$(RM) $(POFILE) $(POFILES)
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 #
 # We don't build any gettext libraries here

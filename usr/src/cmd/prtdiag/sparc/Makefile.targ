@@ -44,7 +44,7 @@ $(POFILE):	$(POFILES)
 	cat	$(POFILES) >	$@
 
 $(LIBPRTDIAG):
-	cd $(LIBPRTDIAG); pwd; $(MAKE) install
+	$(MAKE) -w -C $(LIBPRTDIAG) install
 
 include $(SRCDIR)/../Makefile.targ
 include $(SRCDIR)/../../Makefile.psm.targ

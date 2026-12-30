@@ -59,19 +59,19 @@ install: install_platforms setup genassym unix .WAIT \
 	$(KMODS) $(XMODS) $(IMPLEMENTATIONS)
 
 genassym unix $(KMODS):	FRC
-	@cd $@; pwd; $(MAKE) $(NO_STATE) $(TARGET)
+	@$(MAKE) -w -C $@ $(NO_STATE) $(TARGET)
 
 setup: FRC
-	@cd cpu/scripts; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C cpu/scripts $(TARGET)
 
 $(IMPLEMENTATIONS):     FRC
-	@cd $@; pwd; THISIMPL=$@ $(MAKE) $(NO_STATE) $(TARGET)
+	@THISIMPL=$@ $(MAKE) -w -C $@ $(NO_STATE) $(TARGET)
 
 $(XMODS):	FRC
-	cd $@; pwd; $(MAKE) $(NO_STATE) $(TARGET)
+	$(MAKE) -w -C $@ $(NO_STATE) $(TARGET)
 
 install_h check:	$(IMPLEMENTATIONS) FRC
-	@cd sys; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C sys $(TARGET)
 
 #
 # Definitions for the /platform directory aliases.

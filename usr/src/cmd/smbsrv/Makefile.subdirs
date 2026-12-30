@@ -38,7 +38,7 @@ _msg :=		TARGET = _msg
 all check clean clobber install install_h lint: $(SUBDIRS)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; VERSION='$(VERSION)' $(MAKE) $(TARGET)
+	@VERSION='$(VERSION)' $(MAKE) -w -C $@ $(TARGET)
 
 _msg:	$(MSGSUBDIRS)
 

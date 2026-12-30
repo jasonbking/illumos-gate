@@ -34,7 +34,7 @@ all clean clobber: $(SUBDIRS)
 install: $(ROOTAMDFILES) $(SUBDIRS)
 
 $(SUBDIRS): FRC
-	cd $@; pwd; $(MAKE) $(TARGET)
+	$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

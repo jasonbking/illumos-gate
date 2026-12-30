@@ -841,6 +841,6 @@ print:	lp
 fmt:	mailx
 
 $(FIRST_SUBDIRS) $(SUBDIRS) $(AUDITSUBDIRS): FRC
-		cd $@; pwd; $(MAKE) $(TARGET)
+		$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

@@ -78,9 +78,9 @@ all clean clobber: $(SUBDIRS)
 install: $(ROOTDEMODIRS) .WAIT $(SUBDIRS) $(ROOTDEMOFILES)
 
 $(SUBDIRS):	FRC
-		@cd $@; pwd; $(MAKE) $(TARGET)
+		@$(MAKE) -w -C $@ $(TARGET)
 		@if [ -d $(MACH64) ]; then                      \
-			cd $(MACH64); pwd; $(MAKE) $(TARGET);   \
+			$(MAKE) -w -C $(MACH64) $(TARGET);   \
 		else /bin/true; fi
 
 $(ROOTDEMODIRS):

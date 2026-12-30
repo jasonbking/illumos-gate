@@ -43,6 +43,6 @@ MAKEVARS += \
 	KMDB_LINKTEST_ENABLE=
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKEVARS) $(MAKE) $(TARGET)
+	@$(MAKEVARS) $(MAKE) -w -C $@ $(TARGET)
 
 FRC:

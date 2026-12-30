@@ -50,7 +50,7 @@ install_h:	$(ROOTHDRS)
 check:		$(CHECKHDRS)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 $(POFILE):	pofile_MSGFILES
 

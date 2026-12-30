@@ -53,7 +53,7 @@ PLATLIBS= $(USR_PLAT_DIR)/$(PLATFORM)/lib/
 install:	all $(USR_PSM_LIBS)
 
 $(USR_PSM_LIB_DIR):
-	cd $(UTSBASE)/sun4u/littleneck; pwd; $(MAKE) $(USR_PSM_LIB_DIR)
+	$(MAKE) -w -C $(UTSBASE)/sun4u/littleneck $(USR_PSM_LIB_DIR)
 
 #
 # install rule

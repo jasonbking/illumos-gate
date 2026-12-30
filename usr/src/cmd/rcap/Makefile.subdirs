@@ -39,6 +39,6 @@ all clean clobber install lint: $(SUBDIRS)
 _msg: $(MSGSUBDIRS)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; VERSION='$(VERSION)' $(MAKE) $(TARGET)
+	@VERSION='$(VERSION)' $(MAKE) -w -C $@ $(TARGET)
 
 FRC:

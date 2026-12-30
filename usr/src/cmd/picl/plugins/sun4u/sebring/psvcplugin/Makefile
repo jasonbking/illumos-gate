@@ -63,7 +63,7 @@ include $(SRC)/lib/Makefile.targ
 include $(SRC)/cmd/picl/plugins/Makefile.targ
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

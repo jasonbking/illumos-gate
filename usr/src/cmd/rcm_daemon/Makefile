@@ -54,7 +54,7 @@ all _msg:	install_h $(SUBDIRS)
 clean clobber:	$(SUBDIRS)
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 install_h:	$(ROOTHDRS)
 

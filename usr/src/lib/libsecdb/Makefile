@@ -134,6 +134,6 @@ clobber clean:
 	$(RM) $(ATTR_FILES)
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

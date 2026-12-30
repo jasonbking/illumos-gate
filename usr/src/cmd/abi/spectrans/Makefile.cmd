@@ -65,7 +65,7 @@ $(PROG): $(U_LIB_A) $(OBJECTS) $(YACC_OBJS)
 	$(POST_PROCESS)
 
 $(U_LIB_A):
-	@cd $(U_DIR); pwd; $(MAKE) all
+	@$(MAKE) -w -C $(U_DIR) all
 
 install: $(PROG_BIN)
 

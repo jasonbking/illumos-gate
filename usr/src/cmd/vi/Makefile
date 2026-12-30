@@ -79,6 +79,6 @@ _msg: $(SUBDIRS)
 	cp $(POFILE) $(MSGDOMAIN)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

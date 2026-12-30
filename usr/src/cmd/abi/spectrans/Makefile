@@ -42,6 +42,6 @@ all install clean clobber lint: $(SUBDIRS)
 _msg: # No messages for these tools
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

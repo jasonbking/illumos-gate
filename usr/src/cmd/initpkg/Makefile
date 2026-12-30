@@ -82,10 +82,10 @@ $(ROOTSBINL):	$(ROOTSBIN)/rc0
 	$(RM) $@; $(LN) $(ROOTSBIN)/rc0 $@
 
 all_init.d: FRC
-	@cd init.d; pwd; $(MAKE) all
+	@$(MAKE) -w -C init.d all
 
 ins_init.d: FRC
-	@cd init.d; pwd; $(MAKE) install
+	@$(MAKE) -w -C init.d install
 
 $(SHFILES):
 	sh $@.sh $(ROOT)

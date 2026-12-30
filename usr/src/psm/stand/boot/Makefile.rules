@@ -68,6 +68,6 @@
 # Rules to compile libraries needed to build the boot loaders.
 #
 $(LIBPROM_DIR)/libprom.a $(LIBPLAT_DEP) $(LIBNAME_DIR)/libnames.a: FRC
-	@cd $(@D); pwd; $(MAKE) $(@F)
+	@$(MAKE) -w -C $(@D) $(@F)
 
 FRC:

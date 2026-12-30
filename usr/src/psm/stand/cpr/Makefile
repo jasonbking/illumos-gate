@@ -57,6 +57,6 @@ XRDIRS	+=	$(STANDDIR)/lib $(STANDDIR)/sys ../../promif \
 		$(TOPDIR)/uts/*/cpr $(TOPDIR)/uts/*/sys/cpr_*
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

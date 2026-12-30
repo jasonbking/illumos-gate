@@ -31,6 +31,6 @@ all:	$(SUBDIRS)
 install: all
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(MFLAGS) $(TARGET)
+	@$(MAKE) -w -C $@ $(MFLAGS) $(TARGET)
 
 FRC:

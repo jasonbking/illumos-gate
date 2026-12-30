@@ -42,6 +42,6 @@ install: $(SUBDIRS)
 _msg: $(MSGSUBDIRS)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET); echo
+	@$(MAKE) -w -C $@ $(TARGET); echo
 
 FRC:

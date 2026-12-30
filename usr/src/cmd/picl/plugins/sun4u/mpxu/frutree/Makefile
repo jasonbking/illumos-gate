@@ -83,6 +83,6 @@ include	$(SRC)/cmd/picl/plugins/Makefile.targ
 lint:
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

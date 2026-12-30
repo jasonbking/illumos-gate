@@ -51,6 +51,6 @@ $(ROOTLIBLPBIN)/% :	%
 clean clobber strip lint catalog:	$(SUBDIRS)
 
 $(SUBDIRS) :		FRC
-			@cd $@; pwd; $(MAKE) $(TARGET)
+			@$(MAKE) -w -C $@ $(TARGET)
 
 FRC :

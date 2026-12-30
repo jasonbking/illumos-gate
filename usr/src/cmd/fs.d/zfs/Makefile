@@ -40,6 +40,6 @@ all install clean clobber: $(SUBDIRS)
 catalog:
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

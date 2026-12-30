@@ -74,7 +74,7 @@ local_clobber:
 	$(RM) $(CLOBBERFILES) $(POFILE)
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

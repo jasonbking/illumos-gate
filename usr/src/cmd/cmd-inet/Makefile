@@ -55,6 +55,6 @@ _msg: $(MSGSUBDIRS)
 	$(CP) $(POFILE) $(MSGDOMAIN)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

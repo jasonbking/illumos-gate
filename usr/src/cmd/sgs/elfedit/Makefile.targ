@@ -60,7 +60,7 @@ include		$(SRC)/cmd/Makefile.targ
 # Derived source and header files (messaging).
 
 catalog:	$(BLTMESG)
-		@ cd ../modules; pwd; $(MAKE) catalog
+		@ $(MAKE) -w -C ../modules catalog
 
 chkmsg:		$(SRCS)
 		sh $(CHKMSG) $(CHKMSGFLAGS) $(SRCS)

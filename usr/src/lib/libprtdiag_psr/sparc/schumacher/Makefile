@@ -37,7 +37,7 @@ _msg :=		TARGET= _msg
 all clean clobber install _msg: $(PRTDIAG_DIRS)
 
 $(PRTDIAG_DIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

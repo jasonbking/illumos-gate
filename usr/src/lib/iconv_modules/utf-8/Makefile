@@ -92,6 +92,6 @@ all clean clobber install echo: $(SUBDIRS)
 .PARALLEL: $(SUBDIRS)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

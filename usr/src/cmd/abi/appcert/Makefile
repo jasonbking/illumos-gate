@@ -47,7 +47,7 @@ all install clean clobber lint: $(BUILD)
 _msg:	$(APPCERT_MSGSUBDIRS)
 
 $(BUILD): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

@@ -57,7 +57,7 @@ $(POFILE):   $(SUBDIR2)
 	cat     $(POFILES)      > $(POFILE)
 
 $(SUBDIRS) :	FRC
-		@cd $@; pwd; $(MAKE) $(TARGET)
+		@$(MAKE) -w -C $@ $(TARGET)
 
 FRC :
 

@@ -44,7 +44,7 @@ clobber: $(SUBDIRS)
 	$(RM) $(CLOBBERFILES)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

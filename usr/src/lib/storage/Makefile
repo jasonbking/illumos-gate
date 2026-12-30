@@ -41,6 +41,6 @@ install_h check: $(ALLSUBDIRS)
 liba5k: libg_fc
 
 $(ALLSUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

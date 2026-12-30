@@ -43,7 +43,7 @@ clobber: $(SUBDIRS)
 	$(RM) make.out
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 #
 # Cross-reference customization: include all boot-related source files.

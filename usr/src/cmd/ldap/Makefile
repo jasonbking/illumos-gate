@@ -47,7 +47,7 @@ clean:	$(SUBDIRS)
 check: $(CHECKHDRS)
 
 $(MACH) :	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 $(POFILE): $(POFILES)
 	$(RM) $@

@@ -35,4 +35,4 @@ CPPFLAGS +=	-I $(ROLLDIR)
 LDLIBS +=	-ladm
 
 $(ROLLOBJS):
-	cd $(ROLLDIR) ; pwd ; $(MAKE)
+	$(MAKE) -w -C $(ROLLDIR)

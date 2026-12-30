@@ -85,6 +85,6 @@ $(PROG) :		$(SRCS)
 			$(POST_PROCESS)
 
 $(SUBDIRS):		FRC
-			@cd $@; pwd; $(MAKE) $(TARGET)
+			@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

@@ -87,6 +87,6 @@ _msg: $(MSGSUBDIRS) _dc
 _dc: $(DCSUBDIRS)
 
 $(BWOSDIRS) $(SUBDIRS) $(BSMSUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

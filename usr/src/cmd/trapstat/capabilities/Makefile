@@ -44,6 +44,6 @@ all clean clobber install: \
 lint:
 
 $(SUBDIRS):	FRC
-		@cd $@; pwd; $(MAKE) $(TARGET)
+		@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

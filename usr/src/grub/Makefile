@@ -40,7 +40,7 @@ install: $(SUBDIRS) $(INST_TARGETS)
 
 # Makefiles in the GRUB source tree are named "Makefile.solaris".
 $(GRUB): FRC
-	cd $@; pwd; $(MAKE) -f Makefile.solaris $(TARGET)
+	$(MAKE) -w -C $@ -f Makefile.solaris $(TARGET)
 
 $(ROOT_BOOT_GRUB)/%: $(ROOT_BOOT_GRUB) %
 	$(INS.file)

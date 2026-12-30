@@ -41,7 +41,7 @@ install_h: $(ROOTHDRS) $(XROOTHDRS)
 check: $(CHECKHDRS)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 $(XROOTHDRDIR)/%: $(HDRDIR)/x%
 	$(INS.rename)

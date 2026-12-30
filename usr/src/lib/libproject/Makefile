@@ -40,6 +40,6 @@ all clean clobber delete install package: $(SUBDIRS)
 _msg:
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

@@ -73,5 +73,5 @@ _msg:=		TARGET= _msg
 DUMPLIB=	libdump.a
 
 # define the DO_SUBDIR macro, so that it can be changed here for all Makefiles
-DO_SUBDIR=	cd $@; pwd; $(MAKE) $(TARGET)
-DO_LIBDIR=	@cd $(@D); pwd; $(MAKE) $(TARGET)
+DO_SUBDIR=	$(MAKE) -w -C $@ $(TARGET)
+DO_LIBDIR=	@$(MAKE) -w -C $(@D) $(TARGET)

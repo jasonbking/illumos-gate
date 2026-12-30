@@ -40,6 +40,6 @@ catalog		:=	TARGET= catalog
 all install install_h clean clobber catalog: $(SUBDIRS)
 
 $(SUBDIRS) : FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC :

@@ -58,7 +58,7 @@ install_mibs: $(ROOTNETSNMPMIBDIR) $(ROOTMIBS)
 check: $(CHECKHDRS)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 $(ROOTNETSNMPMIBDIR):
 	$(INS.dir)

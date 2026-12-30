@@ -101,6 +101,6 @@ include		../../Makefile.targ
 clobber :	$(SUBDIRS)
 
 $(SUBDIRS) :	FRC
-		@cd $@; pwd; $(MAKE) $(TARGET)
+		@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

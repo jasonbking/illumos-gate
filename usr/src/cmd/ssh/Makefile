@@ -49,7 +49,7 @@ clobber_local:
 all install: THIRDPARTYLICENSE
 
 $(SUBDIRS):     FRC
-	cd $@; pwd; $(MAKE) $(TARGET)
+	$(MAKE) -w -C $@ $(TARGET)
 
 # skip the summary; just include the actual license clauses.
 THIRDPARTYLICENSE: doc/LICENCE

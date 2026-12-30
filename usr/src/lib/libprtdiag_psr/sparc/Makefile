@@ -39,7 +39,7 @@ _msg :=		TARGET= _msg
 all clean clobber install _msg: $(PRTDIAG_PLATFORMS)
 
 $(PRTDIAG_PLATFORMS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

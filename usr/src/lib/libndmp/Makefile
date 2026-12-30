@@ -58,7 +58,7 @@ all clean clobber install: $(SUBDIRS)
 install_h: $(ROOTHDRS)
 check: $(CHECKHDRS)
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

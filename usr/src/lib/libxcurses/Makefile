@@ -67,7 +67,7 @@ clean clobber: $(SUBDIRS)
 check: $(HDRS)
 
 $(SUBDIRS):	$(GENERATED)
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 # derived C files
 # mknames.awk defines functions so needs nawk

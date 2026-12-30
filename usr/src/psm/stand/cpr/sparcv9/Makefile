@@ -42,6 +42,6 @@ clean.lint	:=	TARGET= clean.lint
 all install clean clobber lint clean.lint: $(SUBDIRS)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

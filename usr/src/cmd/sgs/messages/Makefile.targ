@@ -44,7 +44,7 @@ clean:
 # the elfedit catalog target. It generates module messages files
 # as part of that process.
 $(POFILES_ELFEDIT_MODULES) :
-		@ cd ../../elfedit; pwd; $(MAKE) catalog
+		@ $(MAKE) -w -C ../../elfedit catalog
 
 $(POFILE):	$(POFILES) $(POFILES_ELFEDIT_MODULES)
 		$(RM) $(POFILE)

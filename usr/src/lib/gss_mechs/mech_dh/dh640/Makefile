@@ -73,6 +73,6 @@ $(MSGDOMAIN):
 	$(INS.dir)
 
 $(MACH) $(MACH64):      FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

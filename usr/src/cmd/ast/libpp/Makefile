@@ -54,7 +54,7 @@ install_h: $(ROOTHDRS)
 install: install_h
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 FRC:
 
 include $(SRC)/lib/Makefile.targ

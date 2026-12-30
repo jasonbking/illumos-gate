@@ -51,7 +51,7 @@ all: $(SUBDIRS)
 dmods install: install_h $(SUBDIRS)
 
 install_h: FRC
-	@cd common/mdb; pwd; $(MAKE) install_h
+	@$(MAKE) -w -C common/mdb install_h
 
 clean: $(SUBDIRS)
 
@@ -60,7 +60,7 @@ clobber: $(SUBDIRS)
 $($(MACH)_SUBDIRS): tools
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

@@ -54,6 +54,6 @@ install: all $(SUBDIRS)
 _msg clobber: $(MSGSUBDIRS)
 
 $(ALL_SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

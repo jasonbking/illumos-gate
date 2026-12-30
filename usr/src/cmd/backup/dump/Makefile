@@ -118,7 +118,7 @@ lint:	$(SRCS) $(ROLLSRCS) $$(LINTLIBDUMP)
 	| sed -f lint.sed | grep '^[^ 	]'
 
 $(LINTLIBDUMP):	FRC
-	cd ../lib; pwd; $(MAKE) lint
+	$(MAKE) -w -C ../lib lint
 	pwd
 
 check:	FRC
@@ -135,16 +135,16 @@ $(UFSROOTLINK):
 	-$(RM) $@; $(SYMLINK) $(LINKVALUE) $(UFSROOTLINK)
 
 roll_log.o:
-	cd $(ROLLDIR) ; pwd ; $(MAKE)
+	$(MAKE) -w -C $(ROLLDIR)
 	cp $(ROLLOBJS) .
 	pwd
 
 $(ROLLPOFILES): $(ROLLSRCS)
-	cd $(ROLLDIR) ; pwd ; $(MAKE) `echo $(ROLLPOFILES) | sed -e 's@$(ROLLDIR)/@@g'`
+	$(MAKE) -w -C $(ROLLDIR) `echo $(ROLLPOFILES) | sed -e 's@$(ROLLDIR)/@@g'`
 	cp $(ROLLDIR)/*.po .
 	pwd
 
 ../lib/libdump.po:
-	cd ../lib ; pwd ; $(MAKE)  libdump.po
+	$(MAKE) -w -C ../lib libdump.po
 
 include ../Makefile.targ

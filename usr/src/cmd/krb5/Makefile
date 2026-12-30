@@ -40,6 +40,6 @@ check: $(CHECKHDRS)
 ldap_util: kadmin
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

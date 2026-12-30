@@ -60,7 +60,7 @@ all:
 install:	$(ROOTCONF)
 
 $(USR_PSM_LIB_DIR):
-	@cd $(UTSBASE)/sun4u/cherrystone; pwd; $(MAKE) $(USR_PSM_LIB_DIR)
+	@$(MAKE) -w -C $(UTSBASE)/sun4u/cherrystone $(USR_PSM_LIB_DIR)
 
 # include library targets
 include $(SRC)/cmd/picl/plugins/Makefile.targ
@@ -72,6 +72,6 @@ $(USR_PSM_LIB_DIR)/%: % $(USR_PSM_LIB_DIR)
 lint :
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

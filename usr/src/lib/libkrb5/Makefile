@@ -55,7 +55,7 @@ all clean clobber install: $(SUBDIRS)
 lint check:
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 install_h:	$(KRB5INCDIR) $(KRB5HDRS)
 

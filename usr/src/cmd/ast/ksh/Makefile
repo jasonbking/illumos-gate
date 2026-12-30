@@ -85,7 +85,7 @@ install: $(SUBDIRS)
 	$(SYMLINK) ../bin/ksh93 $(ROOTLIB)/rsh
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 FRC:
 
 include ../../Makefile.targ

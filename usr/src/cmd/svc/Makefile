@@ -75,7 +75,7 @@ all install clean clobber: $(SUBDIRS)
 _msg: $(SUBDIR_CMD) startd
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 $(XMLDIR)/%: %
 	$(INS.file)

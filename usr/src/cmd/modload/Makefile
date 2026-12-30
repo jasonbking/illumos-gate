@@ -50,7 +50,7 @@ clean clobber:	$(SUBDIRS)
 install:	$(SUBDIRS) $(XPRIV)
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

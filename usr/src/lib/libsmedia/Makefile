@@ -34,10 +34,10 @@ _msg		:=	TARGET= catalog
 all install clean clobber _msg: $(SUBDIRS)
 
 $(SUBDIRS) : FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 install_h check :
-	@cd library; pwd; $(MAKE) $@
+	@$(MAKE) -w -C library $@
 
 FRC :
 

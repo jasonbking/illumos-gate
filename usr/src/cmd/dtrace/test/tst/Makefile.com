@@ -110,7 +110,7 @@ $(TSTDIR)/%: %
 	$(POST_PROCESS_O)
 
 scripts: FRC
-	@cd ../cmd/scripts; pwd; $(MAKE) install
+	@$(MAKE) -w -C ../cmd/scripts install
 
 dstyle: FRC
 	@if [ -n "$(DSRCS)" ]; then $(DSTYLE) $(DSRCS); fi

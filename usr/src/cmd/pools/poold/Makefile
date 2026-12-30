@@ -125,7 +125,7 @@ install: $(ROOTCMD) $(JAVA_SUBDIRS) $(JARFILE) \
 check:	$(CHKMANIFEST)
 
 $(JAVA_SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 	if [ "$(TARGET)" != "clean" ] && [ "$(TARGET)" != "clobber" ]; \
 	then \
 		if [ ! -f $(JARFILE) ]; \
@@ -137,7 +137,7 @@ $(JAVA_SUBDIRS): FRC
 	fi
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 doc:	all
 	$(JAVADOC) -private -classpath $(JARFILE): -sourcepath . \

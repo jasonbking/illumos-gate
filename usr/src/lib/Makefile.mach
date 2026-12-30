@@ -49,10 +49,10 @@ $(ROOTLIBDIR64)/$(LIBLINKS):	$(ROOTLIBDIR64)/$(LIBLINKS)$(VERS)
 	$(INS.liblink64)
 
 $(MACHLIBS): FRC
-	@cd $(@D); pwd; VERSION='$(VERSION)' $(MAKE) $(@F)
+	@VERSION='$(VERSION)' $(MAKE) -w -C $(@D) $(@F)
 
 $(MACHLIBS64): FRC
-	@cd $(@D); pwd; VERSION='$(VERSION)' $(MAKE) $(@F)
+	@VERSION='$(VERSION)' $(MAKE) -w -C $(@D) $(@F)
 
 $(ROOTCOMPATLINKS):
 	$(RM) $@; $(SYMLINK) $(COMPATLINKTARGET) $@

@@ -102,7 +102,7 @@ $(ETCPPPDIR):
 	$(INS.dir)
 
 $(SUBDIRS):	FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 

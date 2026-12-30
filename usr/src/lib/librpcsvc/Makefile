@@ -113,6 +113,6 @@ common/rpc_sztypes.c: $(RPC_DIR)/rpc_sztypes.x
 include ../Makefile.targ
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; $(MAKE) $(TARGET)
+	@$(MAKE) -w -C $@ $(TARGET)
 
 FRC:

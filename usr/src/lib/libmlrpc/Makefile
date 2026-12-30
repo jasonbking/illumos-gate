@@ -57,7 +57,7 @@ $(ROOTHDRDIR):
 	$(INS.dir)
 
 $(SUBDIRS): FRC
-	@cd $@; pwd; VERSION='$(VERSION)' $(MAKE) $(TARGET)
+	@VERSION='$(VERSION)' $(MAKE) -w -C $@ $(TARGET)
 
 FRC:
 
