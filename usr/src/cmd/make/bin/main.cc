@@ -110,6 +110,8 @@ static	Boolean		pmake_cap_r_specified;		/* `-R' */
 static	Boolean		pmake_machinesfile_specified;	/* `-M' */
 static	Boolean		stop_after_error_ever_seen;	/* `-S' */
 static	Boolean		trace_status;			/* `-p' */
+static	pid_t		entered_dir_pid;		/* `-w' */
+static	int		entered_dir_level;		/* `-w' */
 
 #ifdef DMAKE_STATISTICS
 static	Boolean		getname_stat = false;
@@ -123,6 +125,7 @@ static	Boolean		getname_stat = false;
  * File table of contents
  */
 	extern "C" void		cleanup_after_exit(void);
+	extern "C" void		report_dir_leave(void);
 
 extern "C" {
 	extern	void		dmake_exit_callback(void);
@@ -146,7 +149,9 @@ static	void		report_recursion(Name);
 static	void		set_sgs_support(void);
 static	void		setup_for_projectdir(void);
 static	void		setup_makeflags_argv(void);
-static	void		report_dir_enter_leave(Boolean entering);
+static	int		get_make_level(void);
+static	void		increment_make_level(void);
+static	void		report_dir_enter(void);
 
 extern void expand_value(Name, String , Boolean);
 
@@ -349,6 +354,13 @@ main(int argc, char *argv[])
 	setup_char_semantics();
 
 	/*
+	 * Exit handlers run in reverse order.  report_dir_leave() is
+	 * registered first so that it runs last, after any .DONE or .FAILED
+	 * commands, and even if one of those causes a fatal error.
+	 */
+	(void) atexit(report_dir_leave);
+
+	/*
 	 * If running with .KEEP_STATE, curdir will be set with
 	 * the connected directory.
 	 */
@@ -390,6 +402,12 @@ main(int argc, char *argv[])
 	setup_for_projectdir();
 
 	setup_interrupt(handle_interrupt);
+
+	/*
+	 * Do this before reading any makefiles, so that errors in them are
+	 * reported between the two messages.
+	 */
+	report_dir_enter();
 
 	read_files_and_state(argc, argv);
 
@@ -530,6 +548,7 @@ main(int argc, char *argv[])
 	working_on_targets = true;
 	if (trace_status) {
 		dump_make_state();
+		report_dir_leave();
 		fclose(stdout);
 		fclose(stderr);
 		exit_status = 0;
@@ -537,6 +556,7 @@ main(int argc, char *argv[])
 	}
 	if (list_all_targets) {
 		dump_target_list();
+		report_dir_leave();
 		fclose(stdout);
 		fclose(stderr);
 		exit_status = 0;
@@ -575,11 +595,9 @@ main(int argc, char *argv[])
 	}
 
 
-	report_dir_enter_leave(true);
+	increment_make_level();
 
 	make_targets(argc, argv, parallel_flag);
-
-	report_dir_enter_leave(false);
 
 	if (build_failed_ever_seen) {
 		if (posix) {
@@ -871,8 +889,6 @@ handle_interrupt(int)
 	 */
 	check_state(NULL);
 
-	report_dir_enter_leave(false);
-
 	exit_status = 2;
 	exit(2);
 }
@@ -932,7 +948,7 @@ read_command_options(int argc, char **argv)
 
 #define SUNPRO_CMD_OPTS	"-~Bbc:C:Ddef:g:ij:K:kM:m:NnO:o:PpqRrSsTtuVvwx:"
 
-#	define SVR4_CMD_OPTS   "-c:C:ef:g:ij:km:nO:o:pqrsTtVv"
+#	define SVR4_CMD_OPTS   "-c:C:ef:g:ij:km:nO:o:pqrsTtVvw"
 
 	/*
 	 * Added V in SVR4_CMD_OPTS also, which is going to be a hidden
@@ -940,6 +956,9 @@ read_command_options(int argc, char **argv)
 	 * users leave their USE_SVR4_MAKE set and try to use the makefiles
 	 * that are designed to issue commands like $(MAKE) -V. Anyway it
 	 * sets the same flag but ensures that getopt doesn't fail.
+	 *
+	 * -w is accepted in both modes for the same reason: makefiles use
+	 * $(MAKE) -w, and it is passed on to them through MAKEFLAGS.
 	 */
 
 	opterr = 0;
@@ -1014,7 +1033,7 @@ read_command_options(int argc, char **argv)
 				fprintf(stderr,
 					gettext("              [ -j dmake_max_jobs ][ -m dmake_mode ][ -o dmake_odir ]...\n"));
 				fprintf(stderr,
-					gettext("              [ -e ][ -i ][ -k ][ -n ][ -p ][ -q ][ -r ][ -s ][ -t ][ -v ]\n"));
+					gettext("              [ -e ][ -i ][ -k ][ -n ][ -p ][ -q ][ -r ][ -s ][ -t ][ -v ][ -w ]\n"));
 				tptr = strchr(SVR4_CMD_OPTS, optopt);
 			} else {
 				fprintf(stderr,
@@ -1321,6 +1340,7 @@ setup_makeflags_argv()
  *		no_parallel		Set for make -R
  *		quest			Set for make -q
  *		read_trace_level	Set for make -D
+ *		report_cwd		Set for make -w
  *		report_dependencies	Set for make -P
  *		silent_all		Set for make -s
  *		touch			Set for make -t
@@ -1542,7 +1562,7 @@ parse_command_option(char ch)
 			exit(0);
 		}
 		return 0;
-	case 'w':			 /* Unconditional flag */
+	case 'w':			 /* Report working directory */
 		if (invert_this) {
 			report_cwd = false;
 		} else {
@@ -3214,55 +3234,97 @@ ERROR_MACRO:
 	return;
 }
 
-static void
-report_dir_enter_leave(Boolean entering)
+/*
+ *	get_make_level()
+ *
+ *	Return value:
+ *				The nesting depth of this make, from the
+ *				MAKELEVEL environment variable.  The top level
+ *				make is 0.
+ */
+static int
+get_make_level(void)
 {
-	char	rcwd[MAXPATHLEN];
-static	char *	mlev = NULL;
-	char *	make_level_str = NULL;
-	int	make_level_val = 0;
+	char	*level = getenv("MAKELEVEL");
 
-	make_level_str = getenv("MAKELEVEL");
-	if(make_level_str) {
-		make_level_val = atoi(make_level_str);
-	}
-	if(mlev == NULL) {
-		mlev = (char*) malloc(MAXPATHLEN);
-	}
-	if(entering) {
-		sprintf(mlev, "MAKELEVEL=%d", make_level_val + 1);
+	return (level == NULL ? 0 : atoi(level));
+}
+
+/*
+ *	increment_make_level()
+ *
+ *	Set MAKELEVEL in the environment for the commands we run.
+ */
+static void
+increment_make_level(void)
+{
+	static char	mlev[sizeof ("MAKELEVEL=-2147483648")];
+
+	(void) snprintf(mlev, sizeof (mlev), "MAKELEVEL=%d",
+	    get_make_level() + 1);
+	(void) putenv(mlev);
+}
+
+/*
+ *	report_dir_enter()
+ *
+ *	If -w is on, report the directory we are working in.
+ *
+ *	Static variables used:
+ *		entered_dir_pid		Set to our pid if the message was
+ *					printed
+ *		entered_dir_level	Set to the level in the message
+ *
+ *	Global variables used:
+ *		report_cwd		Is -w on?
+ */
+static void
+report_dir_enter(void)
+{
+	if (!report_cwd)
+		return;
+
+	entered_dir_pid = getpid();
+	entered_dir_level = get_make_level();
+
+	if (entered_dir_level <= 0) {
+		(void) printf(gettext("%s: Entering directory `%s'\n"),
+		    getprogname(), get_current_path());
 	} else {
-		make_level_val--;
-		sprintf(mlev, "MAKELEVEL=%d", make_level_val);
+		(void) printf(gettext("%s[%d]: Entering directory `%s'\n"),
+		    getprogname(), entered_dir_level, get_current_path());
 	}
-	putenv(mlev);
+	/* This must come out ahead of anything our children write. */
+	(void) fflush(stdout);
+}
 
-	if(report_cwd) {
-		if(make_level_val <= 0) {
-			if(entering) {
-				sprintf(rcwd,
-				    gettext("%s: Entering directory `%s'\n"),
-				    getprogname(),
-				    get_current_path());
-			} else {
-				sprintf(rcwd,
-				    gettext("%s: Leaving directory `%s'\n"),
-				    getprogname(),
-				    get_current_path());
-			}
-		} else {
-			if(entering) {
-				sprintf(rcwd,
-				    gettext("%s[%d]: Entering directory `%s'\n"),
-				    getprogname(),
-				    make_level_val, get_current_path());
-			} else {
-				sprintf(rcwd,
-				    gettext("%s[%d]: Leaving directory `%s'\n"),
-				    getprogname(),
-				    make_level_val, get_current_path());
-			}
-		}
-		printf("%s", rcwd);
+/*
+ *	report_dir_leave()
+ *
+ *	Called from exit(), so that every "Entering directory" message is
+ *	paired with a "Leaving directory" message however make finishes.
+ *	Does nothing if there is no message to pair with, or if we are a
+ *	child that was forked to run commands.
+ *
+ *	Static variables used:
+ *		entered_dir_pid		The process that printed the "Entering
+ *					directory" message, or 0
+ *		entered_dir_level	The level in that message
+ */
+extern "C" void
+report_dir_leave(void)
+{
+	if (entered_dir_pid == 0 || entered_dir_pid != getpid())
+		return;
+
+	entered_dir_pid = 0;
+
+	if (entered_dir_level <= 0) {
+		(void) printf(gettext("%s: Leaving directory `%s'\n"),
+		    getprogname(), get_current_path());
+	} else {
+		(void) printf(gettext("%s[%d]: Leaving directory `%s'\n"),
+		    getprogname(), entered_dir_level, get_current_path());
 	}
+	(void) fflush(stdout);
 }

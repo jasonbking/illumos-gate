@@ -46,7 +46,7 @@
 .\" Copyright 2019, Joyent, Inc.
 .\" Copyright 2023, Bill Sommerfeld
 .\"
-.TH MAKE 1 "March 8, 2019"
+.TH MAKE 1 "December 30, 2026"
 .SH NAME
 make \- maintain, update, and regenerate related programs and files
 .SH SYNOPSIS
@@ -420,7 +420,8 @@ details.
 .RS 16n
 Prints "Entering directory" and "Leaving directory" messages including
 the name of the current working directory and the current make nesting
-level before starting and after completing a build.  Useful for
+level before reading any makefiles and just before exiting, whether or not the
+build succeeded.  Useful for
 finding the source file responsible for a compilation error within
 a hierarchy of makefiles.
 .RE

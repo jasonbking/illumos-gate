@@ -159,9 +159,72 @@ test_make_C_invalid() {
 	rm -f $outf
 }
 
+#
+# Run make in a test directory and check the "Entering directory" and
+# "Leaving directory" messages, and that they are respectively the first and
+# last lines of output.  Any other output is ignored.
+#
+function check_w {
+	typeset name="$1" dir="$2" out="$TD/out"
+	shift 2
+
+	(
+		unset MAKEFLAGS MAKELEVEL
+		cd "$TD" && "$MAKE" "$@"
+	) > "$out" 2>&1
+
+	cat > "$TD/expect" <<-EOF
+	$MAKEPROG: Entering directory \`$dir'
+	$MAKEPROG: Leaving directory \`$dir'
+	EOF
+	sed -n -e 1p -e '$p' "$out" > "$TD/ends"
+	check_results "$TD/expect" "$TD/ends" "$name"
+}
+
+test_make_w() {
+	typeset MAKEPROG=${MAKE##*/}
+
+	TD=$(mktemp -d -t)
+
+	if [[ ! -d "$TD" ]]; then
+		fail "couldn't create test directory $TD"
+		return
+	fi
+	# The messages contain the physical path
+	TD=$(cd "$TD" && pwd -P)
+
+	mkdir "$TD/sub" "$TD/syntax"
+	printf 'all:\n\t@echo ok\n\nbad:\n\t@false\n' > "$TD/sub/Makefile"
+	printf 'all:\n\t@echo ok\n\nnonsense\n' > "$TD/syntax/Makefile"
+	printf 'all bad:\n\t@$(MAKE) -w -C sub $@\n' > "$TD/Makefile"
+
+	check_w "make -w" "$TD/sub" -w -C sub
+	check_w "make -w (SysV mode)" "$TD/sub" -V -w -C sub
+	check_w "make -w, failed command" "$TD/sub" -w -C sub bad
+	check_w "make -w, unknown target" "$TD/sub" -w -C sub nosuch
+	check_w "make -w, makefile syntax error" "$TD/syntax" -w -C syntax
+
+	# Nested makes include the level, and must be paired even on failure
+	for t in all bad; do
+		check_w "make -w, nested $t" "$TD" -w $t
+		cat > "$TD/expect" <<-EOF
+		$MAKEPROG: Entering directory \`$TD'
+		$MAKEPROG[1]: Entering directory \`$TD/sub'
+		$MAKEPROG[1]: Leaving directory \`$TD/sub'
+		$MAKEPROG: Leaving directory \`$TD'
+		EOF
+		grep ' directory `' "$TD/out" > "$TD/dirs"
+		check_results "$TD/expect" "$TD/dirs" \
+		    "make -w, nested $t, all messages"
+	done
+
+	rm -rf "$TD"
+}
+
 test_make_C
 test_make_C_multiple
 test_make_C_invalid
+test_make_w
 
 [[ $fail -gt 0 ]] && exit -1
 
