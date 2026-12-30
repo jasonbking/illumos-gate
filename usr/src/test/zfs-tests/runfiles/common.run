@@ -64,7 +64,11 @@ tests = ['alias_zonecfg_001_pos', 'alias_zonecfg_002_pos',
     'alias_boot_001_pos', 'alias_boot_002_neg', 'alias_boot_003_pos',
     'alias_boot_004_pos', 'alias_list_001_pos', 'alias_list_002_pos',
     'alias_list_003_neg', 'alias_list_004_pos', 'alias_zpool_001_pos',
-    'alias_get_001_pos', 'alias_get_002_pos']
+    'alias_get_001_pos', 'alias_get_002_pos', 'alias_ops_001_pos',
+    'alias_ops_002_neg', 'alias_snapshot_001_pos', 'alias_snapshot_002_pos',
+    'alias_clone_001_pos', 'alias_hold_001_pos', 'alias_bookmark_001_pos',
+    'alias_send_001_pos', 'alias_diff_001_pos', 'alias_program_001_neg',
+    'alias_crypt_001_pos', 'alias_allow_001_pos', 'alias_namelen_001_neg']
 tags = ['functional', 'alias']
 
 [tests/functional/alloc_class]
