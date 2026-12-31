@@ -15,7 +15,7 @@
 #
 # In a bldenv shell, use
 #
-#	makedo -e -C .../Makedo.top -f Makedo.top [target ...]
+#	makedo -e -C .../Makedo.top [target ...]
 #
 # in any directory under usr/src. Without a target, this builds and installs
 # the component of the current directory, and what that depends on. Use

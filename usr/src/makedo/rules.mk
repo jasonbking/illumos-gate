@@ -20,10 +20,6 @@ MACH != uname -p
 
 include $(SRC)/Makefile.master
 
-# makedo has no '?' in front of commands, and it notices changed recipes itself
-PROCESS_COMMENT = @$(MCS) -d -a $(RELEASE_CM) -a $(DEV_CM)
-$(RELEASE_BUILD)PROCESS_COMMENT = @$(MCS) -d -a $(RELEASE_CM)
-
 #
 # The variables that a component can set in its Makedo file. component.mk makes
 # them local to that component.
