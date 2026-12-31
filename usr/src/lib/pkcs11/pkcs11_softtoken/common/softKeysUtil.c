@@ -413,6 +413,20 @@ soft_genkey(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism,
 	return (rv);
 }
 
+/*
+ * Delete a key that was created for an operation that has failed.
+ * If persistent is set, it has already been written to the keystore.
+ */
+static void
+soft_discard_key(soft_session_t *session_p, soft_object_t *key,
+    boolean_t persistent)
+{
+	if (IS_TOKEN_OBJECT(key))
+		soft_delete_token_object(key, persistent, B_FALSE);
+	else
+		soft_delete_object(session_p, key, B_FALSE, B_FALSE);
+}
+
 CK_RV
 soft_genkey_pair(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism,
     CK_ATTRIBUTE_PTR pPublicKeyTemplate, CK_ULONG ulPublicAttrCount,
@@ -464,11 +478,7 @@ soft_genkey_pair(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism,
 		/*
 		 * Both public key and private key must be successful.
 		 */
-		if (IS_TOKEN_OBJECT(public_key))
-			soft_delete_token_object(public_key, B_FALSE, B_FALSE);
-		else
-			soft_delete_object(session_p, public_key,
-			    B_FALSE, B_FALSE);
+		soft_discard_key(session_p, public_key, B_FALSE);
 		return (rv);
 	}
 
@@ -499,15 +509,8 @@ soft_genkey_pair(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism,
 	}
 
 	if (rv != CKR_OK) {
-		if (IS_TOKEN_OBJECT(public_key)) {
-			soft_delete_token_object(public_key, B_FALSE, B_FALSE);
-			soft_delete_token_object(private_key, B_FALSE, B_FALSE);
-		} else {
-			soft_delete_object(session_p, public_key,
-			    B_FALSE, B_FALSE);
-			soft_delete_object(session_p, private_key,
-			    B_FALSE, B_FALSE);
-		}
+		soft_discard_key(session_p, public_key, B_FALSE);
+		soft_discard_key(session_p, private_key, B_FALSE);
 		return (rv);
 	}
 
@@ -518,8 +521,8 @@ soft_genkey_pair(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism,
 		 */
 		rv = soft_put_object_to_keystore(public_key);
 		if (rv != CKR_OK) {
-			soft_delete_token_object(public_key, B_FALSE, B_FALSE);
-			soft_delete_token_object(private_key, B_FALSE, B_FALSE);
+			soft_discard_key(session_p, public_key, B_FALSE);
+			soft_discard_key(session_p, private_key, B_FALSE);
 			return (rv);
 		}
 	}
@@ -528,11 +531,12 @@ soft_genkey_pair(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism,
 		rv = soft_put_object_to_keystore(private_key);
 		if (rv != CKR_OK) {
 			/*
-			 * We also need to delete the public token object
-			 * from keystore.
+			 * If the public key is a token object, we also need to
+			 * delete it from keystore.
 			 */
-			soft_delete_token_object(public_key, B_TRUE, B_FALSE);
-			soft_delete_token_object(private_key, B_FALSE, B_FALSE);
+			soft_discard_key(session_p, public_key, B_TRUE);
+			soft_discard_key(session_p, private_key, B_FALSE);
+			return (rv);
 		}
 	}
 
