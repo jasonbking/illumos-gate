@@ -581,6 +581,19 @@ unlock_session:
 
 }
 
+static size_t
+digest_ctx_size(CK_ULONG mech)
+{
+	switch (mech) {
+	case CKM_MD5:
+		return (sizeof (MD5_CTX));
+	case CKM_SHA_1:
+		return (sizeof (SHA1_CTX));
+	default:
+		return (0);
+	}
+}
+
 static CK_BYTE_PTR alloc_digest(CK_ULONG mech)
 {
 	CK_BYTE_PTR	ret_val;
@@ -617,6 +630,11 @@ soft_set_operationstate(soft_session_t *session_p, CK_BYTE_PTR pOperationState,
 	CK_ULONG mech;
 	void *free_it = NULL;
 
+	if (ulOperationStateLen < sizeof (internal_op_state_t) +
+	    sizeof (crypto_active_op_t)) {
+		return (CKR_SAVED_STATE_INVALID);
+	}
+
 	/* LINTED E_BAD_PTR_CAST_ALIGN */
 	p_op_state = (internal_op_state_t *)pOperationState;
 
@@ -641,7 +659,8 @@ soft_set_operationstate(soft_session_t *session_p, CK_BYTE_PTR pOperationState,
 	offset += sizeof (crypto_active_op_t);
 	mech = p_active_op->mech.mechanism;
 
-	if (!DIGEST_MECH_OK(mech)) {
+	if (!DIGEST_MECH_OK(mech) ||
+	    ulOperationStateLen != offset + digest_ctx_size(mech)) {
 		return (CKR_SAVED_STATE_INVALID);
 	}
 
