@@ -1,0 +1,38 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+CPPFIRST =	-I$(D) -Icmd/troff
+CPPOPTS =	-DUSG -DINCORE
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-parentheses \
+		$(CNOWARN_UNINIT) -_gcc=-Wno-extra
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+
+PROG =		makedev
+OBJECTS =	makedev.o
+
+.include <prog.mk>
+
+PROG =		ta
+OBJECTS =	draw.o ta.o
+LIBS =		m
+
+.include <prog.mk>
+
+PROG =		troff
+OBJECTS =	hytab.o n1.o n2.o n3.o n4.o n5.o n7.o n8.o n9.o ni.o nii.o \
+		suftab.o t10.o t6.o
+SRCDIRS =	cmd/troff $(D)
+LIBS =		mapmalloc
+
+.include <prog.mk>

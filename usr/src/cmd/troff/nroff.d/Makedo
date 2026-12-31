@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		nroff
+OBJECTS =	n10.o n6.o hytab.o n1.o n2.o n3.o n4.o n5.o n7.o n8.o n9.o \
+		ni.o nii.o suftab.o
+SRCDIRS =	$(D) cmd/troff
+CPPFIRST =	-I$(D) -Icmd/troff
+CPPOPTS =	-DNROFF -DUSG -DINCORE -DEUC
+WARN =		-_gcc=-Wno-unused-value -_gcc=-Wno-extra \
+		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-variable
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LIBS =		mapmalloc
+
+.include <prog.mk>

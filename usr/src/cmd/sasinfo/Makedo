@@ -1,0 +1,24 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		sasinfo
+BINDIR =	usr/sbin
+OBJECTS =	sasinfo.o sasinfo-list.o printAttrs.o cmdparse.o
+SRCDIRS =	$(D) common/cmdparse
+CPPOPTS =	-D_LARGEFILE64_SOURCE=1 -D_REENTRANT -I$(D) -Ilib/smhba/common \
+		-Ilib/hbaapi/common -Icommon/cmdparse -DDEBUG
+WARN =		-_gcc=-Wno-unused-value
+SMOFF =		indenting
+VERBOSE =	no
+CTF =		no
+LIBS =		SMHBAAPI
+
+.include <prog.mk>

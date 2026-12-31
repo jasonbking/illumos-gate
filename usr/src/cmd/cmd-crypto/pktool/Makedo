@@ -1,0 +1,23 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		pktool
+OBJECTS =	pktool.o common.o setpin.o list.o delete.o import.o \
+		inittoken.o export.o tokens.o gencert.o gencsr.o download.o \
+		genkey.o signcsr.o genkeypair.o
+CPPOPTS =	-DDEBUG -I$(D) -Ilib/libkmf/include -I/usr/include/libxml2 \
+		-Ilib/libkmf/ber_der/inc
+WARN =		$(CNOWARN_UNINIT)
+SMATCH =	off
+CTF =		no
+LIBS =		kmf pkcs11 cryptoutil
+
+.include <prog.mk>

@@ -1,0 +1,79 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+CPPOPTS =	-Ilib/libadm/inc
+LIBS =		adm
+
+PROG =		ckdate
+LINKS =		usr/sadm/bin/valdate usr/sadm/bin/helpdate \
+		usr/sadm/bin/errdate
+
+.include <prog.mk>
+
+PROG =		ckgid
+LINKS =		usr/sadm/bin/dispgid usr/sadm/bin/valgid usr/sadm/bin/helpgid \
+		usr/sadm/bin/errgid dispgid
+
+.include <prog.mk>
+
+PROG =		ckint
+LINKS =		usr/sadm/bin/valint usr/sadm/bin/helpint usr/sadm/bin/errint
+
+.include <prog.mk>
+
+PROG =		ckitem
+LINKS =		usr/sadm/bin/helpitem usr/sadm/bin/erritem
+
+.include <prog.mk>
+
+PROG =		ckkeywd
+
+.include <prog.mk>
+
+PROG =		ckpath
+LINKS =		usr/sadm/bin/valpath usr/sadm/bin/helppath \
+		usr/sadm/bin/errpath
+
+.include <prog.mk>
+
+PROG =		ckrange
+LINKS =		usr/sadm/bin/valrange usr/sadm/bin/helprange \
+		usr/sadm/bin/errange
+
+.include <prog.mk>
+
+PROG =		ckstr
+LINKS =		usr/sadm/bin/valstr usr/sadm/bin/helpstr usr/sadm/bin/errstr
+
+.include <prog.mk>
+
+PROG =		cktime
+LINKS =		usr/sadm/bin/valtime usr/sadm/bin/helptime \
+		usr/sadm/bin/errtime
+
+.include <prog.mk>
+
+PROG =		ckuid
+LINKS =		usr/sadm/bin/dispuid usr/sadm/bin/valuid usr/sadm/bin/helpuid \
+		usr/sadm/bin/erruid dispuid
+
+.include <prog.mk>
+
+PROG =		ckyorn
+LINKS =		usr/sadm/bin/valyorn usr/sadm/bin/helpyorn \
+		usr/sadm/bin/erryorn
+
+.include <prog.mk>
+
+PROG =		puttext
+BINDIR =	usr/sadm/bin
+
+.include <prog.mk>

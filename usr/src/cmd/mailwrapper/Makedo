@@ -1,0 +1,25 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		mailwrapper
+BINDIR =	usr/lib
+OBJECTS =	fgetln.o fparseln.o mailwrapper.o
+CPPFIRST =	-I$(D)
+SMOFF =		all_func_returns
+VERBOSE =	no
+CTF =		no
+FILES =		0644 etc mailer.conf
+SYMLINKS =	usr/bin/mailq ../lib/mailwrapper \
+		usr/lib/sendmail mailwrapper \
+		usr/sbin/newaliases ../lib/mailwrapper \
+		usr/sbin/sendmail ../lib/mailwrapper
+
+.include <prog.mk>

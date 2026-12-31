@@ -1,0 +1,30 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+BINDIR =	usr/sbin
+CPPFIRST =	-Iuts/common
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
+STD =		$(CSTD_GNU99)
+
+PROG =		th_define
+LIBS =		devinfo
+
+.include <prog.mk>
+
+PROG =		th_manage
+LIBS =		devinfo device
+
+.include <prog.mk>
+
+SCRIPTS =	th_script
+SCRIPTDIR =	usr/lib
+
+.include <prog.mk>

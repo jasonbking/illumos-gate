@@ -1,0 +1,58 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+BINDIR =	opt/bhyve-tests/tests/mevent
+BITS =		64
+CPPFIRST =	-Icompat/bhyve -Icontrib/bhyve -Icompat/bhyve/amd64 \
+		-Icontrib/bhyve/amd64
+CPPOPTS =	-Icmd/bhyve/common -DWITHOUT_CAPSICUM
+SMOFF =		all_func_returns
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		no
+
+PROG =		lists_delete
+OBJECTS =	lists_delete.o mevent.o testlib.o
+
+.include <prog.mk>
+
+PROG =		mevent_test
+OBJECTS =	mevent_test.o mevent.o testlib.o
+LIBS =		socket
+
+.include <prog.mk>
+
+PROG =		read_disable
+OBJECTS =	read_disable.o mevent.o testlib.o
+LIBS =
+
+.include <prog.mk>
+
+PROG =		read_pause
+OBJECTS =	read_pause.o mevent.o testlib.o
+
+.include <prog.mk>
+
+PROG =		read_requeue
+OBJECTS =	read_requeue.o mevent.o testlib.o
+
+.include <prog.mk>
+
+PROG =		vnode_file
+OBJECTS =	vnode_file.o mevent.o testlib.o
+
+.include <prog.mk>
+
+PROG =		vnode_zvol
+OBJECTS =	vnode_zvol.o mevent.o testlib.o
+LIBS =		zfs nvpair
+
+.include <prog.mk>

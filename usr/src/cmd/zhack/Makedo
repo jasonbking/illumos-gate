@@ -14,6 +14,7 @@ BINDIR =	usr/sbin
 BITS =		64
 OBJECTS =	zhack.o
 CTF =		objs
+GENHDRS =	lib/libzpool/common/zfs.h
 CPPFIRST =	-Ilib/libfakekernel/common -D_FAKE_KERNEL
 CPPOPTS =	-D_LARGEFILE64_SOURCE=1 -D_REENTRANT -DDEBUG \
 		-Ilib/libzpool/common -Iuts/common/fs/zfs \

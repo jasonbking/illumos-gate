@@ -23,13 +23,13 @@
 # directory of a component (such as lib/libavl) for just that one.
 #
 
-LIBRARIES =	adm ads avl brand bsm c cmdutils contract crypt cryptoutil \
-		ctf curses custr device devid devinfo disasm diskmgt dladm \
-		dlpi dwarf efi exacct fakekernel fdisk fsmgt fstyp gen idmap \
+LIBRARIES =	adm ads avl brand bsm c cmdutils contract crypt cryptoutil ctf \
+		curses custr device devid devinfo disasm diskmgt dladm dlpi \
+		dwarf efi exacct fakekernel fdisk fsmgt fstyp gen idmap \
 		idspace inetutil kstat m m1 mapid md mlrpc mp nsl nvpair ofmt \
 		pool proc project rcm rename reparse rstp saveargs scf sec \
-		secdb share smbfs smbios socket sysevent tecla tsnet tsol \
-		umem uuid uutil zfs zfs_core zfsbootenv zonecfg zpool zutil
+		secdb share smbfs smbios socket sysevent tecla tsnet tsol umem \
+		uuid uutil zfs zfs_core zfsbootenv zonecfg zpool zutil
 
 PKCS11 =	libpkcs11
 
@@ -40,21 +40,78 @@ SMBSRV =	libfksmbsrv libmlsvc libsmb libsmbns libsmbrp
 VARPD =		libvarpd direct files
 
 # Those in cmd/sgs
+OTHERLIBS =
+
 SGSLIBRARIES =	conv elf rtld_db
 
-COMMANDS =	banner basename cat chroot clear col crypt csplit dd dirname \
-		dladm dlmgmtd echo factor false fdetach flowadm fold fstyp \
-		getfacl getopt gettext groups head hostname id ipcrm killall \
-		line logger logname ls mesg mkfile mknod mktemp msgid mv \
-		mvdir newform pagesize pathchk platexec printf projects \
-		prstat psradm psrinfo pwd renice rmdir rtc setfacl setpgrp \
-		sleep split sync tabs time true tty uname userattr users \
-		uuidgen yes zdb zfs zhack zinject zlogin zoneadm zoneadmd \
-		zonecfg zonename zpool zstreamdump ztest
+COMMANDS =	abi/appcert/scripts abi/appcert/static_prof abi/apptracecmd \
+		acctadm addbadsec ahciem amdzen arch asa audio/audioctl \
+		audio/audioplay audio/audiorecord audio/audiotest \
+		audio/samples/au audit audit_warn auditconfig auditd \
+		auditreduce auditset auths autopush availdevs banner bart \
+		basename bdiff beadm bhyve/test/tests/mevent biosdev bnu \
+		boot/bootadm boot/filelist boot/fiocompress boot/installboot \
+		boot/installgrub boot/symdef busstat cal captoinfo cat cdrw \
+		cfgadm checkeq checknr chgrp chmod chown chroot clear clinfo \
+		cmd-crypto/cryptoadm cmd-crypto/decrypt cmd-crypto/digest \
+		cmd-crypto/elfsign cmd-crypto/etc cmd-crypto/kmfcfg \
+		cmd-crypto/pktool cmd-crypto/scripts cmd-crypto/tpmadm col \
+		compress connstat coreadm cpc/cputrack cpio crypt csplit \
+		ctfconvert ctfdiff ctfdump ctfmerge ctrun ctwatch cxgbetool \
+		datadm dd demangle deroff devctl devinfo devmgmt/cmds \
+		devmgmt/data devprop dfs.cmds/dfshares dfs.cmds/shareall \
+		dfs.cmds/sharectl dfs.cmds/sharemgr dfs.cmds/unshareall diff \
+		diff3 diffmk dircmp dirname diskinfo diskscan dispadmin dladm \
+		dlmgmtd dlstat dmesg dumpadm dumpcs echo eeprom efibootmgr \
+		eject emul64ioctl enhance eqn/eqnchar.d etdump expand exstr \
+		factor false fcinfo fcoesvc fdetach fdformat fdisk filesync \
+		flowadm flowstat fmthard fmtmsg fold format fstyp fuser \
+		fwflash gcore gencat getdevpolicy getent getfacl getmajor \
+		getopt gettext gettxt gpioadm grep groups growfs grpck \
+		gss/gsscred gss/gsscred_clean halt halt/smf.i386 head hostid \
+		hostid/smf hostname hotplug hotplugd ibd_upgrade id \
+		idmap/idmap idmap/nltest idmap/test-getdc infocmp intrd ipcrm \
+		ipdadm ipf/etc ipf/examples isaexec isainfo isalist iscsiadm \
+		iscsid iscsitsvc isns/isnsadm itadm kbd killall ktest kvmstat \
+		lastcomm ldapcachemgr lgrpinfo line listen locale locator \
+		lockstat logadm logger logins logname look ls luxadm mach mail \
+		mailwrapper makekey man mandoc mesg mkdir mkfifo mkfile mkmsgs \
+		mknod mkpwdict mktemp more mpathadm msgid mt mv mvdir ndmpadm \
+		ndmpstat newform newgrp news newtask nlsadmin nscd od pack \
+		pagesize pathchk pbind pcidb pcieadm pcitool pfexec pfexecd pg \
+		pginfo pgstat platexec plimit plockstat policykit \
+		pools/pooladm pools/poolbind pools/poold powertop ppgsz prctl \
+		print/conv_fix print/lpget print/lpset print/ppdmgr \
+		print/scripts print/selector printf priocntl profiles projadd \
+		projects prstat prtconf prtdiag prtvtoc ps psradm psrinfo \
+		psrset pwck pwconv pwd raidctl raidz_test ramdiskadm rctladm \
+		rdmsr refer refer/papers regcmp renice rmdir rmformat rmmount \
+		rmt rmvolmgr roles rpcbind rpcgen rpcinfo rsrvrctl rtc runat \
+		sasinfo sbdadm script sdiff sdpadm sed sendmail/lib setfacl \
+		setmnt setpgrp sh sleep smbsrv/bind-helper smbsrv/dtrace \
+		smbsrv/nvlprint smbsrv/smbadm smbsrv/smbd smbsrv/smbstat \
+		smbsrv/test-crypt soelim spd split srchtxt srptadm srptsvc \
+		stat/arcstat stmfadm stmfproxy/aluaadm stmfproxy/stmfproxy \
+		stmfsvc stmsboot streams/log streams/strcmd strings sulogin \
+		sunpc/other svc svc/lsvcrun svc/mfstscan svc/rootisramdisk \
+		svc/servinfo svc/shell svc/startd svc/svcadm svc/svcprop \
+		svc/svcs swap sync sysdef syseventadm \
+		syseventd/daemons/syseventconfd syseventd/daemons/syseventd \
+		syseventd/etc tabs tail tbl tcopy tcpd th_tools tic time touch \
+		tput tr troff/nroff.d troff/troff.d troff/troff.d/tmac.d true \
+		truss tty tzreload uadmin ul uname units unlink unpack \
+		userattr users utmp_update uuidgen valtools varpd volcheck \
+		volrmmount vrrpadm vscan/vscanadm vscan/vscand vt vtfontcvt w \
+		wall which whodo wracct write xargs xhci xstr yes \
+		ypcmd/mknetid ypcmd/revnetgroup ypcmd/ypupdated yppasswd zdb \
+		zdump zfs zhack zic zinject zlogin zlook zoneadm zoneadmd \
+		zonecfg zonename zonestat/zonestat zonestat/zonestatd zpool \
+		zstreamdump ztest
 
 COMPONENTS =	$(LIBRARIES:%=lib/lib%) $(PKCS11:%=lib/pkcs11/%) \
 		$(SHARE:%=lib/libshare/%) $(SMBSRV:%=lib/smbsrv/%) \
 		$(VARPD:%=lib/varpd/%) \
+		$(OTHERLIBS:%=lib/%) \
 		$(SGSLIBRARIES:%=cmd/sgs/lib%) \
 		$(COMMANDS:%=cmd/%) cmd/fs.d/nfs/rp_basic
 
@@ -79,5 +136,9 @@ default: $(HERE)
 DIR :=		$(c)
 .include <component.mk>
 .endfor
+
+rootdirs: $(ROOTDIRS|unique)
+$(ROOTDIRS|unique):
+	$(MKDIR) -p $@
 
 .include <libdeps.mk>

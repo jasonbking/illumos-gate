@@ -1,0 +1,21 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		cryptoadm
+BINDIR =	sbin
+OBJECTS =	cryptoadm.o adm_uef.o adm_kef.o adm_kef_ioctl.o adm_kef_util.o \
+		adm_util.o adm_metaslot.o
+WARN =		$(CNOWARN_UNINIT) -_gcc=-Wno-parentheses
+CTF =		no
+LIBS =		cryptoutil
+SYMLINKS =	usr/sbin/cryptoadm ../../sbin/cryptoadm
+
+.include <prog.mk>

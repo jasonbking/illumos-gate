@@ -1,0 +1,30 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		cdrw
+MODE =		04755
+OBJECTS =	main.o mmc.o device.o transport.o util.o msgs.o misc_scsi.o \
+		dumpinfo.o toshiba.o bstream.o options.o trackio.o \
+		write_image.o blank.o write_audio.o dae.o copycd.o
+CPPOPTS =	-D_REENTRANT -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 \
+		-DDBUS_API_SUBJECT_TO_CHANGE \
+		-DDBUS_SYSTEMD_DIR=\"/etc/dbus-1/system.d\" \
+		-I/usr/include/dbus-1.0 -I/usr/lib/dbus-1.0/include
+WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-value \
+		-_gcc=-Wno-extra -_gcc=-Wno-parentheses -_gcc=-Wno-address \
+		-_gcc=-Wno-unused-function $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-parentheses
+SMATCH =	off
+CTF =		no
+LDOPTS =	-Wl,-zassert-deflib=libdbus-1.so
+LIBS =		hal secdb dbus-1
+
+.include <prog.mk>

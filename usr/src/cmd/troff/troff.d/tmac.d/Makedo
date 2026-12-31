@@ -1,0 +1,45 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+FILES =		644 usr/share/lib/tmac acm.me \
+		644 usr/share/lib/tmac an \
+		644 usr/share/lib/tmac ansun \
+		644 usr/share/lib/tmac ansun.tbl \
+		644 usr/share/lib/tmac bib \
+		644 usr/share/lib/tmac chars.me \
+		644 usr/share/lib/tmac deltext.me \
+		644 usr/share/lib/tmac e \
+		644 usr/share/lib/tmac eqn.me \
+		644 usr/share/lib/tmac float.me \
+		644 usr/share/lib/tmac footnote.me \
+		644 usr/share/lib/tmac index.me \
+		644 usr/share/lib/tmac local.me \
+		644 usr/share/lib/tmac m \
+		644 usr/share/lib/tmac mmn \
+		644 usr/share/lib/tmac mmt \
+		644 usr/share/lib/tmac ms.acc \
+		644 usr/share/lib/tmac ms.cov \
+		644 usr/share/lib/tmac ms.eqn \
+		644 usr/share/lib/tmac ms.ref \
+		644 usr/share/lib/tmac ms.tbl \
+		644 usr/share/lib/tmac ms.ths \
+		644 usr/share/lib/tmac ms.toc \
+		644 usr/share/lib/tmac null.me \
+		644 usr/share/lib/tmac refer.me \
+		644 usr/share/lib/tmac s \
+		644 usr/share/lib/tmac sh.me \
+		644 usr/share/lib/tmac tbl.me \
+		644 usr/share/lib/tmac thesis.me \
+		644 usr/share/lib/tmac tz.map \
+		644 usr/share/lib/tmac v \
+		644 usr/share/lib/tmac vgrind
+
+.include <prog.mk>

@@ -98,6 +98,7 @@ gss_mechs/mech_krb5/amd64/kwarnd_clnt.c
 gss_mechs/mech_krb5/amd64/kwarnd_clnt_stubs.c
 gss_mechs/mech_krb5/amd64/kwarnd_handle.c
 gss_mechs/mech_krb5/amd64/kwarnd_xdr.c
+gss_mechs/mech_krb5/gen/
 gss_mechs/mech_krb5/i386/kwarnd.h
 gss_mechs/mech_krb5/i386/kwarnd_clnt.c
 gss_mechs/mech_krb5/i386/kwarnd_clnt_stubs.c
@@ -123,6 +124,7 @@ libbsm/audit_uevents.h
 libbsm/common/adt_event.h
 libbsm/common/adt_xlate.c
 
+libc/*/pics/_rtbootld.S
 libc/THIRDPARTYLICENSE
 libc/extract-copyright
 libc/i386/crt/_rtbootld.S

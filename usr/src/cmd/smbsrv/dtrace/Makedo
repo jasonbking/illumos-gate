@@ -1,0 +1,23 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+FILES =		0555 usr/lib/smbsrv/dtrace smbd-all.d \
+		0555 usr/lib/smbsrv/dtrace smbd-authsvc.d \
+		0555 usr/lib/smbsrv/dtrace smbd-doorsvc.d \
+		0555 usr/lib/smbsrv/dtrace smbd-pipesvc.d \
+		0555 usr/lib/smbsrv/dtrace smbnode.d \
+		0555 usr/lib/smbsrv/dtrace smbsrv.d \
+		0555 usr/lib/smbsrv/dtrace smbvfs.d \
+		0555 usr/lib/smbsrv/dtrace smb-trace.d \
+		0555 usr/lib/smbsrv/dtrace smb2-trace.d \
+		0555 usr/lib/smbsrv/dtrace nbl-conflict.d
+
+.include <prog.mk>

@@ -1,0 +1,51 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+BINDIR =	usr/sbin
+CPPOPTS =	-DHOSTS_ACCESS -DPARANOID -DNETGROUP -DTLI -DDAEMON_UMASK=022 \
+		-DPROCESS_OPTIONS -DHOSTS_DENY=\"/etc/hosts.deny\" \
+		-DHOSTS_ALLOW=\"/etc/hosts.allow\" -DRFC931_TIMEOUT=10 \
+		-DFACILITY=LOG_MAIL -DSEVERITY=LOG_INFO \
+		-DREAL_DAEMON_DIR=\"/usr/sbin\" -Ilib/libwrap
+WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-parentheses \
+		$(CNOWARN_UNINIT) -_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-return-type -_gcc=-Wno-clobbered
+SMATCH =	off
+
+PROG =		safe_finger
+
+.include <prog.mk>
+
+PROG =		tcpd
+LIBS =		wrap
+
+.include <prog.mk>
+
+PROG =		tcpdchk
+OBJECTS =	tcpdchk.o fakelog.o inetcf.o scaffold.o
+MAPFILES =	$(MAPFILE.NGB) $(D)/mapfile-intf-tcpdchk
+CTF =		no
+LIBS =		wrap nsl
+
+.include <prog.mk>
+
+PROG =		tcpdmatch
+OBJECTS =	tcpdmatch.o fakelog.o inetcf.o scaffold.o
+MAPFILES =	$(MAPFILE.NGB) $(D)/mapfile-intf-tcpdmatch
+LIBS =		wrap
+
+.include <prog.mk>
+
+PROG =		try-from
+OBJECTS =	try-from.o fakelog.o
+MAPFILES =	$(MAPFILE.NGB) $(D)/mapfile-intf-tryfrom
+
+.include <prog.mk>

@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+FILES =		0555 usr/lib/print conv_lp \
+		0555 usr/lib/print conv_lpd \
+		0444 usr/lib/print Makefile.yp \
+		555 usr/sbin lpsystem \
+		555 usr/sbin ppdmgr \
+		644 etc printers.conf \
+		555 usr/lib/lp/bin lpadmin \
+		555 usr/lib/lp/bin desktop-print-management \
+		555 usr/lib/lp/bin desktop-print-management-applet \
+		555 usr/lib/lp/bin desktop-print-management-prefs \
+		444 var/lp/ppd manufaliases \
+		444 usr/share/applications desktop-print-management.desktop \
+		444 usr/share/applications desktop-print-management-prefs.desktop \
+		444 usr/share/gnome/autostart desktop-print-management-applet.desktop
+SYMLINKS =	usr/lib/lpadmin ../sbin/lpadmin \
+		usr/lib/lpsystem ../sbin/lpsystem
+
+.include <prog.mk>

@@ -14,10 +14,27 @@
 # the end of the component's Makedo file.
 #
 
-.local A O T I
+# A Makedo file for several commands sets their variables and then includes this
+# for each one. The recipes use these copies, since the component's own
+# variables have other values by the time that they run.
+.local A B M O T I N S LIBS.my LAZYLIBS.my CPPOPTS.my CPPFIRST.my WARN.my STD.my \
+    LDOPTS.my COPTS.my LIBS_32.my LIBS_64.my CPPOPTS_32.my \
+    CPPOPTS_64.my LDOPTS_32.my LDOPTS_64.my ARCHIVES.my
 
+.for v in LIBS LIBS_32 LIBS_64 LAZYLIBS CPPOPTS CPPOPTS_32 CPPOPTS_64 CPPFIRST \
+    WARN STD LDOPTS LDOPTS_32 LDOPTS_64 COPTS ARCHIVES
+$(v).my :=	$($(v))
+.endfor
+
+.if !empty(ARCHIVE)
+PROG :=		lib$(ARCHIVE).a
+BINDIR :=	none
+CTF :=		no
+.endif
+
+B :=		$(BITS)
 .if empty(BITS)
-BITS =		32
+B :=		32
 .endif
 .if empty(BINDIR)
 BINDIR =	usr/bin
@@ -26,36 +43,58 @@ BINDIR =	usr/bin
 SRCDIRS =	$(D)
 .endif
 
-.if empty(SCRIPTDIR)
-SCRIPTDIR =	$(BINDIR)
+.if empty(MODE)
+MODE =		0555
 .endif
 
+.if !empty(SCRIPTDIR)
+N :=		$(SCRIPTDIR)
+.else
+N :=		$(BINDIR)
+.endif
+S :=
 .for s in $(SCRIPTS)
 T :=		$(D)/$(s)
+.if empty(T|match *.sh *.ksh *.pl)
 $(T): $(D)/$(s).sh
+.else
+T :=		$(D)/$(s|base|noext)
+$(T): $(D)/$(s)
+.endif
 	$(RM) $@
-	cat $< > $@
+	$(EDIT) $< > $@
 	chmod +x $@
+.if empty(SCRIPTSED)
+$(T): EDIT = cat
+.else
+$(T): EDIT := $(SED) $(SCRIPTSED)
+.endif
 
-$(ROOT)/$(SCRIPTDIR)/$(s): FILEMODE = 0555
-$(ROOT)/$(SCRIPTDIR)/$(s): $(T) | $(ROOT)/$(SCRIPTDIR)
+I :=		$(ROOT)/$(N)/$(T|base)
+$(I): FILEMODE := $(MODE)
+$(I): $(T) | $(ROOT)/$(N)
 	$(INS.file)
 
 all: $(T)
-$(D): $(ROOT)/$(SCRIPTDIR)/$(s)
+$(D): $(I)
 CLOBBER +=	$(T)
+S +=		$(I)
+ROOTDIRS +=	$(ROOT)/$(N)
 .endfor
 
 .if !empty(PROG)
 all: | install_h
 
-.for b in $(BITS)
-.if $(BITS|count) == 1
+.for b in $(B)
+.if $(B|count) == 1
 A :=		$(D)
 .else
 A :=		$(D)/$(ARCH_$(b))
+.if empty(BUILT|match $(A))
 $(A):
 	$(MKDIR) -p $@
+BUILT +=	$(A)
+.endif
 $(A)/$(PROG) $(VARIANTS:%=$(A)/$(PROG).%): | $(A)
 .endif
 
@@ -65,82 +104,145 @@ $(A)/$(PROG) $(VARIANTS:%=$(A)/$(PROG).%): | $(A)
 
 .if $(v) == std
 T :=		$(A)/$(PROG)
-O :=		$(OBJECTS:%=$(A)/%)
-.if $(BITS|count) == 1
+O :=		$(OBJECTS:%=$(A)/%) $(OBJECTS_$(b):%=$(A)/%)
+.if $(B|count) == 1
 I :=		$(ROOT)/$(BINDIR)
 .else
 I :=		$(ROOT)/$(BINDIR)$(SUBDIR_$(b))
 .endif
-.for d in $(SRCDIRS)
+.for d in $(SRCDIRS_$(b)) $(SRCDIRS)
+.if empty(BUILT|match $(A)/%.o:$(d))
 $(A)/%.o: $(d)/%.c | install_h
 	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) -c -o $@ $<
 	$(POST_PROCESS_O)
+.if "$(CXX)" == "yes"
+$(A)/%.o: $(d)/%.cc | install_h
+	$(CCC_$(b)) $(CCFLAGS_$(b)) $(CPPFLAGS) -c -o $@ $<
+	$(POST_PROCESS_O)
+.endif
+BUILT +=	$(A)/%.o:$(d)
+.endif
 .endfor
 .else
 T :=		$(A)/$(PROG).$(v)
 O :=		$(OBJECTS:%=$(A)/$(v)_%) $(XPG4_OBJECTS:%=$(A)/$(v)_%)
 I :=		$(ROOT)/usr/$(v)/bin
-.for d in $(SRCDIRS)
+.for d in $(SRCDIRS_$(b)) $(SRCDIRS)
+.if empty(BUILT|match $(A)/$(v)_%.o:$(d))
 $(A)/$(v)_%.o: $(d)/%.c | install_h
 	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) -c -o $@ $<
 	$(POST_PROCESS_O)
-.endfor
-.if $(v) == xpg6
-$(O) $(T): CFLAGS += -DXPG4 -DXPG6
-.else
-$(O) $(T): CFLAGS += -DXPG4
+BUILT +=	$(A)/$(v)_%.o:$(d)
 .endif
+.endfor
 .endif
 
-$(O) $(T): TEXT_DOMAIN = SUNW_OST_OSCMD
+# N is what's new: an object can be in more than one command
+.if empty(BUILT|match *.o)
+N :=		$(O)
+.else
+N :=
+.for o in $(O)
+.if empty(BUILT|match $(o))
+N +=		$(o)
+.endif
+.endfor
+.endif
+BUILT +=	$(N)
+
+.if $(v) == xpg6
+$(N) $(T): CFLAGS += -DXPG4 -DXPG6
+.elif $(v) != std
+$(N) $(T): CFLAGS += -DXPG4
+.endif
+
+.if empty(TEXTDOMAIN)
+$(N) $(T): TEXT_DOMAIN = SUNW_OST_OSCMD
+.else
+$(N) $(T): TEXT_DOMAIN := $(TEXTDOMAIN)
+.endif
 .if empty(VERBOSE) || !empty(VERBOSE|match $(v))
-$(O) $(T): CFLAGS_$(b) += $(CCVERBOSE)
+$(N) $(T): CFLAGS_$(b) += $(CCVERBOSE)
 .endif
 .if !empty(ROOTFS)
 $(T): LDFLAGS.cmd += -Wl,-I/lib/ld.so.1
 .endif
-$(T): LDFLAGS.cmd += $(LDOPTS) $(MAPFILES:%=-Wl,-M%)
+# MAPFILE.NGB is only the 32-bit one
+M :=		$(MAPFILES)
+.if $(b) == 64
+M :=		$(M:%/$(MACH)_gcc_map.noexeglobs=%/$(MACH64)_gcc_map.noexeglobs)
+.endif
+$(T): MAPS := $(M:%=-Wl,-M%)
+$(T): LDFLAGS.cmd += $(LDOPTS.my) $(LDOPTS_$(b).my) \
+    $(MAPS)
 .if !empty(LAZYLIBS)
-$(T): LDLAZY = $(ZLAZYLOAD) $(LAZYLIBS:%=-l%) $(ZNOLAZYLOAD)
+$(T): LDLAZY = $(ZLAZYLOAD) $(LAZYLIBS.my:%=-l%) $(ZNOLAZYLOAD)
 .endif
 .if !empty(GENHDRS)
-$(O) $(T): | $(GENHDRS)
+$(N) $(T): | $(GENHDRS)
 .endif
-$(T): $(MAPFILES)
-$(O) $(T): CPPFLAGS += $(CPPOPTS)
+$(N) $(T): CPPFLAGS += $(CPPOPTS.my) $(CPPOPTS_$(b).my)
 .if !empty(CPPFIRST)
-$(O) $(T): CPPFLAGS.first = $(CPPFIRST)
+$(N) $(T): CPPFLAGS.first = $(CPPFIRST.my)
 .endif
-$(O) $(T): CERRWARN += $(WARN)
+.if "$(CXX)" == "yes"
+$(T): LINKCMD = $(CCC_$(b)) $(CCFLAGS_$(b)) $(CPPFLAGS) $(NORUNPATH)
+$(T): LDFLAGS.cmd += $(CCNEEDED_$(b))
+$(N) $(T): CCERRWARN += $(WARN.my)
+$(N) $(T): CCFLAGS_$(b) += $(COPTS.my)
+.else
+$(T): LINKCMD = $(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS)
+.endif
+$(N) $(T): CERRWARN += $(WARN.my)
+.if !empty(COPTS)
+$(N) $(T): CFLAGS_$(b) += $(COPTS.my)
+.endif
 .if !empty(STD)
-$(O) $(T): CSTD = $(STD)
+$(N) $(T): CSTD = $(STD.my)
 .endif
 
-.if empty(OBJECTS)
+.if empty(O)
 $(T): $(D)/$(PROG).c | install_h
 	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) $(LDFLAGS.cmd) $(LDCHECKS) \
-	    -o $@ $< $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LIBS:%=-l%) \
+	    -o $@ $< $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LIBS.my:%=-l%) \
+	    $(LIBS_$(b).my:%=-l%) \
 	    $(LDLAZY)
 	$(POST_PROCESS)
 .else
 .if "$(CTF)" != "no"
-$(O) $(T): CFLAGS_$(b) += $(CTF_FLAGS_$(b))
+$(N) $(T): CFLAGS_$(b) += $(CTF_FLAGS_$(b))
 .if "$(CTF)" == "objs"
-$(O): POST_PROCESS_O += ; $(CTFCONVERT_O)
+$(N): POST_PROCESS_O += ; $(CTFCONVERT_O)
 $(T): PROCESS_CTF = $(CTFMERGE) $(CTFMRGFLAGS) -L VERSION -o $@ $(OBJS)
 .else
 $(T): PROCESS_CTF = $(CTFCONVERT) -L VERSION $@
 .endif
 .endif
 $(T): OBJS := $(O)
+.if !empty(ARCHIVE)
 $(T): $(O)
-	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) $(LDFLAGS.cmd) $(LDCHECKS) \
-	    -o $@ $(OBJS) $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LIBS:%=-l%) \
+	$(RM) $@
+	$(AR) cr $@ $(OBJS)
+	$(POST_PROCESS_A)
+.else
+$(T): $(O) $(ARCHIVES)
+	$(LINKCMD) $(LDFLAGS.cmd) $(LDCHECKS) \
+	    -o $@ $(OBJS) $(ARCHIVES.my) $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LIBS.my:%=-l%) \
+	    $(LIBS_$(b).my:%=-l%) \
 	    $(LDLAZY)
 	$(POST_PROCESS)
 .endif
+.endif
 
-$(I)/$(PROG): FILEMODE = 0555
+.if empty(ARCHIVE)
+$(T): $(M)
+.endif
+
+all: $(T)
+$(D): $(T)
+.if "$(BINDIR)" != "none"
+$(I)/$(PROG): FILEMODE := $(MODE)
+ROOTDIRS +=	$(I)
 .if $(v) == std
 $(I)/$(PROG): $(T) | $(I)
 	$(INS.file)
@@ -148,17 +250,29 @@ $(I)/$(PROG): $(T) | $(I)
 $(I)/$(PROG): $(T) | $(I)
 	$(INS.rename)
 .endif
-$(LINKS:%=$(I)/%): $(I)/$(PROG)
+.for l in $(LINKS)
+N :=		$(l)
+.if empty(N|match */*)
+N :=		$(I)/$(l)
+.else
+N :=		$(ROOT)/$(l)
+ROOTDIRS +=	$(N:%/$(l|base)=%)
+.endif
+$(N): $(I)/$(PROG) | $(N:%/$(l|base)=%)
 	$(RM) $@
 	$(LN) $< $@
+$(D): $(N)
+.endfor
 
-all: $(T)
-$(D): $(I)/$(PROG) $(LINKS:%=$(I)/%)
+$(D): $(I)/$(PROG)
+.endif
 CLOBBER +=	$(O) $(T)
 
 # For libdeps.mk. The compiler always links with libc.
+.if empty(ARCHIVE)
 LINKED_$(b) +=	$(T)
-LIBS_$(T) :=	$(LIBS) $(LAZYLIBS) c
+.endif
+LIBS_$(T) :=	$(LIBS) $(LIBS_$(b)) $(LAZYLIBS) c
 .endif
 .endfor
 .endfor
@@ -167,10 +281,21 @@ LIBS_$(T) :=	$(LIBS) $(LAZYLIBS) c
 # These can only be made once what they link to is there
 .for l t in $(SYMLINKS)
 $(ROOT)/$(l): | $(PROG:%=$(ROOT)/$(BINDIR)/%) \
-    $(SCRIPTS:%=$(ROOT)/$(SCRIPTDIR)/%) $(ROOT)/$(l|dir)
+    $(S) $(ROOT)/$(l|dir)
 	$(RM) $@
 	$(SYMLINK) $(t) $@
+ROOTDIRS +=	$(ROOT)/$(l|dir)
 $(D): $(ROOT)/$(l)
 .endfor
 
 install: $(D)
+
+# These are only for this one
+PROG :=
+ARCHIVE :=
+OBJECTS :=
+LINKS :=
+SCRIPTS :=
+SYMLINKS :=
+SCRIPTSED :=
+MODE :=

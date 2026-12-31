@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		ldap_cachemgr
+BINDIR =	usr/lib/ldap
+OBJECTS =	cachemgr.o cachemgr_getldap.o cachemgr_parse.o \
+		cachemgr_change.o
+CPPOPTS =	-D_REENTRANT -DSUN_THREADS -Ilib/libsldap/common \
+		-Ilib/libldap5/include/ldap -Ilib/libc/port/gen
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-switch $(CNOWARN_UNINIT)
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LIBS =		umem sldap
+FILES =		444 lib/svc/manifest/network/ldap client.xml \
+		0555 lib/svc/method ldap-client
+
+.include <prog.mk>

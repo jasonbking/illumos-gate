@@ -26,14 +26,26 @@ include $(SRC)/Makefile.master
 
 #
 # The variables that a component can set in its Makedo file. component.mk makes
-# them local to that component. sgs.mk describes MSGS and MSGNAME.
+# them local to that component. sgs.mk describes MSGS and MSGNAME, mdb.mk what's
+# for debugger modules, java.mk what's for jar files, and native.mk is for programs
+# that run during the build.
+#
+# For several commands or libraries in one directory, the Makedo file sets the
+# variables of the first one, includes prog.mk or lib.mk, changes what's different
+# for the next one and includes that again. prog.mk empties PROG, ARCHIVE,
+# OBJECTS, LINKS, SCRIPTS, SCRIPTSED, SYMLINKS and MODE for the next one.
 #
 #	LIB		name of a library, without lib
 #	VERS		version of a library, such as .1
 #	ROOTFS		the library is in /lib instead of /usr/lib if this is set;
 #			a command uses the runtime linker in /lib
 #	PLUGINDIR	where to install the library instead, such as usr/lib/varpd
-#	DEVLINK		if this is no, there is no link without the version
+#	PLUGINDIR_64	the same for the 64-bit one, default: the directory for the
+#			architecture in PLUGINDIR; none in PLUGINDIR if the library
+#			isn't installed
+#	MODULE		file name of a library that isn't called lib$(LIB).so$(VERS),
+#			such as a plugin; there is no link without the version
+#	DEVLINK		name of the link without the version, no if there is none
 #	COMPAT		if this is no, there are no links to that in /usr/lib
 #	HDRS		headers to install in /usr/include
 #	HDRDIR		where those are, default: the component's directory
@@ -50,11 +62,18 @@ include $(SRC)/Makefile.master
 #			be 32 or 64 for just that one
 #	STATIC		if this is yes, only a static library is built, which isn't
 #			installed and has no CTF data
+#	FILTER		if this is yes, it's a filter: it has no objects, its MAPFILES
+#			or LDOPTS name the libraries that it stands for
+#	SONAME_32, SONAME_64
+#			the name in the library, if it isn't the one of the file
+#	LINKER		ld if ld links it, rather than the compiler; LINKER_32 and
+#			LINKER_64 are for just that one
+#	CRT		yes, 32 or 64 to link crti.o and crtn.o, for LINKER = ld
 #	STANDOBJECTS, STANDOPTS, STANDMAPFILES, STANDINSTALL
 #			for the standalone library, see stand.mk
 #	OBJECTS_32, OBJECTS_64, SRCDIRS_32, SRCDIRS_64, CPPOPTS_32, CPPOPTS_64,
 #	LIBS_32, LIBS_64, ASOBJECTS_32, ASOBJECTS_64, ASOPTS_32, ASOPTS_64,
-#	COPTS_32, COPTS_64
+#	COPTS_32, COPTS_64, LDOPTS_32, LDOPTS_64, CPPFIRST_32, CPPFIRST_64
 #			what to add to OBJECTS, SRCDIRS and so on for just that one
 #	PCFILE		file for pkg-config, made from the same name with .in
 #	VERSPKG		version to put in that
@@ -63,20 +82,33 @@ include $(SRC)/Makefile.master
 #			directory, none if there isn't one
 #	NDL		.ndl files, to build with what ndrgen makes from them
 #	RUNPATH		directory with libraries that aren't in the usual ones, both
-#			for linking and at run time
+#			for linking and at run time; RUNPATH_64 is for the 64-bit
+#			one, default: the directory for the architecture in RUNPATH
 #	PROBES		D script with the probes that a library's objects have
 #
 #	PROG		name of a command
 #	BINDIR		where to install it, default: usr/bin
 #	VARIANTS	xpg4 and/or xpg6, to build the command for those as well
 #	XPG4_OBJECTS	more objects for the VARIANTS
-#	LINKS		other names of the command
+#	LINKS		other names of the command, with a / for ones in another
+#			directory
+#	ARCHIVE		name of a static library, without lib, to build in place of
+#			PROG, for others in usr/src; it isn't installed
 #	CTF		if this is no, a command with OBJECTS has no CTF data; if
 #			this is objs, that's made for each object and then merged
 #	LAZYLIBS	more libraries to link with, but only loaded when needed
-#	SCRIPTS		shell scripts to install, made from the same name with .sh
+#	SCRIPTS		scripts to install, made from the same name with .sh; one
+#			that's listed with its .sh, .ksh or .pl loses that
+#	SCRIPTSED	what sed changes in them, default: nothing
 #	SCRIPTDIR	where to install them, default: BINDIR
 #
+#	MODE		mode to install the command, script or library with
+#	TEXTDOMAIN	where to look up messages, default: SUNW_OST_OSCMD for a
+#			command and SUNW_OST_OSLIB for a library
+#	CXX		if this is yes, there are .cc sources, and the C++ compiler
+#			links
+#	ARCHIVES	files to link with by their paths, such as an ARCHIVE;
+#			ARCHIVES_64 is for the 64-bit library, default: ARCHIVES
 #	FILES		other files to install, three words for each: the mode, the
 #			directory to install it in, and where it is in the
 #			component's directory
@@ -95,19 +127,21 @@ include $(SRC)/Makefile.master
 #	SMATCH SMOFF	options for smatch, see Makefile.smatch
 #
 COMPONENT =	LIB VERS ROOTFS DEVLINK COMPAT HDRS HDRDIR HDRDEST GENHDRS \
-		PLUGINDIR EXTPICS_32 EXTPICS_64 ASOBJECTS \
-		ASOBJECTS_32 ASOBJECTS_64 ASOPTS ASOPTS_32 ASOPTS_64 \
-		COPTS COPTS_32 COPTS_64 BIGPIC STATIC \
-		STANDOBJECTS STANDOPTS STANDMAPFILES STANDINSTALL \
-		OBJECTS_32 OBJECTS_64 SRCDIRS_32 SRCDIRS_64 \
-		CPPOPTS_32 CPPOPTS_64 LIBS_32 LIBS_64 PCFILE VERSPKG \
-		MSGS MSGS_32 MSGS_64 MSGNAME \
-		LDOPTS MAPFILES PROBES CPPFIRST NDL \
-		RUNPATH \
-		PROG BINDIR VARIANTS XPG4_OBJECTS LINKS CTF LAZYLIBS SCRIPTS \
-		SCRIPTDIR FILES SYMLINKS \
-		BITS OBJECTS SRCDIRS LIBS CPPOPTS WARN STD VERBOSE \
-		SMATCH SMOFF
+		PLUGINDIR EXTPICS_32 EXTPICS_64 ASOBJECTS ASOBJECTS_32 \
+		ASOBJECTS_64 ASOPTS ASOPTS_32 ASOPTS_64 COPTS COPTS_32 \
+		COPTS_64 BIGPIC STATIC STANDOBJECTS STANDOPTS STANDMAPFILES \
+		STANDINSTALL OBJECTS_32 OBJECTS_64 SRCDIRS_32 SRCDIRS_64 \
+		CPPOPTS_32 CPPOPTS_64 LIBS_32 LIBS_64 PCFILE VERSPKG MSGS \
+		MSGS_32 MSGS_64 MSGNAME LDOPTS MAPFILES PROBES CPPFIRST NDL \
+		RUNPATH PROG BINDIR VARIANTS XPG4_OBJECTS LINKS CTF LAZYLIBS \
+		SCRIPTS SCRIPTDIR FILES SYMLINKS BITS OBJECTS SRCDIRS LIBS \
+		CPPOPTS WARN STD VERBOSE SMATCH SMOFF TEXTDOMAIN MODE \
+		SCRIPTSED MODULE LDOPTS_32 LDOPTS_64 BUILT FILTER LINKER \
+		LINKER_32 LINKER_64 CRT SONAME_32 SONAME_64 MDBTGT KMDB \
+		KMDBDIR MDB_OBJECTS CXX ARCHIVE ARCHIVES JARFILE JARDIR \
+		JAVASRCS CLASSPATH JAVAOPTS MANIFEST SRCS CPPFIRST_32 \
+		CPPFIRST_64 ASTLICENSE ASTHDRS PLUGINDIR_64 RUNPATH_64 \
+		ARCHIVES_64
 
 ARCH_32 =	$(MACH)
 ARCH_64 =	$(MACH64)
@@ -119,6 +153,12 @@ SUBDIR_64 =	/$(MACH64)
 
 CC_32 =		$(CC)
 CC_64 =		$(CC64)
+CCC_32 =	$(CCC)
+CCC_64 =	$(CCC64)
+CCFLAGS_32 =	$(CCFLAGS)
+CCFLAGS_64 =	$(CCFLAGS64)
+CCNEEDED_32 =	$(CCNEEDED)
+CCNEEDED_64 =	$(CCNEEDED64)
 CFLAGS_32 =	$(CFLAGS)
 CFLAGS_64 =	$(CFLAGS64)
 STANDFLAGS_32 =	$(STAND_FLAGS_32)
@@ -154,13 +194,15 @@ CLOBBER :=
 LINKED_32 :=
 LINKED_64 :=
 
-# Directories for plugins and such, which have one for ARCH_64 as well
+# More directories in the proto area; prog.mk and component.mk add those that they
+# install in, and Makedo.top has the rule for them. These ones are for plugins
+# and such, which have one for ARCH_64 as well
 ARCHDIRS =	$(ROOT)/usr/lib/fs/autofs $(ROOT)/usr/lib/fs/nfs \
 		$(ROOT)/usr/lib/fs/smb $(ROOT)/usr/lib/fs/smbfs \
 		$(ROOT)/usr/lib/nfs $(ROOT)/usr/lib/reparse \
 		$(ROOT)/usr/lib/smbsrv
 
-ROOTDIRS =	$(ROOTINC) $(ROOT)/lib $(ROOT)/lib/$(MACH64) \
+ROOTDIRS :=	$(ROOTINC) $(ROOT)/lib $(ROOT)/lib/$(MACH64) \
 		$(ROOT)/usr/lib $(ROOT)/usr/lib/$(MACH64) \
 		$(ROOT)/usr/lib/pkgconfig \
 		$(ROOT)/usr/lib/$(MACH64)/pkgconfig $(ROOT)/usr/lib/brand \
@@ -182,10 +224,6 @@ ROOTDIRS =	$(ROOTINC) $(ROOT)/lib $(ROOT)/lib/$(MACH64) \
 		$(ARCHDIRS) $(ARCHDIRS:%=%/$(MACH64)) \
 		$(ROOT)/usr/sadm/install/scripts \
 		$(ROOT)/usr/share/lib/xml/dtd
-
-rootdirs: $(ROOTDIRS)
-$(ROOTDIRS):
-	$(MKDIR) -p $@
 
 clobber:
 	-$(RM) -r $(CLOBBER)

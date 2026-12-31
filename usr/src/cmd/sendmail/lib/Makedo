@@ -1,0 +1,23 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+FILES =		644 etc/mail aliases \
+		644 etc/mail helpfile \
+		644 etc/mail local-host-names \
+		644 etc/mail trusted-users \
+		444 lib/svc/manifest/network smtp-sendmail.xml \
+		444 lib/svc/manifest/network sendmail-client.xml \
+		0555 lib/svc/method smtp-sendmail \
+		0555 lib/svc/method sendmail-client
+SYMLINKS =	etc/aliases mail/aliases \
+		etc/mail/sendmail.hf helpfile
+
+.include <prog.mk>

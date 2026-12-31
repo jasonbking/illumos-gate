@@ -43,11 +43,7 @@ $(D)/$(a)/xlate64.c: $(D)/common/xlate64.m4
 $(OBJECTS_32:%=$(D)/$(a)/pics/%) $(D)/$(a)/pics/nlist.o: CPPFLAGS += -DELF
 
 # Other parts of the linker link with the library in this directory.
-$(D)/$(a)/libelf.so: | $(D)/$(a)/libelf.so.1
-	$(RM) $@; $(SYMLINK) libelf.so.1 $@
-$(D): $(D)/$(a)/libelf.so
-
-CLOBBER +=	$(D)/$(a)/xlate.c $(D)/$(a)/xlate64.c $(D)/$(a)/libelf.so
+CLOBBER +=	$(D)/$(a)/xlate.c $(D)/$(a)/xlate64.c
 .endfor
 
 .for f in Makefile 00README acom.c dcom.c pcom.c tpcom.c dispsyms.c

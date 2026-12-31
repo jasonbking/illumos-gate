@@ -1,0 +1,34 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		volrmmount
+OBJECTS =	volrmmount.o rmm_common.o vold.o
+SRCDIRS =	$(D) cmd/rmvolmgr
+CPPOPTS =	-DDBUS_API_SUBJECT_TO_CHANGE \
+		-DDBUS_SYSTEMD_DIR=\"/etc/dbus-1/system.d\" \
+		-I/usr/include/dbus-1.0 -I/usr/lib/dbus-1.0/include \
+		-I/usr/include/glib-2.0 -I/usr/lib/glib-2.0/include \
+		-I$(ROOT)/usr/include/hal -Icmd/rmvolmgr
+WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-value \
+		-_gcc=-Wno-extra -_gcc=-Wno-parentheses -_gcc=-Wno-address \
+		-_gcc=-Wno-unused-function -_gcc=-Wno-switch \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-parentheses \
+		$(CNOWARN_UNINIT) -_gcc=-Wno-unused-function
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		no
+LDOPTS =	-Wl,-zassert-deflib=libdbus-1.so \
+		-Wl,-zassert-deflib=libdbus-glib-1.so \
+		-Wl,-zassert-deflib=libglib-2.0.so
+LIBS =		dbus-1 dbus-glib-1 glib-2.0 hal hal-storage contract
+
+.include <prog.mk>

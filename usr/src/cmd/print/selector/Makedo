@@ -1,0 +1,30 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+FILES =		0555 usr/sbin print-service \
+		0555 usr/bin desktop-print-management-applet
+SYMLINKS =	usr/bin/lp ../sbin/print-service \
+		usr/bin/lpstat ../sbin/print-service \
+		usr/bin/cancel ../sbin/print-service \
+		usr/bin/enable ../sbin/print-service \
+		usr/bin/disable ../sbin/print-service \
+		usr/bin/lpr ../sbin/print-service \
+		usr/bin/lpq ../sbin/print-service \
+		usr/bin/lprm ../sbin/print-service \
+		usr/bin/lpc ../sbin/print-service \
+		usr/bin/desktop-print-management ../sbin/print-service \
+		usr/bin/desktop-print-management-prefs ../sbin/print-service \
+		usr/sbin/accept print-service \
+		usr/sbin/reject print-service \
+		usr/sbin/lpmove print-service \
+		usr/sbin/lpadmin print-service
+
+.include <prog.mk>

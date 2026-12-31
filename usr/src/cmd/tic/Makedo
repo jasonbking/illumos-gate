@@ -1,0 +1,24 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		tic
+OBJECTS =	tic_captab.o tic_error.o tic_hash.o tic_main.o tic_parse.o \
+		tic_read.o tic_scan.o
+MAPFILES =	$(D)/mapfile-intf $(MAPFILE.NGB)
+GENHDRS =	lib/libcurses/screen/curses.h lib/libcurses/screen/term.h
+CPPOPTS =	-Ilib/libcurses/screen
+WARN =		-_gcc=-Wno-char-subscripts
+SMATCH =	off
+VERBOSE =	no
+CTF =		objs
+LIBS =		curses
+
+.include <prog.mk>

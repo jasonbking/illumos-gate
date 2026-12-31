@@ -1,0 +1,28 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		truss
+BITS =		64
+OBJECTS =	main.o listopts.o ipc.o actions.o expound.o codes.o \
+		codes_bhyve.o print.o ramdata.o systable.o procset.o stat.o \
+		fcall.o htbl.o
+CPPOPTS =	-D_REENTRANT -Iuts/common/fs/zfs -Iuts/common
+WARN =		$(CNOWARN_UNINIT) -_gcc=-Wno-switch
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+LIBS =		proc rtld_db c_db nsl socket tsol nvpair
+SYMLINKS =	usr/bin/amd64/truss ../../bin/truss
+
+.include <prog.mk>
+
+$(D)/codes_bhyve.o: CPPFLAGS += \
+    -Icompat/bhyve -Icompat/bhyve/amd64 -Iuts/intel

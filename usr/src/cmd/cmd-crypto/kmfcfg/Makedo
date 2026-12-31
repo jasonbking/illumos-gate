@@ -1,0 +1,23 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		kmfcfg
+OBJECTS =	kmfcfg.o list.o delete.o util.o create.o modify.o export.o \
+		import.o install.o uninstall.o
+CPPOPTS =	-I/usr/include/libxml2 -Ilib/libkmf/include -I$(D)
+VERBOSE =	no
+CTF =		no
+LDOPTS =	-Wl,-zassert-deflib=libxml2.so
+LIBS =		kmf cryptoutil xml2
+FILES =		444 usr/share/lib/xml/dtd kmfpolicy.dtd \
+		644 etc/security kmfpolicy.xml
+
+.include <prog.mk>

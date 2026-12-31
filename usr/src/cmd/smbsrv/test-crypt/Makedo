@@ -1,0 +1,33 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+BINDIR =	usr/lib/smbsrv
+SRCDIRS =	$(D) lib/smbsrv/libfksmbsrv/common
+CPPFIRST =	-I$(D) -Ilib/libfakekernel/common
+CPPOPTS =	-D_REENTRANT -DTESTJIG -Dsyslog=smb_syslog \
+		-D_LARGEFILE64_SOURCE=1 -D_FAKE_KERNEL -DDEBUG -Iuts/common \
+		-Iuts/common/smbsrv -Icommon/smbsrv -Iuts/common/smbsrv \
+		-Icommon/smbsrv
+WARN =		-_gcc=-Wno-parentheses
+STD =		$(CSTD_GNU99)
+CTF =		objs
+LDOPTS =	-Wl,-znolazyload
+LIBS =		fakekernel pkcs11
+
+PROG =		test-decrypt
+OBJECTS =	test_decrypt.o utils.o fksmb_encrypt_pkcs.o
+
+.include <prog.mk>
+
+PROG =		test-encrypt
+OBJECTS =	test_encrypt.o utils.o fksmb_encrypt_pkcs.o
+
+.include <prog.mk>

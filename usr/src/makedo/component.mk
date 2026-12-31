@@ -17,6 +17,7 @@
 .local $(COMPONENT) D F
 
 D :=		$(DIR)
+BUILT :=
 
 include $(D)/Makedo
 
@@ -26,4 +27,8 @@ $(F): FILEMODE = $(m)
 $(F): $(D)/$(f) | $(ROOT)/$(d)
 	$(INS.file)
 $(D): $(F)
+ROOTDIRS +=	$(ROOT)/$(d)
+.if !empty(F|match $(ROOTINC)/*)
+install_h: $(F)
+.endif
 .endfor

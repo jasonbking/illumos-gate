@@ -1,0 +1,35 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		nscd
+BINDIR =	usr/sbin
+OBJECTS =	server.o getpw.o getgr.o gethost.o getnode.o getether.o \
+		getrpc.o getproto.o getnet.o getbootp.o getauth.o getserv.o \
+		getnetmasks.o getprinter.o getproject.o getexec.o getprof.o \
+		getuser.o cache.o nscd_biggest.o nscd_wait.o nscd_init.o \
+		nscd_access.o nscd_cfgfile.o nscd_config.o nscd_dbimpl.o \
+		nscd_getentctx.o nscd_intaddr.o nscd_log.o nscd_nswconfig.o \
+		nscd_nswstate.o nscd_nswcfgst.o nscd_seqnum.o \
+		nscd_smfmonitor.o nscd_switch.o nscd_nswparse.o nscd_initf.o \
+		nscd_selfcred.o nscd_frontend.o nscd_admin.o nscd_door.o \
+		gettnrhtp.o gettnrhdb.o
+CPPOPTS =	-D_REENTRANT -DSUN_THREADS -Ilib/libc/port/gen -Ilib/libc/inc \
+		-Ilib/libsldap/common
+WARN =		-_gcc=-Wno-switch $(CNOWARN_UNINIT) -_gcc=-Wno-parentheses \
+		-_gcc=-Wno-type-limits
+SMATCH =	off
+CTF =		no
+LDOPTS =	-Wl,-zinterpose
+LIBS =		resolv nsl socket umem scf avl
+FILES =		444 lib/svc/manifest/system name-service-cache.xml \
+		0555 lib/svc/method svc-nscd
+
+.include <prog.mk>

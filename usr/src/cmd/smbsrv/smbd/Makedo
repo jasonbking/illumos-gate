@@ -1,0 +1,30 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		smbd
+BINDIR =	usr/lib/smbsrv
+OBJECTS =	smbd_authsvc.o smbd_doorsvc.o smbd_join.o smbd_krb5lookup.o \
+		smbd_krb5ssp.o smbd_logon.o smbd_main.o smbd_nicmon.o \
+		smbd_ntlmssp.o smbd_pipesvc.o smbd_share_doorsvc.o \
+		smbd_spool.o smbd_syslog.o smbd_vss.o
+CPPOPTS =	-D_IPP_PRIVATE_STRUCTURES -D_REENTRANT -Dsyslog=smb_syslog \
+		-DDEBUG -I$(ROOT)/usr/include/kerberosv5
+SMOFF =		all_func_returns,deref_check
+STD =		$(CSTD_GNU99)
+CTF =		objs
+LDOPTS =	-R/usr/lib/smbsrv -L$(ROOT)/usr/lib/smbsrv
+LIBS =		mlsvc mlrpc smbns smb smbfs gss zfs bsm scf cmdutils socket \
+		nsl umem krb5
+FILES =		444 lib/svc/manifest/network/smb server.xml \
+		0555 lib/svc/method svc-smbd \
+		0755 var/smb/cvol/windows/system32 eventlog.dll
+
+.include <prog.mk>

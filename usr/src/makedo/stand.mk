@@ -24,12 +24,16 @@
 # common/linktest_stand.c has what kmdb would provide. It's only linked in to
 # find out if anything else is missing.
 #
-.local STANDLIB A O S I STANDDIRS STANDLDFLAGS
+.local STANDLIB A B O S I STANDDIRS STANDLDFLAGS
 
 STANDLIB :=	libstand$(LIB).so
+B :=		$(BITS)
+.if empty(BITS)
+B :=		32 64
+.endif
 STANDLDFLAGS =	$(ZNOVERSION) $(BREDUCE) $(STANDMAPFILES:%=-Wl,-M%) -dy -r
 
-.for b in $(BITS)
+.for b in $(B)
 A :=		$(D)/$(ARCH_$(b))
 O :=		$(STANDOBJECTS:%=$(A)/objs/%)
 S :=		$(A)/$(STANDLIB)

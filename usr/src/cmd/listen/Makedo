@@ -1,0 +1,34 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+BINDIR =	usr/lib/saf
+MAPFILES =	$(MAPFILE.NGB)
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-empty-body \
+		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LIBS =		nsl
+
+PROG =		listen
+MODE =		0755
+OBJECTS =	listen.o lslog.o lsdbf.o lsdata.o nstoa.o nlsaddr.o
+SYMLINKS =	usr/net/nls/listen ../../lib/saf/listen \
+		usr/net/nls/nlps_server ../../lib/saf/nlps_server
+
+.include <prog.mk>
+
+PROG =		nlps_server
+MODE =		0755
+OBJECTS =	nlps_serv.o lsdbf.o lssmb.o nstoa.o lslog.o lsdata.o
+
+.include <prog.mk>

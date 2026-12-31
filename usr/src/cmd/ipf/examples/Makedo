@@ -1,0 +1,42 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODE =		0755
+SCRIPTS =	mkfilters
+SCRIPTDIR =	usr/share/ipfilter/examples
+FILES =		0644 usr/share/ipfilter/examples BASIC.NAT \
+		0644 usr/share/ipfilter/examples BASIC_1.FW \
+		0644 usr/share/ipfilter/examples BASIC_2.FW \
+		0644 usr/share/ipfilter/examples example.1 \
+		0644 usr/share/ipfilter/examples example.2 \
+		0644 usr/share/ipfilter/examples example.3 \
+		0644 usr/share/ipfilter/examples example.4 \
+		0644 usr/share/ipfilter/examples example.5 \
+		0644 usr/share/ipfilter/examples example.6 \
+		0644 usr/share/ipfilter/examples example.7 \
+		0644 usr/share/ipfilter/examples example.8 \
+		0644 usr/share/ipfilter/examples example.9 \
+		0644 usr/share/ipfilter/examples example.10 \
+		0644 usr/share/ipfilter/examples example.11 \
+		0644 usr/share/ipfilter/examples example.12 \
+		0644 usr/share/ipfilter/examples example.13 \
+		0644 usr/share/ipfilter/examples example.sr \
+		0644 usr/share/ipfilter/examples firewall \
+		0644 usr/share/ipfilter/examples ftp-proxy \
+		0644 usr/share/ipfilter/examples ftppxy \
+		0644 usr/share/ipfilter/examples ip_rules \
+		0644 usr/share/ipfilter/examples nat-setup \
+		0644 usr/share/ipfilter/examples nat.eg \
+		0644 usr/share/ipfilter/examples pool.conf \
+		0644 usr/share/ipfilter/examples server \
+		0644 usr/share/ipfilter/examples tcpstate
+
+.include <prog.mk>

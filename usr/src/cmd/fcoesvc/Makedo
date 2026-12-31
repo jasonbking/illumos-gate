@@ -1,0 +1,27 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+BINDIR =	lib/svc/method
+VERBOSE =	no
+CTF =		no
+LIBS =		fcoe
+
+PROG =		svc-fcoei
+OBJECTS =	fcoeisvc.o
+FILES =		444 lib/svc/manifest/system fcoe_target.xml \
+		444 lib/svc/manifest/system fcoe_initiator.xml
+
+.include <prog.mk>
+
+PROG =		svc-fcoet
+OBJECTS =	fcoetsvc.o
+
+.include <prog.mk>

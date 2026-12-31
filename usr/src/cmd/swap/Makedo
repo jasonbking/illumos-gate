@@ -1,0 +1,23 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		swap
+BINDIR =	usr/sbin
+MODE =		02555
+BITS =		64
+OBJECTS =	swap.o
+CPPOPTS =	-D_LARGEFILE64_SOURCE
+STD =		$(CSTD_GNU99)
+CTF =		objs
+LIBS =		diskmgt cmdutils
+SYMLINKS =	etc/swap ../usr/sbin/swap
+
+.include <prog.mk>

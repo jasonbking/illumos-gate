@@ -1,0 +1,25 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		poold
+BINDIR =	usr/lib/pool
+BITS =		64
+OBJECTS =	poold.o
+CPPOPTS =	-Icmd/pools/common -I/usr/java/include \
+		-I/usr/java/include/solaris
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LDOPTS =	-R/usr/java/jre/lib/amd64/server \
+		-L/usr/java/jre/lib/amd64/server
+LIBS =		pool jvm
+
+.include <prog.mk>

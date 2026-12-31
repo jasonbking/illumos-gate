@@ -1,0 +1,27 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		format
+BINDIR =	usr/sbin
+OBJECTS =	init_ci386.o ctlr_ata.o ix_altsctr.o add_definition.o \
+		analyze.o checkdev.o ctlr_scsi.o defect.o init_menus.o io.o \
+		label.o main.o menu.o menu_analyze.o menu_cache.o \
+		menu_command.o menu_defect.o menu_partition.o misc.o \
+		modify_partition.o partition.o prompts.o startup.o menu_scsi.o \
+		auto_sense.o disk_generic.o menu_developer.o menu_fdisk.o
+CPPOPTS =	-D_EXTVTOC
+VERBOSE =	no
+CTF =		no
+LIBS =		adm efi diskmgt nvpair devid devinfo fdisk
+FILES =		0644 etc format.dat
+SYMLINKS =	etc/format ../usr/sbin/format
+
+.include <prog.mk>

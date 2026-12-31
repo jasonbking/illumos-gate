@@ -1,0 +1,187 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+CPPFIRST =	-I$(D)
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-char-subscripts \
+		-_gcc=-Wno-unused-variable $(CNOWARN_UNINIT) -_gcc=-Wno-extra \
+		-_gcc=-Wno-implicit-function-declaration
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+
+PROG =		bnuconvert
+BINDIR =	usr/lib/uucp
+MODE =		0510
+OBJECTS =	bnuconvert.o uucpdefs.o grades.o strsave.o getpwinfo.o \
+		getargs.o cpmv.o chremdir.o expfile.o gename.o gnamef.o \
+		gtcfile.o logent.o systat.o ulockf.o utility.o uucpname.o
+FILES =		0555 usr/lib/uucp Uutry \
+		0555 usr/lib/uucp uudemon.admin \
+		0555 usr/lib/uucp uudemon.cleanup \
+		0555 usr/lib/uucp uudemon.hour \
+		0555 usr/lib/uucp uudemon.poll \
+		0555 usr/bin uulog \
+		0555 usr/bin uupick \
+		0555 usr/bin uuto \
+		0644 etc/uucp Config \
+		0644 etc/uucp Devconfig \
+		0644 etc/uucp Devices \
+		0644 etc/uucp Dialcodes \
+		0644 etc/uucp Dialers \
+		0644 etc/uucp Grades \
+		0644 etc/uucp Limits \
+		0600 etc/uucp Permissions \
+		0644 etc/uucp Poll \
+		0644 etc/uucp Sysfiles \
+		0600 etc/uucp Systems \
+		0444 usr/lib/uucp uudemon.crontab \
+		444 lib/svc/manifest/network uucp.xml
+SYMLINKS =	var/spool/uucp/.Admin ../../uucp/.Admin \
+		var/spool/uucp/.Log ../../uucp/.Log \
+		var/spool/uucp/.Old ../../uucp/.Old \
+		var/spool/uucp/.Sequence ../../uucp/.Sequence \
+		var/spool/uucp/.Status ../../uucp/.Status \
+		etc/uucp/remote.unknown ../../usr/lib/uucp/remote.unknown
+
+.include <prog.mk>
+
+PROG =		ct
+BINDIR =	usr/bin
+MODE =		4511
+OBJECTS =	ct.o callers.o getargs.o line.o uucpdefs.o ulockf.o conn.o \
+		interface.o sysfiles.o strsave.o stoa.o setmode.o
+LIBS =		nsl socket gen
+
+.include <prog.mk>
+
+PROG =		cu
+MODE =		4511
+OBJECTS =	cu.o callers.o getargs.o line.o uucpdefs.o ulockf.o conn.o \
+		interface.o strsave.o sysfiles.o stoa.o setmode.o
+
+.include <prog.mk>
+
+PROG =		in.uucpd
+BINDIR =	usr/sbin
+OBJECTS =	in.uucpd.o
+LIBS =		nsl socket pam
+
+.include <prog.mk>
+
+PROG =		remote.unknown
+BINDIR =	usr/lib/uucp
+MODE =		4511
+OBJECTS =	unknown.o
+LIBS =
+
+.include <prog.mk>
+
+PROG =		uucheck
+MODE =		0510
+OBJECTS =	uucheck.o uucpname.o getargs.o
+
+.include <prog.mk>
+
+PROG =		uucico
+MODE =		4511
+OBJECTS =	uucpdefs.o uucico.o conn.o callers.o cntrl.o pk0.o pk1.o \
+		anlwrk.o permission.o getargs.o gnxseq.o pkdefs.o imsg.o \
+		gtcfile.o grades.o mailst.o uucpname.o line.o chremdir.o \
+		interface.o statlog.o stoa.o perfstat.o account.o security.o \
+		limits.o dio.o eio.o gio.o xio.o fio.o utility.o cpmv.o \
+		expfile.o gename.o getpwinfo.o ulockf.o xqt.o logent.o \
+		gnamef.o systat.o sysfiles.o strsave.o versys.o setmode.o
+LIBS =		nsl socket gen
+
+.include <prog.mk>
+
+PROG =		uucleanup
+MODE =		0510
+OBJECTS =	uucleanup.o gnamef.o expfile.o uucpdefs.o getpwinfo.o \
+		uucpname.o ulockf.o getargs.o cpmv.o utility.o
+LIBS =
+
+.include <prog.mk>
+
+PROG =		uucp
+BINDIR =	usr/bin
+MODE =		4511
+OBJECTS =	uucpdefs.o uucp.o gwd.o permission.o getargs.o getprm.o \
+		uucpname.o versys.o gtcfile.o grades.o chremdir.o mailst.o \
+		utility.o cpmv.o expfile.o gename.o getpwinfo.o ulockf.o xqt.o \
+		logent.o gnamef.o systat.o sysfiles.o strsave.o
+
+.include <prog.mk>
+
+PROG =		uudecode
+OBJECTS =	uudecode.o common.o
+SRCDIRS =	$(D) cmd/chmod
+CPPOPTS =	-D_FILE_OFFSET_BITS=64
+
+.include <prog.mk>
+
+PROG =		uuencode
+OBJECTS =	uuencode.o
+SRCDIRS =
+
+.include <prog.mk>
+
+PROG =		uuglist
+MODE =		4511
+OBJECTS =	grades.o cpmv.o getargs.o getpwinfo.o strsave.o uuglist.o \
+		uucpdefs.o expfile.o uucpname.o
+CPPOPTS =
+
+.include <prog.mk>
+
+PROG =		uuname
+MODE =		4511
+OBJECTS =	uuname.o uucpname.o uucpdefs.o getpwinfo.o sysfiles.o \
+		strsave.o getargs.o
+
+.include <prog.mk>
+
+PROG =		uusched
+BINDIR =	usr/lib/uucp
+MODE =		4511
+OBJECTS =	uusched.o gnamef.o expfile.o uucpdefs.o getpwinfo.o ulockf.o \
+		systat.o getargs.o utility.o limits.o permission.o uucpname.o
+
+.include <prog.mk>
+
+PROG =		uustat
+BINDIR =	usr/bin
+MODE =		4511
+OBJECTS =	uustat.o gnamef.o expfile.o uucpdefs.o getpwinfo.o ulockf.o \
+		getargs.o utility.o uucpname.o versys.o strsave.o sysfiles.o \
+		cpmv.o mailst.o permission.o
+
+.include <prog.mk>
+
+PROG =		uux
+MODE =		4511
+OBJECTS =	uucpdefs.o uux.o mailst.o gwd.o permission.o getargs.o \
+		getprm.o uucpname.o versys.o gtcfile.o grades.o chremdir.o \
+		utility.o cpmv.o expfile.o gename.o getpwinfo.o ulockf.o xqt.o \
+		logent.o gnamef.o systat.o sysfiles.o strsave.o
+
+.include <prog.mk>
+
+PROG =		uuxqt
+BINDIR =	usr/lib/uucp
+MODE =		4511
+OBJECTS =	uucpdefs.o uuxqt.o mailst.o getprm.o uucpname.o permission.o \
+		getargs.o gtcfile.o grades.o shio.o chremdir.o account.o \
+		perfstat.o statlog.o security.o limits.o utility.o cpmv.o \
+		expfile.o gename.o getpwinfo.o ulockf.o xqt.o logent.o \
+		gnamef.o systat.o sysfiles.o strsave.o
+
+.include <prog.mk>

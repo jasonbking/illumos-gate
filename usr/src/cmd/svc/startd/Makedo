@@ -1,0 +1,34 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		svc.startd
+BINDIR =	lib/svc/bin
+OBJECTS =	contract.o deathrow.o dict.o env.o expand.o file.o fork.o \
+		graph.o libscf.o log.o method.o misc.o protocol.o restarter.o \
+		specials.o startd.o transition.o wait.o utmpx.o proc.o \
+		definit.o manifest_hash.o
+SRCDIRS =	$(D) common/definit cmd/svc/common
+CPPOPTS =	-DDEBUG -I$(D) -Icmd/svc/common -Icommon/definit
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-switch $(CNOWARN_UNINIT)
+SMOFF =		impossible_mask,signed_integer_overflow_check
+CTF =		objs
+LDOPTS =	-R/lib/fm -L$(ROOT)/lib/fm -L$(ROOT)/usr/lib/fm -R/lib/fm
+LIBS =		contract kstat md5 nvpair restart scf sysevent umem uutil be \
+		fmevent
+
+.include <prog.mk>
+
+$(D)/contract.o $(D)/deathrow.o $(D)/dict.o $(D)/env.o $(D)/expand.o \
+    $(D)/file.o $(D)/fork.o $(D)/graph.o $(D)/libscf.o $(D)/log.o \
+    $(D)/method.o $(D)/misc.o $(D)/protocol.o $(D)/restarter.o \
+    $(D)/specials.o $(D)/startd.o $(D)/transition.o $(D)/wait.o \
+    $(D)/utmpx.o: CPPFLAGS += -D_FILE_OFFSET_BITS=64 -D_REENTRANT
+$(D)/proc.o: CPPFLAGS += -D_REENTRANT

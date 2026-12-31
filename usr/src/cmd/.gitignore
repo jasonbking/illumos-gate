@@ -39,6 +39,7 @@ abi/appcert/scripts/symcheck
 abi/appcert/scripts/symprof
 abi/appcert/scripts/symreport
 abi/appcert/static_prof/i386/static_prof
+abi/appcert/static_prof/static_prof
 abi/apptracecmd/apptrace
 abi/spectrans/spec2map/i386/spec2map
 abi/spectrans/spec2trace/i386/spec2trace
@@ -256,6 +257,7 @@ bnu/uuxqt
 boot/bootadm/bootadm
 boot/fiocompress/fiocompress
 boot/installboot/i386/installboot
+boot/installboot/installboot
 boot/installgrub/installgrub
 boot/scripts/boot-archive-update
 boot/scripts/create_diskmap
@@ -609,6 +611,7 @@ ed/ed
 ed/ed.xpg4
 ed/ed.xpg6
 
+eeprom/eeprom
 eeprom/i386/eeprom
 
 efibootmgr/efibootmgr
@@ -838,6 +841,7 @@ fstyp/fstyp
 
 fuser/fuser
 
+fwflash/fwflash
 fwflash/i386/fwflash
 
 gcore/gcore
@@ -1227,6 +1231,8 @@ makekey/makekey
 man/man
 mandoc/mandoc
 
+mdb/common/modules/dof/dof_names.c
+mdb/common/modules/dtrace/dof_names.c
 mdb/intel/amd64/dof/dof_names.c
 mdb/intel/amd64/dtrace/dof_names.c
 mdb/intel/amd64/kmdb/kmdb_context_off.h
@@ -1256,6 +1262,7 @@ mdb/tools/scripts/mdb
 mdb/tools/scripts/mkmodules
 mdb/tools/scripts/tigen
 mdb/tools/setdynflag/i386/setdynflag
+mdb/tools/setdynflag/setdynflag
 
 mesg/mesg
 
@@ -1381,12 +1388,14 @@ passwd/passwd
 pathchk/pathchk
 
 pbind/amd64/pbind
+pbind/pbind
 
 pcidb/pcidb
 pcidr/pcidr
 pcieadm/pcieadm
 pcieb/pcieb
 pcitool/i386/pcitool
+pcitool/pcitool
 
 perl/contrib/Sun/Solaris/Intrs/amd64/Intrs.c
 perl/contrib/Sun/Solaris/Kstat/amd64/Kstat.c
@@ -1434,6 +1443,7 @@ power/power.conf
 power/powerd
 power/sys-suspend
 powertop/amd64/powertop
+powertop/powertop
 
 ppgsz/ppgsz
 
@@ -1484,8 +1494,10 @@ projects/projects
 prstat/prstat
 
 prtconf/amd64/prtconf
+prtconf/prtconf
 
 prtdiag/i386/prtdiag
+prtdiag/prtdiag
 
 prtvtoc/prtvtoc
 
@@ -1497,6 +1509,7 @@ psradm/psradm
 psrinfo/psrinfo
 
 psrset/amd64/psrset
+psrset/psrset
 
 pwck/pwck
 
@@ -1672,6 +1685,7 @@ sgs/demo_rdb/i386/rdb
 sgs/demo_rdb/sparc/Makefile.demo
 sgs/demo_rdb/sparcv9/Makefile.demo
 sgs/dump/amd64/dump
+sgs/dump/dump
 sgs/elfcap.chk/elfcap.chk
 sgs/elfdump/amd64/check_struct_layout
 sgs/elfdump/amd64/elfdump
@@ -1679,6 +1693,11 @@ sgs/elfdump/amd64/gen_struct_layout
 sgs/elfdump/amd64/msg.c
 sgs/elfdump/amd64/msg.h
 sgs/elfdump/amd64/struct_layout_amd64.tmp
+sgs/elfdump/elfdump
+sgs/elfdump/gen_struct_layout
+sgs/elfdump/msg.c
+sgs/elfdump/msg.h
+sgs/elfdump/struct_layout_amd64.tmp
 sgs/elfedit/amd64/elfedit
 sgs/elfedit/amd64/msg.c
 sgs/elfedit/amd64/msg.h
@@ -1723,15 +1742,23 @@ sgs/elfwrap/amd64/msg.h
 sgs/elfwrap/i386/elfwrap
 sgs/elfwrap/i386/msg.c
 sgs/elfwrap/i386/msg.h
+sgs/error/error
 sgs/error/i386/error
+sgs/gprof/gprof
 sgs/gprof/i386/gprof
 sgs/lari/lari
 sgs/ld/amd64/ld
 sgs/ld/amd64/msg.c
 sgs/ld/amd64/msg.h
+sgs/ld/ld
+sgs/ld/msg.c
+sgs/ld/msg.h
 sgs/ldd/amd64/ldd
 sgs/ldd/amd64/msg.c
 sgs/ldd/amd64/msg.h
+sgs/ldd/ldd
+sgs/ldd/msg.c
+sgs/ldd/msg.h
 sgs/lddstub/amd64/lddstub
 sgs/lddstub/i386/lddstub
 sgs/ldprof/amd64/msg.c
@@ -1740,6 +1767,7 @@ sgs/ldprof/i386/msg.c
 sgs/ldprof/i386/msg.h
 sgs/lex/common/parser.c
 sgs/lex/i386/lex
+sgs/lex/lex
 sgs/libconv/amd64/arch_msg.c
 sgs/libconv/amd64/arch_msg.h
 sgs/libconv/amd64/audit_msg.c
@@ -1896,11 +1924,16 @@ sgs/librtld_db/i386/msg.c
 sgs/librtld_db/i386/msg.h
 sgs/link_audit/amd64/perfcnt
 sgs/link_audit/amd64/symbindrep
+sgs/link_audit/dumpbind
 sgs/link_audit/i386/dumpbind
 sgs/link_audit/i386/perfcnt
 sgs/link_audit/i386/sotruss
 sgs/link_audit/i386/symbindrep
 sgs/link_audit/i386/whocalls
+sgs/link_audit/perfcnt
+sgs/link_audit/sotruss
+sgs/link_audit/symbindrep
+sgs/link_audit/whocalls
 sgs/lorder/lorder
 sgs/m4/common/m4y.c
 sgs/m4/common/m4y_xpg4.c
@@ -1945,6 +1978,9 @@ sgs/nm/i386/nm.xpg4
 sgs/pvs/amd64/msg.c
 sgs/pvs/amd64/msg.h
 sgs/pvs/amd64/pvs
+sgs/pvs/msg.c
+sgs/pvs/msg.h
+sgs/pvs/pvs
 sgs/ranlib/ranlib
 sgs/rtld/amd64/msg.c
 sgs/rtld/amd64/msg.h
@@ -1955,10 +1991,14 @@ sgs/rtld/mdbmod/amd64/msg.h
 sgs/rtld/mdbmod/i386/msg.c
 sgs/rtld/mdbmod/i386/msg.h
 sgs/size/amd64/size
+sgs/size/size
 sgs/symorder/symorder
 sgs/tsort/i386/tsort
+sgs/tsort/tsort
 sgs/unifdef/i386/unifdef
+sgs/unifdef/unifdef
 sgs/yacc/i386/yacc
+sgs/yacc/yacc
 
 sh/sh
 
@@ -2135,6 +2175,7 @@ swap/swap
 sync/sync
 
 sysdef/amd64/sysdef
+sysdef/sysdef
 
 syseventadm/syseventadm
 syseventd/daemons/syseventconfd/syseventconfd
@@ -2311,6 +2352,7 @@ who/who.dc
 who/who.xpg4
 
 whodo/amd64/whodo
+whodo/whodo
 whodo/whodo.dc
 
 wracct/wracct

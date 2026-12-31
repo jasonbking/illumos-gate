@@ -1,0 +1,28 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		rpcbind
+BINDIR =	usr/sbin
+SCRIPTS =	rpc-bind
+SCRIPTDIR =	lib/svc/method
+OBJECTS =	check_bound.o pmap_svc.o rpcb_svc.o rpcb_svc_com.o \
+		rpcb_svc_4.o rpcb_stat.o rpcbind.o warmstart.o selfcheck.o \
+		rpcb_check.o
+SRCDIRS =	$(D) cmd/fs.d/nfs/lib
+CPPFIRST =	-I$(D)
+CPPOPTS =	-DPORTMAP -D_REENTRANT
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LIBS =		socket nsl wrap scf umem
+FILES =		444 lib/svc/manifest/network/rpc bind.xml
+
+.include <prog.mk>

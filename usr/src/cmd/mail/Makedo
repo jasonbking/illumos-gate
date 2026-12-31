@@ -1,0 +1,35 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		mail
+MODE =		02511
+OBJECTS =	add_recip.o cat.o ckdlivopts.o cksaved.o clr_hinfo.o \
+		copyback.o copylet.o copymt.o createmf.o del_recipl.o Dout.o \
+		delete.o done.o doopen.o dumpaff.o dumprcv.o errmsg.o \
+		gendeliv.o getarg.o getcomment.o gethead.o goback.o init.o \
+		isheader.o isit.o islocal.o istext.o legal.o lock.o main.o \
+		mkdead.o mta_ercode.o new_recipl.o parse.o pckaffspot.o \
+		pckrcvspot.o pickFrom.o pipletr.o poplist.o printhdr.o \
+		printmail.o pushlist.o savehdrs.o sel_disp.o sendlist.o \
+		sendmail.o setsig.o stamp.o Tout.o
+MAPFILES =	$(MAPFILE.NGB)
+CPPFIRST =	-I$(D)
+CPPOPTS =	-DSVR4
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-unused-variable $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-clobbered -_gcc=-Wno-extra
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LIBS =		mail socket
+SYMLINKS =	usr/bin/rmail mail
+
+.include <prog.mk>

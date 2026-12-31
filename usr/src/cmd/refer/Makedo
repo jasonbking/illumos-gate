@@ -1,0 +1,65 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-variable \
+		$(CNOWARN_UNINIT)
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+
+PROG =		addbib
+OBJECTS =	addbib.o
+FILES =		0644 usr/share/lib/tmac tmac.bib
+
+.include <prog.mk>
+
+PROG =		hunt
+BINDIR =	usr/lib/refer
+OBJECTS =	hunt1.o hunt2.o hunt3.o hunt5.o hunt6.o hunt7.o glue5.o \
+		refer3.o shell.o deliv2.o hunt8.o glue4.o tick.o
+
+.include <prog.mk>
+
+PROG =		inv
+OBJECTS =	inv1.o inv2.o inv3.o inv5.o inv6.o deliv2.o
+
+.include <prog.mk>
+
+PROG =		lookbib
+BINDIR =	usr/bin
+OBJECTS =	lookbib.o
+
+.include <prog.mk>
+
+PROG =		mkey
+BINDIR =	usr/lib/refer
+OBJECTS =	mkey1.o mkey2.o mkey3.o deliv2.o
+
+.include <prog.mk>
+
+PROG =		refer
+BINDIR =	usr/bin
+OBJECTS =	glue1.o refer1.o refer2.o refer4.o refer5.o refer6.o mkey3.o \
+		refer7.o refer8.o hunt2.o hunt3.o deliv2.o hunt5.o hunt6.o \
+		hunt8.o glue3.o hunt7.o glue2.o glue4.o glue5.o refer0.o \
+		shell.o
+
+.include <prog.mk>
+
+PROG =		sortbib
+OBJECTS =	sortbib.o
+
+.include <prog.mk>
+
+SCRIPTS =	indxbib roffbib
+
+.include <prog.mk>

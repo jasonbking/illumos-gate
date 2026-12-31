@@ -1,0 +1,51 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+CPPOPTS =	-Ilib/libadm/inc
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
+SMOFF =		signed
+LIBS =		adm
+
+PROG =		devattr
+
+.include <prog.mk>
+
+PROG =		devfree
+
+.include <prog.mk>
+
+PROG =		devreserv
+
+.include <prog.mk>
+
+PROG =		getdev
+
+.include <prog.mk>
+
+PROG =		getdgrp
+
+.include <prog.mk>
+
+PROG =		getvol
+
+.include <prog.mk>
+
+PROG =		listdgrp
+
+.include <prog.mk>
+
+PROG =		putdev
+
+.include <prog.mk>
+
+PROG =		putdgrp
+
+.include <prog.mk>
