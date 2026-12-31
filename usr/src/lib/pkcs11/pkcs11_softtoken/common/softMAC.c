@@ -59,6 +59,29 @@ const uint32_t sha1_ssl_opad[] = {
 	0x5c5c5c5c, 0x5c5c5c5c, 0x5c5c5c5c, 0x5c5c5c5c, 0x5c5c5c5c};
 
 /*
+ * Get the requested MAC length from the parameter of a general-length MAC
+ * mechanism, making sure it is no longer than what the hash provides.
+ */
+static CK_RV
+soft_mac_general_len(CK_MECHANISM_PTR pMechanism, size_t max_len, size_t *lenp)
+{
+	CK_MAC_GENERAL_PARAMS len;
+
+	if (pMechanism->pParameter == NULL ||
+	    pMechanism->ulParameterLen != sizeof (CK_MAC_GENERAL_PARAMS)) {
+		return (CKR_MECHANISM_PARAM_INVALID);
+	}
+
+	len = *(CK_MAC_GENERAL_PARAMS_PTR)pMechanism->pParameter;
+	if (len > max_len) {
+		return (CKR_MECHANISM_PARAM_INVALID);
+	}
+
+	*lenp = len;
+	return (CKR_OK);
+}
+
+/*
  * Allocate and initialize a HMAC context, and save the context pointer in
  * the session struct. For General-length HMAC, checks the length in the
  * parameter to see if it is in the right range.
@@ -105,58 +128,36 @@ soft_hmac_sign_verify_init_common(soft_session_t *session_p,
 
 	case CKM_MD5_HMAC_GENERAL:
 	case CKM_SSL3_MD5_MAC:
-		if ((pMechanism->ulParameterLen !=
-		    sizeof (CK_MAC_GENERAL_PARAMS)) &&
-		    (*(CK_MAC_GENERAL_PARAMS *)pMechanism->pParameter >
-		    MD5_HASH_SIZE)) {
-				free(hmac_ctx);
-				return (CKR_MECHANISM_PARAM_INVALID);
-			}
-		hmac_ctx->hmac_len = *((CK_MAC_GENERAL_PARAMS_PTR)
-		    pMechanism->pParameter);
+		rv = soft_mac_general_len(pMechanism, MD5_HASH_SIZE,
+		    &hmac_ctx->hmac_len);
 		break;
 
 	case CKM_SSL3_SHA1_MAC:
 	case CKM_SHA_1_HMAC_GENERAL:
-		if ((pMechanism->ulParameterLen !=
-		    sizeof (CK_MAC_GENERAL_PARAMS)) &&
-		    (*(CK_MAC_GENERAL_PARAMS *)pMechanism->pParameter >
-		    SHA1_HASH_SIZE)) {
-			free(hmac_ctx);
-			return (CKR_MECHANISM_PARAM_INVALID);
-		}
-		hmac_ctx->hmac_len = *((CK_MAC_GENERAL_PARAMS_PTR)
-		    pMechanism->pParameter);
+		rv = soft_mac_general_len(pMechanism, SHA1_HASH_SIZE,
+		    &hmac_ctx->hmac_len);
 		break;
 
 	case CKM_SHA256_HMAC_GENERAL:
-		if ((pMechanism->ulParameterLen !=
-		    sizeof (CK_MAC_GENERAL_PARAMS)) &&
-		    (*(CK_MAC_GENERAL_PARAMS *)pMechanism->pParameter >
-		    SHA256_DIGEST_LENGTH)) {
-			free(hmac_ctx);
-			return (CKR_MECHANISM_PARAM_INVALID);
-		}
-		hmac_ctx->hmac_len = *((CK_MAC_GENERAL_PARAMS_PTR)
-		    pMechanism->pParameter);
+		rv = soft_mac_general_len(pMechanism, SHA256_DIGEST_LENGTH,
+		    &hmac_ctx->hmac_len);
 		break;
 
 	case CKM_SHA384_HMAC_GENERAL:
-	case CKM_SHA512_HMAC_GENERAL:
-		if ((pMechanism->ulParameterLen !=
-		    sizeof (CK_MAC_GENERAL_PARAMS)) &&
-		    (*(CK_MAC_GENERAL_PARAMS *)pMechanism->pParameter >
-		    SHA512_DIGEST_LENGTH)) {
-			free(hmac_ctx);
-			return (CKR_MECHANISM_PARAM_INVALID);
-		}
-
-		hmac_ctx->hmac_len = *((CK_MAC_GENERAL_PARAMS_PTR)
-		    pMechanism->pParameter);
+		rv = soft_mac_general_len(pMechanism, SHA384_DIGEST_LENGTH,
+		    &hmac_ctx->hmac_len);
 		break;
 
+	case CKM_SHA512_HMAC_GENERAL:
+		rv = soft_mac_general_len(pMechanism, SHA512_DIGEST_LENGTH,
+		    &hmac_ctx->hmac_len);
+		break;
 	}
 
+	if (rv != CKR_OK) {
+		free(hmac_ctx);
+		return (rv);
+	}
 
 	/* Initialize a MAC context. */
 	rv = mac_init_ctx(session_p, key_p, hmac_ctx, pMechanism->mechanism);
