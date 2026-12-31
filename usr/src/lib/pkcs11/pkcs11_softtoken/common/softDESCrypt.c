@@ -776,6 +776,7 @@ cleanup:
 	free(des_ctx);
 	freezero(soft_des_ctx->key_sched, soft_des_ctx->keysched_len);
 	freezero(session_p->decrypt.context, sizeof (soft_des_ctx_t));
+	session_p->decrypt.context = NULL;
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 
 	return (rv);
