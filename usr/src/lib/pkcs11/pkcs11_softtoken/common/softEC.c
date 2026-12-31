@@ -428,23 +428,37 @@ soft_ecc_digest_sign_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	CK_RV rv = CKR_OK;
 	CK_BYTE hash[SHA1_HASH_SIZE];
 	CK_ULONG hash_len = SHA1_HASH_SIZE;
+	soft_ecc_ctx_t *ecc_ctx = session_p->sign.context;
+	CK_ULONG sig_len = 2 * ecc_ctx->ecparams.order.len;
 
-	if (pSigned != NULL) {
-		if (Final) {
-			rv = soft_digest_final(session_p, hash, &hash_len);
-		} else {
-			rv = soft_digest(session_p, pData, ulDataLen, hash,
-			    &hash_len);
-		}
+	/*
+	 * Check arguments before performing message digest.  Neither asking
+	 * for the length nor a buffer that is too small ends the operation, so
+	 * the digest context has to stay around.
+	 */
+	if (pSigned == NULL) {
+		*pulSignedLen = sig_len;
+		return (CKR_OK);
+	}
 
-		if (rv != CKR_OK) {
-			(void) pthread_mutex_lock(&session_p->session_mutex);
-			soft_free_ecc_context(session_p->sign.context);
-			session_p->sign.context = NULL;
-			session_p->digest.flags = 0;
-			(void) pthread_mutex_unlock(&session_p->session_mutex);
-			return (rv);
-		}
+	if (*pulSignedLen < sig_len) {
+		*pulSignedLen = sig_len;
+		return (CKR_BUFFER_TOO_SMALL);
+	}
+
+	if (Final) {
+		rv = soft_digest_final(session_p, hash, &hash_len);
+	} else {
+		rv = soft_digest(session_p, pData, ulDataLen, hash, &hash_len);
+	}
+
+	if (rv != CKR_OK) {
+		(void) pthread_mutex_lock(&session_p->session_mutex);
+		soft_free_ecc_context(session_p->sign.context);
+		session_p->sign.context = NULL;
+		session_p->digest.flags = 0;
+		(void) pthread_mutex_unlock(&session_p->session_mutex);
+		return (rv);
 	}
 
 	rv = soft_ecc_sign(session_p, hash, hash_len, pSigned, pulSignedLen);
