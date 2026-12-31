@@ -1554,14 +1554,12 @@ soft_aes_sign_verify_init_common(soft_session_t *session_p,
 
 	rv = soft_aes_check_mech_param(pMechanism, &ctx->aes_ctx);
 	if (rv != CKR_OK) {
-		soft_aes_free_ctx(ctx->aes_ctx);
 		goto done;
 	}
 
 	/* See soft_aes_crypt_init_common */
 	if ((rv = soft_encrypt_init_internal(session_p, &encrypt_mech,
 	    key_p)) != CKR_OK) {
-		soft_aes_free_ctx(ctx->aes_ctx);
 		goto done;
 	}
 
