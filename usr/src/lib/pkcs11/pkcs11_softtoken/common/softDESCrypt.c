@@ -842,6 +842,7 @@ des_cbc_ctx_init(void *key_sched, size_t size, uint8_t *ivec, CK_KEY_TYPE type)
 
 	cbc_ctx->cbc_lastp = (uint8_t *)&cbc_ctx->cbc_iv[0];
 	cbc_ctx->cbc_keysched_len = size;
+	cbc_ctx->max_remain = DES_BLOCK_LEN;
 	if (type == CKK_DES)
 		cbc_ctx->cbc_flags |= CBC_MODE;
 	else

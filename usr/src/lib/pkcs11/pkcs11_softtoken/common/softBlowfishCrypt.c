@@ -492,6 +492,7 @@ blowfish_cbc_ctx_init(void *key_sched, size_t size, uint8_t *ivec)
 
 	cbc_ctx->cbc_lastp = (uint8_t *)&(cbc_ctx->cbc_iv);
 	cbc_ctx->cbc_keysched_len = size;
+	cbc_ctx->max_remain = BLOWFISH_BLOCK_LEN;
 	cbc_ctx->cbc_flags |= CBC_MODE;
 
 	return (cbc_ctx);
