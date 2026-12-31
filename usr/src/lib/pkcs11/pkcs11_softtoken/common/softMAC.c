@@ -192,28 +192,14 @@ mac_init_ctx(soft_session_t *session_p, soft_object_t *key,
 	switch (mech) {
 	case CKM_SSL3_MD5_MAC:
 	{
-		CK_BYTE md5_ipad[MD5_SSL_PAD_AND_KEY_SIZE];
-		CK_BYTE md5_opad[MD5_SSL_PAD_AND_KEY_SIZE];
-
-		if (OBJ_SEC(key)->sk_value_len > MD5_SSL_PAD_AND_KEY_SIZE) {
+		if (OBJ_SEC(key)->sk_value_len > MD5_HMAC_BLOCK_SIZE) {
 			return (CKR_KEY_SIZE_RANGE);
 		}
 
-		bzero(md5_ipad, MD5_SSL_PAD_AND_KEY_SIZE);
-		bzero(md5_opad, MD5_SSL_PAD_AND_KEY_SIZE);
-
 		/* SSL MAC is HASH(key + opad + HASH(key + ipad + data)) */
-		(void) memcpy(md5_ipad, OBJ_SEC(key)->sk_value,
-		    OBJ_SEC(key)->sk_value_len);
-		(void) memcpy(&md5_ipad[OBJ_SEC(key)->sk_value_len],
-		    md5_ssl_ipad, MD5_SSL_PAD_SIZE);
-		(void) memcpy(md5_opad, OBJ_SEC(key)->sk_value,
-		    OBJ_SEC(key)->sk_value_len);
-		(void) memcpy(&md5_opad[OBJ_SEC(key)->sk_value_len],
-		    md5_ssl_opad, MD5_SSL_PAD_SIZE);
-
-		SOFT_MAC_INIT_CTX(MD5, &(ctx->hc_ctx_u.md5_ctx),
-		    md5_ipad, md5_opad, MD5_SSL_PAD_AND_KEY_SIZE);
+		SOFT_SSL_MAC_INIT_CTX(MD5, &(ctx->hc_ctx_u.md5_ctx),
+		    OBJ_SEC(key)->sk_value, OBJ_SEC(key)->sk_value_len,
+		    md5_ssl_ipad, md5_ssl_opad, MD5_SSL_PAD_SIZE);
 
 		break;
 	}
@@ -258,28 +244,14 @@ mac_init_ctx(soft_session_t *session_p, soft_object_t *key,
 
 	case CKM_SSL3_SHA1_MAC:
 	{
-		CK_BYTE sha1_ipad[SHA1_SSL_PAD_AND_KEY_SIZE];
-		CK_BYTE sha1_opad[SHA1_SSL_PAD_AND_KEY_SIZE];
-
 		if (OBJ_SEC(key)->sk_value_len > SHA1_HMAC_BLOCK_SIZE) {
 			return (CKR_KEY_SIZE_RANGE);
 		}
 
-		bzero(sha1_ipad, SHA1_SSL_PAD_AND_KEY_SIZE);
-		bzero(sha1_opad, SHA1_SSL_PAD_AND_KEY_SIZE);
-
 		/* SSL MAC is HASH(key + opad + HASH(key + ipad + data)) */
-		(void) memcpy(sha1_ipad, OBJ_SEC(key)->sk_value,
-		    OBJ_SEC(key)->sk_value_len);
-		(void) memcpy(&sha1_ipad[OBJ_SEC(key)->sk_value_len],
-		    sha1_ssl_ipad, SHA1_SSL_PAD_SIZE);
-		(void) memcpy(sha1_opad, OBJ_SEC(key)->sk_value,
-		    OBJ_SEC(key)->sk_value_len);
-		(void) memcpy(&sha1_opad[OBJ_SEC(key)->sk_value_len],
-		    sha1_ssl_opad, SHA1_SSL_PAD_SIZE);
-
-		SOFT_MAC_INIT_CTX(SHA1, &(ctx->hc_ctx_u.sha1_ctx),
-		    sha1_ipad, sha1_opad, SHA1_SSL_PAD_AND_KEY_SIZE);
+		SOFT_SSL_MAC_INIT_CTX(SHA1, &(ctx->hc_ctx_u.sha1_ctx),
+		    OBJ_SEC(key)->sk_value, OBJ_SEC(key)->sk_value_len,
+		    sha1_ssl_ipad, sha1_ssl_opad, SHA1_SSL_PAD_SIZE);
 
 		break;
 	}

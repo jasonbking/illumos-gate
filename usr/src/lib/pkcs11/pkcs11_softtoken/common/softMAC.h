@@ -51,12 +51,7 @@ extern "C" {
 
 
 #define	MD5_SSL_PAD_SIZE	48	/* MD5 SSL pad length in bytes */
-/* 48 (MD5 SSL pad length in bytes) + 16 (key length in bytes) = 64 */
-#define	MD5_SSL_PAD_AND_KEY_SIZE	64
-
 #define	SHA1_SSL_PAD_SIZE	40 /* SHA1 SSL pad length in bytes */
-/* 40 (SHA1 SSL pad length in bytes) + 20 (key length in bytes) = 104 */
-#define	SHA1_SSL_PAD_AND_KEY_SIZE	60
 
 /*
  * Context for MD5-HMAC and MD5-HMAC-GENERAL mechanisms.
@@ -101,6 +96,15 @@ typedef struct soft_hmac_ctx {
 	/* Perform HASH on opad */					\
 	HASH##Init(&((mac_ctx)->hc_ocontext));				\
 	HASH##Update(&((mac_ctx)->hc_ocontext), opad, len);
+
+/* The SSL3 MACs hash the key followed by the pad, instead of XORing them */
+#define	SOFT_SSL_MAC_INIT_CTX(HASH, mac_ctx, key, keylen, ipad, opad, padlen) \
+	HASH##Init(&((mac_ctx)->hc_icontext));				\
+	HASH##Update(&((mac_ctx)->hc_icontext), key, keylen);		\
+	HASH##Update(&((mac_ctx)->hc_icontext), ipad, padlen);		\
+	HASH##Init(&((mac_ctx)->hc_ocontext));				\
+	HASH##Update(&((mac_ctx)->hc_ocontext), key, keylen);		\
+	HASH##Update(&((mac_ctx)->hc_ocontext), opad, padlen);
 
 #define	SOFT_MAC_UPDATE(HASH, mac_ctx, pPart, PartLen)			\
 	HASH##Update(&((mac_ctx)->hc_icontext), pPart, PartLen);
