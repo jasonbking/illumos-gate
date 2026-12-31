@@ -912,7 +912,8 @@ soft_des_sign_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	CK_BYTE			*pEncrypted = NULL;
 	CK_ULONG		ulEncryptedLen = 0;
 	uint8_t			remainder;
-	CK_BYTE			last_block[DES_BLOCK_LEN];
+	/* soft_encrypt_final() may add a block of padding to a full block */
+	CK_BYTE			last_block[2 * DES_BLOCK_LEN];
 	des_ctx_t		*des_ctx = NULL;
 
 	if (sign_op) {
@@ -950,8 +951,8 @@ soft_des_sign_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 		 * soft_sign_update call to pad the remainder
 		 */
 		if (soft_des_ctx_encrypt->remain_len != 0) {
-			bzero(last_block, DES_BLOCK_LEN);
-			ulEncryptedLen = DES_BLOCK_LEN;
+			bzero(last_block, sizeof (last_block));
+			ulEncryptedLen = sizeof (last_block);
 
 			/*
 			 * By passing a buffer to soft_encrypt_final,
