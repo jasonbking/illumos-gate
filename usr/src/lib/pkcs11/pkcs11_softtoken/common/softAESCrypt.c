@@ -1477,8 +1477,9 @@ soft_aes_decrypt_final(soft_session_t *session_p, CK_BYTE_PTR pLastPart,
 		break;
 	}
 
-	VERIFY3U(out.cd_offset, ==, out_len);
 	rv = crypto2pkcs11_error_number(rc);
+	if (rv == CKR_OK)
+		VERIFY3U(out.cd_offset, ==, out_len);
 
 done:
 	if (rv == CKR_OK) {
