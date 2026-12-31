@@ -14,7 +14,7 @@
 # the end of the component's Makedo file.
 #
 
-.local DYNLIB LINK STATLIB INC LIBDIR COMPATDIR PCDIR A P S X T I H
+.local DYNLIB LINK STATLIB INC LIBDIR COMPATDIR PCDIR A P S X T I H G
 
 DYNLIB :=	lib$(LIB).so$(VERS)
 .if "$(DEVLINK)" != "no"
@@ -35,6 +35,8 @@ HDRDIR =	$(D)
 .endif
 .if empty(MAPFILES)
 MAPFILES =	$(D)/mapfile-vers
+.elif "$(MAPFILES)" == "none"
+MAPFILES =
 .endif
 
 .if !empty(PLUGINDIR)
@@ -92,6 +94,9 @@ $(P): $(ARCH_$(b))_CFLAGS += $($(ARCH_$(b))_C_PICFLAGS)
 $(P): CFLAGS_$(b) += $(CTF_FLAGS_$(b))
 $(P) $(T): CFLAGS_$(b) += $(COPTS) $(COPTS_$(b))
 $(P): CPPFLAGS += $(CPPOPTS) $(CPPOPTS_$(b)) -DPIC -D_REENTRANT
+.if !empty(CPPFIRST)
+$(P): CPPFLAGS.first = $(CPPFIRST)
+.endif
 .if "$(STATIC)" != "yes"
 $(P): POST_PROCESS_O += ; $(CTFCONVERT_O)
 .endif
@@ -112,7 +117,23 @@ $(P) $(T): CFLAGS += $(CCVERBOSE)
 $(P) $(T): CFLAGS64 += $(CCVERBOSE)
 .endif
 
+# dtrace changes its objects, so it gets copies, which are linked
+.if !empty(PROBES)
+G :=		$(PROBES:%.d=$(A)/pics/%.o)
+G :=		$(A)/pics/$(G|base)
+X +=		$(G)
+$(A)/pics/dt:
+	$(MKDIR) -p $@
+$(G): $(PROBES) $(P) | $(A)/pics/dt
+	$(CP) $(OBJS) $(@|dir)/dt
+	$(DTRACE) -G -$(b) -C -s $< -o $@ $(DTOBJS)
+	$(POST_PROCESS_O)
+$(G): OBJS := $(P)
+$(G): DTOBJS := $(P:$(A)/pics/%=$(A)/pics/dt/%)
+$(T): OBJS := $(P:$(A)/pics/%=$(A)/pics/dt/%)
+.else
 $(T): OBJS := $(P)
+.endif
 $(T): EXTOBJS := $(X)
 
 all: $(T)

@@ -23,11 +23,15 @@
 # directory of a component (such as lib/libavl) for just that one.
 #
 
-LIBRARIES =	avl brand bsm c cmdutils contract crypt ctf curses custr \
-		device devinfo disasm dladm dlpi dwarf exacct gen idmap \
-		idspace inetutil kstat m m1 md mp nsl nvpair ofmt pool proc \
-		project rcm rename rstp saveargs scf sec secdb smbios socket \
-		sysevent tsnet tsol umem uuid uutil zonecfg
+LIBRARIES =	adm avl brand bsm c cmdutils contract crypt cryptoutil ctf \
+		curses custr device devid devinfo disasm diskmgt dladm dlpi \
+		dwarf efi exacct fakekernel fdisk fstyp gen idmap idspace \
+		inetutil kstat m m1 md mp nsl nvpair ofmt pool proc project \
+		rcm rename rstp saveargs scf sec secdb smbios socket sysevent \
+		tecla tsnet tsol umem uuid uutil zfs zfs_core zfsbootenv \
+		zonecfg zpool zutil
+
+PKCS11 =	libpkcs11
 
 VARPD =		libvarpd direct files
 
@@ -35,15 +39,17 @@ VARPD =		libvarpd direct files
 SGSLIBRARIES =	conv elf rtld_db
 
 COMMANDS =	banner basename cat chroot clear col crypt csplit dd dirname \
-		dladm dlmgmtd echo factor false fdetach flowadm fold getfacl \
-		getopt gettext groups head hostname id ipcrm killall line \
-		logger logname ls mesg mkfile mknod mktemp msgid mv mvdir \
-		newform pagesize pathchk platexec printf projects prstat \
-		psradm psrinfo pwd renice rmdir rtc setfacl setpgrp sleep \
-		split sync tabs time true tty uname userattr users uuidgen \
-		yes zlogin zoneadm zoneadmd zonecfg zonename
+		dladm dlmgmtd echo factor false fdetach flowadm fold fstyp \
+		getfacl getopt gettext groups head hostname id ipcrm killall \
+		line logger logname ls mesg mkfile mknod mktemp msgid mv \
+		mvdir newform pagesize pathchk platexec printf projects \
+		prstat psradm psrinfo pwd renice rmdir rtc setfacl setpgrp \
+		sleep split sync tabs time true tty uname userattr users \
+		uuidgen yes zdb zfs zhack zinject zlogin zoneadm zoneadmd \
+		zonecfg zonename zpool zstreamdump ztest
 
-COMPONENTS =	$(LIBRARIES:%=lib/lib%) $(VARPD:%=lib/varpd/%) \
+COMPONENTS =	$(LIBRARIES:%=lib/lib%) $(PKCS11:%=lib/pkcs11/%) \
+		$(VARPD:%=lib/varpd/%) \
 		$(SGSLIBRARIES:%=cmd/sgs/lib%) \
 		$(COMMANDS:%=cmd/%)
 

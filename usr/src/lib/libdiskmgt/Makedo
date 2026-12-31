@@ -1,0 +1,28 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		diskmgt
+VERS =		.1
+HDRS =		libdiskmgt.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	alias.o assoc_types.o bus.o cache.o controller.o drive.o \
+		entry.o events.o findevs.o inuse_dump.o inuse_fs.o inuse_lu.o \
+		inuse_mnt.o inuse_vxvm.o inuse_zpool.o media.o partition.o \
+		path.o slice.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-D_REENTRANT -I$(D)/common
+WARN =		-_gcc=-Wno-switch -_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
+SMATCH =	off
+LDOPTS =	-R/opt/VRTSvxvm/lib
+LIBS =		devinfo adm devid kstat sysevent nvpair efi c fdisk
+
+.include <lib.mk>

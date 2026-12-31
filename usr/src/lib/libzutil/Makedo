@@ -1,0 +1,27 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		zutil
+VERS =		.1
+ROOTFS =	yes
+HDRS =		libzutil.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	zutil_import.o zutil_nicenum.o zutil_pool.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/common -Iuts/common/fs/zfs -Ilib/libc/inc \
+		-D_LARGEFILE64_SOURCE=1 -D_REENTRANT
+$(NOT_RELEASE_BUILD)CPPOPTS += -DDEBUG
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+LIBS =		c m devid nvpair adm avl efi
+
+.include <lib.mk>

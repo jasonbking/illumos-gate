@@ -1,0 +1,33 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		pkcs11
+VERS =		.1
+HDRS =		cryptoki.h pkcs11.h pkcs11f.h pkcs11t.h
+HDRDIR =	lib/pkcs11/include
+HDRDEST =	security
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	metaAttrManager.o metaCrypt.o metaDigest.o metaDualCrypt.o \
+		metaGeneral.o metaKeys.o metaMechManager.o metaObject.o \
+		metaObjectManager.o metaRand.o metaSession.o \
+		metaSessionManager.o metaSign.o metaSlotManager.o \
+		metaSlotToken.o metaUtil.o metaVerify.o pkcs11General.o \
+		pkcs11SlotToken.o pkcs11Session.o pkcs11Object.o \
+		pkcs11Crypt.o pkcs11Digest.o pkcs11Sign.o pkcs11Verify.o \
+		pkcs11DualCrypt.o pkcs11Keys.o pkcs11Rand.o pkcs11Slottable.o \
+		pkcs11Conf.o pkcs11Sessionlist.o pkcs11SUNWExtensions.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-Ilib/pkcs11/include -I$(D)/common -D_REENTRANT
+WARN =		$(CNOWARN_UNINIT)
+SMATCH =	off
+LIBS =		cryptoutil c
+
+.include <lib.mk>

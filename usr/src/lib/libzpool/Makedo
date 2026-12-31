@@ -1,0 +1,79 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		zpool
+VERS =		.1
+MAPFILES =	none
+GENHDRS =	$(D)/common/zfs.h
+PROBES =	$(D)/common/zfs.d
+
+# The same as the kernel module, see uts/common/Makefile.files
+OBJECTS =	ldo.o lvm.o lbitlib.o lopcodes.o lstring.o ltable.o ltm.o \
+		lcorolib.o lauxlib.o ldebug.o lstate.o lgc.o lmem.o lctype.o \
+		lfunc.o ldump.o lundump.o lstrlib.o ltablib.o lapi.o \
+		lobject.o lbaselib.o lcompat.o lzio.o lcode.o llex.o \
+		lparser.o vdev_raidz_math_avx2.o vdev_raidz_math_sse2.o \
+		vdev_raidz_math_ssse3.o abd.o aggsum.o arc.o blkptr.o \
+		bplist.o bpobj.o bptree.o btree.o bqueue.o cityhash.o dbuf.o \
+		ddt.o ddt_zap.o dmu.o dmu_diff.o dmu_recv.o dmu_send.o \
+		dmu_object.o dmu_objset.o dmu_traverse.o dmu_tx.o dnode.o \
+		dnode_sync.o dsl_bookmark.o dsl_dir.o dsl_crypt.o \
+		dsl_dataset.o dsl_deadlist.o dsl_destroy.o dsl_pool.o \
+		dsl_synctask.o dsl_userhold.o dmu_zfetch.o dsl_deleg.o \
+		dsl_prop.o dsl_scan.o zfeature.o gzip.o hkdf.o lz4.o lzjb.o \
+		metaslab.o mmp.o multilist.o range_tree.o refcount.o \
+		rrwlock.o sa.o sha256.o edonr_zfs.o skein_zfs.o spa.o \
+		spa_checkpoint.o spa_config.o spa_errlog.o spa_history.o \
+		spa_log_spacemap.o spa_misc.o space_map.o space_reftree.o \
+		txg.o uberblock.o unique.o vdev.o vdev_cache.o vdev_file.o \
+		vdev_indirect.o vdev_indirect_births.o \
+		vdev_indirect_mapping.o vdev_initialize.o vdev_label.o \
+		vdev_mirror.o vdev_missing.o vdev_queue.o vdev_raidz.o \
+		vdev_raidz_math.o vdev_raidz_math_scalar.o vdev_removal.o \
+		vdev_root.o vdev_trim.o zap.o zap_leaf.o zap_micro.o zcp.o \
+		zcp_change_key.o zcp_get.o zcp_set.o zcp_global.o zcp_iter.o \
+		zcp_synctask.o zfs_byteswap.o zfs_debug.o zfs_fm.o zfs_fuid.o \
+		zfs_sa.o zfs_znode.o zil.o zio.o zio_checksum.o \
+		zio_compress.o zio_crypt.o zio_inject.o zle.o zrlock.o zthr.o \
+		zfs_fletcher_avx512.o zfs_fletcher_intel.o zfs_fletcher_sse.o \
+		zfeature_common.o zfs_comutil.o zfs_deleg.o zfs_fletcher.o \
+		zfs_fletcher_superscalar.o zfs_fletcher_superscalar4.o \
+		zfs_namecheck.o zfs_prop.o zpool_prop.o zprop_common.o \
+		kernel.o util.o
+SRCDIRS =	$(D)/common uts/common/fs/zfs uts/common/fs/zfs/lua \
+		common/zfs common/lz4
+CPPFIRST =	-Ilib/libfakekernel/common -Icommon/lz4
+CPPOPTS =	-I$(D)/common -Iuts/common/fs/zfs -Iuts/common/fs/zfs/lua \
+		-Icommon/zfs -Icommon -Ilib/libzutil/common -DDEBUG \
+		-D_FAKE_KERNEL
+COPTS =		$(CCGDEBUG)
+STD =		$(CSTD_GNU99)
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-switch \
+		-_gcc=-Wno-type-limits -_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-empty-body -_gcc=-Wno-unused-function
+VERBOSE =	both
+SMATCH =	off
+LIBS =		cmdutils umem avl nvpair z c md fakekernel zutil
+
+.include <lib.mk>
+
+$(D)/common/zfs.h: $(D)/common/zfs.d
+	$(DTRACE) -xnolibs -h -s $< -o $@
+CLOBBER +=	$(D)/common/zfs.h
+
+# These are empty in the 32-bit library, so they have no CTF data
+.for o in zfs_fletcher_avx512.o zfs_fletcher_intel.o zfs_fletcher_sse.o
+$(D)/$(ARCH_32)/pics/$(o): CTFCVTFLAGS += -m
+.endfor
+$(D)/$(ARCH_32)/libzpool.so.1: CTFMRGFLAGS += -m
+
+# Not one that the gate builds
+$(ARCHS:%=$(D)/%/libzpool.so.1): NATIVE_LIBS += libz.so

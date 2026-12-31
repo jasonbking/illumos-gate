@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		zfs
+BINDIR =	sbin
+BITS =		64
+OBJECTS =	zfs_main.o zfs_iter.o zfs_project.o
+CTF =		objs
+SYMLINKS =	usr/sbin/zfs ../../sbin/zfs \
+		usr/lib/fs/zfs/mount ../../../../sbin/zfs \
+		usr/lib/fs/zfs/umount ../../../../sbin/zfs \
+		etc/fs/zfs/mount ../../../sbin/zfs \
+		etc/fs/zfs/umount ../../../sbin/zfs
+CPPOPTS =	-D_REENTRANT -Icommon/zfs -Iuts/common/fs/zfs \
+		-Ilib/libzutil/common
+$(NOT_RELEASE_BUILD)CPPOPTS += -DDEBUG
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+LIBS =		zfs_core zfs uutil umem nvpair sec idmap zutil cmdutils
+
+.include <prog.mk>

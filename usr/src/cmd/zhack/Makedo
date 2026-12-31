@@ -1,0 +1,24 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		zhack
+BINDIR =	usr/sbin
+BITS =		64
+OBJECTS =	zhack.o
+CTF =		objs
+CPPFIRST =	-Ilib/libfakekernel/common -D_FAKE_KERNEL
+CPPOPTS =	-D_LARGEFILE64_SOURCE=1 -D_REENTRANT -DDEBUG \
+		-Ilib/libzpool/common -Iuts/common/fs/zfs \
+		-Iuts/common/fs/zfs/lua -Icommon/zfs -Ilib/libzutil/common
+STD =		$(CSTD_GNU99)
+LIBS =		zpool umem nvpair zutil
+
+.include <prog.mk>

@@ -1,0 +1,45 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		zfs
+VERS =		.1
+ROOTFS =	yes
+HDRS =		libzfs.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	libzfs_changelist.o libzfs_config.o libzfs_crypto.o \
+		libzfs_dataset.o libzfs_diff.o libzfs_fru.o libzfs_import.o \
+		libzfs_iter.o libzfs_mount.o libzfs_pool.o libzfs_sendrecv.o \
+		libzfs_status.o libzfs_util.o libzfs_taskq.o \
+		zfeature_common.o zfs_comutil.o zfs_deleg.o zfs_fletcher.o \
+		zfs_fletcher_superscalar.o zfs_fletcher_superscalar4.o \
+		zfs_namecheck.o zfs_prop.o zpool_prop.o zprop_common.o \
+		zfs_fletcher_avx512.o zfs_fletcher_intel.o zfs_fletcher_sse.o
+SRCDIRS =	$(D)/common common/zfs
+CPPOPTS =	-I$(D)/common -Iuts/common/fs/zfs -Icommon/zfs -Ilib/libc/inc \
+		-Ilib/libzutil/common -D_LARGEFILE64_SOURCE=1 -D_REENTRANT
+$(NOT_RELEASE_BUILD)CPPOPTS += -DDEBUG
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+SMATCH =	off
+LIBS =		c m devid gen nvpair uutil avl efi idmap tsol cryptoutil \
+		pkcs11 md umem zfs_core devinfo zutil z
+
+.include <lib.mk>
+
+# These are empty in the 32-bit library, so they have no CTF data
+.for o in zfs_fletcher_avx512.o zfs_fletcher_intel.o zfs_fletcher_sse.o
+$(D)/$(ARCH_32)/pics/$(o): CTFCVTFLAGS += -m
+.endfor
+$(D)/$(ARCH_32)/libzfs.so.1: CTFMRGFLAGS += -m
+
+# Not one that the gate builds
+$(ARCHS:%=$(D)/%/libzfs.so.1): NATIVE_LIBS += libz.so

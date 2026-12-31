@@ -1,0 +1,35 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		fakekernel
+VERS =		.1
+ROOTFS =	yes
+HDRS =		fakekernel.h
+HDRDIR =	$(D)/common
+HDRDEST =	libfakekernel
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	callout.o clock.o cond.o copy.o cred.o cyclic.o kiconv.o \
+		kmem.o kmisc.o ksocket.o kstat.o mutex.o printf.o random.o \
+		rwlock.o sema.o sid.o strext.o taskq.o thread.o uio.o
+SRCDIRS =	$(D)/common
+CPPFIRST =	-I$(D)/common -Iuts/common -Icommon
+CPPOPTS =	-D_REENTRANT -D_FAKE_KERNEL -D_FILE_OFFSET_BITS=64 -DDEBUG
+STD =		$(CSTD_GNU99)
+LIBS =		umem cryptoutil socket c avl
+
+.include <lib.mk>
+
+$(D)/common/sid.c: uts/common/os/sid.c
+	$(CP) $< $@
+CLOBBER +=	$(D)/common/sid.c
+
+$(D)/$(ARCH_32)/libfakekernel.so.1 $(D)/$(ARCH_64)/libfakekernel.so.1: \
+    ZGUIDANCE = -Wl,-zguidance=noasserts

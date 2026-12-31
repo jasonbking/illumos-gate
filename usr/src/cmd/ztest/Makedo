@@ -1,0 +1,32 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		ztest
+BITS =		64
+OBJECTS =	ztest.o
+CTF =		objs
+FILES =		0555 usr/bin zloop
+CPPFIRST =	-Ilib/libfakekernel/common -D_FAKE_KERNEL
+CPPOPTS =	-D_LARGEFILE64_SOURCE=1 -D_REENTRANT -Ilib/libzpool/common \
+		-Iuts/common/fs/zfs -Iuts/common/fs/zfs/lua -Icommon/zfs \
+		-Ilib/libzutil/common -DDEBUG
+STD =		$(CSTD_GNU99)
+WARN =		-_gcc=-Wno-switch
+SMOFF =		signed all_func_returns
+LIBS =		umem zpool cmdutils m nvpair fakekernel zutil
+
+.include <prog.mk>
+
+$(D)/zloop: $(D)/zloop.bash
+	$(SED) -e "s/TEXT_DOMAIN/SUNW_OST_OSCMD/g" $< > $@
+	chmod +x $@
+all: $(D)/zloop
+CLOBBER +=	$(D)/zloop

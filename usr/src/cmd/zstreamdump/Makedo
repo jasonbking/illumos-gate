@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		zstreamdump
+BINDIR =	usr/sbin
+OBJECTS =	zstreamdump.o hexdump.o ilstr.o
+SRCDIRS =	$(D) common/hexdump common/ilstr
+CTF =		no
+CPPOPTS =	-D_LARGEFILE64_SOURCE=1 -D_REENTRANT -Iuts/common/fs/zfs \
+		-Icommon/zfs
+$(NOT_RELEASE_BUILD)CPPOPTS += -DDEBUG
+STD =		$(CSTD_GNU99)
+WARN =		-_gcc=-Wno-switch
+VERBOSE =	no
+SMATCH =	off
+LIBS =		zfs nvpair
+
+.include <prog.mk>

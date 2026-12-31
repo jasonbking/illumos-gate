@@ -108,6 +108,9 @@ $(O) $(T): | $(GENHDRS)
 .endif
 $(T): $(MAPFILES)
 $(O) $(T): CPPFLAGS += $(CPPOPTS)
+.if !empty(CPPFIRST)
+$(O) $(T): CPPFLAGS.first = $(CPPFIRST)
+.endif
 $(O) $(T): CERRWARN += $(WARN)
 .if !empty(STD)
 $(O) $(T): CSTD = $(STD)

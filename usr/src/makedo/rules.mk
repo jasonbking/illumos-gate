@@ -60,7 +60,8 @@ include $(SRC)/Makefile.master
 #	VERSPKG		version to put in that
 #	LDOPTS		more options for linking
 #	MAPFILES	default for a library: mapfile-vers in the component's
-#			directory
+#			directory, none if there isn't one
+#	PROBES		D script with the probes that a library's objects have
 #
 #	PROG		name of a command
 #	BINDIR		where to install it, default: usr/bin
@@ -81,6 +82,7 @@ include $(SRC)/Makefile.master
 #	OBJECTS		objects; a command without them is built from PROG.c
 #	SRCDIRS		where their sources are, default: the component's directory
 #	LIBS		libraries to link with, such as c for -lc
+#	CPPFIRST	options that go in front of the others in CPPFLAGS
 #	CPPOPTS WARN	added to CPPFLAGS and CERRWARN
 #	STD		used in place of CSTD
 #	VERBOSE		if this is no, CCVERBOSE isn't used; for a library, both
@@ -97,7 +99,7 @@ COMPONENT =	LIB VERS ROOTFS DEVLINK COMPAT HDRS HDRDIR HDRDEST GENHDRS \
 		OBJECTS_32 OBJECTS_64 SRCDIRS_32 SRCDIRS_64 \
 		CPPOPTS_32 CPPOPTS_64 LIBS_32 LIBS_64 PCFILE VERSPKG \
 		MSGS MSGS_32 MSGS_64 MSGNAME \
-		LDOPTS MAPFILES \
+		LDOPTS MAPFILES PROBES CPPFIRST \
 		PROG BINDIR VARIANTS XPG4_OBJECTS LINKS CTF LAZYLIBS SCRIPTS \
 		SCRIPTDIR FILES SYMLINKS \
 		BITS OBJECTS SRCDIRS LIBS CPPOPTS WARN STD VERBOSE \
@@ -157,12 +159,14 @@ ROOTDIRS =	$(ROOTINC) $(ROOT)/lib $(ROOT)/lib/$(MACH64) \
 		$(ROOT)/usr/ccs/lib $(ROOT)/usr/ccs/lib/$(MACH64) \
 		$(ROOT)/usr/bin $(ROOT)/usr/bin/$(MACH64) \
 		$(ROOTXPG4) $(ROOTXPG6) $(ROOT)/usr/sbin $(ROOT)/sbin \
-		$(ROOT)/etc $(ROOT)/etc/dladm $(ROOT)/etc/security \
+		$(ROOT)/etc $(ROOT)/etc/dladm $(ROOT)/etc/fs/zfs \
+		$(ROOT)/etc/security \
 		$(ROOTINC)/bsm $(ROOTINC)/rpcsvc $(ROOTINC)/sys \
+		$(ROOTINC)/libfakekernel $(ROOTINC)/security \
 		$(ROOTINC)/tsol \
 		$(ROOT)/lib/svc/manifest/network \
 		$(ROOT)/lib/svc/manifest/system $(ROOT)/lib/svc/method \
-		$(ROOT)/usr/lib/zones \
+		$(ROOT)/usr/lib/fs/zfs $(ROOT)/usr/lib/zones \
 		$(ROOT)/usr/sadm/install/scripts \
 		$(ROOT)/usr/share/lib/xml/dtd
 
