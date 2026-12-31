@@ -298,13 +298,13 @@ C_UnwrapKey(CK_SESSION_HANDLE hSession, CK_MECHANISM_PTR pMechanism,
 	    phKey);
 
 	(void) pthread_mutex_lock(&session_p->session_mutex);
-
-	if ((rv == CKR_OK && pWrappedKey == NULL) ||
-	    rv == CKR_BUFFER_TOO_SMALL)
-		soft_crypt_cleanup(session_p, B_TRUE, lock_held);
-
-	session_p->decrypt.flags = 0;
 	lock_held = B_TRUE;
+
+	/*
+	 * The decrypt operation is over no matter what the result is.  This
+	 * frees what is left of it, and clears its active flag.
+	 */
+	soft_crypt_cleanup(session_p, B_FALSE, lock_held);
 
 clean_exit1:
 	OBJ_REFRELE(unwrappingkey_p);
