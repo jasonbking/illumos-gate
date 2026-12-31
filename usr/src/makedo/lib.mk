@@ -49,6 +49,22 @@ LIBDIR =	$(ROOT)/lib
 
 INC :=		$(ROOTINC)$(HDRDEST:%=/%)
 
+# ndrgen writes to the current directory
+.if !empty(NDL)
+SRCDIRS +=	$(D)/ndl
+$(D)/ndl:
+	$(MKDIR) -p $@
+.for n in $(NDL)
+H :=		$(n|base|noext)_ndr
+OBJECTS :=	$(OBJECTS) $(H).o
+H :=		$(D)/ndl/$(H).c
+$(H): $(n) | $(D)/ndl install_h
+	cd $(@|dir) && $(NDRGEN) -Y $(ANSI_CPP) $(CPPFLAGS) $(NDLSRC)
+$(H): NDLSRC := $(n:$(D)/%=$(SRC)/$(D)/%)
+CLOBBER +=	$(H)
+.endfor
+.endif
+
 install_h: $(HDRS:%=$(INC)/%)
 .for h in $(HDRS)
 H :=		$(INC)/$(h)
@@ -149,9 +165,13 @@ $(D): $(T)
 INSTALLED_$(LIB)_$(b) :=	$(T)
 .else
 $(T): LDLIST := $(LIBS:%=-l%) $(LIBS_$(b):%=-l%)
+.if !empty(RUNPATH)
+$(T): LDLIBS_$(b) += -L$(ROOT)/$(RUNPATH)$(SUBDIR_$(b))
+$(T): LDRPATH = -R/$(RUNPATH)$(SUBDIR_$(b))
+.endif
 $(T): $(P) $(X) $(MAPFILES)
 	$(CC_$(b)) $(CFLAGS_$(b)) -o $@ $(GSHARED) -Wl,-h$(DYNLIB) \
-	    $(ZTEXT) $(ZDEFS) $(BDIRECT) $(LDOPTS) \
+	    $(ZTEXT) $(ZDEFS) $(BDIRECT) $(LDOPTS) $(LDRPATH) \
 	    $(MAPFILES:%=-Wl,-M%) \
 	    $(MAPFILE.PGA:%=-Wl,-M%) $(MAPFILE.NED:%=-Wl,-M%) $(LDCHECKS) \
 	    $(OBJS) $(EXTOBJS) $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LDLIST)

@@ -1,0 +1,25 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		fsmgt
+VERS =		.1
+BITS =		32
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	fs_mounts.o fs_mount_defaults.o sys_info.o sharetab.o \
+		nfs_sec.o replica.o nfs_mntinfo.o fs_shares.o cmd.o \
+		fileutil.o fs_dfstab.o nfs_netcfg.o nfs_nfssec.o
+SRCDIRS =	cmd/fs.d/nfs/lib $(D)/common
+CPPOPTS =	-D_REENTRANT -I$(D)/common -Icmd/fs.d/nfs/lib
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
+SMATCH =	off
+LIBS =		c nsl kstat
+
+.include <lib.mk>

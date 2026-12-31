@@ -1,0 +1,46 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		smb
+VERS =		.1
+HDRS =		libsmb.h
+HDRDIR =	$(D)/common
+HDRDEST =	smbsrv
+PLUGINDIR =	usr/lib/smbsrv
+RUNPATH =	usr/lib/smbsrv
+GENHDRS =	$(D)/common/smb_status_tbl.h
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	smb_acl.o smb_auth.o smb_cache.o smb_cfg.o smb_crypt.o \
+		smb_ctxbuf.o smb_domain.o smb_door_encdec.o smb_doorclnt.o \
+		smb_ht.o smb_idmap.o smb_info.o smb_kmod.o smb_lgrp.o \
+		smb_nic.o smb_pwdutil.o smb_privilege.o smb_reparse.o \
+		smb_sam.o smb_scfutil.o smb_sd.o smb_status_tbl.o \
+		smb_syslog.o smb_util.o smb_wksids.o smb_cfg_util.o \
+		smb_door_legacy.o smb_inet.o smb_msgbuf.o smb_native.o \
+		smb_oem.o smb_sid.o smb_string.o smb_token.o smb_token_xdr.o \
+		smb_utf8.o smb_xdr.o
+SRCDIRS =	$(D)/common common/smbsrv
+CPPOPTS =	-I$(D)/common -Icommon/smbsrv -Ilib/libsmbfs/smb -D_REENTRANT \
+		-Dsyslog=smb_syslog
+STD =		$(CSTD_GNU99)
+WARN =		-_gcc=-Wno-char-subscripts -_gcc=-Wno-switch
+VERBOSE =	no
+SMATCH =	off
+LIBS =		scf md uuid pkcs11 cryptoutil sec idmap reparse cmdutils avl \
+		nvpair resolv socket nsl zfs c
+LIBS_32 =	sqlite-sys
+
+.include <lib.mk>
+
+$(D)/common/smb_status_tbl.h: $(D)/common/smb_status_gen.awk \
+    uts/common/smb/ntstatus.h
+	$(AWK) -f $< uts/common/smb/ntstatus.h > $@
+CLOBBER +=	$(D)/common/smb_status_tbl.h

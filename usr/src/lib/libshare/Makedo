@@ -1,0 +1,28 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		share
+VERS =		.1
+HDRS =		libshare.h libshare_impl.h scfutil.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	libshare.o libsharecore.o scfutil.o libshare_zfs.o plugin.o \
+		parser.o issubdir.o sharetab.o nfs_sec.o
+SRCDIRS =	$(D)/common cmd/fs.d/nfs/lib
+CPPOPTS =	-D_REENTRANT -Icmd/fs.d/nfs/lib \
+		-I$(ADJUNCT_PROTO)/usr/include/libxml2
+STD =		$(CSTD_GNU99)
+LIBS =		c nsl scf zfs uuid xml2 nvpair
+
+.include <lib.mk>
+
+# Not one that the gate builds
+$(ARCHS:%=$(D)/%/libshare.so.1): NATIVE_LIBS += libxml2.so

@@ -1,0 +1,34 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		ads
+VERS =		.1
+HDRS =		dsgetdc.h
+HDRDIR =	$(D)/common
+HDRDEST =	ads
+GENHDRS =	$(D)/common/ads_priv.h
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	dsgetdc.o poke.o adspriv_xdr.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-D_REENTRANT -I$(D)/common -I$(D)
+STD =		$(CSTD_GNU99)
+WARN =		-_gcc=-Wno-type-limits $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-variable
+LIBS =		nsl c
+
+.include <lib.mk>
+
+# rpcgen puts the name that it's given in an #include
+$(D)/common/ads_priv.h: $(D)/common/ads_priv.x
+	cd $(@|dir) && $(RPCGEN) -CMN -h ads_priv.x > ads_priv.h
+$(D)/common/adspriv_xdr.c: $(D)/common/ads_priv.x
+	cd $(@|dir) && $(RPCGEN) -CMN -c ads_priv.x > adspriv_xdr.c
+CLOBBER +=	$(D)/common/ads_priv.h $(D)/common/adspriv_xdr.c

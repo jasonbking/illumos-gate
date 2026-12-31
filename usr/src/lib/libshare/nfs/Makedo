@@ -1,0 +1,25 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		share_nfs
+VERS =		.1
+PLUGINDIR =	usr/lib/fs/nfs
+OBJECTS =	libshare_nfs.o nfs_sec.o nfslog_config.o nfslogtab.o smfcfg.o
+SRCDIRS =	$(D) cmd/fs.d/nfs/lib
+CPPOPTS =	-D_REENTRANT -Icmd/fs.d/nfs/lib \
+		-I$(ADJUNCT_PROTO)/usr/include/libxml2 -Ilib/libshare/common
+STD =		$(CSTD_GNU99)
+LIBS =		share nsl scf umem c xml2
+
+.include <lib.mk>
+
+# Not one that the gate builds
+$(ARCHS:%=$(D)/%/libshare_nfs.so.1): NATIVE_LIBS += libxml2.so

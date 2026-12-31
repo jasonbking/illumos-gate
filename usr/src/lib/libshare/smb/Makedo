@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		share_smb
+VERS =		.1
+PLUGINDIR =	usr/lib/fs/smb
+OBJECTS =	libshare_smb.o smb_share_doorclnt.o smb_door_legacy.o \
+		smb_cfg_util.o smb_cfg.o smb_scfutil.o
+SRCDIRS =	$(D) common/smbsrv lib/smbsrv/libsmb/common
+CPPOPTS =	-D_REENTRANT -I$(ADJUNCT_PROTO)/usr/include/libxml2 \
+		-Ilib/libshare/common
+$(ENABLE_SMB_PRINTING)CPPOPTS += -DHAVE_CUPS
+STD =		$(CSTD_GNU99)
+LIBS =		share scf uuid dlpi nsl nvpair xml2 umem c
+
+.include <lib.mk>
+
+$(ARCHS:%=$(D)/%/pics/smb_share_doorclnt.o): SMOFF += check_free
+
+# Not one that the gate builds
+$(ARCHS:%=$(D)/%/libshare_smb.so.1): NATIVE_LIBS += libxml2.so

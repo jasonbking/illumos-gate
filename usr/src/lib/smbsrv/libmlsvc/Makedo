@@ -1,0 +1,44 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+.local NDLNAMES
+
+LIB =		mlsvc
+VERS =		.1
+HDRS =		libmlsvc.h
+HDRDIR =	$(D)/common
+HDRDEST =	smbsrv
+PLUGINDIR =	usr/lib/smbsrv
+RUNPATH =	usr/lib/smbsrv
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	dfs.o dssetup_clnt.o dssetup_svc.o eventlog_svc.o \
+		eventlog_log.o lsalib.o lsar_clnt.o lsar_svc.o mlsvc_client.o \
+		mlsvc_domain.o mlsvc_init.o mlsvc_netr.o mlsvc_util.o \
+		msgsvc_svc.o netdfs.o netr_auth.o netr_logon.o netr_ssp.o \
+		samlib.o samr_clnt.o samr_svc.o smb_autohome.o smb_logon.o \
+		smb_share.o smb_quota.o smbrdr_glue.o spoolss_svc.o \
+		srvsvc_clnt.o srvsvc_sd.o srvsvc_svc.o svcctl_scm.o \
+		svcctl_svc.o winreg_svc.o wkssvc_svc.o
+NDLNAMES =	dssetup eventlog lsarpc msgsvc netdfs netlogon samrpc spoolss \
+		srvsvc svcctl winreg
+NDL =		$(NDLNAMES:%=$(ROOTINC)/smbsrv/ndl/%.ndl)
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/common -Icommon/smbsrv -Iuts/common/smbsrv/ndl \
+		-D_REENTRANT -Dsyslog=smb_syslog
+$(ENABLE_SMB_PRINTING)CPPOPTS += -DHAVE_CUPS
+STD =		$(CSTD_GNU99)
+WARN =		-_gcc=-Wno-unused-function $(CNOWARN_UNINIT)
+VERBOSE =	no
+SMATCH =	off
+LIBS =		mlrpc smb smbns share smbfs nsl pkcs11 md scf cmdutils sec \
+		avl nvpair uutil uuid gen zfs resolv c
+
+.include <lib.mk>

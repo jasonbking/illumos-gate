@@ -1,0 +1,33 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		smbfs
+VERS =		.1
+HDRS =		ntlmssp.h smbfs_acl.h smbfs_api.h smb_keychain.h spnego.h
+HDRDIR =	$(D)/netsmb
+HDRDEST =	netsmb
+MAPFILES =	$(D)/smb/mapfile-vers
+OBJECTS =	acl_api.o acl_print.o charsets.o cfopt.o connect.o crypt.o \
+		ctx.o derparse.o file.o findvc.o getaddr.o iod_cl.o iod_wk.o \
+		keychain.o krb5ssp.o mbuf.o nb.o nb_name.o nb_net.o nbns_rq.o \
+		newvc.o nls.o ntlm.o ntlmssp.o print.o rcfile.o rc_scf.o \
+		spnego.o spnegoparse.o ssp.o subr.o ui-sun.o utf_str.o \
+		smbfs_ntacl.o
+SRCDIRS =	$(D)/smb common/smbclnt
+CPPOPTS =	-D__EXTENSIONS__ -D_REENTRANT -DMIA -I$(D)/smb -I$(D) \
+		-I$(D)/netsmb -Iuts/common -Icommon/smbclnt
+$(NOT_RELEASE_BUILD)CPPOPTS += -DDEBUG
+STD =		$(CSTD_GNU99)
+WARN =		$(CNOWARN_UNINIT) -_gcc=-Wno-unused-variable
+SMATCH =	off
+LIBS =		socket nsl c md pkcs11 krb5 sec idmap scf uuid
+
+.include <lib.mk>

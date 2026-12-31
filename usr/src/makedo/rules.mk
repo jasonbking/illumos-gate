@@ -61,6 +61,9 @@ include $(SRC)/Makefile.master
 #	LDOPTS		more options for linking
 #	MAPFILES	default for a library: mapfile-vers in the component's
 #			directory, none if there isn't one
+#	NDL		.ndl files, to build with what ndrgen makes from them
+#	RUNPATH		directory with libraries that aren't in the usual ones, both
+#			for linking and at run time
 #	PROBES		D script with the probes that a library's objects have
 #
 #	PROG		name of a command
@@ -99,7 +102,8 @@ COMPONENT =	LIB VERS ROOTFS DEVLINK COMPAT HDRS HDRDIR HDRDEST GENHDRS \
 		OBJECTS_32 OBJECTS_64 SRCDIRS_32 SRCDIRS_64 \
 		CPPOPTS_32 CPPOPTS_64 LIBS_32 LIBS_64 PCFILE VERSPKG \
 		MSGS MSGS_32 MSGS_64 MSGNAME \
-		LDOPTS MAPFILES PROBES CPPFIRST \
+		LDOPTS MAPFILES PROBES CPPFIRST NDL \
+		RUNPATH \
 		PROG BINDIR VARIANTS XPG4_OBJECTS LINKS CTF LAZYLIBS SCRIPTS \
 		SCRIPTDIR FILES SYMLINKS \
 		BITS OBJECTS SRCDIRS LIBS CPPOPTS WARN STD VERBOSE \
@@ -150,6 +154,12 @@ CLOBBER :=
 LINKED_32 :=
 LINKED_64 :=
 
+# Directories for plugins and such, which have one for ARCH_64 as well
+ARCHDIRS =	$(ROOT)/usr/lib/fs/autofs $(ROOT)/usr/lib/fs/nfs \
+		$(ROOT)/usr/lib/fs/smb $(ROOT)/usr/lib/fs/smbfs \
+		$(ROOT)/usr/lib/nfs $(ROOT)/usr/lib/reparse \
+		$(ROOT)/usr/lib/smbsrv
+
 ROOTDIRS =	$(ROOTINC) $(ROOT)/lib $(ROOT)/lib/$(MACH64) \
 		$(ROOT)/usr/lib $(ROOT)/usr/lib/$(MACH64) \
 		$(ROOT)/usr/lib/pkgconfig \
@@ -162,11 +172,14 @@ ROOTDIRS =	$(ROOTINC) $(ROOT)/lib $(ROOT)/lib/$(MACH64) \
 		$(ROOT)/etc $(ROOT)/etc/dladm $(ROOT)/etc/fs/zfs \
 		$(ROOT)/etc/security \
 		$(ROOTINC)/bsm $(ROOTINC)/rpcsvc $(ROOTINC)/sys \
-		$(ROOTINC)/libfakekernel $(ROOTINC)/security \
+		$(ROOTINC)/ads $(ROOTINC)/libfakekernel $(ROOTINC)/libmlrpc \
+		$(ROOTINC)/netsmb $(ROOTINC)/nfs $(ROOTINC)/security \
+		$(ROOTINC)/smbsrv \
 		$(ROOTINC)/tsol \
 		$(ROOT)/lib/svc/manifest/network \
 		$(ROOT)/lib/svc/manifest/system $(ROOT)/lib/svc/method \
 		$(ROOT)/usr/lib/fs/zfs $(ROOT)/usr/lib/zones \
+		$(ARCHDIRS) $(ARCHDIRS:%=%/$(MACH64)) \
 		$(ROOT)/usr/sadm/install/scripts \
 		$(ROOT)/usr/share/lib/xml/dtd
 

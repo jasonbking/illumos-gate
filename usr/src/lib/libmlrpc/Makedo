@@ -1,0 +1,25 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		mlrpc
+VERS =		.2
+HDRS =		libmlrpc.h ndr.h ndrtypes.ndl rpcpdu.ndl
+HDRDIR =	$(D)/common
+HDRDEST =	libmlrpc
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	mlrpc_clh.o ndr_auth.o ndr_client.o ndr_heap.o ndr_marshal.o \
+		ndr_ops.o ndr_process.o ndr_server.o ndr_svc.o ndr_wchar.o
+NDL =		$(D)/common/rpcpdu.ndl
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/common -D_REENTRANT
+LIBS =		smbfs uuid c
+
+.include <lib.mk>

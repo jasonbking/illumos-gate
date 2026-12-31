@@ -198,6 +198,7 @@ libmd/amd64/sha512-x86_64.S
 
 libmlrpc/amd64/rpcpdu_ndr.c
 libmlrpc/i386/rpcpdu_ndr.c
+libmlrpc/ndl/
 
 libnisdb/db.h
 libnisdb/db_c.h
@@ -317,4 +318,5 @@ scsi/libsmp/common/smp_errno.c
 scsi/plugins/ses/libses/common/libses_elemtype.c
 
 smbsrv/libfksmbsrv/common/fksmb_dt.h
+smbsrv/libmlsvc/ndl/
 smbsrv/libsmb/common/smb_status_tbl.h
