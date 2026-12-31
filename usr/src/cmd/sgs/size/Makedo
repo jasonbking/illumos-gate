@@ -1,0 +1,22 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		size
+BITS =		64
+OBJECTS =	main.o process.o fcns.o
+WARN =		-_gcc=-Wno-unused-variable
+LDOPTS =	'-R$$ORIGIN/../../lib/$(MACH64)'
+SYMLINKS =	usr/bin/$(MACH64)/size ../../bin/size \
+		usr/ccs/bin/size ../../bin/size \
+		usr/ccs/bin/$(MACH64)/size ../../../bin/$(MACH64)/size
+LIBS =		conv elf
+
+.include <sgs.mk>

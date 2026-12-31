@@ -1,0 +1,36 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+# What ldd runs to look at a shared object. It's only a few instructions, linked
+# without the C runtime.
+.local A
+.for b in 32 64
+A :=		$(D)/$(ARCH_$(b))
+$(A)/lddstub.o: AS_CPPFLAGS += -D_ASM
+$(A)/lddstub.o: $(A)/lddstub.S | install_h
+	$(COMPILE_$(b).s) -o $@ $<
+	$(POST_PROCESS_S_O)
+$(A)/lddstub: LIBDIR := cmd/sgs/libconv/$(ARCH_$(b))
+$(A)/lddstub: $(A)/lddstub.o cmd/sgs/libconv/$(ARCH_$(b))/libconv.a
+	$(LD_$(b)) -o $@ -ulink_ver_string -I'$$ORIGIN/ld.so.1' -L$(LIBDIR) \
+	    -lconv -e stub $(LDFLAGS.cmd) $<
+	$(POST_PROCESS)
+all: $(A)/lddstub
+CLOBBER +=	$(A)/lddstub.o $(A)/lddstub
+
+$(ROOT)/usr/lib$(SUBDIR_$(b))/lddstub: FILEMODE = 0555
+$(ROOT)/usr/lib$(SUBDIR_$(b))/lddstub: $(A)/lddstub | \
+    $(ROOT)/usr/lib$(SUBDIR_$(b))
+	$(INS.file)
+$(D): $(ROOT)/usr/lib$(SUBDIR_$(b))/lddstub
+ROOTDIRS +=	$(ROOT)/usr/lib$(SUBDIR_$(b))
+.endfor
+install: $(D)

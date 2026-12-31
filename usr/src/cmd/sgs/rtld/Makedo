@@ -1,0 +1,61 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+# The runtime linker. It has its own copies of what it needs from libc.
+MODULE =	ld.so.1
+PLUGINDIR =	lib
+SONAME_32 =	/lib/ld.so.1
+SONAME_64 =	/lib/$(MACH64)/ld.so.1
+OBJECTS =	avl.o dtrace_data.o alist.o strhash.o elfcap.o debugdata.o \
+		analyze.o elf.o external.o globals.o malloc.o paths.o setup.o \
+		util.o dlfcns.o config_elf.o locale.o tsort.o remove.o move.o \
+		tls.o cap.o debug.o audit.o object.o doreloc.o _setup.o
+OBJECTS_32 =	i386_elf.o
+OBJECTS_64 =	amd64_elf.o dlamd64getunwind.o
+ASOBJECTS =	boot.o boot_elf.o caller.o
+SRCDIRS =	$(D)/common cmd/sgs/common common/avl common/dtrace \
+		common/elfcap
+SRCDIRS_32 =	uts/intel/ia32/krtld
+SRCDIRS_64 =	uts/intel/amd64/krtld
+MSGS =		$(D)/common/rtld.msg $(D)/common/rtld.intel.msg
+MSGS_32 =	$(D)/common/rtld.intel32.msg $(D)/common/rtld.32.msg
+MSGS_64 =	$(D)/common/rtld.intel64.msg $(D)/common/rtld.64.msg
+MSGNAME =	rtld_msg
+MAPFILES =	$(D)/common/mapfile-vers $(D)/common/mapfile-order-gcc
+.for b p in 32 ia32 64 amd64
+CPPOPTS_$(b) =	-Ilib/libc/inc -Iuts/common/krtld -Iuts/intel/$(p) \
+		-Iuts/intel/$(p)/krtld -Icommon/sgsrtcid
+ASOPTS_$(b) =	-I$(D)/$(ARCH_$(b)) -I$(D)/common -Icmd/sgs/include \
+		-Icmd/sgs/include/$(MACH) -Icommon/elfcap -Ilib/libc/inc -Iuts/common/krtld \
+		-Iuts/intel/$(p) -Iuts/intel/$(p)/krtld -Icommon/sgsrtcid \
+		-DPIC -D_REENTRANT
+.endfor
+CPPOPTS_64 +=	-D_ELF64
+ASOPTS_64 +=	-D_ELF64
+WARN =		$(CNOWARN_UNINIT)
+SMATCH =	off
+LINKER =	ld
+CRT =		yes
+LDOPTS =	-dy -i -e _rt_boot $(ZNODLOPEN) $(ZINTERPOSE) \
+		-zdtrace=dtrace_data '-R$$ORIGIN'
+LIBS =		conv c_pic lddbg rtld ld
+SYMLINKS =	etc/lib/ld.so.1 ../../lib/ld.so.1 \
+		usr/lib/ld.so.1 ../../lib/ld.so.1 \
+		usr/lib/$(MACH64)/ld.so.1 ../../../lib/$(MACH64)/ld.so.1
+ROOTDIRS +=	$(ROOT)/etc/lib
+
+.include <sgs.mk>
+
+.for a in $(MACH) $(MACH64)
+$(D)/$(a)/ld.so.1: lib/libc/$(a)/libc_pic.a
+$(D)/$(a)/ld.so.1: DYNOPTS += -Llib/libc/$(a)
+$(D)/$(a)/ld.so.1: MAPFILE.NED =
+.endfor

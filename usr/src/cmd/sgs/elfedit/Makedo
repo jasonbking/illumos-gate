@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		elfedit
+BITS =		32 64
+OBJECTS =	elfedit.o sys.o util.o elfconst.o elfedit_machelf32.o \
+		util_machelf32.o elfedit_machelf64.o util_machelf64.o
+MSGS =		$(D)/common/elfedit.msg
+MSGNAME =	elfedit_msg
+MAPFILES =	$(D)/common/mapfile-vers
+CPPFIRST =	-Ilib/libc/inc -Iuts/intel/sys
+LDOPTS_32 =	'-R$$ORIGIN/../../lib'
+LDOPTS_64 =	'-R$$ORIGIN/../../../lib/$(MACH64)'
+LIBS =		elf lddbg conv tecla
+
+.include <sgs.mk>
+
+$(ARCHS:%=$(D)/%/elfedit): NATIVE_LIBS += libtecla.so

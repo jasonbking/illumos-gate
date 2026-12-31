@@ -1,0 +1,27 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		rt
+VERS =		.1
+FILTER =	yes
+ROOTFS =	yes
+MAPFILES =	$(D)/common/mapfile-vers
+LDOPTS =	-F libc.so.1
+SYMLINKS =	lib/libposix4.so.1 librt.so.1 \
+		lib/$(MACH64)/libposix4.so.1 librt.so.1 \
+		lib/libposix4.so libposix4.so.1 \
+		lib/$(MACH64)/libposix4.so libposix4.so.1 \
+		usr/lib/libposix4.so.1 ../../lib/librt.so.1 \
+		usr/lib/$(MACH64)/libposix4.so.1 ../../../lib/$(MACH64)/librt.so.1 \
+		usr/lib/libposix4.so ../../lib/librt.so.1 \
+		usr/lib/$(MACH64)/libposix4.so ../../../lib/$(MACH64)/librt.so.1
+
+.include <lib.mk>

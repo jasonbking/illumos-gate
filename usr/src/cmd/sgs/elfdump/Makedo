@@ -1,0 +1,65 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		elfdump
+BITS =		64
+OBJECTS =	main.o corenote.o dwarf.o struct_layout.o \
+		struct_layout_i386.o struct_layout_amd64.o \
+		struct_layout_sparc.o struct_layout_sparcv9.o elfdump32.o \
+		fake_shdr32.o elfdump64.o fake_shdr64.o leb128.o hexdump.o \
+		ilstr.o
+MSGS =		$(D)/common/elfdump.msg
+MSGNAME =	elfdump_msg
+MAPFILES =	$(MAPFILE.NGB)
+SRCDIRS =	$(D)/common cmd/sgs/common common/hexdump common/ilstr
+CPPFIRST =	-Ilib/libc/inc -Iuts/$(MACH64)/sys
+LDOPTS =	'-R$$ORIGIN/../../lib/$(MACH64)'
+SYMLINKS =	usr/bin/$(MACH64)/elfdump ../../bin/elfdump \
+		usr/ccs/bin/elfdump ../../bin/elfdump \
+		usr/ccs/bin/$(MACH64)/elfdump ../../../bin/$(MACH64)/elfdump
+LIBS =		elf lddbg conv
+
+.include <sgs.mk>
+
+#
+# This checks that struct_layout_$(MACH64).c has what the compiler makes of
+# those structures.
+#
+.local L GEN
+
+L :=		struct_layout_$(MACH64)
+GEN :=		$(D)/gen_struct_layout
+
+$(GEN): $(D)/common/gen_struct_layout.c | install_h
+	$(NATIVECC) $(NATIVE_CFLAGS) -o $@ $< -lctf
+$(GEN): CERRWARN += -_gcc=-Wno-unused-value
+$(GEN): CSTD = $(CSTD_GNU99)
+$(GEN): NATIVE_CFLAGS += $(CCVERBOSE)
+
+$(D)/gen_layout_obj.o: CFLAGS64 += $(CTF_FLAGS_64) $(CCVERBOSE)
+$(D)/gen_layout_obj.o: POST_PROCESS_O = $(CTFCONVERT_O)
+$(D)/gen_layout_obj.o: CERRWARN += -_gcc=-Wno-unused-value
+$(D)/gen_layout_obj.o: CSTD = $(CSTD_GNU99)
+$(D)/gen_layout_obj.o: CPPFLAGS += $(CPPOPTS)
+$(D)/gen_layout_obj.o: CPPFLAGS.first = -I$(D) -I$(D)/common \
+    -Icmd/sgs/include -Icmd/sgs/include/$(MACH) $(CPPFIRST)
+
+$(D)/check_struct_layout: $(D)/common/$(L).c $(GEN) $(D)/gen_layout_obj.o
+	sed -e '/^#include <struct_layout.h>/q' $< | sed -e '$$d' > $(D)/$(L).tmp
+	$(D)/gen_struct_layout $(D)/gen_layout_obj.o $(MACH64) >> $(D)/$(L).tmp
+	@diff -u $(D)/$(L).tmp $< || \
+	    { echo "Error: $(L).c needs update!" ; exit 1; }
+	touch $@
+
+all: $(D)/check_struct_layout
+$(D): $(D)/check_struct_layout
+CLOBBER +=	$(GEN) $(D)/gen_layout_obj.o $(D)/$(L).tmp \
+		$(D)/check_struct_layout

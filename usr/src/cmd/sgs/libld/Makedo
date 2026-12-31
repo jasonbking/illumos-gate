@@ -1,0 +1,71 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		ld
+VERS =		.4
+OBJECTS =	doreloc_sparc_32.o doreloc_x86_32.o doreloc_sparc_64.o \
+		doreloc_x86_64.o machrel.sparc32.o machsym.sparc32.o \
+		machrel.intel32.o machrel.sparc64.o machsym.sparc64.o \
+		machrel.amd64.o debug.o globals.o util.o args32.o entry32.o \
+		exit32.o groups32.o ldentry32.o ldlibs32.o ldmachdep32.o \
+		ldmain32.o libs32.o files32.o map32.o map_core32.o \
+		map_support32.o map_v232.o order32.o outfile32.o place32.o \
+		relocate32.o resolve32.o sections32.o sunwmove32.o \
+		support32.o syms32.o update32.o unwind32.o version32.o \
+		wrap32.o args64.o entry64.o exit64.o groups64.o ldentry64.o \
+		ldlibs64.o ldmachdep64.o ldmain64.o libs64.o files64.o \
+		map64.o map_core64.o map_support64.o map_v264.o order64.o \
+		outfile64.o place64.o relocate64.o resolve64.o sections64.o \
+		sunwmove64.o support64.o syms64.o update64.o unwind64.o \
+		version64.o wrap64.o alist.o assfail.o findprime.o \
+		string_table.o strhash.o leb128.o avl.o elfcap.o
+MSGS =		$(D)/common/libld.msg $(D)/common/libld.sparc.msg \
+		$(D)/common/libld.intel.msg
+MSGNAME =	libld_msg
+MAPFILES =	$(D)/common/mapfile-vers
+ROOTFS =	yes
+DEVLINK =	no
+COMPAT =	no
+SRCDIRS =	$(D)/common cmd/sgs/common common/avl common/elfcap
+CPPOPTS =	-DUSE_LIBLD_MALLOC -Ilib/libc/inc -Iuts/common/krtld \
+		-Iuts/sparc -Iuts/common
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) -_gcc=-Wno-switch \
+		-_gcc=-Wno-char-subscripts -_gcc=-Wno-type-limits
+$(RELEASE_BUILD)WARN += -_gcc=-Wno-unused
+SMOFF =		no_if_block
+LDOPTS =	'-R$$ORIGIN'
+LIBS =		conv lddbg elf
+
+.include <sgs.mk>
+
+.for b in 32 64
+.for n in 32 64
+$(D)/$(ARCH_$(b))/pics/sections$(n).o: SMATCH = off
+$(D)/$(ARCH_$(b))/pics/syms$(n).o $(D)/$(ARCH_$(b))/pics/entry$(n).o \
+    $(D)/$(ARCH_$(b))/pics/relocate$(n).o: SMOFF += check_kmalloc_wrong_size
+.endfor
+
+# These all come from a doreloc.c in the kernel's sources
+.for o s in sparc_32 uts/sparc/krtld sparc_64 uts/sparc/krtld \
+    x86_32 uts/intel/ia32/krtld x86_64 uts/intel/amd64/krtld
+$(D)/$(ARCH_$(b))/pics/doreloc_$(o).o: $(s)/doreloc.c | $(D)/$(ARCH_$(b))/pics install_h
+	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) $(DORELOC) -c -o $@ $<
+	$(POST_PROCESS_O)
+$(D)/$(ARCH_$(b))/pics/doreloc_$(o).o: DORELOC = -DDO_RELOC_LIBLD
+.endfor
+$(D)/$(ARCH_$(b))/pics/doreloc_sparc_64.o $(D)/$(ARCH_$(b))/pics/doreloc_x86_64.o: \
+    DORELOC += -D_ELF64
+# This one isn't named like the others
+$(D)/$(ARCH_$(b))/pics/machrel.amd64.o: $(D)/common/machrel.amd.c \
+    | $(D)/$(ARCH_$(b))/pics install_h
+	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) -D_ELF64 -c -o $@ $<
+	$(POST_PROCESS_O)
+.endfor

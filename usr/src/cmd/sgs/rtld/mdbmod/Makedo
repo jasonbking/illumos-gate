@@ -1,0 +1,24 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	ld.so
+PLUGINDIR =	usr/lib/mdb/proc
+MODE =		555
+OBJECTS =	rtld.o
+MSGS =		$(D)/common/rtld.msg
+MAPFILES =	$(D)/common/mapfile
+CPPOPTS =	-Icmd/sgs/rtld/common -Ilib/libc/inc -Iuts/common/krtld \
+		-Icommon/sgsrtcid -Iuts/intel/sys
+CPPOPTS_64 =	-D_ELF64
+WARN =		$(CNOWARN_UNINIT)
+LIBS =		conv c
+
+.include <sgs.mk>

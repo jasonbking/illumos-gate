@@ -1,0 +1,42 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+CPPOPTS =	-Ilib/libc/inc -D_REENTRANT
+WARN =		-_gcc=-Wno-switch $(CNOWARN_UNINIT)
+CTF =		no
+MODE =		0755
+PLUGINDIR =	usr/lib/elfedit
+MAPFILES =	$(D)/common/mapfile-vers
+LDOPTS_32 =	'-R$$ORIGIN/../../../lib'
+LDOPTS_64 =	'-R$$ORIGIN/../../../../lib/$(MACH64)'
+LIBS =		elf lddbg conv c
+
+# Each one has its own messages. With -l, the header has the text too.
+.local H O MODULES
+MODULES =	cap dyn ehdr phdr shdr str sym syminfo
+O :=		$(LDOPTS)
+.for m in $(MODULES)
+.for a in $(MACH) $(MACH64)
+H :=		$(D)/$(a)/$(m)_msg
+$(H).h $(H).c: $(D)/common/$(m).msg cmd/sgs/messages/sgs.ident
+	$(SGSMSG) -i cmd/sgs/messages/sgs.ident -l -h $@ -d $@ \
+	    -n $(<|base|noext)_msg $<
+GENHDRS +=	$(D)/$(a)/$(m)_msg.h
+CLOBBER +=	$(H).h $(H).c
+.endfor
+.endfor
+
+.for m in $(MODULES)
+MODULE :=	$(m).so
+OBJECTS :=	$(m)_msg.o $(m)32.o $(m)64.o
+LDOPTS :=	$(O)
+.include <sgs.mk>
+.endfor

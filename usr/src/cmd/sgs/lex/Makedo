@@ -1,0 +1,59 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+CPPFIRST =	-Icmd/sgs/include -Icmd/sgs/include/$(MACH)
+CPPOPTS =	-DELF
+STD =		$(CSTD_GNU99)
+WARN =		-_gnu=-Wno-unused-label
+SRCDIRS =	$(D)/common
+
+# The library has variants of some functions for wide characters
+LIB =		l
+VERS =		.1
+OBJECTS =	allprint.o libmain.o reject.o yyless.o yywrap.o allprint_w.o \
+		reject_w.o yyless_w.o reject_e.o yyless_e.o
+MAPFILES =	$(D)/common/mapfile-vers
+VERBOSE =	both
+LIBS =		c
+SYMLINKS =	usr/ccs/lib/libl.so ../../lib/libl.so.1 \
+		usr/ccs/lib/$(MACH64)/libl.so ../../../lib/$(MACH64)/libl.so.1
+
+.for b in 32 64
+$(D)/$(ARCH_$(b))/pics/%_w.o: $(D)/common/%.c | $(D)/$(ARCH_$(b))/pics install_h
+	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) -DEUC -DJLSLEX -DWOPTION \
+	    -D$(<|base|noext)=$(<|base|noext)_w -c -o $@ $<
+	$(POST_PROCESS_O)
+$(D)/$(ARCH_$(b))/pics/%_e.o: $(D)/common/%.c | $(D)/$(ARCH_$(b))/pics install_h
+	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) -DEUC -DJLSLEX -DEOPTION \
+	    -D$(<|base|noext)=$(<|base|noext)_e -c -o $@ $<
+	$(POST_PROCESS_O)
+.endfor
+
+.include <lib.mk>
+
+PROG =		lex
+BITS =		32
+OBJECTS =	main.o sub1.o sub2.o sub3.o header.o parser.o
+MAPFILES =
+VERBOSE =
+CTF =		no
+TEXTDOMAIN =	SUNW_OST_OSLIB
+CPPOPTS +=	-I$(D)/common
+FILES =		644 usr/share/lib/ccs common/nceucform \
+		644 usr/share/lib/ccs common/ncform \
+		644 usr/share/lib/ccs common/nrform
+SYMLINKS =	usr/ccs/bin/lex ../../bin/lex
+
+$(D)/common/parser.c: $(D)/common/parser.y
+	cd $(@D); $(YACC) $(<F); $(MV) y.tab.c $(@F)
+CLOBBER +=	$(D)/common/parser.c
+
+.include <prog.mk>

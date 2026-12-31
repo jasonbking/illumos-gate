@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		rtld
+VERS =		.1
+OBJECTS =	_relocate.o dldump.o dynamic.o relocate.o syms.o util.o
+MSGS =		$(D)/common/librtld.msg
+MSGNAME =	librtld_msg
+MAPFILES =	$(D)/common/mapfile-vers
+ROOTFS =	yes
+DEVLINK =	no
+CPPOPTS =	-Icmd/sgs/rtld/common -Ilib/libc/inc -Iuts/common/krtld \
+		-Icommon/sgsrtcid -Iuts/sparc
+CPPOPTS_32 =	-Iuts/intel/ia32/krtld
+CPPOPTS_64 =	-Iuts/intel/amd64/krtld -D_ELF64
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-type-limits \
+		$(CNOWARN_UNINIT)
+LDOPTS =	'-R$$ORIGIN'
+LIBS =		conv elf
+
+.include <sgs.mk>

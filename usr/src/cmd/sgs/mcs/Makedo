@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		mcs
+BITS =		32 64
+OBJECTS =	main.o file.o utils.o global.o message.o alist.o
+LINKS =		strip
+WARN =		$(CNOWARN_UNINIT)
+CTF =		objs
+LDOPTS_32 =	'-R$$ORIGIN/../../lib'
+LDOPTS_64 =	'-R$$ORIGIN/../../../lib/$(MACH64)'
+SYMLINKS =	usr/ccs/bin/strip ../../bin/strip \
+		usr/ccs/bin/$(MACH64)/strip ../../../bin/$(MACH64)/strip \
+		usr/ccs/bin/mcs ../../bin/mcs \
+		usr/ccs/bin/$(MACH64)/mcs ../../../bin/$(MACH64)/mcs
+LIBS =		conv elf
+
+.include <sgs.mk>

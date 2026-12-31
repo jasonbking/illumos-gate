@@ -1,0 +1,32 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		m4
+VARIANTS =	xpg4
+OBJECTS =	m4.o m4ext.o m4macs.o
+OBJECTS_32 =	m4y.o
+XPG4_OBJECTS =	m4y_xpg4.o
+SRCDIRS =	$(D)/common
+CPPFIRST =	-I$(D)/common
+CPPOPTS =	-DELF
+STD =		$(CSTD_GNU99)
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-label
+CTF =		no
+SYMLINKS =	usr/ccs/bin/m4 ../../bin/m4
+
+# yacc's temporary files have fixed names, so these have to take turns
+$(D)/common/%.c: $(D)/common/%.y
+	cd $(@D); $(YACC) $(<F); $(MV) y.tab.c $(@F)
+$(D)/common/m4y_xpg4.c: | $(D)/common/m4y.c
+CLOBBER +=	$(D)/common/m4y.c $(D)/common/m4y_xpg4.c
+
+.include <prog.mk>

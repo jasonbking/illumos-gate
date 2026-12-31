@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		crle
+BITS =		32 64
+OBJECTS =	config.o crle.o depend.o dump.o inspect.o hash.o print.o \
+		util.o alist.o
+MSGS =		$(D)/common/crle.msg
+MSGNAME =	crle_msg
+MAPFILES =	$(MAPFILE.NGB)
+CPPOPTS =	-Icommon/sgsrtcid -Iuts/intel/sys -D__EXTENSIONS__
+CPPOPTS_64 =	-D_ELF64
+LDOPTS =	$(ZNOLAZYLOAD)
+LDOPTS_32 =	'-R$$ORIGIN/../lib'
+LDOPTS_64 =	'-R$$ORIGIN/../../lib/$(MACH64)'
+LIBS =		elf conv
+
+.include <sgs.mk>

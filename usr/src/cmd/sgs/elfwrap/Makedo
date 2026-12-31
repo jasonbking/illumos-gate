@@ -1,0 +1,34 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		elfwrap
+BITS =		32 64
+OBJECTS =	main.o machine.sparc.o machine.sparcv9.o machine.i386.o \
+		machine.amd64.o elfwrap32.o elfwrap64.o alist.o
+MSGS =		$(D)/common/elfwrap.msg
+MSGNAME =	elfwrap_msg
+MAPFILES =	$(MAPFILE.NGB)
+WARN =		$(CNOWARN_UNINIT)
+LIBS =		elf conv
+
+.include <sgs.mk>
+
+# These are all from machine.c
+.for b in 32 64
+.for m o in sparc SPARC sparcv9 SPARC i386 X86 amd64 X86
+$(D)/$(ARCH_$(b))/machine.$(m).o: $(D)/common/machine.c | $(D)/$(ARCH_$(b)) install_h
+	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) $(MACHINE) -c -o $@ $<
+	$(POST_PROCESS_O)
+$(D)/$(ARCH_$(b))/machine.$(m).o: MACHINE := -DELFWRAP_$(o)
+.endfor
+$(D)/$(ARCH_$(b))/machine.sparcv9.o $(D)/$(ARCH_$(b))/machine.amd64.o: \
+    MACHINE += -D_ELF64
+.endfor

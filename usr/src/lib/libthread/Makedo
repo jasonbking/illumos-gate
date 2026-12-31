@@ -1,0 +1,32 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		thread
+VERS =		.1
+FILTER =	yes
+ROOTFS =	yes
+MAPFILES =	$(D)/common/mapfile-vers
+LDOPTS =	-F libc.so.1
+SYMLINKS =	usr/lib/lwp/libthread.so.1 ../libthread.so.1 \
+		usr/lib/lwp/$(MACH64)/libthread.so.1 ../../$(MACH64)/libthread.so.1 \
+		usr/lib/lwp/libthread_db.so.1 ../libthread_db.so.1 \
+		usr/lib/lwp/$(MACH64)/libthread_db.so.1 ../../$(MACH64)/libthread_db.so.1 \
+		lib/libthread_db.so.1 libc_db.so.1 \
+		lib/$(MACH64)/libthread_db.so.1 libc_db.so.1 \
+		lib/libthread_db.so libc_db.so.1 \
+		lib/$(MACH64)/libthread_db.so libc_db.so.1 \
+		usr/lib/libthread_db.so.1 ../../lib/libc_db.so.1 \
+		usr/lib/$(MACH64)/libthread_db.so.1 ../../../lib/$(MACH64)/libc_db.so.1 \
+		usr/lib/libthread_db.so ../../lib/libc_db.so.1 \
+		usr/lib/$(MACH64)/libthread_db.so ../../../lib/$(MACH64)/libc_db.so.1
+
+.include <lib.mk>
+ROOTDIRS +=	$(ROOT)/usr/lib/lwp $(ROOT)/usr/lib/lwp/$(MACH64)

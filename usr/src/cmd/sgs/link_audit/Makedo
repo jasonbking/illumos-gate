@@ -1,0 +1,87 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+# Modules for the runtime linker's audit interface, the commands that use them,
+# and their source as an example
+CPPOPTS =	-D_REENTRANT
+CTF =		no
+MODE =		0755
+
+MODULE =	truss.so.1
+PLUGINDIR =	usr/lib/link_audit
+OBJECTS =	truss.o env.o
+MAPFILES =	$(D)/common/mapfile-vers-truss
+LDOPTS =	$(ZRECORD)
+LIBS =		conv mapmalloc c
+.include <sgs.mk>
+
+MODULE =	who.so.1
+PLUGINDIR =	usr/lib/link_audit
+OBJECTS =	who.o env.o
+MAPFILES =	$(D)/common/mapfile-vers-who
+LDOPTS =	$(ZRECORD)
+LIBS =		conv elf mapmalloc c
+.include <sgs.mk>
+
+MODULE =	symbindrep.so.1
+PLUGINDIR =	opt/SUNWonld/lib
+OBJECTS =	symbindrep.o env.o
+MAPFILES =	$(D)/common/mapfile-vers-symbindrep
+LDOPTS =	$(ZRECORD)
+LIBS =		conv mapmalloc c
+.include <sgs.mk>
+
+MODULE =	perfcnt.so.1
+PLUGINDIR =	opt/SUNWonld/lib
+OBJECTS =	perfcnt.o hash.o env.o
+MAPFILES =	$(D)/common/mapfile-vers-perfcnt
+LDOPTS =	$(ZRECORD)
+LIBS =		conv mapmalloc c
+.include <sgs.mk>
+
+MODULE =	bindings.so.1
+PLUGINDIR =	opt/SUNWonld/lib
+OBJECTS =	bindings.o env.o
+MAPFILES =	$(D)/common/mapfile-vers-bindings
+LDOPTS =	$(ZRECORD)
+LIBS =		conv mapmalloc c
+.include <sgs.mk>
+
+MODULE =
+MODE =		0755
+SCRIPTS =	common/sotruss.ksh common/whocalls.ksh
+.include <prog.mk>
+
+PROG =		dumpbind
+MODE =		0755
+BITS =		32
+BINDIR =	opt/SUNWonld/bin
+OBJECTS =	dumpbind.o
+SCRIPTS =	common/perfcnt.ksh common/symbindrep.ksh
+MAPFILES =
+LDOPTS =
+LIBS =		conv
+.include <sgs.mk>
+
+.local DEMO
+DEMO =		usr/demo/link_audit
+FILES =		644 $(DEMO) common/00README
+.for f in perfcnt symbindrep dumpbind
+FILES +=	644 $(DEMO)/man man/$(f).man
+.endfor
+.for f in bindings.c bindings.h dumpbind.c env.c env.h hash.c hash.h sotruss.ksh mach.h perfcnt.c perfcnt.ksh symbindrep.c symbindrep.ksh truss.c who.c who.h whocalls.ksh
+FILES +=	644 $(DEMO)/src common/$(f)
+.endfor
+
+$(ROOT)/$(DEMO)/Makefile: FILEMODE = 644
+$(ROOT)/$(DEMO)/Makefile: $(D)/common/Makefile.demo | $(ROOT)/$(DEMO)
+	$(INS.rename)
+$(D): $(ROOT)/$(DEMO)/Makefile

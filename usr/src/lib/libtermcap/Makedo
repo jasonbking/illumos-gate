@@ -1,0 +1,30 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		termcap
+VERS =		.1
+HDRS =		termcap.h
+HDRDIR =	$(D)/common
+FILTER =	yes
+ROOTFS =	yes
+MAPFILES =	$(D)/common/mapfile-vers
+LDOPTS =	$(ZLOADFLTR)
+SYMLINKS =	usr/ccs/lib/libtermcap.so ../../../lib/libtermcap.so.1 \
+		usr/ccs/lib/$(MACH64)/libtermcap.so ../../../../lib/$(MACH64)/libtermcap.so.1
+
+.include <lib.mk>
+
+# The one for XPG4 has another source name
+$(ROOT)/usr/xpg4/include/termcap.h: $(D)/common/xtermcap.h | \
+    $(ROOT)/usr/xpg4/include
+	$(INS.rename)
+ROOTDIRS +=	$(ROOT)/usr/xpg4/include
+install_h: $(ROOT)/usr/xpg4/include/termcap.h
