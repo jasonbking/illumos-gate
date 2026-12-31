@@ -14,7 +14,7 @@
 # the end of the component's Makedo file.
 #
 
-.local DYNLIB LINK INC LIBDIR COMPATDIR A P X T I
+.local DYNLIB LINK INC LIBDIR COMPATDIR PCDIR A P X T I
 
 DYNLIB :=	lib$(LIB).so$(VERS)
 LINK :=		lib$(LIB).so
@@ -50,7 +50,7 @@ $(D): install_h
 
 .for b in $(BITS)
 A :=		$(D)/$(ARCH_$(b))
-P :=		$(OBJECTS:%=$(A)/pics/%)
+P :=		$(OBJECTS:%=$(A)/pics/%) $(OBJECTS_$(b):%=$(A)/pics/%)
 X :=		$(EXTPICS_$(b):%=$(A)/pics/%)
 T :=		$(A)/$(DYNLIB)
 I :=		$(LIBDIR)$(SUBDIR_$(b))
@@ -58,7 +58,7 @@ I :=		$(LIBDIR)$(SUBDIR_$(b))
 $(A)/pics:
 	$(MKDIR) -p $@
 
-.for d in $(SRCDIRS)
+.for d in $(SRCDIRS) $(SRCDIRS_$(b))
 $(A)/pics/%.o: $(d)/%.c | $(A)/pics install_h
 	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) -c -o $@ $<
 	$(POST_PROCESS_O)
@@ -66,7 +66,7 @@ $(A)/pics/%.o: $(d)/%.c | $(A)/pics install_h
 
 $(P): $(ARCH_$(b))_CFLAGS += $($(ARCH_$(b))_C_PICFLAGS)
 $(P): CFLAGS_$(b) += $(CTF_FLAGS_$(b))
-$(P): CPPFLAGS += $(CPPOPTS) -DPIC -D_REENTRANT
+$(P): CPPFLAGS += $(CPPOPTS) $(CPPOPTS_$(b)) -DPIC -D_REENTRANT
 $(P): POST_PROCESS_O += ; $(CTFCONVERT_O)
 $(P) $(T): TEXT_DOMAIN = SUNW_OST_OSLIB
 $(P) $(T): CERRWARN += $(WARN)
@@ -85,12 +85,13 @@ $(P) $(T): CFLAGS += $(CCVERBOSE)
 
 $(T): OBJS := $(P)
 $(T): EXTOBJS := $(X)
+$(T): LDLIST := $(LIBS:%=-l%) $(LIBS_$(b):%=-l%)
 $(T): $(P) $(X) $(MAPFILES)
 	$(CC_$(b)) $(CFLAGS_$(b)) -o $@ $(GSHARED) -Wl,-h$(DYNLIB) \
 	    $(ZTEXT) $(ZDEFS) $(BDIRECT) $(LDOPTS) \
 	    $(MAPFILES:%=-Wl,-M%) \
 	    $(MAPFILE.PGA:%=-Wl,-M%) $(MAPFILE.NED:%=-Wl,-M%) $(LDCHECKS) \
-	    $(OBJS) $(EXTOBJS) $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LIBS:%=-l%)
+	    $(OBJS) $(EXTOBJS) $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LDLIST)
 	$(POST_PROCESS_SO) ; \
 	    $(CTFMERGE) $(CTFMRGFLAGS) -t -f -L VERSION -o $@ $(OBJS)
 
@@ -112,10 +113,25 @@ $(COMPATDIR)/$(DYNLIB) $(COMPATDIR)/$(LINK): | $(I)/$(DYNLIB) $(COMPATDIR)
 $(D): $(COMPATDIR)/$(DYNLIB) $(COMPATDIR)/$(LINK)
 .endif
 
+.if !empty(PCFILE)
+PCDIR :=	$(ROOT)/usr/lib$(SUBDIR_$(b))/pkgconfig
+.for d in $(SRCDIRS)
+$(A)/%.pc: $(d)/%.pc.in
+	$(SED) -e "s@__LIBDIR__@$(PCLIB)@g" -e "s@__VERSPKG__@$(VERSPKG)@g" \
+	    $< > $@
+.endfor
+$(A)/$(PCFILE): PCLIB := lib$(SUBDIR_$(b))
+$(PCDIR)/$(PCFILE): FILEMODE = 444
+$(PCDIR)/$(PCFILE): $(A)/$(PCFILE) | $(PCDIR)
+	$(INS.file)
+$(D): $(PCDIR)/$(PCFILE)
+CLOBBER +=	$(A)/$(PCFILE)
+.endif
+
 # For libdeps.mk
 INSTALLED_$(LIB)_$(b) :=	$(I)/$(DYNLIB) $(I)/$(LINK)
 LINKED_$(b) +=	$(T)
-LIBS_$(T) :=	$(LIBS)
+LIBS_$(T) :=	$(LIBS) $(LIBS_$(b))
 .endfor
 
 # These can only be made once what they link to is there

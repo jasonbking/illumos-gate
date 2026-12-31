@@ -41,6 +41,11 @@ include $(SRC)/Makefile.master
 #	EXTPICS_64	assembly; they have no CTF data, and the component has
 #			to have the rules for them
 #	BIGPIC		if this is yes, C_BIGPICFLAGS is used as well
+#	OBJECTS_32, OBJECTS_64, SRCDIRS_32, SRCDIRS_64, CPPOPTS_32, CPPOPTS_64,
+#	LIBS_32, LIBS_64	what to add to OBJECTS, SRCDIRS, CPPOPTS or
+#			LIBS for just that one
+#	PCFILE		file for pkg-config, made from the same name with .in
+#	VERSPKG		version to put in that
 #	LDOPTS		more options for linking the library
 #	MAPFILES	default: mapfile-vers in the component's directory
 #
@@ -65,7 +70,10 @@ include $(SRC)/Makefile.master
 #	SMATCH SMOFF	options for smatch, see Makefile.smatch
 #
 COMPONENT =	LIB VERS ROOTFS COMPAT HDRS HDRDIR HDRDEST GENHDRS \
-		EXTPICS_32 EXTPICS_64 BIGPIC LDOPTS MAPFILES \
+		EXTPICS_32 EXTPICS_64 BIGPIC \
+		OBJECTS_32 OBJECTS_64 SRCDIRS_32 SRCDIRS_64 \
+		CPPOPTS_32 CPPOPTS_64 LIBS_32 LIBS_64 PCFILE VERSPKG \
+		LDOPTS MAPFILES \
 		PROG BINDIR VARIANTS XPG4_OBJECTS LINKS CTF SCRIPTS \
 		SCRIPTDIR SYMLINKS \
 		BITS OBJECTS SRCDIRS LIBS CPPOPTS WARN STD VERBOSE \
@@ -109,6 +117,8 @@ LINKED_64 :=
 
 ROOTDIRS =	$(ROOTINC) $(ROOT)/lib $(ROOT)/lib/$(MACH64) \
 		$(ROOT)/usr/lib $(ROOT)/usr/lib/$(MACH64) \
+		$(ROOT)/usr/lib/pkgconfig \
+		$(ROOT)/usr/lib/$(MACH64)/pkgconfig $(ROOT)/usr/lib/brand \
 		$(ROOT)/usr/ccs/lib $(ROOT)/usr/ccs/lib/$(MACH64) \
 		$(ROOT)/usr/bin $(ROOT)/usr/bin/$(MACH64) \
 		$(ROOTXPG4) $(ROOTXPG6) $(ROOT)/usr/sbin $(ROOT)/sbin \

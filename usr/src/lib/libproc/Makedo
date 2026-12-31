@@ -1,0 +1,44 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		proc
+VERS =		.1
+ROOTFS =	yes
+HDRS =		libproc.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+LDOPTS =	$(BNODIRECT) $(ZDIRECT) $(ZLAZYLOAD)
+OBJECTS =	core_shstrtab.o list.o P32ton.o Pcontrol.o Pcore.o \
+		Pexecname.o Pfdinfo.o Pgcore.o Pidle.o Pisprocdir.o \
+		Plwpregs.o Pservice.o Psymtab.o Psymtab_machelf32.o \
+		Pscantext.o Pstack.o Psyscall.o Putil.o Pzone.o pr_door.o \
+		pr_exit.o pr_fcntl.o pr_getitimer.o pr_getrctl.o \
+		pr_getrlimit.o pr_getsockname.o pr_ioctl.o pr_lseek.o \
+		pr_memcntl.o pr_meminfo.o pr_mmap.o pr_open.o pr_pbind.o \
+		pr_rename.o pr_sigaction.o pr_stat.o pr_statvfs.o \
+		pr_tasksys.o pr_waitid.o proc_get_info.o proc_names.o \
+		proc_arg.o proc_fd.o proc_set.o proc_stdio.o Pisadep.o
+OBJECTS_64 =	Psymtab_machelf64.o
+SRCDIRS =	$(D)/common common/list common/core
+SRCDIRS_32 =	$(D)/$(MACH)
+SRCDIRS_64 =	$(D)/$(MACH64)
+CPPOPTS =	$($(MACH64)_CPPFLAGS) -Icommon/core -I$(D)/common
+CPPOPTS_64 =	-D_SYSCALL32
+WARN =		$(CNOWARN_UNINIT) -_gcc=-Wno-parentheses \
+		-_gcc=-Wno-type-limits
+STD =		$(CSTD_GNU99)
+SMATCH =	off
+LIBS =		rtld_db elf ctf c
+LIBS_64 =	saveargs
+
+.include <lib.mk>
+
+$(ARCHS:%=$(D)/%/libproc.so.1): BDIRECT =

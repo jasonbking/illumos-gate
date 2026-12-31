@@ -1,0 +1,22 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		uuid
+VERS =		.1
+ROOTFS =	yes
+PCFILE =	uuid.pc
+VERSPKG =	1.0.0
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	etheraddr.o uuid.o uuid_misc.o
+SRCDIRS =	$(D)/common
+LIBS =		socket nsl c dlpi
+
+.include <lib.mk>

@@ -1,0 +1,35 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		pool
+VERS =		.1
+HDRS =		pool.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+LDOPTS =	$(ZASSERTDEFLIB)=libxml2.so
+OBJECTS =	pool.o pool_internal.o pool_xml.o pool_kernel.o pool_commit.o \
+		pool_value.o dict.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-D_FILE_OFFSET_BITS=64 -I$(ADJUNCT_PROTO)/usr/include/libxml2
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-switch $(CNOWARN_UNINIT)
+SMATCH =	off
+LIBS =		xml2 scf nvpair exacct c
+
+.include <lib.mk>
+
+.local DTD
+DTD :=		$(ROOT)/usr/share/lib/xml/dtd
+
+$(DTD)/rm_pool.dtd.1: FILEMODE = 444
+$(DTD)/rm_pool.dtd.1: $(D)/dtd/rm_pool.dtd.1 | $(DTD)
+	$(INS.file)
+
+$(D): $(DTD)/rm_pool.dtd.1

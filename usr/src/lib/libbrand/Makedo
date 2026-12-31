@@ -1,0 +1,36 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		brand
+VERS =		.1
+HDRS =		libbrand.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+LDOPTS =	$(ZASSERTDEFLIB)=libxml2.so
+OBJECTS =	libbrand.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(ADJUNCT_PROTO)/usr/include/libxml2 -I$(D)/common
+VERBOSE =	no
+LIBS =		c xml2
+
+.include <lib.mk>
+
+.local DTD
+DTD :=		$(ROOT)/usr/share/lib/xml/dtd
+
+.for f in brand.dtd.1 zone_platform.dtd.1
+$(DTD)/$(f): $(D)/dtd/$(f) | $(DTD)
+	$(INS.file)
+$(D): $(DTD)/$(f)
+.endfor
+
+# Brands install their files here
+$(D): | $(ROOT)/usr/lib/brand

@@ -54,6 +54,9 @@ $(BSM)/audit_uevents.h: $(D)/audit_uevents.h | $(BSM)
 $(ETC)/audit/localhost $(ROOT)/var/audit $(XML)/style:
 	$(MKDIR) -p $@
 
+# Until the directory is there, the link would look like a missing file
+$(ETC)/audit/localhost/files: | $(ROOT)/var/audit
+
 $(ETC)/%: $(D)/%.txt | $(ETC)
 	$(INS.rename)
 
