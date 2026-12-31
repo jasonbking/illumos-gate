@@ -1,0 +1,30 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		crypt
+VERS =		.1
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	cryptio.o des.o des_crypt.o des_encrypt.o des_decrypt.o \
+		des_soft.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/inc -Ilib/common/inc -Ilib/libgen/inc
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
+LIBS =		gen c
+SYMLINKS =	usr/lib/libcrypt_i.so.1 libcrypt.so.1 \
+		usr/lib/libcrypt_i.so libcrypt.so \
+		usr/lib/libcrypt_d.so.1 libcrypt.so.1 \
+		usr/lib/libcrypt_d.so libcrypt.so \
+		usr/lib/$(MACH64)/libcrypt_i.so.1 libcrypt.so.1 \
+		usr/lib/$(MACH64)/libcrypt_i.so libcrypt.so \
+		usr/lib/$(MACH64)/libcrypt_d.so.1 libcrypt.so.1 \
+		usr/lib/$(MACH64)/libcrypt_d.so libcrypt.so
+
+.include <lib.mk>
