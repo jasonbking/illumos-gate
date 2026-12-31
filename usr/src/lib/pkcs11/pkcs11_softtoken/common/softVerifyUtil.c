@@ -170,9 +170,7 @@ soft_verify(soft_session_t *session_p, CK_BYTE_PTR pData,
 		if (rv == CKR_OK) {
 			if (len != ulSignatureLen) {
 				rv = CKR_SIGNATURE_LEN_RANGE;
-			}
-
-			if (memcmp(hmac, pSignature, len) != 0) {
+			} else if (memcmp(hmac, pSignature, len) != 0) {
 				rv = CKR_SIGNATURE_INVALID;
 			}
 		}
@@ -196,9 +194,7 @@ soft_verify(soft_session_t *session_p, CK_BYTE_PTR pData,
 		if (rv == CKR_OK) {
 			if (len != ulSignatureLen) {
 				rv = CKR_SIGNATURE_LEN_RANGE;
-			}
-
-			if (memcmp(signature, pSignature, len) != 0) {
+			} else if (memcmp(signature, pSignature, len) != 0) {
 				rv = CKR_SIGNATURE_INVALID;
 			}
 		}
@@ -223,9 +219,7 @@ soft_verify(soft_session_t *session_p, CK_BYTE_PTR pData,
 		if (rv == CKR_OK) {
 			if (len != ulSignatureLen) {
 				rv = CKR_SIGNATURE_LEN_RANGE;
-			}
-
-			if (memcmp(signature, pSignature, len) != 0) {
+			} else if (memcmp(signature, pSignature, len) != 0) {
 				rv = CKR_SIGNATURE_INVALID;
 			}
 		}
@@ -395,9 +389,7 @@ soft_verify_final(soft_session_t *session_p, CK_BYTE_PTR pSignature,
 		if (rv == CKR_OK) {
 			if (len != ulSignatureLen) {
 				rv = CKR_SIGNATURE_LEN_RANGE;
-			}
-
-			if (memcmp(hmac, pSignature, len) != 0) {
+			} else if (memcmp(hmac, pSignature, len) != 0) {
 				rv = CKR_SIGNATURE_INVALID;
 			}
 		}
@@ -421,9 +413,7 @@ soft_verify_final(soft_session_t *session_p, CK_BYTE_PTR pSignature,
 		if (rv == CKR_OK) {
 			if (len != ulSignatureLen) {
 				rv = CKR_SIGNATURE_LEN_RANGE;
-			}
-
-			if (memcmp(signature, pSignature, len) != 0) {
+			} else if (memcmp(signature, pSignature, len) != 0) {
 				rv = CKR_SIGNATURE_INVALID;
 			}
 		}
@@ -448,9 +438,7 @@ soft_verify_final(soft_session_t *session_p, CK_BYTE_PTR pSignature,
 		if (rv == CKR_OK) {
 			if (len != ulSignatureLen) {
 				rv = CKR_SIGNATURE_LEN_RANGE;
-			}
-
-			if (memcmp(signature, pSignature, len) != 0) {
+			} else if (memcmp(signature, pSignature, len) != 0) {
 				rv = CKR_SIGNATURE_INVALID;
 			}
 		}
