@@ -309,14 +309,16 @@ CLOBBER +=	$(PORT)/gen/errlst.c $(PORT)/gen/new_list.c
 A :=		$(D)/$(a)
 $(A)/genassym $(A)/assym.h $(A)/cp_offsets.h: CSTD = $(CSTD_GNU99)
 $(A)/genassym $(A)/assym.h $(A)/cp_offsets.h: CERRWARN += $(WARN)
-$(A)/genassym: LDFLAGS.cmd = $(LDCHECKS) $(ZASSERTDEFLIB)=libc.so $(BDIRECT)
+$(A)/genassym: LDFLAGS.cmd = $(BDIRECT)
 $(A)/genassym: $(A)/genassym.c | install_h
 	$(NATIVECC_$(b)) $(NATIVE_CFLAGS_$(b)) -I$(D)/$(a)/inc -I$(D)/inc \
 	    $(x) $(CPPFLAGS.native) $(LDFLAGS.cmd) -o $@ $<
 
 $(A)/assym.h $(A)/cp_offsets.h: CCSTACKPROTECT =
+# genoffsets gets the offsets from the debug information
+$(A)/assym.h $(A)/cp_offsets.h: CFLAGS += $(CTF_FLAGS_32) $(i386_C_PICFLAGS)
 $(A)/assym.h $(A)/cp_offsets.h: \
-    CFLAGS_$(b) += $(CTF_FLAGS_$(b)) $($(ARCH_$(b))_C_PICFLAGS)
+    CFLAGS64 += $(CTF_FLAGS_64) $(amd64_C_PICFLAGS)
 $(A)/assym.h $(A)/cp_offsets.h: \
     CPPFLAGS = -D_REENTRANT $(CPP_$(a)) $(THREAD_DEBUG) $(INC_$(b)) \
     $(CPPFLAGS.master) -D_RETAIN_OLD_SYSCALLS
