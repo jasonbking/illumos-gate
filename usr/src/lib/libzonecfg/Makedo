@@ -1,0 +1,34 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		zonecfg
+VERS =		.1
+MAPFILES =	$(D)/common/mapfile-vers
+LDOPTS =	$(ZASSERTDEFLIB)=libxml2.so
+OBJECTS =	libzonecfg.o getzoneent.o scratchops.o definit.o
+SRCDIRS =	$(D)/common common/definit
+CPPOPTS =	-I$(ADJUNCT_PROTO)/usr/include/libxml2 -I$(D)/common \
+		-Icommon/definit
+WARN =		$(CNOWARN_UNINIT) -_gcc=-Wno-parentheses
+VERBOSE =	no
+LIBS =		c socket uuid nvpair sysevent sec brand pool scf proc uutil \
+		bsm secdb xml2
+
+.include <lib.mk>
+
+.local DTD
+DTD :=		$(ROOT)/usr/share/lib/xml/dtd
+
+$(DTD)/zonecfg.dtd.1: FILEMODE = 444
+$(DTD)/zonecfg.dtd.1: $(D)/dtd/zonecfg.dtd.1 | $(DTD)
+	$(INS.file)
+
+$(D): $(DTD)/zonecfg.dtd.1

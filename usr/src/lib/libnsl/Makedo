@@ -1,0 +1,109 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+.local G CLNT RPC RPCSVC GOTHOGS
+
+G :=		$(D)/$(MACH)
+CLNT :=		$(D)/nis/gen/nis_clnt.h
+
+RPC =		auth_des.o auth_none.o auth_sys.o auth_time.o authdes_prot.o \
+		authsys_prot.o can_use_af.o clnt_bcast.o clnt_dg.o \
+		clnt_door.o clnt_generic.o clnt_perror.o clnt_raw.o \
+		clnt_simple.o clnt_vc.o fdsync.o getdname.o key_call.o \
+		key_prot.o mt_misc.o netname.o netnamer.o pmap_clnt.o \
+		pmap_prot.o rpc_callmsg.o rpc_comdata.o rpc_generic.o \
+		rpc_prot.o rpc_sel2poll.o rpc_soc.o rpc_td.o rpcb_clnt.o \
+		rpcb_prot.o rpcb_st_xdr.o rpcdname.o rpcsec_gss_if.o \
+		rtime_tli.o svc.o svc_auth.o svc_auth_loopb.o svc_auth_sys.o \
+		svc_dg.o svc_door.o svc_generic.o svc_raw.o svc_run.o \
+		svc_simple.o svc_vc.o svcauth_des.o svid_funcs.o ti_opts.o \
+		xdr.o xdr_array.o xdr_float.o xdr_mem.o xdr_rec.o \
+		xdr_refer.o xdr_sizeof.o xdr_stdio.o
+
+LIB =		nsl
+VERS =		.1
+ROOTFS =	yes
+HDRS =		nss.h
+HDRDIR =	$(D)/nss
+GENHDRS =	$(CLNT)
+LDOPTS =	$(ZNODELETE)
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	common.o daemon_utils.o des_crypt.o des_soft.o dial.o algs.o \
+		netdir.o gethostbyname_r.o gethostent.o gethostent_r.o \
+		gethostent6.o gethostby_door.o getipnodeby_door.o \
+		getipnodeby.o getrpcent.o getrpcent_r.o inet_matchaddr.o \
+		netdir_inet.o netdir_inet_sundry.o parse.o getauthattr.o \
+		getprofattr.o getexecattr.o getuserattr.o getauuser.o \
+		netselect.o _conn_util.o _data2.o _errlst.o _utility.o \
+		t_accept.o t_alloc.o t_bind.o t_close.o t_connect.o \
+		t_error.o t_free.o t_getinfo.o t_getname.o t_getstate.o \
+		t_listen.o t_look.o t_open.o t_optmgmt.o t_rcv.o \
+		t_rcvconnect.o t_rcvdis.o t_rcvrel.o t_rcvudata.o \
+		t_rcvuderr.o t_snd.o t_snddis.o t_sndrel.o t_sndudata.o \
+		t_sndv.o t_sndreldata.o t_rcvv.o t_rcvreldata.o t_sysconf.o \
+		t_sndvudata.o t_rcvvudata.o t_sync.o t_unbind.o t_strerror.o \
+		xti_wrappers.o tli_wrappers.o $(RPC) checkver.o doconfig.o \
+		dbm.o yp_all.o yp_b_clnt.o yp_b_xdr.o yp_bind.o yp_enum.o \
+		yp_master.o yp_match.o yp_order.o yp_update.o yperr_string.o \
+		yp_xdr.o ypprot_err.o ypupd.o yp_rsvd.o yppasswd_xdr.o \
+		nis_xdr.o nis_subr.o nis_misc.o nis_misc_proc.o \
+		nis_sec_mechs.o publickey.o xcrypt.o gen_dhkeys.o
+SRCDIRS =	$(D)/common $(D)/des $(D)/dial $(D)/ipsec $(D)/netdir \
+		$(D)/nss $(D)/netselect $(D)/nsl $(D)/rpc $(D)/saf $(D)/yp \
+		$(D)/nis/gen $(D)/key
+CPPOPTS =	-I$(D)/include -I$(D)/dial
+WARN =		-_gcc=-Wno-char-subscripts -_gcc=-Wno-parentheses \
+		$(CNOWARN_UNINIT) -_gcc=-Wno-switch -_gcc=-Wno-empty-body \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-clobbered
+SMATCH =	off
+LIBS =		mp md c
+
+.include <lib.mk>
+
+$(RPC:%=$(D)/$(MACH)/pics/%) $(RPC:%=$(D)/$(MACH64)/pics/%): \
+    CPPFLAGS += -DPORTMAP -DNIS
+
+# These need -fPIC in the 32-bit library, and everything in the 64-bit one does
+GOTHOGS =	dial.o clnt_perror.o netdir.o algs.o netselect.o
+$(GOTHOGS:%=$(D)/$(MACH)/pics/%): $(MACH)_C_PICFLAGS = $(C_BIGPICFLAGS)
+$(OBJECTS:%=$(D)/$(MACH64)/pics/%): $(MACH64)_C_PICFLAGS = $(C_BIGPICFLAGS64)
+
+RPCSVC :=	$(ROOTINC)/rpcsvc
+
+.for f in head/rpcsvc/daemon_utils.h head/rpcsvc/nis.x \
+    head/rpcsvc/nis_object.x uts/common/rpc/key_prot.x
+install_h: $(RPCSVC)/$(f|base)
+$(RPCSVC)/$(f|base): $(f) | $(RPCSVC)
+	$(INS.file)
+.endfor
+
+# nis.x has definitions for nis.h first, and then the ones for nis_clnt.h, which
+# only this library uses
+$(G)/nis.h: head/rpcsvc/nis.x head/rpcsvc/nis_object.x
+	$(RPCGEN) -C -h $< > $(G)/nis-tmp.h
+	$(SED) -e '/EDIT_START/,$$ d' < $(G)/nis-tmp.h > $@
+	$(RM) $(G)/nis-tmp.h
+
+install_h: $(RPCSVC)/nis.h
+$(RPCSVC)/nis.h: $(G)/nis.h | $(RPCSVC)
+	$(INS.file)
+
+$(CLNT): $(RPCSVC)/nis.x $(RPCSVC)/nis_object.x
+	$(RPCGEN) -C -h $< > $(G)/nis_clnt-gen.h
+	$(SED) -n -e '/EDIT_START/,$$ p' < $(G)/nis_clnt-gen.h | \
+	    $(SED) -e 's/_3_svc/_svc/' | $(SED) -e 's/_3/_clnt/' > $@
+	$(RM) $(G)/nis_clnt-gen.h
+
+# This includes it as ../nis/gen/nis_clnt.h, which makedo doesn't take as the same
+# file, so it would only notice a new one in the next run
+$(ARCHS:%=$(D)/%/pics/publickey.o): $(CLNT)
+
+CLOBBER +=	$(G)/nis.h $(CLNT)

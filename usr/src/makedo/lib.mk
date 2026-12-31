@@ -80,7 +80,8 @@ $(P) $(T): CFLAGS += $(CCVERBOSE)
 $(T): OBJS := $(P)
 $(T): $(P) $(MAPFILES)
 	$(CC_$(b)) $(CFLAGS_$(b)) -o $@ $(GSHARED) -Wl,-h$(DYNLIB) \
-	    $(ZTEXT) $(ZDEFS) $(BDIRECT) $(MAPFILES:%=-Wl,-M%) \
+	    $(ZTEXT) $(ZDEFS) $(BDIRECT) $(LDOPTS) \
+	    $(MAPFILES:%=-Wl,-M%) \
 	    $(MAPFILE.PGA:%=-Wl,-M%) $(MAPFILE.NED:%=-Wl,-M%) $(LDCHECKS) \
 	    $(OBJS) $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LIBS:%=-l%)
 	$(POST_PROCESS_SO) ; \

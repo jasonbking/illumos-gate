@@ -228,6 +228,7 @@ libnisdb/db_table_c.h
 libnisdb/db_vers.h
 libnisdb/db_vers_c.h
 
+libnsl/i386/nis.h
 libnsl/nis/gen/nis_clnt.h
 
 libresolv2/include/make_os_version
