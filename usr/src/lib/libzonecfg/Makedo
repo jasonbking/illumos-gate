@@ -19,16 +19,8 @@ CPPOPTS =	-I$(ADJUNCT_PROTO)/usr/include/libxml2 -I$(D)/common \
 		-Icommon/definit
 WARN =		$(CNOWARN_UNINIT) -_gcc=-Wno-parentheses
 VERBOSE =	no
+FILES =		444 usr/share/lib/xml/dtd dtd/zonecfg.dtd.1
 LIBS =		c socket uuid nvpair sysevent sec brand pool scf proc uutil \
 		bsm secdb xml2
 
 .include <lib.mk>
-
-.local DTD
-DTD :=		$(ROOT)/usr/share/lib/xml/dtd
-
-$(DTD)/zonecfg.dtd.1: FILEMODE = 444
-$(DTD)/zonecfg.dtd.1: $(D)/dtd/zonecfg.dtd.1 | $(DTD)
-	$(INS.file)
-
-$(D): $(DTD)/zonecfg.dtd.1

@@ -14,8 +14,16 @@
 # are local to this file and what it includes, so nothing is left over from
 # another component. D is its directory.
 #
-.local $(COMPONENT) D
+.local $(COMPONENT) D F
 
 D :=		$(DIR)
 
 include $(D)/Makedo
+
+.for m d f in $(FILES)
+F :=		$(ROOT)/$(d)/$(f|base)
+$(F): FILEMODE = $(m)
+$(F): $(D)/$(f) | $(ROOT)/$(d)
+	$(INS.file)
+$(D): $(F)
+.endfor

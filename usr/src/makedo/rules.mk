@@ -54,18 +54,24 @@ include $(SRC)/Makefile.master
 #			LIBS for just that one
 #	PCFILE		file for pkg-config, made from the same name with .in
 #	VERSPKG		version to put in that
-#	LDOPTS		more options for linking the library
-#	MAPFILES	default: mapfile-vers in the component's directory
+#	LDOPTS		more options for linking
+#	MAPFILES	default for a library: mapfile-vers in the component's
+#			directory
 #
 #	PROG		name of a command
 #	BINDIR		where to install it, default: usr/bin
 #	VARIANTS	xpg4 and/or xpg6, to build the command for those as well
 #	XPG4_OBJECTS	more objects for the VARIANTS
 #	LINKS		other names of the command
-#	CTF		if this is no, a command with OBJECTS has no CTF data
+#	CTF		if this is no, a command with OBJECTS has no CTF data; if
+#			this is objs, that's made for each object and then merged
+#	LAZYLIBS	more libraries to link with, but only loaded when needed
 #	SCRIPTS		shell scripts to install, made from the same name with .sh
 #	SCRIPTDIR	where to install them, default: BINDIR
 #
+#	FILES		other files to install, three words for each: the mode, the
+#			directory to install it in, and where it is in the
+#			component's directory
 #	SYMLINKS	pairs of a symbolic link to install and where it goes
 #	BITS		32 and/or 64
 #	OBJECTS		objects; a command without them is built from PROG.c
@@ -86,8 +92,8 @@ COMPONENT =	LIB VERS ROOTFS COMPAT HDRS HDRDIR HDRDEST GENHDRS \
 		CPPOPTS_32 CPPOPTS_64 LIBS_32 LIBS_64 PCFILE VERSPKG \
 		MSGS MSGS_32 MSGS_64 MSGNAME \
 		LDOPTS MAPFILES \
-		PROG BINDIR VARIANTS XPG4_OBJECTS LINKS CTF SCRIPTS \
-		SCRIPTDIR SYMLINKS \
+		PROG BINDIR VARIANTS XPG4_OBJECTS LINKS CTF LAZYLIBS SCRIPTS \
+		SCRIPTDIR FILES SYMLINKS \
 		BITS OBJECTS SRCDIRS LIBS CPPOPTS WARN STD VERBOSE \
 		SMATCH SMOFF
 
@@ -145,10 +151,12 @@ ROOTDIRS =	$(ROOTINC) $(ROOT)/lib $(ROOT)/lib/$(MACH64) \
 		$(ROOT)/usr/ccs/lib $(ROOT)/usr/ccs/lib/$(MACH64) \
 		$(ROOT)/usr/bin $(ROOT)/usr/bin/$(MACH64) \
 		$(ROOTXPG4) $(ROOTXPG6) $(ROOT)/usr/sbin $(ROOT)/sbin \
-		$(ROOT)/etc $(ROOT)/etc/security \
+		$(ROOT)/etc $(ROOT)/etc/dladm $(ROOT)/etc/security \
 		$(ROOTINC)/bsm $(ROOTINC)/rpcsvc $(ROOTINC)/sys \
 		$(ROOTINC)/tsol \
+		$(ROOT)/lib/svc/manifest/network \
 		$(ROOT)/lib/svc/manifest/system $(ROOT)/lib/svc/method \
+		$(ROOT)/usr/lib/zones \
 		$(ROOT)/usr/sadm/install/scripts \
 		$(ROOT)/usr/share/lib/xml/dtd
 

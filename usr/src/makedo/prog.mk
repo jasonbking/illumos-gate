@@ -66,7 +66,11 @@ $(A)/$(PROG) $(VARIANTS:%=$(A)/$(PROG).%): | $(A)
 .if $(v) == std
 T :=		$(A)/$(PROG)
 O :=		$(OBJECTS:%=$(A)/%)
+.if $(BITS|count) == 1
+I :=		$(ROOT)/$(BINDIR)
+.else
 I :=		$(ROOT)/$(BINDIR)$(SUBDIR_$(b))
+.endif
 .for d in $(SRCDIRS)
 $(A)/%.o: $(d)/%.c | install_h
 	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) -c -o $@ $<
@@ -95,6 +99,14 @@ $(O) $(T): CFLAGS_$(b) += $(CCVERBOSE)
 .if !empty(ROOTFS)
 $(T): LDFLAGS.cmd += -Wl,-I/lib/ld.so.1
 .endif
+$(T): LDFLAGS.cmd += $(LDOPTS) $(MAPFILES:%=-Wl,-M%)
+.if !empty(LAZYLIBS)
+$(T): LDLAZY = $(ZLAZYLOAD) $(LAZYLIBS:%=-l%) $(ZNOLAZYLOAD)
+.endif
+.if !empty(GENHDRS)
+$(O) $(T): | $(GENHDRS)
+.endif
+$(T): $(MAPFILES)
 $(O) $(T): CPPFLAGS += $(CPPOPTS)
 $(O) $(T): CERRWARN += $(WARN)
 .if !empty(STD)
@@ -104,17 +116,24 @@ $(O) $(T): CSTD = $(STD)
 .if empty(OBJECTS)
 $(T): $(D)/$(PROG).c | install_h
 	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) $(LDFLAGS.cmd) $(LDCHECKS) \
-	    -o $@ $< $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LIBS:%=-l%)
+	    -o $@ $< $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LIBS:%=-l%) \
+	    $(LDLAZY)
 	$(POST_PROCESS)
 .else
 .if "$(CTF)" != "no"
 $(O) $(T): CFLAGS_$(b) += $(CTF_FLAGS_$(b))
+.if "$(CTF)" == "objs"
+$(O): POST_PROCESS_O += ; $(CTFCONVERT_O)
+$(T): PROCESS_CTF = $(CTFMERGE) $(CTFMRGFLAGS) -L VERSION -o $@ $(OBJS)
+.else
 $(T): PROCESS_CTF = $(CTFCONVERT) -L VERSION $@
+.endif
 .endif
 $(T): OBJS := $(O)
 $(T): $(O)
 	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) $(LDFLAGS.cmd) $(LDCHECKS) \
-	    -o $@ $(OBJS) $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LIBS:%=-l%)
+	    -o $@ $(OBJS) $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LIBS:%=-l%) \
+	    $(LDLAZY)
 	$(POST_PROCESS)
 .endif
 
@@ -136,7 +155,7 @@ CLOBBER +=	$(O) $(T)
 
 # For libdeps.mk
 LINKED_$(b) +=	$(T)
-LIBS_$(T) :=	$(LIBS)
+LIBS_$(T) :=	$(LIBS) $(LAZYLIBS)
 .endif
 .endfor
 .endfor

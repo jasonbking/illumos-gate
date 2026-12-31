@@ -21,15 +21,7 @@ SRCDIRS =	$(D)/common
 CPPOPTS =	-D_FILE_OFFSET_BITS=64 -I$(ADJUNCT_PROTO)/usr/include/libxml2
 WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-switch $(CNOWARN_UNINIT)
 SMATCH =	off
+FILES =		444 usr/share/lib/xml/dtd dtd/rm_pool.dtd.1
 LIBS =		xml2 scf nvpair exacct c
 
 .include <lib.mk>
-
-.local DTD
-DTD :=		$(ROOT)/usr/share/lib/xml/dtd
-
-$(DTD)/rm_pool.dtd.1: FILEMODE = 444
-$(DTD)/rm_pool.dtd.1: $(D)/dtd/rm_pool.dtd.1 | $(DTD)
-	$(INS.file)
-
-$(D): $(DTD)/rm_pool.dtd.1

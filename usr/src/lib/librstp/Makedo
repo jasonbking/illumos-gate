@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		rstp
+VERS =		.1
+BITS =		32
+HDRS =		stp_bpdu.h stp_in.h stp_vectors.h uid_stp.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	edge.o migrate.o p2p.o pcost.o port.o portinfo.o rolesel.o \
+		roletrns.o statmch.o stp_in.o stpm.o stpmgmt.o sttrans.o \
+		times.o topoch.o transmit.o vector.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/common -D__SUN__ -D__STP_INTERNAL__
+SMATCH =	off
+LIBS =		c
+
+.include <lib.mk>

@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		dladm
+BINDIR =	sbin
+ROOTFS =	yes
+OBJECTS =	dladm.o
+CTF =		objs
+FILES =		660 etc/dladm secobj.conf
+SYMLINKS =	usr/sbin/dladm ../../sbin/dladm
+WARN =		-_gcc=-Wno-switch
+VERBOSE =	no
+SMOFF =		snprintf_overflow
+LIBS =		socket dladm dlpi kstat secdb bsm ofmt inetutil devinfo nsl \
+		umem custr
+LAZYLIBS =	rstp
+
+.include <prog.mk>

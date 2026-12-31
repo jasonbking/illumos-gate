@@ -19,18 +19,11 @@ OBJECTS =	libbrand.o
 SRCDIRS =	$(D)/common
 CPPOPTS =	-I$(ADJUNCT_PROTO)/usr/include/libxml2 -I$(D)/common
 VERBOSE =	no
+FILES =		644 usr/share/lib/xml/dtd dtd/brand.dtd.1 \
+		644 usr/share/lib/xml/dtd dtd/zone_platform.dtd.1
 LIBS =		c xml2
 
 .include <lib.mk>
-
-.local DTD
-DTD :=		$(ROOT)/usr/share/lib/xml/dtd
-
-.for f in brand.dtd.1 zone_platform.dtd.1
-$(DTD)/$(f): $(D)/dtd/$(f) | $(DTD)
-	$(INS.file)
-$(D): $(DTD)/$(f)
-.endfor
 
 # Brands install their files here
 $(D): | $(ROOT)/usr/lib/brand
