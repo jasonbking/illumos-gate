@@ -14,10 +14,11 @@
 # the end of the component's Makedo file.
 #
 
-.local DYNLIB LINK INC LIBDIR COMPATDIR PCDIR A P X T I
+.local DYNLIB LINK STATLIB INC LIBDIR COMPATDIR PCDIR A P X T I
 
 DYNLIB :=	lib$(LIB).so$(VERS)
 LINK :=		lib$(LIB).so
+STATLIB :=	lib$(LIB).a
 
 .if empty(BITS)
 BITS =		32 64
@@ -52,7 +53,11 @@ $(D): install_h
 A :=		$(D)/$(ARCH_$(b))
 P :=		$(OBJECTS:%=$(A)/pics/%) $(OBJECTS_$(b):%=$(A)/pics/%)
 X :=		$(EXTPICS_$(b):%=$(A)/pics/%)
+.if "$(STATIC)" == "yes"
+T :=		$(A)/$(STATLIB)
+.else
 T :=		$(A)/$(DYNLIB)
+.endif
 I :=		$(LIBDIR)$(SUBDIR_$(b))
 
 $(A)/pics:
@@ -67,10 +72,12 @@ $(A)/pics/%.o: $(d)/%.c | $(A)/pics install_h
 $(P): $(ARCH_$(b))_CFLAGS += $($(ARCH_$(b))_C_PICFLAGS)
 $(P): CFLAGS_$(b) += $(CTF_FLAGS_$(b))
 $(P): CPPFLAGS += $(CPPOPTS) $(CPPOPTS_$(b)) -DPIC -D_REENTRANT
+.if "$(STATIC)" != "yes"
 $(P): POST_PROCESS_O += ; $(CTFCONVERT_O)
+.endif
 $(P) $(T): TEXT_DOMAIN = SUNW_OST_OSLIB
 $(P) $(T): CERRWARN += $(WARN)
-.if "$(BIGPIC)" == "yes"
+.if "$(BIGPIC)" == "yes" || "$(BIGPIC)" == "$(b)"
 $(P) $(T): CFLAGS_$(b) += $(BIGPICFLAGS_$(b))
 .endif
 .if !empty(STD)
@@ -79,14 +86,27 @@ $(P) $(T): CSTD = $(STD)
 .if !empty(GENHDRS)
 $(P): | $(GENHDRS)
 .endif
-.if $(b) == 32 && "$(VERBOSE)" != "no"
+.if $(b) == 32 && "$(VERBOSE)" != "no" && "$(VERBOSE)" != "64"
 $(P) $(T): CFLAGS += $(CCVERBOSE)
-.elif "$(VERBOSE)" == "both"
+.elif $(b) == 64 && ("$(VERBOSE)" == "both" || "$(VERBOSE)" == "64")
 $(P) $(T): CFLAGS64 += $(CCVERBOSE)
 .endif
 
 $(T): OBJS := $(P)
 $(T): EXTOBJS := $(X)
+
+all: $(T)
+CLOBBER +=	$(A)/pics $(T)
+
+.if "$(STATIC)" == "yes"
+$(T): $(P) $(X)
+	$(RM) $@
+	$(AR) cr $@ $(OBJS) $(EXTOBJS)
+	$(POST_PROCESS_A)
+$(D): $(T)
+
+INSTALLED_$(LIB)_$(b) :=	$(T)
+.else
 $(T): LDLIST := $(LIBS:%=-l%) $(LIBS_$(b):%=-l%)
 $(T): $(P) $(X) $(MAPFILES)
 	$(CC_$(b)) $(CFLAGS_$(b)) -o $@ $(GSHARED) -Wl,-h$(DYNLIB) \
@@ -103,9 +123,7 @@ $(I)/$(DYNLIB): $(T) | $(I)
 $(I)/$(LINK): | $(I)/$(DYNLIB)
 	$(RM) $@; $(SYMLINK) $(DYNLIB) $@
 
-all: $(T)
 $(D): $(I)/$(DYNLIB) $(I)/$(LINK)
-CLOBBER +=	$(A)/pics $(T)
 
 .if !empty(ROOTFS) && "$(COMPAT)" != "no"
 COMPATDIR :=	$(ROOT)/usr/lib$(SUBDIR_$(b))
@@ -134,11 +152,12 @@ CLOBBER +=	$(A)/$(PCFILE)
 INSTALLED_$(LIB)_$(b) :=	$(I)/$(DYNLIB) $(I)/$(LINK)
 LINKED_$(b) +=	$(T)
 LIBS_$(T) :=	$(LIBS) $(LIBS_$(b))
+.endif
 .endfor
 
 # These can only be made once what they link to is there
 .for l t in $(SYMLINKS)
-$(ROOT)/$(l): | $(INSTALLED_$(LIB)_32) $(ROOT)/$(l|dir)
+$(ROOT)/$(l): | $(INSTALLED_$(LIB)_32) $(INSTALLED_$(LIB)_64) $(ROOT)/$(l|dir)
 	$(RM) $@
 	$(SYMLINK) $(t) $@
 $(D): $(ROOT)/$(l)

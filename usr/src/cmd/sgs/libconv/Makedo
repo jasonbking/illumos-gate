@@ -1,0 +1,80 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# This converts values to strings, for libelf and the rest of the linker. Each
+# .msg file has its own table of messages, which is a .h and a .c file made from
+# it.
+#
+.local STACKPROTECT MSGFILES G TOOLS README
+# As in Makefile.com, this has no effect if it's also in the environment
+STACKPROTECT =	none
+
+MSGFILES =	arch audit c_literal cap config corenote data deftag demangle \
+		dl dwarf dwarf_ehe dynamic elf entry globals group lddstub \
+		map phdr relocate_amd64 relocate_i386 relocate_sparc sections \
+		segments symbols symbols_sparc syminfo time version
+
+LIB =		conv
+STATIC =	yes
+OBJECTS =	arch.o audit.o c_literal.o cap.o config.o corenote.o data.o \
+		deftag.o demangle.o dl.o dwarf.o dwarf_ehe.o dynamic.o elf.o \
+		entry.o globals.o group.o lddstub.o map.o phdr.o relocate.o \
+		relocate_i386.o relocate_amd64.o relocate_sparc.o sections.o \
+		segments.o strproc.o symbols.o syminfo.o tokens.o time.o \
+		version.o \
+		cap_machelf32.o dynamic_machelf32.o globals_machelf32.o \
+		sections_machelf32.o symbols_machelf32.o \
+		symbols_sparc_machelf32.o \
+		cap_machelf64.o dynamic_machelf64.o globals_machelf64.o \
+		sections_machelf64.o symbols_machelf64.o \
+		symbols_sparc_machelf64.o \
+		elfcap.o $(MSGFILES:%=%_msg.o)
+EXTPICS_32 =	vernote.o
+EXTPICS_64 =	vernote.o
+SRCDIRS =	$(D)/common common/elfcap
+CPPOPTS =	-Ilib/libc/inc -Icommon/sgsrtcid
+.for a in $(ARCHS)
+GENHDRS +=	$(D)/$(a)/report_bufsize.h $(MSGFILES:%=$(D)/$(a)/%_msg.h)
+.endfor
+
+.include <sgs.mk>
+
+TOOLS :=	cmd/sgs/tools
+README :=	$(TOOLS)/SUNWonld-README
+
+.for b in 32 64
+G :=		$(D)/$(ARCH_$(b))
+
+.for m in $(MSGFILES)
+$(G)/$(m)_msg.h + $(G)/$(m)_msg.c: $(D)/common/$(m).msg \
+    cmd/sgs/messages/sgs.ident
+	$(SGSMSG) -i cmd/sgs/messages/sgs.ident -h $(@D)/$(m)_msg.h \
+	    -d $(@D)/$(m)_msg.c -n sgs_msg_libconv_$(m) $<
+.endfor
+
+# This script writes to the current directory
+$(G)/report_bufsize.h: $(TOOLS)/libconv_mk_report_bufsize.pl
+	cd $(@D); perl $(SRC)/$< 8000
+
+$(G)/vernote.s: $(D)/common/bld_vernote.ksh $(TOOLS)/readme_revision $(README)
+	/usr/bin/ksh $(D)/common/bld_vernote.ksh \
+	    -R `perl $(TOOLS)/readme_revision $(README)` \
+	    -r "$(RELEASE)" -o $@
+
+$(G)/pics/vernote.o: $(G)/vernote.s | $(G)/pics
+	$($(ARCH_$(b))_AS) $($(ARCH_$(b))_ASFLAGS) \
+	    $(AS_PICFLAGS) -c -o $@ $<
+	$(POST_PROCESS_O)
+
+CLOBBER +=	$(MSGFILES:%=$(G)/%_msg.h) $(MSGFILES:%=$(G)/%_msg.c) \
+		$(G)/report_bufsize.h $(G)/vernote.s
+.endfor

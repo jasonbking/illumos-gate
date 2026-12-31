@@ -40,7 +40,12 @@ include $(SRC)/Makefile.master
 #	EXTPICS_32	more objects from pics to link, such as those from
 #	EXTPICS_64	assembly; they have no CTF data, and the component has
 #			to have the rules for them
-#	BIGPIC		if this is yes, C_BIGPICFLAGS is used as well
+#	BIGPIC		if this is yes, C_BIGPICFLAGS is used as well; it can also
+#			be 32 or 64 for just that one
+#	STATIC		if this is yes, only a static library is built, which isn't
+#			installed and has no CTF data
+#	STANDOBJECTS	objects of the standalone library, see stand.mk
+#	STANDOPTS	added to CPPFLAGS for those
 #	OBJECTS_32, OBJECTS_64, SRCDIRS_32, SRCDIRS_64, CPPOPTS_32, CPPOPTS_64,
 #	LIBS_32, LIBS_64	what to add to OBJECTS, SRCDIRS, CPPOPTS or
 #			LIBS for just that one
@@ -66,12 +71,13 @@ include $(SRC)/Makefile.master
 #	CPPOPTS WARN	added to CPPFLAGS and CERRWARN
 #	STD		used in place of CSTD
 #	VERBOSE		if this is no, CCVERBOSE isn't used; for a library, both
-#			uses it for the 64-bit one as well; for a command, this
-#			can also name what to use it for: std, xpg4 and/or xpg6
+#			uses it for the 64-bit one as well, and 64 for just that
+#			one; for a command, this can also name what to use it for:
+#			std, xpg4 and/or xpg6
 #	SMATCH SMOFF	options for smatch, see Makefile.smatch
 #
 COMPONENT =	LIB VERS ROOTFS COMPAT HDRS HDRDIR HDRDEST GENHDRS \
-		EXTPICS_32 EXTPICS_64 BIGPIC \
+		EXTPICS_32 EXTPICS_64 BIGPIC STATIC STANDOBJECTS STANDOPTS \
 		OBJECTS_32 OBJECTS_64 SRCDIRS_32 SRCDIRS_64 \
 		CPPOPTS_32 CPPOPTS_64 LIBS_32 LIBS_64 PCFILE VERSPKG \
 		MSGS MSGS_32 MSGS_64 MSGNAME \
@@ -93,14 +99,21 @@ CC_32 =		$(CC)
 CC_64 =		$(CC64)
 CFLAGS_32 =	$(CFLAGS)
 CFLAGS_64 =	$(CFLAGS64)
+STANDFLAGS_32 =	$(STAND_FLAGS_32)
+STANDFLAGS_64 =	$(STAND_FLAGS_64)
 BIGPICFLAGS_32 =	$(C_BIGPICFLAGS)
 BIGPICFLAGS_64 =	$(C_BIGPICFLAGS64)
+LD_32 =		$(LD)
+LD_64 =		$(LD64)
 LDLIBS_32 =	$(LDLIBS32)
 LDLIBS_64 =	$(LDLIBS64)
 
 ROOTINC =	$(ROOT)/usr/include
 ROOTXPG4 =	$(ROOT)/usr/xpg4/bin
 ROOTXPG6 =	$(ROOT)/usr/xpg6/bin
+
+# Makes the message tables of the linker and its libraries
+SGSMSG =	$(ONBLD_TOOLS)/bin/$(MACH)/sgsmsg
 
 CFLAGS +=	$(CCSTACKPROTECT)
 CFLAGS64 +=	$(CCSTACKPROTECT)

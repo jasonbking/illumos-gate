@@ -1,0 +1,36 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+.local DTS_ERRNO STACKPROTECT
+DTS_ERRNO =
+# As in Makefile.com, this has no effect if it's also in the environment
+STACKPROTECT =	none
+
+LIB =		disasm
+VERS =		.1
+HDRS =		libdisasm.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+LDOPTS =	$(ZINTERPOSE)
+OBJECTS =	libdisasm.o dis_i386.o dis_tables.o dis_sparc.o \
+		dis_sparc_fmt.o dis_sparc_instr.o dis_s390x.o dis_riscv.o
+STANDOBJECTS =	libdisasm.o dis_i386.o dis_tables.o
+SRCDIRS =	$(D)/common common/dis/i386
+CPPOPTS =	-I$(D)/common -Icommon/dis/i386 -DDIS_TEXT
+STANDOPTS =	-DDIS_STANDALONE -Icmd/mdb/common
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
+STD =		$(CSTD_GNU99)
+VERBOSE =	64
+SMATCH =	off
+LIBS =		c
+
+.include <lib.mk>
+.include <stand.mk>
