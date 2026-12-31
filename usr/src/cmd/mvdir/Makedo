@@ -9,8 +9,7 @@
 # http://www.illumos.org/license/CDDL.
 #
 
-PROG =		mvdir
-SCRIPT =	yes
+SCRIPTS =	mvdir
 BINDIR =	usr/sbin
 SYMLINKS =	etc/mvdir ../usr/sbin/mvdir
 

@@ -9,8 +9,7 @@
 # http://www.illumos.org/license/CDDL.
 #
 
-PROG =		platexec
-SCRIPT =	yes
+SCRIPTS =	platexec
 BINDIR =	usr/lib
 
 .include <prog.mk>

@@ -29,6 +29,7 @@ LIBS =		c avl idmap
 
 # Both architectures use the same generated sources. yacc has temporary files with
 # fixed names in the current directory, so it can't run in this one.
+.local G
 G :=		$(D)/$(MACH)
 
 $(G)/acl.tab.c + $(G)/acl.tab.h: $(D)/common/acl.y | $(G)

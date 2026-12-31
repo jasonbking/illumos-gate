@@ -39,11 +39,13 @@ include $(SRC)/Makefile.master
 #	MAPFILES	default: mapfile-vers in the component's directory
 #
 #	PROG		name of a command
-#	SCRIPT		it's a shell script, PROG.sh, if this is set
 #	BINDIR		where to install it, default: usr/bin
 #	VARIANTS	xpg4 and/or xpg6, to build the command for those as well
 #	XPG4_OBJECTS	more objects for the VARIANTS
 #	LINKS		other names of the command
+#	CTF		if this is no, a command with OBJECTS has no CTF data
+#	SCRIPTS		shell scripts to install, made from the same name with .sh
+#	SCRIPTDIR	where to install them, default: BINDIR
 #
 #	SYMLINKS	pairs of a symbolic link to install and where it goes
 #	BITS		32 and/or 64
@@ -52,11 +54,13 @@ include $(SRC)/Makefile.master
 #	LIBS		libraries to link with, such as c for -lc
 #	CPPOPTS WARN	added to CPPFLAGS and CERRWARN
 #	STD		used in place of CSTD
-#	VERBOSE		if this is no, CCVERBOSE isn't used
+#	VERBOSE		if this is no, CCVERBOSE isn't used; for a command, this
+#			can also name what to use it for: std, xpg4 and/or xpg6
 #	SMATCH SMOFF	options for smatch, see Makefile.smatch
 #
 COMPONENT =	LIB VERS ROOTFS COMPAT HDRS HDRDIR GENHDRS MAPFILES \
-		PROG SCRIPT BINDIR VARIANTS XPG4_OBJECTS LINKS SYMLINKS \
+		PROG BINDIR VARIANTS XPG4_OBJECTS LINKS CTF SCRIPTS \
+		SCRIPTDIR SYMLINKS \
 		BITS OBJECTS SRCDIRS LIBS CPPOPTS WARN STD VERBOSE \
 		SMATCH SMOFF
 

@@ -9,7 +9,6 @@
 # http://www.illumos.org/license/CDDL.
 #
 
-PROG =		clear
-SCRIPT =	yes
+SCRIPTS =	clear
 
 .include <prog.mk>

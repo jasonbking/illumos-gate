@@ -23,15 +23,15 @@
 # directory of a component (such as lib/libavl) for just that one.
 #
 
-LIBRARIES =	avl cmdutils custr gen kstat nvpair rename sec uutil
+LIBRARIES =	avl cmdutils custr gen idmap kstat mp nvpair rename sec uutil
 
-COMMANDS =	banner cat chroot clear col crypt csplit dd dirname echo \
-		factor false fdetach fold getfacl gettext groups head hostname \
-		id ipcrm killall line logger logname ls mesg mkfile mknod \
-		mktemp msgid mv mvdir newform pagesize pathchk platexec printf \
-		projects psradm psrinfo pwd renice rmdir rtc setfacl setpgrp \
-		sleep split sync tabs time true tty uname userattr uuidgen yes \
-		zonename
+COMMANDS =	banner basename cat chroot clear col crypt csplit dd dirname \
+		echo factor false fdetach fold getfacl getopt gettext groups \
+		head hostname id ipcrm killall line logger logname ls mesg \
+		mkfile mknod mktemp msgid mv mvdir newform pagesize pathchk \
+		platexec printf projects psradm psrinfo pwd renice rmdir rtc \
+		setfacl setpgrp sleep split sync tabs time true tty uname \
+		userattr users uuidgen yes zonename
 
 COMPONENTS =	$(LIBRARIES:%=lib/lib%) $(COMMANDS:%=cmd/%)
 

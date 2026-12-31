@@ -26,22 +26,27 @@ BINDIR =	usr/bin
 SRCDIRS =	$(D)
 .endif
 
-.if !empty(SCRIPT)
-T :=		$(D)/$(PROG)
-$(T): $(D)/$(PROG).sh
+.if empty(SCRIPTDIR)
+SCRIPTDIR =	$(BINDIR)
+.endif
+
+.for s in $(SCRIPTS)
+T :=		$(D)/$(s)
+$(T): $(D)/$(s).sh
 	$(RM) $@
 	cat $< > $@
 	chmod +x $@
 
-$(ROOT)/$(BINDIR)/$(PROG): FILEMODE = 0555
-$(ROOT)/$(BINDIR)/$(PROG): $(T) | $(ROOT)/$(BINDIR)
+$(ROOT)/$(SCRIPTDIR)/$(s): FILEMODE = 0555
+$(ROOT)/$(SCRIPTDIR)/$(s): $(T) | $(ROOT)/$(SCRIPTDIR)
 	$(INS.file)
 
 all: $(T)
-$(D): $(ROOT)/$(BINDIR)/$(PROG)
+$(D): $(ROOT)/$(SCRIPTDIR)/$(s)
 CLOBBER +=	$(T)
-.else
+.endfor
 
+.if !empty(PROG)
 all: | install_h
 
 .for b in $(BITS)
@@ -84,7 +89,7 @@ $(O) $(T): CFLAGS += -DXPG4
 .endif
 
 $(O) $(T): TEXT_DOMAIN = SUNW_OST_OSCMD
-.if "$(VERBOSE)" != "no"
+.if empty(VERBOSE) || !empty(VERBOSE|match $(v))
 $(O) $(T): CFLAGS_$(b) += $(CCVERBOSE)
 .endif
 .if !empty(ROOTFS)
@@ -102,8 +107,10 @@ $(T): $(D)/$(PROG).c | install_h
 	    -o $@ $< $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LIBS:%=-l%)
 	$(POST_PROCESS)
 .else
+.if "$(CTF)" != "no"
 $(O) $(T): CFLAGS_$(b) += $(CTF_FLAGS_$(b))
 $(T): PROCESS_CTF = $(CTFCONVERT) -L VERSION $@
+.endif
 $(T): OBJS := $(O)
 $(T): $(O)
 	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) $(LDFLAGS.cmd) $(LDCHECKS) \
@@ -137,7 +144,8 @@ LIBS_$(T) :=	$(LIBS)
 
 # These can only be made once what they link to is there
 .for l t in $(SYMLINKS)
-$(ROOT)/$(l): | $(ROOT)/$(BINDIR)/$(PROG) $(ROOT)/$(l|dir)
+$(ROOT)/$(l): | $(PROG:%=$(ROOT)/$(BINDIR)/%) \
+    $(SCRIPTS:%=$(ROOT)/$(SCRIPTDIR)/%) $(ROOT)/$(l|dir)
 	$(RM) $@
 	$(SYMLINK) $(t) $@
 $(D): $(ROOT)/$(l)

@@ -1,0 +1,47 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		mp
+VERS =		.2
+ROOTFS =	yes
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	gcd.o madd.o mdiv.o mout.o msqrt.o mult.o pow.o util.o
+SRCDIRS =	$(D)/common
+LIBS =		c
+SYMLINKS =	usr/lib/libmp.so.1 ../../lib/libmp.so.1
+
+.include <lib.mk>
+
+# Old 32-bit programs use libmp.so.1, which is built on top of libmp.so.2
+.local G OMAP
+G :=		$(D)/$(MACH)
+OMAP :=		$(D)/common/mapfile_1-vers
+
+$(G)/pics/pics_mp.o $(G)/libmp.so.1: CFLAGS += $(CCVERBOSE)
+$(G)/pics/pics_mp.o: TEXT_DOMAIN = SUNW_OST_OSLIB
+$(G)/pics/pics_mp.o: $(D)/common/old_mp.c | $(G)/pics install_h
+	$(COMPILE.c) -o $@ $(C_PICFLAGS) $<
+	$(PROCESS_COMMENT) $@
+
+$(G)/libmp.so.1: $(G)/pics/pics_mp.o $(G)/libmp.so.2 $(OMAP)
+	$(CC) $(CFLAGS) -o $@ $(GSHARED) -Wl,-hlibmp.so.1 $(ZTEXT) $(ZDEFS) \
+	    $(BDIRECT) $(G)/pics/pics_mp.o $(G)/libmp.so.2 -Wl,-M$(OMAP) \
+	    $(MAPFILE.PGA:%=-Wl,-M%) $(MAPFILE.NED:%=-Wl,-M%) $(LDLIBS32)
+	$(POST_PROCESS_SO)
+
+$(ROOT)/lib/libmp.so.1: FILEMODE = 755
+$(ROOT)/lib/libmp.so.1: $(G)/libmp.so.1 | $(ROOT)/lib
+	$(INS.file)
+$(ROOT)/usr/lib/libmp.so.1: | $(ROOT)/lib/libmp.so.1
+
+all: $(G)/libmp.so.1
+$(D): $(ROOT)/lib/libmp.so.1
+CLOBBER +=	$(G)/libmp.so.1
