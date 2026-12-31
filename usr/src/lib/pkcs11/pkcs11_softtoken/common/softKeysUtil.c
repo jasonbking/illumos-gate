@@ -796,10 +796,9 @@ digest_done:
 		 */
 		k = Ilen / Blen;
 		for (j = 0; j < k; j++) {
-			uchar_t idx;
-			CK_ULONG m, q = 1, cbit = 0;
+			CK_ULONG idx, m, q = 1, cbit = 0;
 
-			for (m = Blen - 1; m >= (CK_ULONG)0; m--, q = 0) {
+			for (m = Blen; m-- > 0; q = 0) {
 				idx = m + j*Blen;
 
 				q += (CK_ULONG)I[idx] + (CK_ULONG)B[m];
