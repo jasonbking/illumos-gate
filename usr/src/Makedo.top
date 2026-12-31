@@ -1,0 +1,55 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# The top makefile of the makedo trial. It reads every component's Makedo
+# file, so all of them are in one graph.
+#
+# In a bldenv shell, use
+#
+#	makedo -e -C .../Makedo.top -f Makedo.top [target ...]
+#
+# in any directory under usr/src. Without a target, this builds and installs
+# the component of the current directory, and what that depends on. Use
+# 'install' for all components, 'all' to build without installing, and the
+# directory of a component (such as lib/libavl) for just that one.
+#
+
+COMPONENTS =	\
+	lib/libavl \
+	lib/libcmdutils \
+	lib/libnvpair \
+	cmd/ls \
+	cmd/mv
+
+# -C has already moved to this directory, but not changed PWD
+START =		$(PWD:$(SRC)/%=%)
+HERE =		install
+.for c in $(COMPONENTS)
+.if !empty(START|match $(c) $(c)/*)
+HERE =		$(c)
+.endif
+.endfor
+
+default: $(HERE)
+
+.PHONY: default all install install_h clobber rootdirs $(COMPONENTS)
+
+.SYSPATH: $(SRC)/makedo
+
+.include <rules.mk>
+
+.for c in $(COMPONENTS)
+DIR :=		$(c)
+.include <component.mk>
+.endfor
+
+.include <libdeps.mk>

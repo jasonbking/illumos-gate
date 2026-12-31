@@ -1,0 +1,107 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Build and install a library, see rules.mk for the variables. Include this at
+# the end of the component's Makedo file.
+#
+
+.local DYNLIB LINK LIBDIR COMPATDIR A P T I
+
+DYNLIB :=	lib$(LIB).so$(VERS)
+LINK :=		lib$(LIB).so
+
+.if empty(BITS)
+BITS =		32 64
+.endif
+.if empty(SRCDIRS)
+SRCDIRS =	$(D)
+.endif
+.if empty(MAPFILES)
+MAPFILES =	$(D)/mapfile-vers
+.endif
+
+.if empty(ROOTFS)
+LIBDIR =	$(ROOT)/usr/lib
+.else
+LIBDIR =	$(ROOT)/lib
+.endif
+
+install_h: $(HDRS:%=$(ROOTINC)/%)
+.for h in $(HDRS)
+$(ROOTINC)/$(h): $(D)/$(h) | $(ROOTINC)
+	$(INS.file)
+.endfor
+
+$(D): install_h
+
+.for b in $(BITS)
+A :=		$(D)/$(ARCH_$(b))
+P :=		$(OBJECTS:%=$(A)/pics/%)
+T :=		$(A)/$(DYNLIB)
+I :=		$(LIBDIR)$(SUBDIR_$(b))
+
+$(A)/pics:
+	$(MKDIR) -p $@
+
+.for d in $(SRCDIRS)
+$(A)/pics/%.o: $(d)/%.c | $(A)/pics install_h
+	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) -c -o $@ $<
+	$(POST_PROCESS_O)
+.endfor
+
+$(P): $(ARCH_$(b))_CFLAGS += $($(ARCH_$(b))_C_PICFLAGS)
+$(P): CFLAGS_$(b) += $(CTF_FLAGS_$(b))
+$(P): CPPFLAGS += $(CPPOPTS) -DPIC -D_REENTRANT
+$(P): POST_PROCESS_O += ; $(CTFCONVERT_O)
+$(P) $(T): TEXT_DOMAIN = SUNW_OST_OSLIB
+$(P) $(T): CERRWARN += $(WARN)
+.if !empty(STD)
+$(P) $(T): CSTD = $(STD)
+.endif
+.if $(b) == 32
+$(P) $(T): CFLAGS += $(CCVERBOSE)
+.endif
+
+$(T): OBJS := $(P)
+$(T): $(P) $(MAPFILES)
+	$(CC_$(b)) $(CFLAGS_$(b)) -o $@ $(GSHARED) -Wl,-h$(DYNLIB) \
+	    $(ZTEXT) $(ZDEFS) $(BDIRECT) $(MAPFILES:%=-Wl,-M%) \
+	    $(MAPFILE.PGA:%=-Wl,-M%) $(MAPFILE.NED:%=-Wl,-M%) $(LDCHECKS) \
+	    $(OBJS) $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LIBS:%=-l%)
+	$(POST_PROCESS_SO) ; \
+	    $(CTFMERGE) $(CTFMRGFLAGS) -t -f -L VERSION -o $@ $(OBJS)
+
+$(I)/$(DYNLIB): FILEMODE = 755
+$(I)/$(DYNLIB): $(T) | $(I)
+	$(INS.file)
+$(I)/$(LINK): | $(I)/$(DYNLIB)
+	$(RM) $@; $(SYMLINK) $(DYNLIB) $@
+
+all: $(T)
+$(D): $(I)/$(DYNLIB) $(I)/$(LINK)
+CLOBBER +=	$(A)/pics $(T)
+
+.if !empty(ROOTFS)
+COMPATDIR :=	$(ROOT)/usr/lib$(SUBDIR_$(b))
+$(COMPATDIR)/$(DYNLIB) $(COMPATDIR)/$(LINK): | $(I)/$(DYNLIB) $(COMPATDIR)
+	$(RM) $@; $(SYMLINK) \
+	    ../../$(SUBDIR_$(b):/%=../)lib$(SUBDIR_$(b))/$(DYNLIB) $@
+$(D): $(COMPATDIR)/$(DYNLIB) $(COMPATDIR)/$(LINK)
+.endif
+
+# For libdeps.mk
+INSTALLED_$(LIB)_$(b) :=	$(I)/$(DYNLIB) $(I)/$(LINK)
+LINKED_$(b) +=	$(T)
+LIBS_$(T) :=	$(LIBS)
+.endfor
+
+install: $(D)

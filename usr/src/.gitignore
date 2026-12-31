@@ -65,3 +65,4 @@ tags
 
 # IPS artifacts
 pkg/packages.*/
+.makedo.state
