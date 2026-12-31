@@ -1333,6 +1333,7 @@ reencrypt_obj(soft_object_t *new_enc_key, soft_object_t *new_hmac_key,
 	    decrypted_buf, &decrypted_len) != CKR_OK) {
 		freezero(buf, nread);
 		freezero(decrypted_buf, decrypted_len);
+		goto cleanup;
 	}
 
 	freezero(buf, nread);
@@ -1354,7 +1355,7 @@ reencrypt_obj(soft_object_t *new_enc_key, soft_object_t *new_hmac_key,
 	if (soft_keystore_crypt(new_enc_key, iv, B_TRUE, decrypted_buf,
 	    decrypted_len, buf, &encrypted_len) != CKR_OK) {
 		freezero(buf, encrypted_len);
-		freezero(buf, decrypted_len);
+		freezero(decrypted_buf, decrypted_len);
 		goto cleanup;
 	}
 
