@@ -206,6 +206,8 @@ void soft_logout(void);
 
 void soft_acquire_all_session_mutexes(soft_session_t *session_p);
 void soft_release_all_session_mutexes(soft_session_t *session_p);
+void soft_acquire_all_object_mutexes(soft_session_t *session_p);
+void soft_release_all_object_mutexes(soft_session_t *session_p);
 
 #ifdef	__cplusplus
 }

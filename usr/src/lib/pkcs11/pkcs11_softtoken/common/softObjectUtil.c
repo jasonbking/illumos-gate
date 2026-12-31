@@ -475,6 +475,20 @@ object_delay_free(soft_object_t *objp)
 static void
 soft_delete_object_cleanup(soft_object_t *objp, boolean_t force)
 {
+	/*
+	 * Remove the object from the handle tree, so that no new references to
+	 * it can be obtained.  This has to be done before acquiring the lock on
+	 * the object, since handle2object() acquires that lock while holding
+	 * soft_object_mutex.
+	 *
+	 * An object that is deleted before it could be used (e.g. because it
+	 * couldn't be written to the keystore) may not have a handle yet.
+	 */
+	(void) pthread_mutex_lock(&soft_object_mutex);
+	if (avl_find(&soft_object_tree, objp, NULL) == objp)
+		avl_remove(&soft_object_tree, objp);
+	(void) pthread_mutex_unlock(&soft_object_mutex);
+
 	/* Acquire the lock on the object. */
 	(void) pthread_mutex_lock(&objp->object_mutex);
 
@@ -526,15 +540,6 @@ soft_delete_object_cleanup(soft_object_t *objp, boolean_t force)
 	 * storage allocated for this object.
 	 */
 	soft_cleanup_object(objp);
-
-	/*
-	 * An object that is deleted before it could be used (e.g. because it
-	 * couldn't be written to the keystore) may not have a handle yet.
-	 */
-	(void) pthread_mutex_lock(&soft_object_mutex);
-	if (avl_find(&soft_object_tree, objp, NULL) == objp)
-		avl_remove(&soft_object_tree, objp);
-	(void) pthread_mutex_unlock(&soft_object_mutex);
 
 	/* Reset OBJECT_IS_DELETING flag. */
 	objp->obj_delete_sync &= ~OBJECT_IS_DELETING;

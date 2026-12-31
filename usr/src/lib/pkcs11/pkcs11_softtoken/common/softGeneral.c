@@ -552,8 +552,10 @@ C_CancelFunction(CK_SESSION_HANDLE hSession)
  * 4. soft_slot.keystore_mutex
  * 5. token_session mutexes via soft_acquire_all_session_mutexes()
  * 6. all soft_session_list mutexes via soft_acquire_all_session_mutexes()
- * 7. obj_delay_freed.obj_to_be_free_mutex;
- * 8. ses_delay_freed.ses_to_be_free_mutex
+ * 7. soft_object_mutex
+ * 8. all object mutexes via soft_acquire_all_object_mutexes()
+ * 9. obj_delay_freed.obj_to_be_free_mutex;
+ * 10. ses_delay_freed.ses_to_be_free_mutex
  */
 void
 softtoken_fork_prepare()
@@ -566,6 +568,8 @@ softtoken_fork_prepare()
 		soft_acquire_all_session_mutexes(&token_session);
 		soft_acquire_all_session_mutexes(soft_session_list);
 		VERIFY0(pthread_mutex_lock(&soft_object_mutex));
+		soft_acquire_all_object_mutexes(&token_session);
+		soft_acquire_all_object_mutexes(soft_session_list);
 		(void) pthread_mutex_lock(
 		    &obj_delay_freed.obj_to_be_free_mutex);
 		(void) pthread_mutex_lock(
@@ -585,6 +589,8 @@ softtoken_fork_after()
 		    &ses_delay_freed.ses_to_be_free_mutex);
 		(void) pthread_mutex_unlock(
 		    &obj_delay_freed.obj_to_be_free_mutex);
+		soft_release_all_object_mutexes(soft_session_list);
+		soft_release_all_object_mutexes(&token_session);
 		VERIFY0(pthread_mutex_unlock(&soft_object_mutex));
 		soft_release_all_session_mutexes(soft_session_list);
 		soft_release_all_session_mutexes(&token_session);
