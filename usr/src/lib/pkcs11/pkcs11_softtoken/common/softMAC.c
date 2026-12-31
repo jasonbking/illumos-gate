@@ -539,7 +539,6 @@ soft_hmac_sign_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 
 		SOFT_MAC_FINAL_2(SHA384, &(hmac_ctx->hc_ctx_u.sha2_ctx),
 		    pSigned);
-		hmac_ctx->hmac_len = SHA384_DIGEST_LENGTH;
 		break;
 
 	case CKM_SHA512_HMAC_GENERAL:
