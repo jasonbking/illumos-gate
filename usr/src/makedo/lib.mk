@@ -81,6 +81,8 @@ $(P): | $(GENHDRS)
 .endif
 .if $(b) == 32 && "$(VERBOSE)" != "no"
 $(P) $(T): CFLAGS += $(CCVERBOSE)
+.elif "$(VERBOSE)" == "both"
+$(P) $(T): CFLAGS64 += $(CCVERBOSE)
 .endif
 
 $(T): OBJS := $(P)

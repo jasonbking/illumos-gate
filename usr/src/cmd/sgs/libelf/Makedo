@@ -1,0 +1,57 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		elf
+VERS =		.1
+ROOTFS =	yes
+MAPFILES =	$(D)/common/mapfile-vers
+MSGS =		$(D)/common/libelf.msg
+MSGS_32 =	$(D)/common/libelf.32.msg
+MSGNAME =	libelf_msg
+OBJECTS =	xlate.o xlate64.o \
+		ar.o begin.o cntl.o cook.o data.o end.o fill.o flag.o \
+		getarhdr.o getarsym.o getbase.o getdata.o getehdr.o \
+		getident.o getphdr.o getscn.o getshdr.o getphnum.o \
+		getshnum.o getshstrndx.o hash.o input.o kind.o ndxscn.o \
+		newdata.o newehdr.o newphdr.o newscn.o next.o nextscn.o \
+		output.o rand.o rawdata.o rawfile.o rawput.o strptr.o \
+		update.o error.o gelf.o clscook.o checksum.o clscook64.o \
+		newehdr64.o newphdr64.o update64.o checksum64.o nlist.o
+OBJECTS_32 =	String.o args.o demangle.o nplist.o
+SRCDIRS =	$(D)/common $(D)/misc
+SMOFF =		indenting
+
+.include <sgs.mk>
+
+.local DEMO
+DEMO :=		$(ROOT)/usr/demo/ELF
+
+.for a in $(ARCHS)
+$(D)/$(a)/xlate.c: $(D)/common/xlate.m4
+	$(M4) < $< > $@
+$(D)/$(a)/xlate64.c: $(D)/common/xlate64.m4
+	$(M4) < $< > $@
+
+$(OBJECTS_32:%=$(D)/$(a)/pics/%) $(D)/$(a)/pics/nlist.o: CPPFLAGS += -DELF
+
+# Other parts of the linker link with the library in this directory.
+$(D)/$(a)/libelf.so: | $(D)/$(a)/libelf.so.1
+	$(RM) $@; $(SYMLINK) libelf.so.1 $@
+$(D): $(D)/$(a)/libelf.so
+
+CLOBBER +=	$(D)/$(a)/xlate.c $(D)/$(a)/xlate64.c $(D)/$(a)/libelf.so
+.endfor
+
+.for f in Makefile 00README acom.c dcom.c pcom.c tpcom.c dispsyms.c
+$(DEMO)/$(f): $(D)/demo/$(f) | $(DEMO)
+	$(INS.file)
+$(D): $(DEMO)/$(f)
+.endfor

@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		ctf
+VERS =		.1
+ROOTFS =	yes
+HDRS =		libctf.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	ctf_create.o ctf_decl.o ctf_dwarf.o ctf_error.o ctf_hash.o \
+		ctf_labels.o ctf_lookup.o ctf_open.o ctf_types.o ctf_util.o \
+		ctf_convert.o ctf_elfwrite.o ctf_diff.o ctf_lib.o ctf_merge.o \
+		ctf_subr.o list.o mergeq.o workq.o
+SRCDIRS =	$(D)/common common/ctf common/list lib/mergeq
+CPPOPTS =	-I$(D)/common -Icommon/ctf -Ilib/libdwarf/common -Ilib/mergeq \
+		-DCTF_OLD_VERSIONS
+WARN =		$(CNOWARN_UNINIT)
+STD =		$(CSTD_GNU99)
+LIBS =		c elf dwarf avl
+
+.include <lib.mk>

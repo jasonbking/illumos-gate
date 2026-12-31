@@ -26,7 +26,7 @@ include $(SRC)/Makefile.master
 
 #
 # The variables that a component can set in its Makedo file. component.mk makes
-# them local to that component.
+# them local to that component. sgs.mk describes MSGS and MSGNAME.
 #
 #	LIB		name of a library, without lib
 #	VERS		version of a library, such as .1
@@ -65,7 +65,8 @@ include $(SRC)/Makefile.master
 #	LIBS		libraries to link with, such as c for -lc
 #	CPPOPTS WARN	added to CPPFLAGS and CERRWARN
 #	STD		used in place of CSTD
-#	VERBOSE		if this is no, CCVERBOSE isn't used; for a command, this
+#	VERBOSE		if this is no, CCVERBOSE isn't used; for a library, both
+#			uses it for the 64-bit one as well; for a command, this
 #			can also name what to use it for: std, xpg4 and/or xpg6
 #	SMATCH SMOFF	options for smatch, see Makefile.smatch
 #
@@ -73,6 +74,7 @@ COMPONENT =	LIB VERS ROOTFS COMPAT HDRS HDRDIR HDRDEST GENHDRS \
 		EXTPICS_32 EXTPICS_64 BIGPIC \
 		OBJECTS_32 OBJECTS_64 SRCDIRS_32 SRCDIRS_64 \
 		CPPOPTS_32 CPPOPTS_64 LIBS_32 LIBS_64 PCFILE VERSPKG \
+		MSGS MSGS_32 MSGS_64 MSGNAME \
 		LDOPTS MAPFILES \
 		PROG BINDIR VARIANTS XPG4_OBJECTS LINKS CTF SCRIPTS \
 		SCRIPTDIR SYMLINKS \
@@ -119,6 +121,7 @@ ROOTDIRS =	$(ROOTINC) $(ROOT)/lib $(ROOT)/lib/$(MACH64) \
 		$(ROOT)/usr/lib $(ROOT)/usr/lib/$(MACH64) \
 		$(ROOT)/usr/lib/pkgconfig \
 		$(ROOT)/usr/lib/$(MACH64)/pkgconfig $(ROOT)/usr/lib/brand \
+		$(ROOT)/usr/demo/ELF \
 		$(ROOT)/usr/ccs/lib $(ROOT)/usr/ccs/lib/$(MACH64) \
 		$(ROOT)/usr/bin $(ROOT)/usr/bin/$(MACH64) \
 		$(ROOTXPG4) $(ROOTXPG6) $(ROOT)/usr/sbin $(ROOT)/sbin \

@@ -1,0 +1,63 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+.local DTS_ERRNO
+DTS_ERRNO =
+
+LIB =		saveargs
+VERS =		.1
+BITS =		64
+HDRS =		saveargs.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+LDOPTS =	$(ZINTERPOSE)
+OBJECTS =	saveargs.o
+SRCDIRS =	$(D)/amd64
+CPPOPTS =	-I$(D)/common
+VERBOSE =	both
+LIBS =		c disasm
+
+.include <lib.mk>
+
+# The library for kmdb, which has no libc. The first link only checks that the
+# library needs nothing but what linktest_stand.c has.
+.local O S I STANDFLAGS
+O :=		$(D)/amd64/objs
+S :=		$(D)/amd64/libstandsaveargs.so
+I :=		$(ROOT)/usr/lib/$(MACH64)
+STANDFLAGS =	$(ZNOVERSION) $(BREDUCE) -dy -r
+
+$(O):
+	$(MKDIR) -p $@
+.for d in $(D)/amd64 $(D)/common
+$(O)/%.o: $(d)/%.c | $(O) install_h
+	$(COMPILE64.c) -o $@ $<
+	$(POST_PROCESS_O)
+.endfor
+
+# With -e, STACKPROTECT itself would still come from the environment.
+$(O)/saveargs.o $(O)/linktest_stand.o: CCSTACKPROTECT =
+$(O)/saveargs.o $(O)/linktest_stand.o: TEXT_DOMAIN = SUNW_OST_OSLIB
+$(O)/saveargs.o $(O)/linktest_stand.o: CFLAGS64 += $(CCVERBOSE) \
+    $(STAND_FLAGS_64)
+$(O)/saveargs.o $(O)/linktest_stand.o: CPPFLAGS += $(CPPOPTS) -DDIS_STANDALONE
+
+$(S): $(O)/saveargs.o $(O)/linktest_stand.o
+	$(LD64) $(BREDUCE) $(ZDEFS) $(STANDFLAGS) -o $@.linktest \
+	    $(O)/saveargs.o $(O)/linktest_stand.o
+	$(RM) $@.linktest
+	$(LD64) $(STANDFLAGS) -o $@ $(O)/saveargs.o
+
+$(I)/libstandsaveargs.so: $(S) | $(I)
+	$(INS.file)
+
+$(D): $(I)/libstandsaveargs.so
+CLOBBER +=	$(O) $(S)

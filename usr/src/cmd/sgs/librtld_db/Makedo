@@ -1,0 +1,27 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		rtld_db
+VERS =		.1
+ROOTFS =	yes
+MAPFILES =	$(D)/common/mapfile-vers
+MSGS =		$(D)/common/librtld_db.msg $(D)/common/librtld_db.intel.msg
+OBJECTS =	rtld_db.o rd_elf.o plt32_resolution.o
+OBJECTS_64 =	rd_elf64.o plt64_resolution.o
+SRCDIRS =	$(D)/common
+SRCDIRS_64 =	$(D)/$(MACH)
+CPPOPTS =	-Ilib/libc/inc
+CPPOPTS_64 =	-D_SYSCALL32
+WARN =		$(CNOWARN_UNINIT)
+
+.include <sgs.mk>
+
+$(D)/$(MACH64)/pics/plt32_resolution.o: CPPFLAGS += -D_ELF32
