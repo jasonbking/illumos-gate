@@ -388,12 +388,14 @@ soft_genkey(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism,
 		break;
 	}
 
-	if (rv != CKR_OK)
+	if (rv != CKR_OK) {
 		if (IS_TOKEN_OBJECT(secret_key))
 			soft_delete_token_object(secret_key, B_FALSE, B_FALSE);
 		else
 			soft_delete_object(session_p, secret_key,
 			    B_FALSE, B_FALSE);
+		return (rv);
+	}
 
 	if (IS_TOKEN_OBJECT(secret_key)) {
 		/*
@@ -401,8 +403,10 @@ soft_genkey(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism,
 		 * keystore now.
 		 */
 		rv = soft_put_object_to_keystore(secret_key);
-		if (rv != CKR_OK)
+		if (rv != CKR_OK) {
 			soft_delete_token_object(secret_key, B_FALSE, B_FALSE);
+			return (rv);
+		}
 	}
 
 	*phKey = secret_key->handle;
@@ -1070,8 +1074,10 @@ common:
 		 * keystore now.
 		 */
 		rv = soft_put_object_to_keystore(secret_key);
-		if (rv != CKR_OK)
+		if (rv != CKR_OK) {
 			soft_delete_token_object(secret_key, B_FALSE, B_FALSE);
+			return (rv);
+		}
 	}
 
 	/*
