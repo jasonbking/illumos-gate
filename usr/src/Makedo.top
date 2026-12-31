@@ -23,8 +23,8 @@
 # directory of a component (such as lib/libavl) for just that one.
 #
 
-LIBRARIES =	avl cmdutils custr gen idmap kstat mp nsl nvpair rename sec \
-		uutil zonecfg
+LIBRARIES =	avl bsm cmdutils custr gen idmap kstat mp nsl nvpair rename \
+		scf sec socket uutil zonecfg
 
 COMMANDS =	banner basename cat chroot clear col crypt csplit dd dirname \
 		echo factor false fdetach fold getfacl getopt gettext groups \

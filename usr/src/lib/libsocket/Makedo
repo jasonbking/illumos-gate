@@ -1,0 +1,32 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		socket
+VERS =		.1
+ROOTFS =	yes
+HDRS =		libsocket_priv.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	bindresvport.o bootparams_getbyname.o ether_addr.o \
+		getaddrinfo.o getnameinfo.o getnetent.o getnetent_r.o \
+		getprotoent.o getprotoent_r.o getservbyname_r.o getservent.o \
+		getservent_r.o inet6_opt.o inet6_rthdr.o interface_id.o \
+		link_addr.o netmasks.o rcmd.o rexec.o ruserpass.o \
+		sourcefilter.o getifaddrs.o _soutil.o sockatmark.o socket.o \
+		socketpair.o weaks.o
+SRCDIRS =	$(D)/inet $(D)/socket
+CPPOPTS =	-DSYSV
+VERBOSE =	no
+LIBS =		nsl c
+
+.include <lib.mk>
+
+$(ARCHS:%=$(D)/%/pics/rcmd.o): CPPFLAGS += -DNIS

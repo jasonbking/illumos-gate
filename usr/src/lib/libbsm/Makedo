@@ -1,0 +1,70 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		bsm
+VERS =		.1
+ROOTFS =	yes
+HDRS =		libbsm.h devices.h devalloc.h adt.h adt_event.h audit_private.h
+HDRDIR =	$(D)/common
+HDRDEST =	bsm
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	adr.o adrf.o adrm.o adt.o adt_token.o adt_xlate.o au_open.o \
+		au_preselect.o au_to.o au_usermask.o audit_allocate.o \
+		audit_class.o audit_cron.o audit_crontab.o audit_at.o \
+		audit_event.o audit_ftpd.o audit_halt.o audit_kadmind.o \
+		audit_krb5kdc.o audit_mountd.o audit_plugin.o audit_reboot.o \
+		audit_rexd.o audit_rexecd.o audit_rshd.o audit_scf.o \
+		audit_settid.o audit_shutdown.o bsm.o generic.o \
+		getauditflags.o getdaent.o getdevicerange.o getdment.o \
+		getdadefs.o devalloc.o getfaudflgs.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/common -Icmd/auditd
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
+SMATCH =	off
+LIBS =		socket nsl md c secdb tsol inetutil scf
+SYMLINKS =	etc/security/audit/localhost/files ../../../../var/audit
+
+.include <lib.mk>
+
+.local BSM ETC XML
+BSM :=		$(ROOTINC)/bsm
+ETC :=		$(ROOT)/etc/security
+XML :=		$(ROOT)/usr/share/lib/xml
+
+# The headers and source with the audit events. Both scripts expect to run here.
+$(D)/common/adt_xlate.c + $(D)/common/adt_event.h: $(D)/common/adt.xml \
+    $(D)/auditxml $(D)/auditxml.pm $(D)/xmlHandlers.pm
+	cd $(D); $(PERL) -I. auditxml -o common common/adt.xml
+
+$(D)/audit_uevents.h: $(D)/mkhdr.sh $(D)/audit_event.txt
+	cd $(D); sh mkhdr.sh
+
+install_h: $(BSM)/audit_uevents.h
+$(BSM)/audit_uevents.h: $(D)/audit_uevents.h | $(BSM)
+	$(INS.file)
+
+$(ETC) $(ETC)/audit/localhost $(ROOT)/var/audit $(XML)/style:
+	$(MKDIR) -p $@
+
+$(ETC)/%: $(D)/%.txt | $(ETC)
+	$(INS.rename)
+
+$(XML)/dtd/adt_record.dtd.1 $(XML)/style/adt_record.xsl.1: FILEMODE = 444
+$(XML)/dtd/adt_record.dtd.1: $(D)/adt_record.dtd.1 | $(XML)/dtd
+	$(INS.file)
+$(XML)/style/adt_record.xsl.1: $(D)/adt_record.xsl.1 | $(XML)/style
+	$(INS.file)
+
+$(D): $(ETC)/audit_class $(ETC)/audit_event $(ROOT)/var/audit \
+    $(XML)/dtd/adt_record.dtd.1 $(XML)/style/adt_record.xsl.1
+
+CLOBBER +=	$(D)/common/adt_xlate.c $(D)/common/adt_event.h \
+		$(D)/audit_uevents.h

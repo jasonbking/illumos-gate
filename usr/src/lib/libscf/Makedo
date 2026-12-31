@@ -1,0 +1,32 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		scf
+VERS =		.1
+ROOTFS =	yes
+HDRS =		libscf.h libscf_priv.h
+HDRDIR =	$(D)/inc
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	error.o lowlevel.o midlevel.o notify_params.o highlevel.o \
+		scf_tmpl.o scf_type.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/inc -Icommon/svc
+$(NOT_RELEASE_BUILD)CPPOPTS += -DFASTREBOOT_DEBUG
+WARN =		-_gcc=-Wno-switch -_gcc=-Wno-char-subscripts \
+		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
+VERBOSE =	no
+SMATCH =	off
+LIBS =		uutil c gen nvpair
+.if "$(MACH)" == "i386"
+LIBS +=		smbios
+.endif
+
+.include <lib.mk>

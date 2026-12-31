@@ -14,7 +14,7 @@
 # the end of the component's Makedo file.
 #
 
-.local DYNLIB LINK LIBDIR COMPATDIR A P T I
+.local DYNLIB LINK INC LIBDIR COMPATDIR A P T I
 
 DYNLIB :=	lib$(LIB).so$(VERS)
 LINK :=		lib$(LIB).so
@@ -38,9 +38,11 @@ LIBDIR =	$(ROOT)/usr/lib
 LIBDIR =	$(ROOT)/lib
 .endif
 
-install_h: $(HDRS:%=$(ROOTINC)/%)
+INC :=		$(ROOTINC)$(HDRDEST:%=/%)
+
+install_h: $(HDRS:%=$(INC)/%)
 .for h in $(HDRS)
-$(ROOTINC)/$(h): $(HDRDIR)/$(h) | $(ROOTINC)
+$(INC)/$(h): $(HDRDIR)/$(h) | $(INC)
 	$(INS.file)
 .endfor
 

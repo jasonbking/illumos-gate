@@ -35,6 +35,7 @@ include $(SRC)/Makefile.master
 #	COMPAT		if this is no, there are no links to that in /usr/lib
 #	HDRS		headers to install in /usr/include
 #	HDRDIR		where those are, default: the component's directory
+#	HDRDEST		a directory in /usr/include to install them in, if any
 #	GENHDRS		generated headers that have to be there before compiling
 #	LDOPTS		more options for linking the library
 #	MAPFILES	default: mapfile-vers in the component's directory
@@ -59,8 +60,8 @@ include $(SRC)/Makefile.master
 #			can also name what to use it for: std, xpg4 and/or xpg6
 #	SMATCH SMOFF	options for smatch, see Makefile.smatch
 #
-COMPONENT =	LIB VERS ROOTFS COMPAT HDRS HDRDIR GENHDRS LDOPTS \
-		MAPFILES \
+COMPONENT =	LIB VERS ROOTFS COMPAT HDRS HDRDIR HDRDEST GENHDRS \
+		LDOPTS MAPFILES \
 		PROG BINDIR VARIANTS XPG4_OBJECTS LINKS CTF SCRIPTS \
 		SCRIPTDIR SYMLINKS \
 		BITS OBJECTS SRCDIRS LIBS CPPOPTS WARN STD VERBOSE \
@@ -105,7 +106,8 @@ ROOTDIRS =	$(ROOTINC) $(ROOT)/lib $(ROOT)/lib/$(MACH64) \
 		$(ROOT)/usr/ccs/lib $(ROOT)/usr/ccs/lib/$(MACH64) \
 		$(ROOT)/usr/bin $(ROOT)/usr/bin/$(MACH64) \
 		$(ROOTXPG4) $(ROOTXPG6) $(ROOT)/usr/sbin $(ROOT)/sbin \
-		$(ROOT)/etc $(ROOTINC)/rpcsvc $(ROOT)/usr/share/lib/xml/dtd
+		$(ROOT)/etc $(ROOTINC)/bsm $(ROOTINC)/rpcsvc \
+		$(ROOT)/usr/share/lib/xml/dtd
 
 rootdirs: $(ROOTDIRS)
 $(ROOTDIRS):
