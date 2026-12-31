@@ -1829,7 +1829,7 @@ soft_unwrapkey(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism,
 		freezero(plain_data, plain_len);
 	}
 
-	*phKey = (CK_OBJECT_HANDLE)new_objp;
+	*phKey = new_objp->handle;
 
 	return (CKR_OK);
 
