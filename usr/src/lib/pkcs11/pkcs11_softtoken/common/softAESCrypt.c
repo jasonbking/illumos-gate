@@ -592,7 +592,8 @@ soft_aes_cbc_pad_decrypt(aes_ctx_t *aes_ctx, CK_BYTE_PTR pEncryptedData,
 	if (out_orig->cd_length < ulEncryptedDataLen) {
 		void *ks = malloc(aes_ctx->ac_keysched_len);
 
-		ctx = malloc(sizeof (*aes_ctx));
+		/* cbc_alloc_ctx() doesn't allocate an entire aes_ctx_t */
+		ctx = malloc(sizeof (cbc_ctx_t));
 		buf = malloc(ulEncryptedDataLen);
 		if (ks == NULL || ctx == NULL || buf == NULL) {
 			free(ks);
@@ -601,7 +602,7 @@ soft_aes_cbc_pad_decrypt(aes_ctx_t *aes_ctx, CK_BYTE_PTR pEncryptedData,
 			return (CKR_HOST_MEMORY);
 		}
 
-		bcopy(aes_ctx, ctx, sizeof (*ctx));
+		bcopy(aes_ctx, ctx, sizeof (cbc_ctx_t));
 		bcopy(aes_ctx->ac_keysched, ks, aes_ctx->ac_keysched_len);
 		ctx->ac_keysched = ks;
 
