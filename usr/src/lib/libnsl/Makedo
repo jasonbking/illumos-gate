@@ -102,8 +102,4 @@ $(CLNT): $(RPCSVC)/nis.x $(RPCSVC)/nis_object.x
 	    $(SED) -e 's/_3_svc/_svc/' | $(SED) -e 's/_3/_clnt/' > $@
 	$(RM) $(G)/nis_clnt-gen.h
 
-# This includes it as ../nis/gen/nis_clnt.h, which makedo doesn't take as the same
-# file, so it would only notice a new one in the next run
-$(ARCHS:%=$(D)/%/pics/publickey.o): $(CLNT)
-
 CLOBBER +=	$(G)/nis.h $(CLNT)
