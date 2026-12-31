@@ -1,0 +1,22 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+OBJECTS =	dtrace.o dof.o dof_names.o
+SRCDIRS =	$(D)
+CPPOPTS =	-Iuts/i86pc
+KMDB =		no
+LIBS =		dtrace m
+
+$(D)/dof_names.c: uts/common/sys/dtrace.h cmd/mdb/common/modules/dtrace/mkdof.sh
+	sh cmd/mdb/common/modules/dtrace/mkdof.sh < $< > $@
+CLOBBER +=	$(D)/dof_names.c
+
+.include <mdb.mk>

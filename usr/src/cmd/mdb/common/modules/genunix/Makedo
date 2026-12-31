@@ -1,0 +1,27 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+OBJECTS =	avl.o bio.o bitset.o combined.o contract.o cpupart.o cred.o \
+		ctxop.o cyclic.o damap.o ddi_periodic.o devinfo.o dist.o \
+		dnlc.o findstack.o findstack_subr.o fm.o gcore_isadep.o \
+		genunix.o group.o hotplug.o irm.o kgrep.o kmem.o ldi.o \
+		leaky.o leaky_subr.o lgrp.o list.o log.o mdi.o memory.o \
+		modhash.o ndievents.o net.o netstack.o nvpair.o pci.o pg.o \
+		rctl.o refstr.o sobj.o streams.o sysevent.o taskq.o thread.o \
+		tsd.o tsol.o vfs.o zone.o
+MDB_OBJECTS =	gcore.o typegraph.o
+SRCDIRS =	$(D) cmd/mdb/intel/modules/genunix
+CPPOPTS =	-Iuts/i86pc -Iuts/common -Iuts/intel
+WARN =		-_gcc=-Wno-char-subscripts -_gcc=-Wno-parentheses \
+		-_gcc=-Wno-type-limits
+LIBS =		m proc
+
+.include <mdb.mk>

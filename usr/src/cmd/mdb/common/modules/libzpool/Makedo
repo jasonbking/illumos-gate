@@ -1,0 +1,21 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MDBTGT =	proc
+OBJECTS =	zfs.o list.o
+SRCDIRS =	cmd/mdb/common/modules/zfs cmd/mdb/common/modules/genunix
+CPPFIRST =	-Ilib/libfakekernel/common
+CPPOPTS =	-D_FAKE_KERNEL -Ilib/libzpool/common -Iuts/common/fs/zfs \
+		-Icommon/zfs
+WARN =		-_gcc=-Wno-type-limits
+GENHDRS =	lib/libzpool/common/zfs.h
+
+.include <mdb.mk>
