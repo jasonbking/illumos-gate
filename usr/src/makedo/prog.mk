@@ -19,9 +19,28 @@
 .if empty(BITS)
 BITS =		32
 .endif
+.if empty(BINDIR)
+BINDIR =	usr/bin
+.endif
 .if empty(SRCDIRS)
 SRCDIRS =	$(D)
 .endif
+
+.if !empty(SCRIPT)
+T :=		$(D)/$(PROG)
+$(T): $(D)/$(PROG).sh
+	$(RM) $@
+	cat $< > $@
+	chmod +x $@
+
+$(ROOT)/$(BINDIR)/$(PROG): FILEMODE = 0555
+$(ROOT)/$(BINDIR)/$(PROG): $(T) | $(ROOT)/$(BINDIR)
+	$(INS.file)
+
+all: $(T)
+$(D): $(ROOT)/$(BINDIR)/$(PROG)
+CLOBBER +=	$(T)
+.else
 
 all: | install_h
 
@@ -42,7 +61,7 @@ $(A)/$(PROG) $(VARIANTS:%=$(A)/$(PROG).%): | $(A)
 .if $(v) == std
 T :=		$(A)/$(PROG)
 O :=		$(OBJECTS:%=$(A)/%)
-I :=		$(ROOTBIN)$(SUBDIR_$(b))
+I :=		$(ROOT)/$(BINDIR)$(SUBDIR_$(b))
 .for d in $(SRCDIRS)
 $(A)/%.o: $(d)/%.c | install_h
 	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) -c -o $@ $<
@@ -65,7 +84,12 @@ $(O) $(T): CFLAGS += -DXPG4
 .endif
 
 $(O) $(T): TEXT_DOMAIN = SUNW_OST_OSCMD
+.if "$(VERBOSE)" != "no"
 $(O) $(T): CFLAGS_$(b) += $(CCVERBOSE)
+.endif
+.if !empty(ROOTFS)
+$(T): LDFLAGS.cmd += -Wl,-I/lib/ld.so.1
+.endif
 $(O) $(T): CPPFLAGS += $(CPPOPTS)
 $(O) $(T): CERRWARN += $(WARN)
 .if !empty(STD)
@@ -108,6 +132,15 @@ LINKED_$(b) +=	$(T)
 LIBS_$(T) :=	$(LIBS)
 .endif
 .endfor
+.endfor
+.endif
+
+# These can only be made once what they link to is there
+.for l t in $(SYMLINKS)
+$(ROOT)/$(l): | $(ROOT)/$(BINDIR)/$(PROG) $(ROOT)/$(l|dir)
+	$(RM) $@
+	$(SYMLINK) $(t) $@
+$(D): $(ROOT)/$(l)
 .endfor
 
 install: $(D)

@@ -23,12 +23,17 @@
 # directory of a component (such as lib/libavl) for just that one.
 #
 
-COMPONENTS =	\
-	lib/libavl \
-	lib/libcmdutils \
-	lib/libnvpair \
-	cmd/ls \
-	cmd/mv
+LIBRARIES =	avl cmdutils custr gen kstat nvpair rename sec uutil
+
+COMMANDS =	banner cat chroot clear col crypt csplit dd dirname echo \
+		factor false fdetach fold getfacl gettext groups head hostname \
+		id ipcrm killall line logger logname ls mesg mkfile mknod \
+		mktemp msgid mv mvdir newform pagesize pathchk platexec printf \
+		projects psradm psrinfo pwd renice rmdir rtc setfacl setpgrp \
+		sleep split sync tabs time true tty uname userattr uuidgen yes \
+		zonename
+
+COMPONENTS =	$(LIBRARIES:%=lib/lib%) $(COMMANDS:%=cmd/%)
 
 # -C has already moved to this directory, but not changed PWD
 START =		$(PWD:$(SRC)/%=%)

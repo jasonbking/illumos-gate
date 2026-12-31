@@ -25,6 +25,9 @@ BITS =		32 64
 .if empty(SRCDIRS)
 SRCDIRS =	$(D)
 .endif
+.if empty(HDRDIR)
+HDRDIR =	$(D)
+.endif
 .if empty(MAPFILES)
 MAPFILES =	$(D)/mapfile-vers
 .endif
@@ -37,7 +40,7 @@ LIBDIR =	$(ROOT)/lib
 
 install_h: $(HDRS:%=$(ROOTINC)/%)
 .for h in $(HDRS)
-$(ROOTINC)/$(h): $(D)/$(h) | $(ROOTINC)
+$(ROOTINC)/$(h): $(HDRDIR)/$(h) | $(ROOTINC)
 	$(INS.file)
 .endfor
 
@@ -67,7 +70,10 @@ $(P) $(T): CERRWARN += $(WARN)
 .if !empty(STD)
 $(P) $(T): CSTD = $(STD)
 .endif
-.if $(b) == 32
+.if !empty(GENHDRS)
+$(P): | $(GENHDRS)
+.endif
+.if $(b) == 32 && "$(VERBOSE)" != "no"
 $(P) $(T): CFLAGS += $(CCVERBOSE)
 .endif
 
@@ -90,7 +96,7 @@ all: $(T)
 $(D): $(I)/$(DYNLIB) $(I)/$(LINK)
 CLOBBER +=	$(A)/pics $(T)
 
-.if !empty(ROOTFS)
+.if !empty(ROOTFS) && "$(COMPAT)" != "no"
 COMPATDIR :=	$(ROOT)/usr/lib$(SUBDIR_$(b))
 $(COMPATDIR)/$(DYNLIB) $(COMPATDIR)/$(LINK): | $(I)/$(DYNLIB) $(COMPATDIR)
 	$(RM) $@; $(SYMLINK) \
@@ -102,6 +108,14 @@ $(D): $(COMPATDIR)/$(DYNLIB) $(COMPATDIR)/$(LINK)
 INSTALLED_$(LIB)_$(b) :=	$(I)/$(DYNLIB) $(I)/$(LINK)
 LINKED_$(b) +=	$(T)
 LIBS_$(T) :=	$(LIBS)
+.endfor
+
+# These can only be made once what they link to is there
+.for l t in $(SYMLINKS)
+$(ROOT)/$(l): | $(INSTALLED_$(LIB)_32) $(ROOT)/$(l|dir)
+	$(RM) $@
+	$(SYMLINK) $(t) $@
+$(D): $(ROOT)/$(l)
 .endfor
 
 install: $(D)

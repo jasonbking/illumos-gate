@@ -1,0 +1,43 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		sec
+VERS =		.1
+ROOTFS =	yes
+HDRS =		aclutils.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	aclcheck.o aclmode.o aclsort.o acltext.o aclutils.o \
+		acl_common.o acl.tab.o acl_lex.o
+SRCDIRS =	$(D)/common common/acl $(D)/$(MACH)
+GENHDRS =	$(D)/$(MACH)/acl.tab.h
+CPPOPTS =	-I$(D)/common -I$(D)/$(MACH) -Icommon/acl
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-variable
+SMATCH =	off
+LIBS =		c avl idmap
+
+.include <lib.mk>
+
+# Both architectures use the same generated sources. yacc has temporary files with
+# fixed names in the current directory, so it can't run in this one.
+G :=		$(D)/$(MACH)
+
+$(G)/acl.tab.c + $(G)/acl.tab.h: $(D)/common/acl.y | $(G)
+	cd $(G); $(YACC) -d -v -b acl $(SRC)/$(D)/common/acl.y
+
+$(G)/acl_lex.c: $(D)/common/acl_lex.l | $(G)
+	$(LEX) -t $< > $@
+
+$(ARCHS:%=$(D)/%/pics/acl.tab.o) $(ARCHS:%=$(D)/%/pics/acl_lex.o): \
+    CERRWARN += -_gcc=-Wno-unused-label
+
+CLOBBER +=	$(G)/acl.tab.c $(G)/acl.tab.h $(G)/acl_lex.c $(G)/acl.output

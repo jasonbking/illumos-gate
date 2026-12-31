@@ -20,33 +20,49 @@ MACH != uname -p
 
 include $(SRC)/Makefile.master
 
+# Without this, the default rules would also make a .c file from a .l or .y file,
+# right next to that
+.SUFFIXES:
+
 #
 # The variables that a component can set in its Makedo file. component.mk makes
 # them local to that component.
 #
 #	LIB		name of a library, without lib
 #	VERS		version of a library, such as .1
-#	ROOTFS		the library is in /lib instead of /usr/lib if this is set
+#	ROOTFS		the library is in /lib instead of /usr/lib if this is set;
+#			a command uses the runtime linker in /lib
+#	COMPAT		if this is no, there are no links to that in /usr/lib
 #	HDRS		headers to install in /usr/include
+#	HDRDIR		where those are, default: the component's directory
+#	GENHDRS		generated headers that have to be there before compiling
 #	MAPFILES	default: mapfile-vers in the component's directory
 #
 #	PROG		name of a command
+#	SCRIPT		it's a shell script, PROG.sh, if this is set
+#	BINDIR		where to install it, default: usr/bin
 #	VARIANTS	xpg4 and/or xpg6, to build the command for those as well
 #	XPG4_OBJECTS	more objects for the VARIANTS
 #	LINKS		other names of the command
 #
+#	SYMLINKS	pairs of a symbolic link to install and where it goes
 #	BITS		32 and/or 64
 #	OBJECTS		objects; a command without them is built from PROG.c
 #	SRCDIRS		where their sources are, default: the component's directory
 #	LIBS		libraries to link with, such as c for -lc
 #	CPPOPTS WARN	added to CPPFLAGS and CERRWARN
 #	STD		used in place of CSTD
+#	VERBOSE		if this is no, CCVERBOSE isn't used
+#	SMATCH SMOFF	options for smatch, see Makefile.smatch
 #
-COMPONENT =	LIB VERS ROOTFS HDRS MAPFILES PROG VARIANTS XPG4_OBJECTS \
-		LINKS BITS OBJECTS SRCDIRS LIBS CPPOPTS WARN STD
+COMPONENT =	LIB VERS ROOTFS COMPAT HDRS HDRDIR GENHDRS MAPFILES \
+		PROG SCRIPT BINDIR VARIANTS XPG4_OBJECTS LINKS SYMLINKS \
+		BITS OBJECTS SRCDIRS LIBS CPPOPTS WARN STD VERBOSE \
+		SMATCH SMOFF
 
 ARCH_32 =	$(MACH)
 ARCH_64 =	$(MACH64)
+ARCHS =		$(ARCH_32) $(ARCH_64)
 
 # Where things for ARCH_32 and ARCH_64 are in the proto area
 SUBDIR_32 =
@@ -60,7 +76,6 @@ LDLIBS_32 =	$(LDLIBS32)
 LDLIBS_64 =	$(LDLIBS64)
 
 ROOTINC =	$(ROOT)/usr/include
-ROOTBIN =	$(ROOT)/usr/bin
 ROOTXPG4 =	$(ROOT)/usr/xpg4/bin
 ROOTXPG6 =	$(ROOT)/usr/xpg6/bin
 
@@ -81,7 +96,10 @@ LINKED_64 :=
 
 ROOTDIRS =	$(ROOTINC) $(ROOT)/lib $(ROOT)/lib/$(MACH64) \
 		$(ROOT)/usr/lib $(ROOT)/usr/lib/$(MACH64) \
-		$(ROOTBIN) $(ROOTBIN)/$(MACH64) $(ROOTXPG4) $(ROOTXPG6)
+		$(ROOT)/usr/ccs/lib $(ROOT)/usr/ccs/lib/$(MACH64) \
+		$(ROOT)/usr/bin $(ROOT)/usr/bin/$(MACH64) \
+		$(ROOTXPG4) $(ROOTXPG6) $(ROOT)/usr/sbin $(ROOT)/sbin \
+		$(ROOT)/etc
 
 rootdirs: $(ROOTDIRS)
 $(ROOTDIRS):
