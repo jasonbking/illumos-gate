@@ -92,6 +92,9 @@ CK_RV soft_des_encrypt_common(soft_session_t *, CK_BYTE_PTR, CK_ULONG,
 CK_RV soft_des_decrypt_common(soft_session_t *, CK_BYTE_PTR, CK_ULONG,
 	CK_BYTE_PTR, CK_ULONG_PTR, boolean_t);
 
+CK_RV soft_des_cbc_pad_last(cbc_ctx_t *, const uint8_t *, size_t, uint8_t *,
+	CK_ULONG *);
+
 CK_RV soft_des_sign_verify_common(soft_session_t *, CK_BYTE_PTR,
 	CK_ULONG, CK_BYTE_PTR, CK_ULONG_PTR,
 	boolean_t, boolean_t);

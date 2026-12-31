@@ -460,6 +460,50 @@ cleanup:
 
 
 /*
+ * Decrypt the last block of CBC-PAD ciphertext, and determine how much of it
+ * is plaintext.
+ *
+ * data must consist of one or more blocks, and start where the CBC context
+ * expects it to, i.e. either len is DES_BLOCK_LEN and data is the next block
+ * to decrypt, or the block preceding the last one is part of data.  The CBC
+ * context isn't changed, so the caller can still decrypt all of data, or call
+ * this again.
+ */
+CK_RV
+soft_des_cbc_pad_last(cbc_ctx_t *cbc_ctx, const uint8_t *data, size_t len,
+    uint8_t *last_block, CK_ULONG *rem_len)
+{
+	cbc_ctx_t saved_ctx = *cbc_ctx;
+	uint8_t buf[2 * DES_BLOCK_LEN];
+	size_t buf_len = (len > DES_BLOCK_LEN) ? sizeof (buf) : DES_BLOCK_LEN;
+	crypto_data_t out;
+	int rc;
+
+	out.cd_format = CRYPTO_DATA_RAW;
+	out.cd_offset = 0;
+	out.cd_length = buf_len;
+	out.cd_raw.iov_base = (char *)buf;
+	out.cd_raw.iov_len = buf_len;
+
+	/*
+	 * The plaintext of the last block depends on the ciphertext of the
+	 * block before it, so decrypt both if there is one.  In that case,
+	 * the first half of buf is garbage.
+	 */
+	rc = des_decrypt_contiguous_blocks(cbc_ctx,
+	    (char *)data + len - buf_len, buf_len, &out);
+	*cbc_ctx = saved_ctx;
+
+	(void) memcpy(last_block, buf + buf_len - DES_BLOCK_LEN, DES_BLOCK_LEN);
+	explicit_bzero(buf, sizeof (buf));
+
+	if (rc != CRYPTO_SUCCESS)
+		return (CKR_FUNCTION_FAILED);
+
+	return (soft_remove_pkcs7_padding(last_block, DES_BLOCK_LEN, rem_len));
+}
+
+/*
  * soft_des_decrypt_common()
  *
  * Arguments:
@@ -542,7 +586,9 @@ soft_des_decrypt_common(soft_session_t *session_p, CK_BYTE_PTR pEncrypted,
 			/*
 			 * For CKM_DES<n>_CBC_PAD, we don't know how
 			 * many bytes for padding at this time, so
-			 * we'd assume one block was padded.
+			 * we'd assume one block was padded.  The exact
+			 * size is checked once the last block has been
+			 * decrypted.
 			 */
 			if (*pulDataLen < (ulEncryptedLen - DES_BLOCK_LEN)) {
 				*pulDataLen = ulEncryptedLen - DES_BLOCK_LEN;
@@ -693,6 +739,28 @@ soft_des_decrypt_common(soft_session_t *session_p, CK_BYTE_PTR pEncrypted,
 		CK_ULONG rem_len;
 		uint8_t last_block[DES_BLOCK_LEN];
 
+		if (pad_mechanism && !update) {
+			/*
+			 * Start with the last block, which contains the pad
+			 * bytes, to find out if the output buffer is large
+			 * enough.  If it isn't, the operation remains active,
+			 * and neither the context nor the input, which may be
+			 * the same buffer as the output, has been changed.
+			 */
+			rv = soft_des_cbc_pad_last(soft_des_ctx->des_cbc,
+			    in_buf, ulEncryptedLen, last_block, &rem_len);
+			if (rv != CKR_OK) {
+				*pulDataLen = 0;
+				goto cleanup;
+			}
+
+			if (*pulDataLen < out_len + rem_len) {
+				explicit_bzero(last_block, sizeof (last_block));
+				*pulDataLen = out_len + rem_len;
+				return (CKR_BUFFER_TOO_SMALL);
+			}
+		}
+
 		out.cd_format =  CRYPTO_DATA_RAW;
 		out.cd_offset = 0;
 		out.cd_length = out_len;
@@ -708,36 +776,9 @@ soft_des_decrypt_common(soft_session_t *session_p, CK_BYTE_PTR pEncrypted,
 			goto decrypt_failed;
 
 		if (pad_mechanism && !update) {
-			/* Decrypt last block containing pad bytes. */
-			out.cd_offset = 0;
-			out.cd_length = DES_BLOCK_LEN;
-			out.cd_raw.iov_base = (char *)last_block;
-			out.cd_raw.iov_len = DES_BLOCK_LEN;
-
-			/* Decrypt last block containing pad bytes. */
-			rc = des_decrypt_contiguous_blocks(
-			    (des_ctx_t *)soft_des_ctx->des_cbc,
-			    (char *)in_buf + out_len, DES_BLOCK_LEN, &out);
-
-			if (rc != 0)
-				goto decrypt_failed;
-
-			/*
-			 * Remove padding bytes after decryption of
-			 * ciphertext block to produce the original
-			 * plaintext.
-			 */
-			rv = soft_remove_pkcs7_padding(last_block,
-			    DES_BLOCK_LEN, &rem_len);
-			if (rv == CKR_OK) {
-				if (rem_len != 0)
-					(void) memcpy(out_buf + out_len,
-					    last_block, rem_len);
-				*pulDataLen = out_len + rem_len;
-			} else {
-				*pulDataLen = 0;
-				goto cleanup;
-			}
+			(void) memcpy(out_buf + out_len, last_block, rem_len);
+			explicit_bzero(last_block, sizeof (last_block));
+			*pulDataLen = out_len + rem_len;
 		} else {
 			*pulDataLen = out_len;
 		}

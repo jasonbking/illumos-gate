@@ -507,6 +507,10 @@ soft_encrypt_final(soft_session_t *session_p, CK_BYTE_PTR pLastEncryptedPart,
 			 */
 			*pulLastEncryptedPartLen = out_len;
 			goto clean1;
+		} else if (*pulLastEncryptedPartLen < out_len) {
+			*pulLastEncryptedPartLen = out_len;
+			rv = CKR_BUFFER_TOO_SMALL;
+			goto clean1;
 		} else {
 			crypto_data_t out;
 

@@ -446,7 +446,6 @@ soft_decrypt_final(soft_session_t *session_p, CK_BYTE_PTR pLastPart,
 	CK_MECHANISM_TYPE mechanism = session_p->decrypt.mech.mechanism;
 	CK_ULONG out_len;
 	CK_RV rv = CKR_OK;
-	int rc;
 
 	(void) pthread_mutex_lock(&session_p->session_mutex);
 
@@ -491,39 +490,30 @@ soft_decrypt_final(soft_session_t *session_p, CK_BYTE_PTR pLastPart,
 			rv = CKR_OK;
 			goto clean2;
 		} else {
-			crypto_data_t out;
+			uint8_t last_block[DES_BLOCK_LEN];
 
-			/* Copy remaining data to the output buffer. */
-			(void) memcpy(pLastPart, soft_des_ctx->data,
-			    DES_BLOCK_LEN);
+			/*
+			 * Decrypt the final block of data, and remove the
+			 * padding.  We can't tell how much plaintext there is
+			 * until this has been done.
+			 */
+			rv = soft_des_cbc_pad_last(soft_des_ctx->des_cbc,
+			    soft_des_ctx->data, DES_BLOCK_LEN, last_block,
+			    &out_len);
 
-			out.cd_format = CRYPTO_DATA_RAW;
-			out.cd_offset = 0;
-			out.cd_length = DES_BLOCK_LEN;
-			out.cd_raw.iov_base = (char *)pLastPart;
-			out.cd_raw.iov_len = DES_BLOCK_LEN;
-
-			/* Decrypt final block of data. */
-			rc = des_decrypt_contiguous_blocks(
-			    (des_ctx_t *)soft_des_ctx->des_cbc,
-			    (char *)pLastPart, DES_BLOCK_LEN, &out);
-
-			if (rc == 0) {
-				/*
-				 * Remove padding bytes after decryption of
-				 * ciphertext block to produce the original
-				 * plaintext.
-				 */
-				rv = soft_remove_pkcs7_padding(pLastPart,
-				    DES_BLOCK_LEN, &out_len);
-				if (rv != CKR_OK)
-					*pulLastPartLen = 0;
-				else
-					*pulLastPartLen = out_len;
-			} else {
+			if (rv != CKR_OK) {
 				*pulLastPartLen = 0;
-				rv = CKR_FUNCTION_FAILED;
+			} else if (*pulLastPartLen < out_len) {
+				/* The operation remains active. */
+				explicit_bzero(last_block, sizeof (last_block));
+				*pulLastPartLen = out_len;
+				rv = CKR_BUFFER_TOO_SMALL;
+				goto clean2;
+			} else {
+				(void) memcpy(pLastPart, last_block, out_len);
+				*pulLastPartLen = out_len;
 			}
+			explicit_bzero(last_block, sizeof (last_block));
 
 			/* Cleanup memory space. */
 			free(soft_des_ctx->des_cbc);
