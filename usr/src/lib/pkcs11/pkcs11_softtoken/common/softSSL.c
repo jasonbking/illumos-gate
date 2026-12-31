@@ -94,7 +94,7 @@ static void P_SHA1(uchar_t *, uint_t, uchar_t *, uint_t, uchar_t *, uint_t,
 
 static CK_RV soft_add_derived_key(CK_ATTRIBUTE_PTR, CK_ULONG,
     CK_OBJECT_HANDLE_PTR, soft_session_t *, soft_object_t *);
-static void soft_delete_derived_key(soft_session_t *, soft_object_t *);
+static void soft_delete_derived_key(soft_session_t *, CK_OBJECT_HANDLE);
 static void soft_ssl_weaken_key(CK_MECHANISM_PTR, uchar_t *, uint_t,
     uchar_t *, uint_t, uchar_t *, uint_t, uchar_t *, boolean_t);
 
@@ -939,23 +939,19 @@ soft_ssl_key_and_mac_derive(soft_session_t *sp, CK_MECHANISM_PTR mech,
 
 out_err:
 	if (kmo->hClientMacSecret != CK_INVALID_HANDLE) {
-		(void) soft_delete_derived_key(sp,
-		    (soft_object_t *)(kmo->hClientMacSecret));
+		soft_delete_derived_key(sp, kmo->hClientMacSecret);
 		kmo->hClientMacSecret = CK_INVALID_HANDLE;
 	}
 	if (kmo->hServerMacSecret != CK_INVALID_HANDLE) {
-		(void) soft_delete_derived_key(sp,
-		    (soft_object_t *)(kmo->hServerMacSecret));
+		soft_delete_derived_key(sp, kmo->hServerMacSecret);
 		kmo->hServerMacSecret = CK_INVALID_HANDLE;
 	}
 	if (kmo->hClientKey != CK_INVALID_HANDLE) {
-		(void) soft_delete_derived_key(sp,
-		    (soft_object_t *)(kmo->hClientKey));
+		soft_delete_derived_key(sp, kmo->hClientKey);
 		kmo->hClientKey = CK_INVALID_HANDLE;
 	}
 	if (kmo->hServerKey != CK_INVALID_HANDLE) {
-		(void) soft_delete_derived_key(sp,
-		    (soft_object_t *)(kmo->hServerKey));
+		soft_delete_derived_key(sp, kmo->hServerKey);
 		kmo->hServerKey = CK_INVALID_HANDLE;
 	}
 
@@ -1026,12 +1022,17 @@ soft_add_derived_key(CK_ATTRIBUTE_PTR tmpl, CK_ULONG attrcount,
  * remove it from the token.
  */
 static void
-soft_delete_derived_key(soft_session_t *sp, soft_object_t *key)
+soft_delete_derived_key(soft_session_t *sp, CK_OBJECT_HANDLE hKey)
 {
+	soft_object_t *key;
+
+	if (handle2object(hKey, &key, B_FALSE) != CKR_OK)
+		return;
+
 	/* session_handle is the creating session. It's NULL for token objs */
 
 	if (IS_TOKEN_OBJECT(key))
-		soft_delete_token_object(key, B_FALSE, B_FALSE);
+		soft_delete_token_object(key, B_TRUE, B_FALSE);
 	else
 		soft_delete_object(sp, key, B_FALSE, B_FALSE);
 }
