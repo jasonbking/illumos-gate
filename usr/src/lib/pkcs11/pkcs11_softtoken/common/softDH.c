@@ -206,9 +206,19 @@ soft_dh_key_derive(soft_object_t *basekey, soft_object_t *secretkey,
 	uint32_t	privatevaluelen = sizeof (privatevalue);
 	uchar_t		privateprime[MAX_KEY_ATTR_BUFLEN];
 	uint32_t	privateprimelen = sizeof (privateprime);
+	uchar_t		peervalue[MAX_KEY_ATTR_BUFLEN];
+	uchar_t		*pv = publicvalue;
 	uchar_t		key[MAX_KEY_ATTR_BUFLEN];
 	uint32_t	keylen;
 	DHbytekey	k;
+
+	/* Leading zeros in the peer's public value have no significance. */
+	while (pv != NULL && publicvaluelen > 0 && *pv == 0) {
+		pv++;
+		publicvaluelen--;
+	}
+	if (pv == NULL || publicvaluelen == 0)
+		return (CKR_MECHANISM_PARAM_INVALID);
 
 	rv = soft_get_private_value(basekey, CKA_VALUE, privatevalue,
 	    &privatevaluelen);
@@ -222,6 +232,17 @@ soft_dh_key_derive(soft_object_t *basekey, soft_object_t *secretkey,
 		goto ret;
 	}
 
+	/*
+	 * dh_key_derive() expects the public value to have as many bytes as
+	 * the prime, but it may well be shorter.
+	 */
+	if (publicvaluelen > privateprimelen) {
+		rv = CKR_MECHANISM_PARAM_INVALID;
+		goto ret;
+	}
+	bzero(peervalue, privateprimelen - publicvaluelen);
+	bcopy(pv, peervalue + privateprimelen - publicvaluelen, publicvaluelen);
+
 	/* keylen may be 0 if CKA_VALUE_LEN did not specify */
 	keylen = OBJ_SEC_VALUE_LEN(secretkey);
 	if (keylen > sizeof (key)) {		/* check for overflow */
@@ -233,7 +254,7 @@ soft_dh_key_derive(soft_object_t *basekey, soft_object_t *secretkey,
 	k.prime_bits = CRYPTO_BYTES2BITS(privateprimelen);
 	k.value_bits = CRYPTO_BYTES2BITS(privatevaluelen);
 	k.private_x = privatevalue;
-	k.public_y = publicvalue;
+	k.public_y = peervalue;
 	k.rfunc = NULL;
 
 	/* keylen may be modified if it was 0 or conflicts with key type */
