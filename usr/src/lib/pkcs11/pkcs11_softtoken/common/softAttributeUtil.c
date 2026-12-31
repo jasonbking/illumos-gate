@@ -3986,8 +3986,15 @@ soft_get_public_key_attribute(soft_object_t *object_p,
 		}
 
 	case CKA_EC_POINT:
-		return (get_bigint_attr_from_object(
-		    OBJ_PUB_EC_POINT(object_p), template));
+		switch (keytype) {
+		case CKK_EC:
+			return (get_bigint_attr_from_object(
+			    OBJ_PUB_EC_POINT(object_p), template));
+
+		default:
+			template->ulValueLen = (CK_ULONG)-1;
+			return (CKR_ATTRIBUTE_TYPE_INVALID);
+		}
 
 	case CKA_VALUE:
 		switch (keytype) {
