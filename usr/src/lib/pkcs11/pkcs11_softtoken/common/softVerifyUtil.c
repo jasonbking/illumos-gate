@@ -211,10 +211,10 @@ soft_verify(soft_session_t *session_p, CK_BYTE_PTR pData,
 	{
 		CK_ULONG len;
 		CK_BYTE signature[AES_BLOCK_LEN];
-		aes_ctx_t *aes_ctx;
+		soft_aes_sign_ctx_t *aes_ctx;
 
-		aes_ctx = (aes_ctx_t *)session_p->verify.context;
-		len = aes_ctx->ac_mac_len;
+		aes_ctx = (soft_aes_sign_ctx_t *)session_p->verify.context;
+		len = aes_ctx->mac_len;
 
 		/* Pass local buffer to avoid overflow. */
 		rv = soft_aes_sign_verify_common(session_p, pData,
@@ -436,10 +436,10 @@ soft_verify_final(soft_session_t *session_p, CK_BYTE_PTR pSignature,
 	{
 		CK_ULONG len;
 		CK_BYTE signature[AES_BLOCK_LEN];
-		aes_ctx_t *aes_ctx;
+		soft_aes_sign_ctx_t *aes_ctx;
 
-		aes_ctx = (aes_ctx_t *)session_p->verify.context;
-		len = aes_ctx->ac_mac_len;
+		aes_ctx = (soft_aes_sign_ctx_t *)session_p->verify.context;
+		len = aes_ctx->mac_len;
 
 		/* Pass local buffer to avoid overflow. */
 		rv = soft_aes_sign_verify_common(session_p, NULL, 0,
