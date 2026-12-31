@@ -334,7 +334,7 @@ typedef struct object {
 } soft_object_t;
 
 typedef struct find_context {
-	soft_object_t **objs_found;
+	CK_OBJECT_HANDLE *objs_found;	/* objects may be gone by now */
 	CK_ULONG num_results;
 	CK_ULONG next_result_index;	/* next result object to return */
 } find_context_t;

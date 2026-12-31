@@ -647,14 +647,14 @@ add_to_search_result(soft_object_t *obj, find_context_t *fcontext,
 	 */
 	if (*num_result_alloc <= fcontext->num_results) {
 		fcontext->objs_found = realloc(fcontext->objs_found,
-		    sizeof (soft_object_t *) * (*num_result_alloc + BUFSIZ));
+		    sizeof (CK_OBJECT_HANDLE) * (*num_result_alloc + BUFSIZ));
 		if (fcontext->objs_found == NULL) {
 			return (CKR_HOST_MEMORY);
 		}
 		*num_result_alloc += BUFSIZ;
 	}
 
-	(fcontext->objs_found)[(fcontext->num_results)++] = obj;
+	(fcontext->objs_found)[(fcontext->num_results)++] = obj->handle;
 	return (CKR_OK);
 }
 
@@ -867,15 +867,11 @@ soft_find_objects(soft_session_t *sp, CK_OBJECT_HANDLE *obj_found,
 	    ((num_obj_found < max_obj_requested) &&
 	    (i < fcontext->num_results));
 	    i++) {
-		obj = fcontext->objs_found[i];
-		if (obj != NULL) {
-			(void) pthread_mutex_lock(&obj->object_mutex);
-			/* a sanity check to make sure the obj is still valid */
-			if (obj->magic_marker == SOFTTOKEN_OBJECT_MAGIC) {
-				obj_found[num_obj_found] = obj->handle;
-				num_obj_found++;
-			}
-			(void) pthread_mutex_unlock(&obj->object_mutex);
+		/* Skip objects that have been deleted since they were found. */
+		if (handle2object(fcontext->objs_found[i], &obj,
+		    B_FALSE) == CKR_OK) {
+			obj_found[num_obj_found] = fcontext->objs_found[i];
+			num_obj_found++;
 		}
 	}
 	fcontext->next_result_index = i;
