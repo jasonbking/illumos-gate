@@ -4,6 +4,7 @@
 # Use is subject to license terms.
 #
 # Copyright 2020 Joyent, Inc.
+# Copyright 2026 Jason King
 
 ROUTEDPROG=	in.routed
 ROUTEDOBJS=	common.o if.o input.o main.o output.o parms.o radix.o \
@@ -18,6 +19,7 @@ MANIFEST=		route.xml
 SVCMETHOD=		svc-route
 
 include		../../../Makefile.cmd
+include		../../../Makefile.ctf
 
 ROOTMANIFESTDIR=	$(ROOTSVCNETWORKROUTING)
 
@@ -44,16 +46,15 @@ CLOBBERFILES +=	$(ROUTEDPROG) $(RTQUERYPROG)
 POFILE=		in.routed.po
 POFILES=  $(POFILEOBJS:.o=.po)
 #
-$(ROUTEDPROG):=	LDLIBS += -lkstat
+$(ROUTEDPROG) :=	OBJS = $(ROUTEDOBJS)
+$(ROUTEDPROG) :=	LDLIBS += -lkstat
 
-CTFCONVERT_HOOK = && $(CTFCONVERT_O)
-CTFMERGE_HOOK = && $(CTFMERGE) -L VERSION -o $@ $(ROUTEDOBJS)
-$(ROUTEDOBJS) := CFLAGS += $(CTF_FLAGS)
-$(RTQUERYOBJS) := CFLAGS += $(CTF_FLAGS)
+$(RTQUERYPROG) :=	OBJS = $(RTQUERYOBJS)
+$(RTQUERYPROG) :=	LDLIBS += -lresolv
 
 .KEEP_STATE:
 
-.PARALLEL: $(ROUTEDPROG) $(RTQUERYOBJS)
+.PARALLEL:
 
 all:	$(PROG)
 
@@ -62,11 +63,11 @@ $(POFILE): $(POFILES)
 	cat $(POFILES) > $@
 
 $(ROUTEDPROG):	$(ROUTEDOBJS)
-	$(LINK.c) -o $@ $(ROUTEDOBJS) $(LDLIBS) $(CTFMERGE_HOOK)
+	$(LINK.c) -o $@ $(OBJS) $(LDLIBS)
 	$(POST_PROCESS)
 
 $(RTQUERYPROG): $(RTQUERYOBJS)
-	$(LINK.c) -o $@ $(RTQUERYOBJS) $(LDLIBS) -lresolv $(CTFMERGE_HOOK)
+	$(LINK.c) -o $@ $(OBJS) $(LDLIBS)
 	$(POST_PROCESS)
 
 install:	all $(ROOTUSRSBINPROG) $(ROOTMANIFEST) $(ROOTSVCMETHOD)
