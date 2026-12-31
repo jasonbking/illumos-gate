@@ -527,8 +527,13 @@ soft_delete_object_cleanup(soft_object_t *objp, boolean_t force)
 	 */
 	soft_cleanup_object(objp);
 
+	/*
+	 * An object that is deleted before it could be used (e.g. because it
+	 * couldn't be written to the keystore) may not have a handle yet.
+	 */
 	(void) pthread_mutex_lock(&soft_object_mutex);
-	avl_remove(&soft_object_tree, objp);
+	if (avl_find(&soft_object_tree, objp, NULL) == objp)
+		avl_remove(&soft_object_tree, objp);
 	(void) pthread_mutex_unlock(&soft_object_mutex);
 
 	/* Reset OBJECT_IS_DELETING flag. */
@@ -1285,6 +1290,18 @@ insert_list_into_list(soft_object_t **existing_list,
 	}
 }
 
+/*
+ * Give handles to objects that are about to be added to the in-core list
+ */
+static void
+set_handles_in_list(soft_object_t *list)
+{
+	soft_object_t *objp;
+
+	for (objp = list; objp != NULL; objp = objp->next)
+		(void) set_objecthandle(objp);
+}
+
 static void
 delete_all_objs_in_list(soft_object_t *list)
 {
@@ -1514,6 +1531,7 @@ refresh_token_objects()
 		(void) pthread_mutex_unlock(&soft_giant_mutex);
 
 		/* add the new objects into in-core list */
+		set_handles_in_list(added_objs_list);
 		insert_list_into_list(&(soft_slot.token_object_list),
 		    added_objs_list, end_added_objs_list);
 
@@ -1543,6 +1561,7 @@ cleanup:
 	 */
 	insert_list_into_list(&(soft_slot.token_object_list),
 	    del_objs_list, end_del_objs_list);
+	set_handles_in_list(copy_of_mod_objs_list);
 	insert_list_into_list(&(soft_slot.token_object_list),
 	    copy_of_mod_objs_list, end_copy_of_mod_objs_list);
 

@@ -1945,6 +1945,7 @@ soft_get_token_objects_from_keystore(ks_search_type_t type)
 			goto cleanup;
 		}
 
+		(void) set_objecthandle(new_objp);
 		soft_add_token_object_to_slot(new_objp);
 
 		/* Free the ks_obj list */
