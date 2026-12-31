@@ -23,9 +23,9 @@
 # directory of a component (such as lib/libavl) for just that one.
 #
 
-LIBRARIES =	avl brand bsm cmdutils contract crypt ctf curses custr \
+LIBRARIES =	avl brand bsm c cmdutils contract crypt ctf curses custr \
 		device devinfo disasm dladm dlpi dwarf exacct gen idmap \
-		idspace inetutil kstat md mp nsl nvpair ofmt pool proc \
+		idspace inetutil kstat m m1 md mp nsl nvpair ofmt pool proc \
 		project rcm rename rstp saveargs scf sec secdb smbios socket \
 		sysevent tsnet tsol umem uuid uutil zonecfg
 

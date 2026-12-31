@@ -17,7 +17,11 @@
 .local DYNLIB LINK STATLIB INC LIBDIR COMPATDIR PCDIR A P S X T I H
 
 DYNLIB :=	lib$(LIB).so$(VERS)
+.if "$(DEVLINK)" != "no"
 LINK :=		lib$(LIB).so
+.else
+LINK :=
+.endif
 STATLIB :=	lib$(LIB).a
 
 .if empty(BITS)
@@ -55,7 +59,7 @@ $(D): install_h
 .for b in $(BITS)
 A :=		$(D)/$(ARCH_$(b))
 P :=		$(OBJECTS:%=$(A)/pics/%) $(OBJECTS_$(b):%=$(A)/pics/%)
-S :=		$(ASOBJECTS:%=$(A)/pics/%)
+S :=		$(ASOBJECTS:%=$(A)/pics/%) $(ASOBJECTS_$(b):%=$(A)/pics/%)
 X :=		$(S) $(EXTPICS_$(b):%=$(A)/pics/%)
 .if "$(STATIC)" == "yes"
 T :=		$(A)/$(STATLIB)
@@ -67,25 +71,26 @@ I :=		$(LIBDIR)$(SUBDIR_$(b))
 $(A)/pics:
 	$(MKDIR) -p $@
 
-.for d in $(SRCDIRS) $(SRCDIRS_$(b))
+.for d in $(SRCDIRS_$(b)) $(SRCDIRS)
 $(A)/pics/%.o: $(d)/%.c | $(A)/pics install_h
 	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) -c -o $@ $<
 	$(POST_PROCESS_O)
-.if !empty(ASOBJECTS)
+.if !empty(ASOBJECTS) || !empty(ASOBJECTS_$(b))
 $(A)/pics/%.o: $(d)/%.S | $(A)/pics install_h
 	$(COMPILE_$(b).s) -o $@ $<
 	$(POST_PROCESS_S_O)
 .endif
 .endfor
 
-.if !empty(ASOBJECTS)
+.if !empty(ASOBJECTS) || !empty(ASOBJECTS_$(b))
 $(S): $(ARCH_$(b))_CFLAGS += $($(ARCH_$(b))_C_PICFLAGS)
-$(S): AS_CPPFLAGS += -D_ASM
+$(S): AS_CPPFLAGS += -D_ASM $(ASOPTS) $(ASOPTS_$(b))
 $(S): TEXT_DOMAIN = SUNW_OST_OSLIB
 .endif
 
 $(P): $(ARCH_$(b))_CFLAGS += $($(ARCH_$(b))_C_PICFLAGS)
 $(P): CFLAGS_$(b) += $(CTF_FLAGS_$(b))
+$(P) $(T): CFLAGS_$(b) += $(COPTS) $(COPTS_$(b))
 $(P): CPPFLAGS += $(CPPOPTS) $(CPPOPTS_$(b)) -DPIC -D_REENTRANT
 .if "$(STATIC)" != "yes"
 $(P): POST_PROCESS_O += ; $(CTFCONVERT_O)
@@ -135,17 +140,17 @@ $(T): $(P) $(X) $(MAPFILES)
 $(I)/$(DYNLIB): FILEMODE = 755
 $(I)/$(DYNLIB): $(T) | $(I)
 	$(INS.file)
-$(I)/$(LINK): | $(I)/$(DYNLIB)
+$(LINK:%=$(I)/%): | $(I)/$(DYNLIB)
 	$(RM) $@; $(SYMLINK) $(DYNLIB) $@
 
-$(D): $(I)/$(DYNLIB) $(I)/$(LINK)
+$(D): $(I)/$(DYNLIB) $(LINK:%=$(I)/%)
 
 .if !empty(ROOTFS) && "$(COMPAT)" != "no"
 COMPATDIR :=	$(ROOT)/usr/lib$(SUBDIR_$(b))
-$(COMPATDIR)/$(DYNLIB) $(COMPATDIR)/$(LINK): | $(I)/$(DYNLIB) $(COMPATDIR)
+$(COMPATDIR)/$(DYNLIB) $(LINK:%=$(COMPATDIR)/%): | $(I)/$(DYNLIB) $(COMPATDIR)
 	$(RM) $@; $(SYMLINK) \
 	    ../../$(SUBDIR_$(b):/%=../)lib$(SUBDIR_$(b))/$(DYNLIB) $@
-$(D): $(COMPATDIR)/$(DYNLIB) $(COMPATDIR)/$(LINK)
+$(D): $(COMPATDIR)/$(DYNLIB) $(LINK:%=$(COMPATDIR)/%)
 .endif
 
 .if !empty(PCFILE)
@@ -164,7 +169,9 @@ CLOBBER +=	$(A)/$(PCFILE)
 .endif
 
 # For libdeps.mk
+.if !empty(LINK)
 INSTALLED_$(LIB)_$(b) :=	$(I)/$(DYNLIB) $(I)/$(LINK)
+.endif
 LINKED_$(b) +=	$(T)
 LIBS_$(T) :=	$(LIBS) $(LIBS_$(b))
 .endif

@@ -153,9 +153,9 @@ all: $(T)
 $(D): $(I)/$(PROG) $(LINKS:%=$(I)/%)
 CLOBBER +=	$(O) $(T)
 
-# For libdeps.mk
+# For libdeps.mk. The compiler always links with libc.
 LINKED_$(b) +=	$(T)
-LIBS_$(T) :=	$(LIBS) $(LAZYLIBS)
+LIBS_$(T) :=	$(LIBS) $(LAZYLIBS) c
 .endif
 .endfor
 .endfor

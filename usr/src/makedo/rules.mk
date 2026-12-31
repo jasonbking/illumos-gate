@@ -33,6 +33,7 @@ include $(SRC)/Makefile.master
 #	ROOTFS		the library is in /lib instead of /usr/lib if this is set;
 #			a command uses the runtime linker in /lib
 #	PLUGINDIR	where to install the library instead, such as usr/lib/varpd
+#	DEVLINK		if this is no, there is no link without the version
 #	COMPAT		if this is no, there are no links to that in /usr/lib
 #	HDRS		headers to install in /usr/include
 #	HDRDIR		where those are, default: the component's directory
@@ -43,6 +44,8 @@ include $(SRC)/Makefile.master
 #			to have the rules for them
 #	ASOBJECTS	more objects to link, from .S files in SRCDIRS; they have no
 #			CTF data either
+#	ASOPTS		more options for compiling those
+#	COPTS		more compiler options that aren't for the preprocessor
 #	BIGPIC		if this is yes, C_BIGPICFLAGS is used as well; it can also
 #			be 32 or 64 for just that one
 #	STATIC		if this is yes, only a static library is built, which isn't
@@ -50,8 +53,9 @@ include $(SRC)/Makefile.master
 #	STANDOBJECTS, STANDOPTS, STANDMAPFILES, STANDINSTALL
 #			for the standalone library, see stand.mk
 #	OBJECTS_32, OBJECTS_64, SRCDIRS_32, SRCDIRS_64, CPPOPTS_32, CPPOPTS_64,
-#	LIBS_32, LIBS_64	what to add to OBJECTS, SRCDIRS, CPPOPTS or
-#			LIBS for just that one
+#	LIBS_32, LIBS_64, ASOBJECTS_32, ASOBJECTS_64, ASOPTS_32, ASOPTS_64,
+#	COPTS_32, COPTS_64
+#			what to add to OBJECTS, SRCDIRS and so on for just that one
 #	PCFILE		file for pkg-config, made from the same name with .in
 #	VERSPKG		version to put in that
 #	LDOPTS		more options for linking
@@ -85,8 +89,10 @@ include $(SRC)/Makefile.master
 #			std, xpg4 and/or xpg6
 #	SMATCH SMOFF	options for smatch, see Makefile.smatch
 #
-COMPONENT =	LIB VERS ROOTFS COMPAT HDRS HDRDIR HDRDEST GENHDRS \
-		PLUGINDIR EXTPICS_32 EXTPICS_64 ASOBJECTS BIGPIC STATIC \
+COMPONENT =	LIB VERS ROOTFS DEVLINK COMPAT HDRS HDRDIR HDRDEST GENHDRS \
+		PLUGINDIR EXTPICS_32 EXTPICS_64 ASOBJECTS \
+		ASOBJECTS_32 ASOBJECTS_64 ASOPTS ASOPTS_32 ASOPTS_64 \
+		COPTS COPTS_32 COPTS_64 BIGPIC STATIC \
 		STANDOBJECTS STANDOPTS STANDMAPFILES STANDINSTALL \
 		OBJECTS_32 OBJECTS_64 SRCDIRS_32 SRCDIRS_64 \
 		CPPOPTS_32 CPPOPTS_64 LIBS_32 LIBS_64 PCFILE VERSPKG \

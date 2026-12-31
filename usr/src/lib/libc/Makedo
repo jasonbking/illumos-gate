@@ -1,0 +1,558 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# libc isn't like the other libraries, so this has its own rules instead of
+# using lib.mk. The 32-bit libc is built four times: once in i386, and in
+# i386_hwcap1 to i386_hwcap3 for processors with more instructions. Those are
+# installed in /usr/lib/libc.
+#
+.local INSTANCES A P I CO SO TO DT PORT CRT FLASH HWDIR
+.local THREAD_DEBUG INC_32 INC_64
+.local common_c i386_c amd64_c common_s i386_s amd64_s largefile_c largefile_s
+.local wide c89 longlong CDIRS_32 CDIRS_64 SDIRS_32 SDIRS_64 HWGEN_i386
+.local HWGEN_i386_hwcap1 HWGEN_i386_hwcap2 HWGEN_i386_hwcap3 HWGEN_amd64
+.local port_aio port_fp port_gen port_i18n port_inet port_locale port_print
+.local port_regex port_rt port_stdio port_sys port_threads port_tpool
+.local CPP_i386 CPP_i386_hwcap1 CPP_i386_hwcap2 CPP_i386_hwcap3 CPP_amd64
+.local COPTS_i386 COPTS_i386_hwcap1 COPTS_i386_hwcap2 COPTS_i386_hwcap3
+.local COPTS_amd64 HWMAP_i386_hwcap1 HWMAP_i386_hwcap2 HWMAP_i386_hwcap3
+.local NATIVECC_32 NATIVECC_64 NATIVE_CFLAGS_32 NATIVE_CFLAGS_64
+.local OFFSETS_CREATE_32 OFFSETS_CREATE_64
+.local MAPS_32 MAPS_64 LDOPTS_32 LDOPTS_64 DELDOF_32 DELDOF_64
+
+PORT :=		$(D)/port
+CRT :=		$(D)/i386/crt
+
+# The directory, 32 or 64, and the name of the library
+INSTANCES =	i386 32 libc.so.1 amd64 64 libc.so.1 \
+		i386_hwcap1 32 libc_hwcap1.so.1 \
+		i386_hwcap2 32 libc_hwcap2.so.1 \
+		i386_hwcap3 32 libc_hwcap3.so.1
+
+#
+# The objects. Those in port_* are from the directories in port. DTrace adds
+# plockstat's probes to those in port_threads.
+#
+port_aio =	aio.o aio_alloc.o posix_aio.o
+port_fp =	aconvert.o _base_sup.o decimal_bin.o double_decim.o \
+		econvert.o fconvert.o file_decim.o finite.o __flt_decim.o \
+		__flt_rounds.o fp_data.o func_decim.o gconvert.o hex_bin.o \
+		ieee_globals.o pack_float.o sigfpe.o string_decim.o \
+		__tbl_10_b.o __tbl_10_h.o __tbl_10_s.o __tbl_2_b.o \
+		__tbl_2_h.o __tbl_2_s.o __tbl_fdq.o __tbl_tens.o __x_power.o
+port_gen =	a64l.o abort.o addsev.o arc4random.o arc4random_uniform.o \
+		ascii_strcasecmp.o ascii_strncasecmp.o assert.o atexit.o \
+		atfork.o atof.o atoi.o atol.o atoll.o attrat.o attropen.o \
+		basename.o calloc.o catgets.o catopen.o cfgetispeed.o \
+		cfgetospeed.o cfree.o cfsetispeed.o cfsetospeed.o cftime.o \
+		clock.o closedir.o closefrom.o confstr.o crypt.o csetlen.o \
+		ctime.o ctime_r.o daemon.o deflt.o directio.o dirname.o div.o \
+		drand48.o dup.o _env_data.o env_data.o err.o errno.o euclen.o \
+		event_port.o execvp.o fattach.o fdetach.o fdopendir.o ffs.o \
+		flock.o fls.o fmtmsg.o freezero.o ftime.o ftok.o fts.o ftw.o \
+		gcvt.o get_nprocs.o getauxv.o getcwd.o getdate_err.o \
+		getdtblsize.o getentropy.o getenv.o getexecname.o getgrnam.o \
+		getgrnam_r.o gethostid.o gethostname.o gethz.o getisax.o \
+		getloadavg.o getlogin.o getmntent.o getnetgrent.o getopt.o \
+		getopt_long.o getpagesize.o getpw.o getpwnam.o getpwnam_r.o \
+		getrusage.o getspent.o getspent_r.o getsubopt.o gettxt.o \
+		getusershell.o getut.o getutx.o getvfsent.o getwd.o \
+		getwidth.o getxby_door.o gtxt.o hsearch.o iconv.o imaxabs.o \
+		imaxdiv.o index.o initgroups.o insque.o isaexec.o isastream.o \
+		isatty.o killpg.o klpdlib.o l64a.o lckpwdf.o lconstants.o \
+		lexp10.o lfind.o lfmt.o lfmt_log.o lldiv.o llog10.o lltostr.o \
+		localtime.o lsearch.o madvise.o malloc.o memalign.o memrchr.o \
+		memset_s.o mkdev.o mkdtemp.o mkfifo.o mkstemp.o mktemp.o \
+		mlock.o mlockall.o mon.o msync.o munlock.o munlockall.o \
+		ndbm.o new_list.o nftw.o nlspath_checks.o nsparse.o \
+		nss_common.o nss_dbdefs.o nss_deffinder.o opendir.o \
+		opt_data.o perror.o pfmt.o pfmt_data.o pfmt_print.o pipe.o \
+		plock.o poll.o posix_fadvise.o posix_fallocate.o \
+		posix_madvise.o posix_memalign.o priocntl.o priv_str_xlate.o \
+		privlib.o psecflags.o psiginfo.o psignal.o pt.o putpwent.o \
+		putspent.o raise.o rand.o random.o rctlops.o readdir.o \
+		readdir_r.o reallocarray.o reallocf.o realpath.o reboot.o \
+		recallocarray.o regexpr.o remove.o rewinddir.o rindex.o \
+		scandir.o seekdir.o select.o set_constraint_handler_s.o \
+		setlabel.o setpriority.o settimeofday.o sh_locks.o sigflag.o \
+		siglist.o sigsend.o sigsetops.o ssignal.o ssp.o stack.o \
+		stpcpy.o stpncpy.o str2sig.o strcase_charmap.o strchrnul.o \
+		strcspn.o strdup.o strerror.o strlcat.o strlcpy.o strndup.o \
+		strnlen.o strpbrk.o strsep.o strsignal.o strspn.o strstr.o \
+		strtod.o strtoimax.o strtok.o strtok_r.o strtonum.o \
+		strtoumax.o swab.o swapctl.o sysconf.o syslog.o tcdrain.o \
+		tcflow.o tcflush.o tcgetattr.o tcgetpgrp.o tcgetsid.o \
+		tcsendbreak.o tcsetattr.o tcsetpgrp.o tell.o telldir.o \
+		tfind.o time_data.o time_gdata.o timespec_cstd.o tls_data.o \
+		truncate.o tsdalloc.o tsearch.o ttyname.o ttyslot.o ualarm.o \
+		ucred.o valloc.o vlfmt.o vpfmt.o waitpid.o walkstack.o \
+		wdata.o _xftw.o xgetwidth.o xpg4.o xpg6.o
+port_i18n =	_ctype.o gettext.o gettext_gnu.o gettext_real.o \
+		gettext_util.o getwchar.o isascii.o plural_parser.o \
+		putwchar.o putws.o strtows.o toascii.o wcslcat.o wcslcpy.o \
+		wcsnlen.o wcsstr.o wcstoimax.o wcstol.o wcstoul.o wcswcs.o \
+		wdresolve.o wmemchr.o wmemcmp.o wmemcpy.o wmemmove.o \
+		wmemset.o wscat.o wscmp.o wscpy.o wscspn.o wsdup.o wsncat.o \
+		wsncpy.o wspbrk.o wsprintf.o wsrchr.o wsscanf.o wsspn.o \
+		wstod.o wstok.o wstol.o wstoll.o wsxfrm.o
+port_inet =	inet_lnaof.o inet_makeaddr.o inet_network.o inet_ntoa.o \
+		inet_ntop.o inet_pton.o
+port_locale =	big5.o btowc.o c16rtomb.o c32rtomb.o c8rtomb.o collate.o \
+		collcmp.o euc.o fgetwc.o fgetws.o fix_grouping.o fnmatch.o \
+		fputwc.o fputws.o fwide.o gb18030.o gb2312.o gbk.o getdate.o \
+		isdigit.o iswctype.o ldpart.o lmessages.o lmonetary.o \
+		lnumeric.o localeconv.o localeimpl.o mbftowc.o mblen.o \
+		mbrlen.o mbrtoc16.o mbrtoc32.o mbrtoc8.o mbrtowc.o mbsinit.o \
+		mbsnrtowcs.o mbsrtowcs.o mbstowcs.o mbtowc.o mskanji.o \
+		nextwctype.o nl_langinfo.o none.o rune.o runetype.o \
+		setlocale.o setrunelocale.o strcasecmp.o strcasestr.o \
+		strcoll.o strfmon.o strftime.o strncasecmp.o strptime.o \
+		strxfrm.o table.o timelocal.o tolower.o towlower.o ungetwc.o \
+		utf8.o wcrtomb.o wcscasecmp.o wcscoll.o wcsftime.o \
+		wcsnrtombs.o wcsrtombs.o wcstombs.o wcswidth.o wcsxfrm.o \
+		wctob.o wctomb.o wctrans.o wctype.o wcwidth.o wscol.o
+port_print =	asprintf.o doprnt.o vdprintf.o vfprintf.o vsnprintf.o \
+		vsprintf.o vwprintf.o
+port_regex =	glob.o regcmp.o regcomp.o regerror.o regex.o regexec.o \
+		regfree.o wordexp.o
+port_rt =	clock_timer.o mqueue.o pos4obj.o sched.o sem.o shm.o \
+		sigev_thread.o
+port_stdio =	clearerr.o ctermid.o ctermid_r.o cuserid.o data.o doscan.o \
+		_endopen.o __extensions.o fdopen.o feof.o ferror.o fgetc.o \
+		fgets.o _filbuf.o fileno.o _findbuf.o flockf.o _flsbuf.o \
+		flush.o fmemopen.o fopen.o fpos.o fputc.o fputs.o fread.o \
+		fseek.o fseeko.o ftell.o ftello.o fwrite.o getc.o getchar.o \
+		getline.o getpass.o gets.o getw.o mse.o open_memstream.o \
+		open_wmemstream.o popen.o putc.o putchar.o puts.o putw.o \
+		rewind.o scanf.o setbuf.o setbuffer.o setvbuf.o \
+		_stdio_flags.o system.o tempnam.o tmpfile.o tmpnam_r.o \
+		ungetc.o vscanf.o vwscanf.o _wrtchk.o wscanf.o
+port_sys =	access.o acctctl.o _autofssys.o bsd_signal.o chmod.o chown.o \
+		corectl.o epoll.o eventfd.o exacctsys.o execl.o execle.o \
+		execv.o execve.o fcntl.o fexecve.o getpagesizes.o \
+		getpeerucred.o getrandom.o inst_sync.o issetugid.o label.o \
+		link.o lockf.o lwp.o lwp_cond.o lwp_rwlock.o lwp_sigmask.o \
+		meminfosys.o mkdir.o mknod.o msgsys.o nfssys.o open.o \
+		pgrpsys.o posix_sigwait.o ppriv.o psetsys.o rctlsys.o \
+		readlink.o rename.o sbrk.o semsys.o set_errno.o sharefs.o \
+		shmsys.o sidsys.o siginterrupt.o signal.o signalfd.o \
+		sigpending.o sigstack.o stat.o symlink.o tasksys.o time.o \
+		time_util.o timerfd.o ucontext.o umount.o unlink.o upanic.o \
+		ustat.o utimesys.o zone.o
+port_threads =	alloc.o assfail.o c11_thr.o cancel.o door_calls.o \
+		pthr_attr.o pthr_barrier.o pthr_cond.o pthr_mutex.o \
+		pthr_rwlock.o pthread.o rwlock.o scalls.o sema.o sigaction.o \
+		spawn.o synch.o tdb_agent.o thr.o thread_interface.o tls.o \
+		tmem.o tsd.o
+port_tpool =	thread_pool.o
+
+# From the directories for each architecture, common, lib/crt and lib/commpage
+common_c =	bcmp.o bcopy.o bitext.o bsearch.o bzero.o chacha.o \
+		__clock_gettime.o cp_main.o _D_cplx_div.o _D_cplx_div_ix.o \
+		_D_cplx_div_rx.o _D_cplx_lr_div.o _D_cplx_lr_div_ix.o \
+		_D_cplx_lr_div_rx.o _D_cplx_mul.o ecvt.o endian.o \
+		explicit_bzero.o _F_cplx_div.o _F_cplx_div_ix.o \
+		_F_cplx_div_rx.o _F_cplx_lr_div.o _F_cplx_lr_div_ix.o \
+		_F_cplx_lr_div_rx.o _F_cplx_mul.o fpgetmask.o fpgetround.o \
+		fpgetsticky.o fpsetmask.o fpsetround.o fpsetsticky.o \
+		fpstart.o __gethrtime.o gettimeofday.o ieee.o machdep.o \
+		makectxt.o memmem.o popcountdi2.o qsort.o secflags.o \
+		siginfolst.o siglongjmp.o stdbit.o strtol.o strtoll.o \
+		strtoul.o strtoull.o sync_instruction_memory.o u8_textprep.o \
+		uadmin.o uconv.o unwind.o values-Xa.o _X_cplx_div.o \
+		_X_cplx_div_ix.o _X_cplx_div_rx.o _X_cplx_lr_div.o \
+		_X_cplx_lr_div_ix.o _X_cplx_lr_div_rx.o _X_cplx_mul.o \
+		xattr_common.o
+i386_c =	byteorder64.o ctzdi2.o dtrace_data.o errlst.o llabs.o \
+		ptrace.o strcmp.o xstat.o
+amd64_c =	call_frame_inst.o eh_frame.o ldivide.o lmath.o proc64_id.o \
+		thrp_unwind.o
+
+# Assembly
+common_s =	abs.o acct.o acl.o adjtime.o alarm.o alloca.o asm_subr.o \
+		atomic.o _base_il.o brk.o byteorder.o cerror.o chdir.o \
+		chroot.o cladm.o __clock_gettime_sys.o __clock_timer.o \
+		close.o close_range.o cp_subr.o cuexit.o door.o execvex.o \
+		exit.o facl.o fchdir.o fchroot.o fdsync.o forkallx.o forkx.o \
+		fpathconf.o fpcw.o fstatfs.o fstatvfs.o __getcontext.o \
+		getcontext.o getcpuid.o getdents.o getegid.o geteuid.o \
+		getgid.o getgroups.o gethrtime.o __gethrtime_sys.o \
+		getitimer.o __getloadavg.o getmsg.o getpid.o getpmsg.o \
+		getppid.o getrlimit.o _getsp.o getuid.o gtty.o \
+		install_utrap.o ioctl.o kaio.o kill.o _lgrp_home_fast.o \
+		_lgrpsys.o llseek.o lock.o lseek.o _lwp_mutex_unlock.o \
+		lwp_private.o memccpy.o memchr.o memcmp.o memcntl.o memcpy.o \
+		memset.o mincore.o mmap.o mmapobjsys.o modctl.o mount.o \
+		mprotect.o munmap.o _nfssys.o nice.o ntp_adjtime.o \
+		ntp_gettime.o nuname.o p_online.o pathconf.o pause.o \
+		pcsample.o pipe2.o pollsys.o _portfs.o pread.o preadv.o \
+		priocntlset.o processor_bind.o processor_info.o profil.o \
+		psecflagsset.o _pset.o putmsg.o putpmsg.o pwrite.o pwritev.o \
+		read.o readv.o resolvepath.o _rpcsys.o __rusagesys.o \
+		seteguid.o setgid.o setgroups.o setitimer.o setjmp.o \
+		setreid.o setrlimit.o setuid.o _sigaction.o sigaltstk.o \
+		__signotify.o sigprocmsk.o __sigrt.o sigsendset.o \
+		sigsuspend.o _so_accept.o _so_bind.o _so_connect.o \
+		_so_getpeername.o _so_getsockname.o _so_getsockopt.o \
+		_so_listen.o _so_recv.o _so_recvfrom.o _so_recvmsg.o \
+		_so_send.o _so_sendmsg.o _so_sendto.o _so_setsockopt.o \
+		_so_shutdown.o _so_socket.o _so_socketpair.o _sockconfig.o \
+		__spawn.o _stack_grow.o statfs.o statvfs.o strcat.o strchr.o \
+		strcpy.o strlen.o strncat.o strncmp.o strncpy.o strrchr.o \
+		stty.o sync.o syscall.o sysconfig.o sysfs.o sysi86.o \
+		sysinfo.o syslwp.o __time.o times.o tls_get_addr.o \
+		__uadmin.o ulimit.o umask.o umount2.o uname.o unwind_frame.o \
+		utssys.o uucopy.o vforkx.o vhangup.o waitid.o write.o \
+		writev.o wschr.o wslen.o wsncmp.o __xgetRD.o _xtoll.o \
+		_xtoull.o yield.o
+i386_s =	cerror64.o _div64.o _divdi3.o i386_data.o ladd.o ldivide.o \
+		lmul.o lshiftl.o lsign.o lsub.o _mul64.o
+amd64_s =	amd64_data.o proc64_support.o strcmp.o unwind_wrap.o
+
+# Built again from the same source, with other options
+largefile_c =	attropen64.o fopen64.o fpos64.o fts64.o ftw64.o glob64.o \
+		lockf64.o mkstemp64.o nftw64.o stat64.o tell64.o \
+		truncate64.o _xftw64.o
+largefile_s =	fstatvfs64.o getdents64.o getrlimit64.o lseek64.o mmap64.o \
+		pread64.o preadv64.o pwrite64.o pwritev64.o setrlimit64.o \
+		statvfs64.o
+wide =		doprnt_w.o doscan_w.o
+c89 =		vfprintf_c89.o vscanf_c89.o vsnprintf_c89.o vsprintf_c89.o \
+		vwprintf_c89.o vwscanf_c89.o
+longlong =	wcstol_longlong.o wcstoul_longlong.o
+
+#
+# Where the other sources are. The first directory that has one is used, and
+# assembly comes first.
+#
+CDIRS_32 =	$(D)/i386/gen $(D)/i386/fp $(D)/i386/sys $(D)/i386/threads
+CDIRS_64 =	$(D)/amd64/gen $(D)/amd64/fp $(D)/amd64/sys $(D)/amd64/threads \
+		$(D)/amd64/unwind $(D)/i386/fp $(D)/i386/sys
+SDIRS_32 =	$(D)/i386/crt $(D)/i386/gen $(D)/i386/fp $(D)/common/sys \
+		$(D)/i386/sys $(D)/i386/threads $(D)/i386/unwind \
+		lib/crt/i386 lib/commpage/i386 common/atomic/i386
+SDIRS_64 =	$(D)/amd64/crt $(D)/amd64/gen $(D)/amd64/fp \
+		$(D)/common/sys $(D)/amd64/sys $(D)/i386/sys \
+		$(D)/amd64/threads $(D)/amd64/unwind \
+		lib/crt/amd64 lib/commpage/amd64 common/atomic/amd64
+
+# The three with more instructions share some assembly
+.for v in i386_hwcap1 i386_hwcap2 i386_hwcap3
+HWGEN_$(v) :=	$(D)/i386_hwcap1/gen
+.endfor
+
+#
+# Options
+#
+THREAD_DEBUG =
+$(NOT_RELEASE_BUILD)THREAD_DEBUG = -DDEBUG
+INC_32 =	-I$(D)/i386 -I$(D)/i386/inc -I$(D)/inc
+INC_64 =	-I$(D)/amd64 -I$(D)/amd64/inc -I$(D)/inc
+CPP_i386 =	-Di386
+CPP_i386_hwcap1 = -Di386 -D_CMOV_INSN -D_SSE_INSN -D_MMX_INSN -D_SEP_INSN
+CPP_i386_hwcap2 = -Di386 -D_CMOV_INSN -D_SSE_INSN -D_SSE2_INSN -D_MMX_INSN \
+		-D_SYSC_INSN
+CPP_i386_hwcap3 = -Di386 -D_CMOV_INSN -D_SSE_INSN -D_MMX_INSN
+CPP_amd64 =	-Damd64 -D__amd64
+COPTS_i386 =	$(CCVERBOSE)
+.for v in i386_hwcap1 i386_hwcap2 i386_hwcap3
+COPTS_$(v) =	$(CCVERBOSE) -xtarget=pentium_pro
+HWMAP_$(v) :=	$(D)/$(v)/mapfile
+.endfor
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-switch $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-value -_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-type-limits -_gcc=-Wno-char-subscripts \
+		-_gcc=-Wno-clobbered -_gcc=-Wno-unused-function \
+		-_gcc=-Wno-address
+$(RELEASE_BUILD)WARN += -_gcc=-Wno-unused
+SMATCH =	off
+
+MAPS_32 =	$(PORT)/mapfile-vers $(MAPFILE.PGA)
+# DTrace needs an executable data segment in the 32-bit one
+MAPS_64 =	$(PORT)/mapfile-vers $(MAPFILE.PGA) $(MAPFILE.NED)
+#
+# rtldinfo tells the runtime linker how to initialize libc. With -znow, its
+# own references are resolved when it's loaded, to avoid problems in critical
+# regions. The 32-bit one also tells the kernel about the initial DTrace area,
+# in case libc is used as the runtime linker.
+#
+LDOPTS_64 =	-z rtldinfo=tls_rtldinfo -znow
+LDOPTS_32 =	$(LDOPTS_64) -e __rtboot -zdtrace=dtrace_data
+DELDOF_32 =	$(MCS) -d -n .SUNW_dof
+DELDOF_64 =	:
+
+NATIVECC_32 =	$(NATIVECC)
+NATIVECC_64 =	$(NATIVECC64)
+NATIVE_CFLAGS_32 = $(NATIVE_CFLAGS)
+NATIVE_CFLAGS_64 = $(NATIVE_CFLAGS64)
+OFFSETS_CREATE_32 = $(OFFSETS_CREATE)
+OFFSETS_CREATE_64 = $(OFFSETS_CREATE64)
+
+#
+# Generated sources and headers
+#
+$(PORT)/gen/errlst.c + $(PORT)/gen/new_list.c: $(PORT)/gen/errlist \
+    $(PORT)/gen/errlist.awk
+	cd $(PORT)/gen; $(AWK) -f errlist.awk < errlist
+CLOBBER +=	$(PORT)/gen/errlst.c $(PORT)/gen/new_list.c
+
+.for a b x in i386 32 -D__EXTENSIONS__ amd64 64 -D__amd64
+A :=		$(D)/$(a)
+$(A)/genassym $(A)/assym.h $(A)/cp_offsets.h: CSTD = $(CSTD_GNU99)
+$(A)/genassym $(A)/assym.h $(A)/cp_offsets.h: CERRWARN += $(WARN)
+$(A)/genassym: LDFLAGS.cmd = $(LDCHECKS) $(ZASSERTDEFLIB)=libc.so $(BDIRECT)
+$(A)/genassym: $(A)/genassym.c | install_h
+	$(NATIVECC_$(b)) $(NATIVE_CFLAGS_$(b)) -I$(D)/$(a)/inc -I$(D)/inc \
+	    $(x) $(CPPFLAGS.native) $(LDFLAGS.cmd) -o $@ $<
+
+$(A)/assym.h $(A)/cp_offsets.h: CCSTACKPROTECT =
+$(A)/assym.h $(A)/cp_offsets.h: \
+    CFLAGS_$(b) += $(CTF_FLAGS_$(b)) $($(ARCH_$(b))_C_PICFLAGS)
+$(A)/assym.h $(A)/cp_offsets.h: \
+    CPPFLAGS = -D_REENTRANT $(CPP_$(a)) $(THREAD_DEBUG) $(INC_$(b)) \
+    $(CPPFLAGS.master) -D_RETAIN_OLD_SYSCALLS
+$(A)/assym.h: $(D)/i386/offsets.in $(A)/genassym | install_h
+	$(OFFSETS_CREATE_$(b)) < $(D)/i386/offsets.in > $@
+	$(D)/$(a)/genassym >> $@
+
+$(A)/cp_offsets.h: CPPFLAGS += -Iuts/i86pc
+$(A)/cp_offsets.h: lib/commpage/common/offsets.in | install_h
+	$(OFFSETS_CREATE_$(b)) < $< > $@
+
+CLOBBER +=	$(A)/genassym $(A)/assym.h $(A)/cp_offsets.h
+.endfor
+
+#
+# Compile and link
+#
+.for v b l in $(INSTANCES)
+A :=		$(D)/$(v)
+P :=		$(D)/$(v)/pics
+
+CO :=		$(common_c:%=$(P)/%) $($(ARCH_$(b))_c:%=$(P)/%) \
+		$(wide:%=$(P)/%) $(longlong:%=$(P)/%)
+.for d in aio fp gen i18n inet locale print regex rt stdio sys tpool
+CO +=		$(port_$(d):%=$(P)/%)
+.endfor
+SO :=		$(common_s:%=$(P)/%) $($(ARCH_$(b))_s:%=$(P)/%)
+.if $(b) == 32
+CO +=		$(largefile_c:%=$(P)/%) $(c89:%=$(P)/%)
+SO +=		$(largefile_s:%=$(P)/%)
+.endif
+# dtrace changes its objects, so it gets copies, which are linked
+TO :=		$(port_threads:%=$(P)/%)
+DT :=		$(port_threads:%=$(P)/dt/%)
+
+$(P) $(P)/dt:
+	$(MKDIR) -p $@
+
+$(CO) $(TO) $(SO) $(P)/crti.o $(P)/crtn.o $(P)/_rtbootld.S $(P)/_rtbootld.o: \
+    CPPFLAGS = -D_REENTRANT $(CPP_$(v)) $(THREAD_DEBUG) $(INC_$(b)) \
+    $(CPPFLAGS.master) -D_RETAIN_OLD_SYSCALLS -DPIC
+$(CO) $(TO) $(SO) $(P)/crti.o $(P)/crtn.o $(P)/_rtbootld.S $(P)/_rtbootld.o: \
+    TEXT_DOMAIN = SUNW_OST_OSLIB
+$(CO) $(TO): CCSTACKPROTECT =
+$(CO) $(TO): CSTD = $(CSTD_GNU99)
+$(CO) $(TO): CERRWARN += $(WARN)
+$(CO) $(TO): $(ARCH_$(b))_CFLAGS += $($(ARCH_$(b))_C_PICFLAGS)
+$(CO) $(TO): CFLAGS_$(b) += $(CTF_FLAGS_$(b)) $(COPTS_$(v))
+$(CO) $(TO): POST_PROCESS_O += ; $(CTFCONVERT_O)
+
+# Those from port/fp, i18n and regex also look for headers there
+$(port_fp:%=$(P)/%): CPPFLAGS += -I$(PORT)/fp
+$(port_i18n:%=$(P)/%): CPPFLAGS += -I$(PORT)/i18n
+$(port_regex:%=$(P)/%) $(P)/glob64.o: CPPFLAGS += -DM_I18N_MB -DI18N \
+    -I$(PORT)/regex -I$(PORT)/gen
+$(largefile_c:%=$(P)/%) $(largefile_s:%=$(P)/%): \
+    CPPFLAGS += -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64
+$(c89:%=$(P)/%): CPPFLAGS += -D_C89_INTMAX32
+$(wide:%=$(P)/%) $(P)/vwprintf.o $(P)/vwprintf_c89.o: CPPFLAGS += -D_WIDE
+$(longlong:%=$(P)/%): CPPFLAGS += -D_WCS_LONGLONG
+$(P)/arc4random.o: CPPFLAGS += -Icommon/crypto/chacha
+$(P)/chacha.o: CPPFLAGS += -Icommon/crypto/chacha -DKEYSTREAM_ONLY
+$(P)/cp_main.o $(P)/cp_subr.o: CPPFLAGS += -Iuts/i86pc
+$(P)/__clock_gettime.o $(P)/__gethrtime.o $(P)/gettimeofday.o: \
+    CPPFLAGS += -Ilib/commpage/common
+$(P)/cp_subr.o: | $(D)/$(ARCH_$(b))/cp_offsets.h
+$(P)/proc64_id.o: CPPFLAGS += -Iuts/intel
+$(P)/file_decim.o $(P)/func_decim.o $(P)/string_decim.o: SMOFF += indenting
+
+.for d e in $(HWGEN_$(v):%=% S) $(SDIRS_$(b):%=% S) $(SDIRS_$(b):%=% s)
+$(P)/%.o: $(d)/%.$(e) | $(P) $(D)/$(ARCH_$(b))/assym.h install_h
+	$(AS) $(AS_PICFLAGS) -D_ASM $(CPPFLAGS) \
+	    $($(ARCH_$(b))_XARCH) -D__XOPEN_OR_POSIX=1 $< -c -o $@
+	$(POST_PROCESS_S_O)
+.endfor
+
+.for d in $(CDIRS_$(b)) $(PORT)/fp $(PORT)/i18n $(PORT)/gen $(PORT)/inet \
+    $(PORT)/locale $(PORT)/print $(PORT)/regex $(PORT)/stdio $(PORT)/aio \
+    $(PORT)/rt $(PORT)/tpool $(PORT)/threads $(PORT)/unwind $(PORT)/sys \
+    lib/crt/common lib/commpage/common common/util common/xattr \
+    common/dtrace common/secflags common/unicode common/crypto/chacha \
+    common/bitext
+$(P)/%.o: $(d)/%.c | $(P) $(D)/$(ARCH_$(b))/assym.h install_h
+	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) -c -o $@ $<
+	$(POST_PROCESS_O)
+.endfor
+
+# These are built a second time, with other options
+.for s d in _w print _w stdio _c89 print _c89 stdio _longlong i18n \
+    64 gen 64 sys 64 regex 64 stdio
+$(P)/%$(s).o: $(PORT)/$(d)/%.c | $(P) $(D)/$(ARCH_$(b))/assym.h install_h
+	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) -c -o $@ $<
+	$(POST_PROCESS_O)
+.endfor
+
+$(P)/%64.o: $(D)/common/sys/%.S | $(P) $(D)/$(ARCH_$(b))/assym.h install_h
+	$(AS) $(AS_PICFLAGS) -D_ASM $(CPPFLAGS) \
+	    $($(ARCH_$(b))_XARCH) -D__XOPEN_OR_POSIX=1 $< -c -o $@
+	$(POST_PROCESS_S_O)
+
+.if $(b) == 32
+# The part of the runtime linker that relocates libc if it's the interpreter
+$(P)/_rtbootld.S: $(CRT)/_rtboot.S $(CRT)/_rtld.c | $(P) install_h
+	$(CC) $(i386_XARCH) $(CPPFLAGS) -_smatch=off $(CTF_FLAGS) -O -S \
+	    $(C_PICFLAGS) $(CRT)/_rtld.c -o $(@:%.S=%.s)
+	$(CAT) $(CRT)/_rtboot.S $(@:%.S=%.s) > $@
+	$(RM) $(@:%.S=%.s)
+$(P)/_rtbootld.S: CSTD = $(CSTD_GNU99)
+$(P)/_rtbootld.o: $(P)/_rtbootld.S
+	$(AS) $(AS_PICFLAGS) -D_ASM $(CPPFLAGS) $(i386_XARCH) \
+	    -D__XOPEN_OR_POSIX=1 $< -c -o $@
+	$(CTFCONVERT_O)
+CO +=		$(P)/_rtbootld.o
+.endif
+
+$(P)/plockstat.o: $(PORT)/threads/plockstat.d $(TO) | $(P)/dt
+	$(CP) $(TOBJS) $(@|dir)/dt
+	$(DTRACE) -G -$(b) -C -xlazyload -s $< -o $@ $(DTOBJS)
+	$(POST_PROCESS_O)
+$(P)/plockstat.o: TOBJS := $(TO)
+$(P)/plockstat.o: DTOBJS := $(DT)
+
+#
+# libc has to be linked with the small crti.o and crtn.o from lib/crt. The
+# compiler's own ones call C++ initialization functions, which can call libc
+# before its threads are ready.
+#
+$(A)/$(l): OBJS := $(CO) $(DT)
+$(A)/$(l): EXTOBJS := $(SO)
+$(A)/$(l): $(CO) $(SO) $(TO) $(P)/plockstat.o $(P)/crti.o $(P)/crtn.o \
+    $(MAPS_$(b)) $(HWMAP_$(v))
+	$(LD_$(b)) -o $@ $(GSHARED) -Wl,-hlibc.so.1 $(ZTEXT) $(ZDEFS) \
+	    $(BDIRECT) $(MAPS_$(b):%=-Wl,-M%) $(HWMAP_$(v):%=-Wl,-M%) \
+	    $(LDCHECKS) $(LDOPTS_$(b)) $(@|dir)/pics/crti.o $(OBJS) \
+	    $(EXTOBJS) $(@|dir)/pics/crtn.o $(@|dir)/pics/plockstat.o \
+	    $(LDLIBS_$(b))
+	$(POST_PROCESS_SO) ; \
+	    $(CTFMERGE) $(CTFMRGFLAGS) -t -f -L VERSION -o $@ $(OBJS)
+	@if $(ELFDUMP) -r $@ | $(GREP) -w environ; then \
+	    $(ECHO) "Error: Invalid reference to environ"; \
+	    $(ECHO) "Error: See comments in port/gen/env_data.c"; \
+	    exit 1; \
+	fi
+
+.if $(l) == libc.so.1
+$(A)/libc_pic.a: OBJS := $(CO) $(DT)
+$(A)/libc_pic.a: EXTOBJS := $(SO)
+.endif
+
+all: $(A)/$(l)
+CLOBBER +=	$(P) $(A)/$(l)
+.endfor
+
+$(D)/i386/pics/fpcw.o: POST_PROCESS_O += ; \
+    if $(ELFDUMP) -H $@ | $(GREP) " SSE "; then \
+	$(ELFEDIT) -e 'cap:hw1 -and -cmp SSE' $@; \
+    fi
+$(D)/amd64/pics/unwind.o: COPTFLAG64 =
+
+#
+# The objects as an archive, for the runtime linker. grep is only needed until
+# lorder ignores thread-local variables.
+#
+LORDER =	lorder
+TSORT =		tsort
+.for a b in i386 32 amd64 64
+$(D)/$(a)/libc_pic.a: $(D)/$(a)/libc.so.1
+	$(RM) $@
+	$(AR) q $@ `$(LORDER) $(OBJS) $(EXTOBJS) | $(GREP) -v ' L ' | \
+	    $(TSORT)`
+	$(MCS) -d -n .SUNW_ctf $@ > /dev/null 2>&1
+	$(DELDOF_$(b)) $@ > /dev/null 2>&1
+	$(AR) -ts $@ > /dev/null
+	$(POST_PROCESS_A)
+all: $(D)/$(a)/libc_pic.a
+$(D): $(D)/$(a)/libc_pic.a
+CLOBBER +=	$(D)/$(a)/libc_pic.a
+.endfor
+
+#
+# Install
+#
+install_h: $(ROOTINC)/getxby_door.h
+$(ROOTINC)/getxby_door.h: $(PORT)/gen/getxby_door.h | $(ROOTINC)
+	$(INS.file)
+$(D): install_h
+
+.for a b up in i386 32 ../../ amd64 64 ../../../
+I :=		$(ROOT)/lib$(SUBDIR_$(b))
+$(I)/libc.so.1: FILEMODE = 755
+$(I)/libc.so.1: $(D)/$(a)/libc.so.1 | $(I)
+	$(INS.file)
+$(I)/libc.so: | $(I)/libc.so.1
+	$(RM) $@; $(SYMLINK) libc.so.1 $@
+.for l in libc.so.1 libc.so
+$(ROOT)/usr/lib$(SUBDIR_$(b))/$(l): | $(I)/libc.so.1 \
+    $(ROOT)/usr/lib$(SUBDIR_$(b))
+	$(RM) $@; $(SYMLINK) $(up)lib$(SUBDIR_$(b))/libc.so.1 $@
+$(D): $(I)/$(l) $(ROOT)/usr/lib$(SUBDIR_$(b))/$(l)
+.endfor
+INSTALLED_c_$(b) :=	$(I)/libc.so.1 $(I)/libc.so
+.endfor
+
+HWDIR :=	$(ROOT)/usr/lib/libc
+$(HWDIR):
+	$(MKDIR) -p $@
+	$(CHMOD) 755 $@
+.for n in 1 2 3
+$(HWDIR)/libc_hwcap$(n).so.1: FILEMODE = 755
+$(HWDIR)/libc_hwcap$(n).so.1: $(D)/i386_hwcap$(n)/libc_hwcap$(n).so.1 | $(HWDIR)
+	$(INS.file)
+$(D): $(HWDIR)/libc_hwcap$(n).so.1
+.endfor
+
+FLASH :=	$(ROOT)/etc/flash
+$(FLASH)/precreation $(FLASH)/preexit $(FLASH)/postcreation:
+	$(MKDIR) -p $@
+	$(CHMOD) 700 $@
+$(FLASH)/precreation/caplib: FILEMODE = 0500
+$(FLASH)/precreation/caplib: $(D)/i386/etc/caplib | $(FLASH)/precreation
+	$(INS.file)
+$(D)/i386/etc/caplib: $(D)/i386/etc/caplib.ksh
+	$(CP) $< $@
+$(D): $(FLASH)/precreation/caplib | $(FLASH)/preexit $(FLASH)/postcreation
+
+# The licenses for the packages, from the sources
+$(D)/extract-copyright: $(D)/extract-copyright.pl
+	$(RM) $@
+	$(SED) -e "s@TEXT_DOMAIN@\"SUNW_OST_OSLIB\"@" $< > $@
+	$(CHMOD) +x $@
+$(D)/THIRDPARTYLICENSE: $(D)/extract-copyright
+	cd $(@D); $(RM) $(@F); ./extract-copyright . > $(@F)
+all: $(D)/THIRDPARTYLICENSE
+$(D): $(D)/THIRDPARTYLICENSE
+
+CLOBBER +=	$(D)/i386/etc/caplib $(D)/extract-copyright \
+		$(D)/THIRDPARTYLICENSE
+
+install: $(D)

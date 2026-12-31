@@ -1,0 +1,110 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# Those in ASOBJECTS are from assembly in i386/src and amd64/src, instead of the
+# C sources in common.
+#
+.local M MOPTS
+M :=		$(D)/common
+MOPTS :=	-I$(M)/C -I$(M)/LD
+
+LIB =		m
+VERS =		.2
+ROOTFS =	yes
+MAPFILES =	$(M)/mapfile-vers
+OBJECTS =	acosh.o acoshf.o acoshl.o asinh.o asinhf.o asinhl.o \
+		atan2pi.o atan2pif.o atan2pil.o atanf.o atanh.o atanhf.o \
+		atanhl.o besself.o cabs.o cabsf.o cabsl.o cacos.o cacosf.o \
+		cacosh.o cacoshf.o cacoshl.o cacosl.o carg.o cargf.o cargl.o \
+		casin.o casinf.o casinh.o casinhf.o casinhl.o casinl.o \
+		catan.o catanf.o catanh.o catanhf.o catanhl.o catanl.o \
+		cbrt.o cbrtf.o cbrtl.o ccos.o ccosf.o ccosh.o ccoshf.o \
+		ccoshl.o ccosl.o cexp.o cexpf.o cexpl.o cimag.o cimagf.o \
+		cimagl.o clog.o clogf.o clogl.o conj.o conjf.o conjl.o \
+		__cos.o cosf.o cosh.o coshf.o coshl.o __cosl.o cosl.o cpow.o \
+		cpowf.o cpowl.o cproj.o cprojf.o cprojl.o creal.o crealf.o \
+		creall.o csin.o csinf.o csinh.o csinhf.o csinhl.o csinl.o \
+		csqrt.o csqrtf.o csqrtl.o ctan.o ctanf.o ctanh.o ctanhf.o \
+		ctanhl.o ctanl.o erf.o erff.o erfl.o expf.o fdim.o fdimf.o \
+		fdiml.o feexcept.o fenv.o feprec.o feround.o fex_handler.o \
+		__fex_hdlr.o __fex_i386.o fex_log.o __fex_sse.o __fex_sym.o \
+		floorf.o fma.o fmaf.o fmal.o fmax.o fmaxf.o fmaxl.o fmin.o \
+		fminf.o fminl.o frexp.o frexpf.o frexpl.o gamma.o gamma_r.o \
+		gammaf.o gammaf_r.o gammal.o gammal_r.o hypotl.o j0.o j0l.o \
+		j1.o j1l.o jn.o jnl.o k_atan2.o k_atan2l.o k_cexp.o \
+		k_cexpl.o k_clog_r.o k_clog_rl.o ldexp.o ldexpf.o ldexpl.o \
+		__lgamma.o lgamma.o lgamma_r.o lgammaf.o lgammaf_r.o \
+		__lgammal.o lgammal.o lgammal_r.o _lib_version.o llround.o \
+		llroundf.o llroundl.o log1p.o log1pf.o log1pl.o logb.o \
+		logbf.o logbl.o logf.o matherr.o modf.o modff.o modfl.o \
+		nan.o nanf.o nanl.o nearbyint.o nearbyintf.o nearbyintl.o \
+		nexttoward.o nexttowardf.o __poly_libmq.o __rem_pio2.o \
+		__rem_pio2l.o __rem_pio2m.o roundf.o scalb.o scalbf.o \
+		scalbl.o signgam.o signgamf.o signgaml.o significand.o \
+		significandf.o significandl.o __sin.o __sincos.o sincosf.o \
+		__sincosl.o sincosl.o sincospi.o sincospif.o sincospil.o \
+		sinf.o sinh.o sinhf.o sinhl.o __sinl.o sinl.o sinpil.o \
+		sqrt.o sqrtf.o _SVID_error.o tanf.o tanh.o tanhf.o tanhl.o \
+		__tanl.o tanl.o _TBL_cosl.o _TBL_ipio2.o _TBL_ipio2l.o \
+		_TBL_r_atan_.o _TBL_sin.o _TBL_sinl.o _TBL_tanl.o tgamma.o \
+		tgammaf.o tgammal.o truncf.o __xpg6.o
+OBJECTS_32 =	__libx_errno.o lroundf.o
+OBJECTS_64 =	acos.o acosf.o asin.o asinf.o atan.o atan2.o atan2f.o ceil.o \
+		copysign.o copysignf.o cos.o __cosf.o exp.o exp10.o exp10f.o \
+		exp2.o exp2f.o expm1.o expm1f.o fabs.o fabsf.o finitel.o \
+		floor.o hypot.o hypotf.o ilogb.o ilogbf.o isnan.o isnanf.o \
+		isnanl.o llrint.o llrintf.o llrintl.o log.o log10.o log10f.o \
+		log2.o log2f.o nextafter.o nextafterf.o nextafterl.o \
+		nexttowardl.o pow.o powf.o remquo.o remquof.o rint.o rintf.o \
+		round.o roundl.o scalbln.o scalblnf.o scalblnl.o scalbn.o \
+		scalbnf.o sin.o sincos.o __sincosf.o __sinf.o __tan.o tan.o \
+		__tanf.o _TBL_atan.o _TBL_exp2.o _TBL_log.o _TBL_log2.o \
+		_TBL_tan.o trunc.o truncl.o
+ASOBJECTS =	acosl.o asinl.o atan2l.o atanl.o copysignl.o exp10l.o \
+		exp2l.o expl.o expm1l.o fabsl.o floorl.o fmod.o fmodf.o \
+		fmodl.o ieee_funcl.o ilogbl.o log10l.o log2l.o logl.o powl.o \
+		remainder.o remainderf.o remainderl.o remquol.o rintl.o \
+		rndintl.o scalbnl.o sqrtl.o
+ASOBJECTS_32 =	acos.o acosf.o asin.o asinf.o atan.o atan2.o atan2f.o ceil.o \
+		copysign.o copysignf.o cos.o exp.o exp10.o exp10f.o exp2.o \
+		exp2f.o expm1.o expm1f.o fabs.o fabsf.o finitef.o finitel.o \
+		floor.o hypot.o hypotf.o ilogb.o ilogbf.o isnan.o isnanf.o \
+		isnanl.o llrint.o llrintf.o llrintl.o log.o log10.o log10f.o \
+		log2.o log2f.o lrint.o lrintf.o lrintl.o lround.o lroundl.o \
+		nextafter.o nextafterf.o nextafterl.o nexttowardl.o pow.o \
+		powf.o __reduction.o remquo.o remquof.o rint.o rintf.o \
+		round.o roundl.o scalbln.o scalblnf.o scalblnl.o scalbn.o \
+		scalbnf.o sin.o sincos.o tan.o trunc.o truncl.o
+ASOBJECTS_64 =	__swapFLAGS.o
+SRCDIRS =	$(M)/C $(M)/LD $(M)/R $(M)/complex $(M)/m9x
+SRCDIRS_32 =	$(D)/$(ARCH_32)/src
+SRCDIRS_64 =	$(D)/$(ARCH_64)/src
+CPPOPTS =	$(MOPTS)
+CPPOPTS_32 =	-I$(D)/$(ARCH_32)/src
+CPPOPTS_64 =	-I$(D)/$(ARCH_64)/src
+$(RELEASE_BUILD)CPPOPTS += -DNDEBUG
+ASOPTS =	$(CPPOPTS) -DPIC -D_REENTRANT
+ASOPTS_32 =	$(CPPOPTS_32)
+ASOPTS_64 =	$(CPPOPTS_64) -DARCH_amd64 -xarch=amd64
+BIGPIC =	yes
+STD =		-std=gnu89
+COPTS =		-_gcc=-D__C99FEATURES__ -_gcc=-fno-strict-overflow
+COPTS_32 =	-_gcc=-ffloat-store
+VERBOSE =	no
+SMATCH =	off
+LIBS =		c
+
+.include <lib.mk>
+
+.for f in __fex_hdlr.o __fex_i386.o __fex_sse.o __fex_sym.o fex_log.o
+$(D)/$(ARCH_32)/pics/$(f): CFLAGS_32 += -xarch=sse2
+.endfor
