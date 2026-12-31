@@ -23,14 +23,15 @@
 # directory of a component (such as lib/libavl) for just that one.
 #
 
-LIBRARIES =	adm ads aio avl brand bsm c cmdutils contract crypt cryptoutil \
-		ctf curses custr device devid devinfo disasm diskmgt dladm \
-		dlpi door dwarf efi exacct fakekernel fdisk fsmgt fstyp gen \
-		idmap idspace inetutil intl kstat m m1 mapid md md5 mlrpc mp \
-		nsl nvpair ofmt pool proc project pthread rcm rename reparse \
-		rstp rt saveargs scf sched sec secdb share smbfs smbios socket \
-		sysevent tecla termcap thread tsnet tsol umem uuid uutil w \
-		xnet zfs zfs_core zfsbootenv zonecfg zpool zutil
+LIBRARIES =	adm ads adt_jni aio avl brand bsm c cmdutils contract crypt \
+		cryptoutil ctf curses custr device devid devinfo disasm \
+		diskmgt dladm dlpi door dwarf efi exacct fakekernel fdisk \
+		fsmgt fstyp gen gss idmap idspace inetutil intl krb5 kstat m \
+		m1 mapid md md5 mlrpc mp nsl nvpair ofmt pool proc project \
+		pthread rcm rename reparse rstp rt saveargs scf sched sec \
+		secdb share smbfs smbios socket sysevent tecla termcap thread \
+		tsnet tsol umem uuid uutil w xnet zfs zfs_core zfsbootenv \
+		zonecfg zpool zutil
 
 PKCS11 =	libpkcs11
 
@@ -41,16 +42,16 @@ SMBSRV =	libfksmbsrv libmlsvc libsmb libsmbns libsmbrp
 VARPD =		libvarpd direct files
 
 # Those in cmd/sgs
-OTHERLIBS =
+OTHERLIBS =	gss_mechs/mech_dummy gss_mechs/mech_krb5 gss_mechs/mech_spnego krb5/ss
 
 SGSLIBRARIES =	conv elf rtld_db
 
 COMMANDS =	abi/appcert/scripts abi/appcert/static_prof abi/apptracecmd \
-		acctadm addbadsec ahciem amdzen arch asa audio/audioctl \
-		audio/audioplay audio/audiorecord audio/audiotest \
-		audio/samples/au audit audit_warn auditconfig auditd \
-		auditreduce auditset auths autopush availdevs banner bart \
-		basename bdiff beadm bhyve/test/tests/mevent biosdev bnu \
+		acctadm addbadsec ahciem amdzen arch asa ast/libdll ast/tools \
+		audio/audioctl audio/audioplay audio/audiorecord \
+		audio/audiotest audio/samples/au audit audit_warn auditconfig \
+		auditd auditreduce auditset auths autopush availdevs banner \
+		bart basename bdiff beadm bhyve/test/tests/mevent biosdev bnu \
 		boot/bootadm boot/filelist boot/fiocompress boot/installboot \
 		boot/installgrub boot/symdef busstat cal captoinfo cat cdrw \
 		cfgadm checkeq checknr chgrp chmod chown chroot clear clinfo \
@@ -73,81 +74,84 @@ COMMANDS =	abi/appcert/scripts abi/appcert/static_prof abi/apptracecmd \
 		hostid/smf hostname hotplug hotplugd ibd_upgrade id \
 		idmap/idmap idmap/nltest idmap/test-getdc infocmp intrd ipcrm \
 		ipdadm ipf/etc ipf/examples isaexec isainfo isalist iscsiadm \
-		iscsid iscsitsvc isns/isnsadm itadm kbd killall ktest kvmstat \
-		lastcomm ldapcachemgr lgrpinfo line listen locale locator \
-		lockstat logadm logger logins logname look ls luxadm mach mail \
-		mailwrapper makekey man mandoc mdb mdb/common/modules/arp \
-		mdb/common/modules/cpc mdb/common/modules/crypto \
-		mdb/common/modules/disk_label mdb/common/modules/dof \
-		mdb/common/modules/dtrace mdb/common/modules/emlxs \
-		mdb/common/modules/fcip mdb/common/modules/fcp \
-		mdb/common/modules/fctl mdb/common/modules/genunix \
-		mdb/common/modules/hook mdb/common/modules/idm \
-		mdb/common/modules/ip mdb/common/modules/ipc \
-		mdb/common/modules/ipp mdb/common/modules/klmmod \
-		mdb/common/modules/krtld mdb/common/modules/libavl \
-		mdb/common/modules/libc mdb/common/modules/libfknsmb \
-		mdb/common/modules/libfksmbfs mdb/common/modules/libfksmbsrv \
-		mdb/common/modules/libmlsvc mdb/common/modules/libnvpair \
-		mdb/common/modules/libproc mdb/common/modules/libsysevent \
-		mdb/common/modules/libtopo mdb/common/modules/libumem \
-		mdb/common/modules/libuutil mdb/common/modules/libzpool \
-		mdb/common/modules/list mdb/common/modules/lofs \
-		mdb/common/modules/logindmux mdb/common/modules/mac \
-		mdb/common/modules/mdb_ds mdb/common/modules/mdb_test \
-		mdb/common/modules/mm mdb/common/modules/mpt_sas \
-		mdb/common/modules/mr_sas mdb/common/modules/neti \
-		mdb/common/modules/nfs mdb/common/modules/nsmb \
-		mdb/common/modules/pmcs mdb/common/modules/ptm \
-		mdb/common/modules/qlc mdb/common/modules/random \
-		mdb/common/modules/s1394 mdb/common/modules/scsi_vhci \
-		mdb/common/modules/sctp mdb/common/modules/sd \
-		mdb/common/modules/smartpqi mdb/common/modules/smbfs \
-		mdb/common/modules/smbsrv mdb/common/modules/sockfs \
-		mdb/common/modules/specfs mdb/common/modules/sppp \
-		mdb/common/modules/srpt mdb/common/modules/stmf \
-		mdb/common/modules/stmf_sbd mdb/common/modules/svc.startd \
-		mdb/common/modules/ufs mdb/common/modules/uhci \
-		mdb/common/modules/usba mdb/common/modules/zfs \
-		mdb/intel/modules/smbios mdb/tools/setdynflag mesg mkdir \
-		mkfifo mkfile mkmsgs mknod mkpwdict mktemp more mpathadm msgid \
-		mt mv mvdir ndmpadm ndmpstat newform newgrp news newtask \
-		nlsadmin nscd od pack pagesize pathchk pbind pcidb pcieadm \
-		pcitool pfexec pfexecd pg pginfo pgstat platexec plimit \
-		plockstat policykit pools/pooladm pools/poolbind pools/poold \
-		powertop ppgsz prctl print/conv_fix print/lpget print/lpset \
-		print/ppdmgr print/scripts print/selector printf priocntl \
-		profiles projadd projects prstat prtconf prtdiag prtvtoc ps \
-		psradm psrinfo psrset pwck pwconv pwd raidctl raidz_test \
-		ramdiskadm rctladm rdmsr refer refer/papers regcmp renice \
-		rmdir rmformat rmmount rmt rmvolmgr roles rpcbind rpcgen \
-		rpcinfo rsrvrctl rtc runat sasinfo sbdadm script sdiff sdpadm \
-		sed sendmail/lib setfacl setmnt setpgrp sgs/0@0 sgs/ar \
-		sgs/crle sgs/dump sgs/elfdump sgs/elfedit sgs/elfedit/modules \
-		sgs/elfwrap sgs/error sgs/gprof sgs/lari sgs/ld sgs/ldd \
-		sgs/lddstub sgs/ldprof sgs/lex sgs/libcrle sgs/libdl sgs/libld \
-		sgs/liblddbg sgs/libldmake sgs/libldstab sgs/librtld \
-		sgs/link_audit sgs/lorder sgs/m4 sgs/mcs sgs/moe sgs/nm \
-		sgs/pvs sgs/ranlib sgs/rtld sgs/rtld/mdbmod sgs/size \
-		sgs/symorder sgs/tsort sgs/unifdef sgs/yacc sh sleep \
-		smbsrv/bind-helper smbsrv/dtrace smbsrv/nvlprint smbsrv/smbadm \
-		smbsrv/smbd smbsrv/smbstat smbsrv/test-crypt soelim spd split \
-		srchtxt srptadm srptsvc stat/arcstat stmfadm stmfproxy/aluaadm \
-		stmfproxy/stmfproxy stmfsvc stmsboot streams/log \
-		streams/strcmd strings sulogin sunpc/other svc svc/lsvcrun \
-		svc/mfstscan svc/rootisramdisk svc/servinfo svc/shell \
-		svc/startd svc/svcadm svc/svcprop svc/svcs swap sync sysdef \
-		syseventadm syseventd/daemons/syseventconfd \
-		syseventd/daemons/syseventd syseventd/etc tabs tail tbl tcopy \
-		tcpd th_tools tic time touch tput tr troff/nroff.d \
-		troff/troff.d troff/troff.d/tmac.d true truss tty tzreload \
-		uadmin ul uname units unlink unpack userattr users utmp_update \
-		uuidgen valtools varpd volcheck volrmmount vrrpadm \
-		vscan/vscanadm vscan/vscand vt vtfontcvt w wall which whodo \
-		wracct write xargs xhci xstr yes ypcmd/mknetid \
-		ypcmd/revnetgroup ypcmd/ypupdated yppasswd zdb zdump zfs zhack \
-		zic zinject zlogin zlook zoneadm zoneadmd zonecfg zonename \
-		zonestat/zonestat zonestat/zonestatd zpool zstreamdump ztest
+		iscsid iscsitsvc isns/isnsadm itadm kbd killall krb5/kdestroy \
+		krb5/klist krb5/krb5-config ktest kvmstat lastcomm \
+		ldapcachemgr lgrpinfo line listen locale locator lockstat \
+		logadm logger logins logname look ls luxadm mach mail \
+		mailwrapper make/bin make/lib/bsd make/lib/makestate \
+		make/lib/mksh make/lib/vroot makekey man mandoc mdb \
+		mdb/common/modules/arp mdb/common/modules/cpc \
+		mdb/common/modules/crypto mdb/common/modules/disk_label \
+		mdb/common/modules/dof mdb/common/modules/dtrace \
+		mdb/common/modules/emlxs mdb/common/modules/fcip \
+		mdb/common/modules/fcp mdb/common/modules/fctl \
+		mdb/common/modules/genunix mdb/common/modules/hook \
+		mdb/common/modules/idm mdb/common/modules/ip \
+		mdb/common/modules/ipc mdb/common/modules/ipp \
+		mdb/common/modules/klmmod mdb/common/modules/krtld \
+		mdb/common/modules/libavl mdb/common/modules/libc \
+		mdb/common/modules/libfknsmb mdb/common/modules/libfksmbfs \
+		mdb/common/modules/libfksmbsrv mdb/common/modules/libmlsvc \
+		mdb/common/modules/libnvpair mdb/common/modules/libproc \
+		mdb/common/modules/libsysevent mdb/common/modules/libtopo \
+		mdb/common/modules/libumem mdb/common/modules/libuutil \
+		mdb/common/modules/libzpool mdb/common/modules/list \
+		mdb/common/modules/lofs mdb/common/modules/logindmux \
+		mdb/common/modules/mac mdb/common/modules/mdb_ds \
+		mdb/common/modules/mdb_test mdb/common/modules/mm \
+		mdb/common/modules/mpt_sas mdb/common/modules/mr_sas \
+		mdb/common/modules/neti mdb/common/modules/nfs \
+		mdb/common/modules/nsmb mdb/common/modules/pmcs \
+		mdb/common/modules/ptm mdb/common/modules/qlc \
+		mdb/common/modules/random mdb/common/modules/s1394 \
+		mdb/common/modules/scsi_vhci mdb/common/modules/sctp \
+		mdb/common/modules/sd mdb/common/modules/smartpqi \
+		mdb/common/modules/smbfs mdb/common/modules/smbsrv \
+		mdb/common/modules/sockfs mdb/common/modules/specfs \
+		mdb/common/modules/sppp mdb/common/modules/srpt \
+		mdb/common/modules/stmf mdb/common/modules/stmf_sbd \
+		mdb/common/modules/svc.startd mdb/common/modules/ufs \
+		mdb/common/modules/uhci mdb/common/modules/usba \
+		mdb/common/modules/zfs mdb/intel/modules/smbios \
+		mdb/tools/setdynflag mesg mkdir mkfifo mkfile mkmsgs mknod \
+		mkpwdict mktemp more mpathadm msgid mt mv mvdir ndmpadm \
+		ndmpstat newform newgrp news newtask nlsadmin nscd od pack \
+		pagesize pathchk pbind pcidb pcieadm pcitool pfexec pfexecd pg \
+		pginfo pgstat platexec plimit plockstat policykit \
+		pools/pooladm pools/poolbind pools/poold powertop ppgsz prctl \
+		print/conv_fix print/lpget print/lpset print/ppdmgr \
+		print/scripts print/selector printf priocntl profiles projadd \
+		projects prstat prtconf prtdiag prtvtoc ps psradm psrinfo \
+		psrset pwck pwconv pwd raidctl raidz_test ramdiskadm rctladm \
+		rdmsr refer refer/papers regcmp renice rmdir rmformat rmmount \
+		rmt rmvolmgr roles rpcbind rpcgen rpcinfo rsrvrctl rtc runat \
+		sasinfo sbdadm script sdiff sdpadm sed sendmail/lib setfacl \
+		setmnt setpgrp sgs/0@0 sgs/ar sgs/crle sgs/dump sgs/elfdump \
+		sgs/elfedit sgs/elfedit/modules sgs/elfwrap sgs/error \
+		sgs/gprof sgs/lari sgs/ld sgs/ldd sgs/lddstub sgs/ldprof \
+		sgs/lex sgs/libcrle sgs/libdl sgs/libld sgs/liblddbg \
+		sgs/libldmake sgs/libldstab sgs/librtld sgs/link_audit \
+		sgs/lorder sgs/m4 sgs/mcs sgs/moe sgs/nm sgs/pvs sgs/ranlib \
+		sgs/rtld sgs/rtld/mdbmod sgs/size sgs/symorder sgs/tsort \
+		sgs/unifdef sgs/yacc sh sleep smbsrv/bind-helper smbsrv/dtrace \
+		smbsrv/nvlprint smbsrv/smbadm smbsrv/smbd smbsrv/smbstat \
+		smbsrv/test-crypt soelim spd split srchtxt srptadm srptsvc \
+		stat/arcstat stmfadm stmfproxy/aluaadm stmfproxy/stmfproxy \
+		stmfsvc stmsboot streams/log streams/strcmd strings sulogin \
+		sunpc/other svc svc/lsvcrun svc/mfstscan svc/rootisramdisk \
+		svc/servinfo svc/shell svc/startd svc/svcadm svc/svcprop \
+		svc/svcs swap sync sysdef syseventadm \
+		syseventd/daemons/syseventconfd syseventd/daemons/syseventd \
+		syseventd/etc tabs tail tbl tcopy tcpd th_tools tic time touch \
+		tput tr troff/nroff.d troff/troff.d troff/troff.d/tmac.d true \
+		truss tty tzreload uadmin ul uname units unlink unpack \
+		userattr users utmp_update uuidgen valtools varpd volcheck \
+		volrmmount vrrpadm vscan/vscanadm vscan/vscand vt vtfontcvt w \
+		wall which whodo wracct write xargs xhci xstr yes \
+		ypcmd/mknetid ypcmd/revnetgroup ypcmd/ypupdated yppasswd zdb \
+		zdump zfs zhack zic zinject zlogin zlook zoneadm zoneadmd \
+		zonecfg zonename zonestat/zonestat zonestat/zonestatd zpool \
+		zstreamdump ztest
 
 COMPONENTS =	$(LIBRARIES:%=lib/lib%) $(PKCS11:%=lib/pkcs11/%) \
 		$(SHARE:%=lib/libshare/%) $(SMBSRV:%=lib/smbsrv/%) \

@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		dll
+VERS =		.1
+OBJECTS =	dlfcn.o dllopen.o dllfind.o dllplug.o dll_lib.o dllnext.o \
+		dlllook.o dllscan.o dllcheck.o dllerror.o
+MAPFILES =	$(D)/mapfile-vers
+ASTLICENSE =	since=1997,author=gsf
+ASTHDRS =	dlldefs.h dll
+CPPOPTS =	'-DHOSTTYPE="sol$(RELEASE_MINOR).$(MACH)"' \
+		'-DCONF_LIBSUFFIX=".so"' '-DCONF_LIBPREFIX="lib"' \
+		-D_PACKAGE_ast -D_BLD_DLL -D_BLD_dll
+CPPFIRST =	-I$(ROOT)/usr/include/ast
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
+LIBS =		ast c
+
+include cmd/ast/ast.mk

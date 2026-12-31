@@ -1,0 +1,31 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+# Its functions are those of the Kerberos mechanism, see the mapfile
+LIB =		krb5
+VERS =		.1
+FILTER =	yes
+MAPFILES =	$(D)/common/mapfile-vers
+HDRS =		krb5.h
+HDRDIR =	uts/common/gssapi/mechs/krb5/include
+HDRDEST =	kerberosv5
+LDOPTS =	$(ZLOADFLTR)
+LDOPTS_32 =	-R/usr/lib/gss
+LDOPTS_64 =	-R/usr/lib/64/gss
+
+.include <lib.mk>
+
+.for h in com_err.h locate_plugin.h
+$(ROOT)/usr/include/kerberosv5/$(h): lib/gss_mechs/mech_krb5/include/$(h) | \
+    $(ROOT)/usr/include/kerberosv5
+	$(INS.file)
+install_h: $(ROOT)/usr/include/kerberosv5/$(h)
+.endfor

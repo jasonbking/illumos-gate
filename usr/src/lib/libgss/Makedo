@@ -1,0 +1,42 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		gss
+VERS =		.1
+OBJECTS =	g_acquire_cred.o g_acquire_cred_with_pw.o g_store_cred.o \
+		g_rel_cred.o g_init_sec_context.o g_accept_sec_context.o \
+		g_process_context.o g_delete_sec_context.o \
+		g_imp_sec_context.o g_exp_sec_context.o g_context_time.o \
+		g_sign.o g_verify.o g_seal.o g_unseal.o g_dsp_status.o \
+		g_compare_name.o g_dsp_name.o g_imp_name.o g_rel_name.o \
+		g_rel_buffer.o g_rel_oid_set.o g_oid_ops.o g_inquire_cred.o \
+		g_inquire_context.o g_inquire_names.o g_initialize.o g_glue.o \
+		gssd_pname_to_uid.o oid_ops.o g_canon_name.o g_dup_name.o \
+		g_export_name.o g_utils.o g_userok.o g_buffer_set.o \
+		g_inq_context_oid.o gsscred_utils.o gsscred_file.o \
+		rel_buffer.o util_buffer_set.o disp_com_err_status.o \
+		util_buffer.o util_errmap.o gen_oids.o error_message.o \
+		adb_err.o adm_err.o asn1_err.o chpass_util_strings.o \
+		gssapi_err_krb5.o gssapi_err_generic.o import_err.o \
+		kadm_err.o kdb5_err.o kdc5_err.o kpasswd_strings.o krb5_err.o \
+		kv5m_err.o prof_err.o pty_err.o ss_err.o
+SRCDIRS =	$(D) cmd/gss/gsscred uts/common/gssapi \
+		lib/gss_mechs/mech_krb5/mech lib/gss_mechs/mech_krb5/et
+CPPOPTS =	-Icmd/gss/gsscred -Iuts/common/gssapi/include \
+		-Iuts/common/gssapi/mechs/krb5/include -Iuts/common/gssapi \
+		-Ilib/gss_mechs/mech_krb5/include -DHAVE_STDLIB_H
+WARN =		-_gcc=-Wno-unused-function $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-parentheses -_gcc=-Wno-empty-body
+SMATCH =	off
+VERBOSE =	no
+LIBS =		c
+
+.include <lib.mk>

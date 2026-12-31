@@ -1,0 +1,36 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		ss
+VERS =		.1
+BITS =		32
+PLUGINDIR =	usr/lib/krb5
+OBJECTS =	data.o error.o execute_cmd.o help.o invocation.o list_rqs.o \
+		listen.o pager.o parse.o prompt.o request_tbl.o requests.o \
+		std_rqs.o
+
+include lib/gss_mechs/krb5.mk
+CPPFIRST =	-I$(D)
+CPPOPTS =	$(KRB5_DEFS) $(KRB5_INC) -Ilib/krb5 -DHAVE_LIBSOCKET=1 \
+		-DHAVE_LIBNSL=1 -DHAS_STRDUP=1 -DUSE_DIRENT_H=1 \
+		-DWAIT_USES_INT=1 -DPOSIX_SIGNALS=1 -DUSE_SIGPROCMASK=1 \
+		-DRETSIGTYPE=void -DHAVE_STDARG_H=1 -DHAVE_STDLIB_H=1 \
+		-DHAVE_COMPILE=1 -DHAVE_UNISTD_H=1 -DHAVE_UMASK=1 \
+		-DHAVE_SRAND48=1 -DHAVESRAND=1 -DHAVESRANDOM=1 \
+		-DHAVE_RE_COMP=1 -DHAVE_RE_EXEC=1 -DHAVE_REGCOMP=1 \
+		-DHAVE_REGEXEC=1
+WARN =		-_gcc=-Wno-switch -_gcc=-Wno-unused-variable
+SMOFF =		all_func_returns
+LDOPTS =	$(KRB5_RPATH) $(ZIGNORE)
+ARCHIVES =	$(KRB5_MECH)
+LIBS =		c tecla
+
+.include <lib.mk>

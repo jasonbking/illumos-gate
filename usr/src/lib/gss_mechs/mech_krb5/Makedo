@@ -1,0 +1,157 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		mech_krb5
+MODULE =	mech_krb5.so.1
+DEVLINK =	libmech_krb5.so
+PLUGINDIR =	usr/lib/gss
+PLUGINDIR_64 =	usr/lib/$(MACH64)/gss
+SYMLINKS =	usr/lib/gss/mech_krb5.so mech_krb5.so.1 \
+		usr/lib/libmech_krb5.so gss/mech_krb5.so \
+		usr/lib/$(MACH64)/gss/mech_krb5.so mech_krb5.so.1 \
+		usr/lib/$(MACH64)/libmech_krb5.so gss/mech_krb5.so
+TEXTDOMAIN =	SUNW_OST_NETRPC
+
+.local K5UTS
+K5UTS :=	uts/common/gssapi/mechs/krb5
+SRCDIRS =	$(D)/mech $(K5UTS)/mech uts/common/gssapi $(D)/support \
+		$(D)/gen cmd/krb5/kwarn $(D)/profile $(D)/crypto \
+		$(K5UTS)/crypto $(D)/crypto/crc32 $(K5UTS)/crypto/crc32 \
+		$(D)/crypto/des $(K5UTS)/crypto/des $(D)/crypto/md4 \
+		$(D)/crypto/dk $(K5UTS)/crypto/dk $(D)/crypto/arcfour \
+		$(K5UTS)/crypto/arcfour $(D)/crypto/aes \
+		$(K5UTS)/crypto/enc_provider $(D)/crypto/hash_provider \
+		$(K5UTS)/crypto/hash_provider $(D)/crypto/keyhash_provider \
+		$(K5UTS)/crypto/keyhash_provider $(D)/crypto/old \
+		$(K5UTS)/crypto/old $(K5UTS)/crypto/raw $(D)/et \
+		$(D)/krb5/asn.1 $(D)/krb5/ccache $(D)/krb5/keytab \
+		$(D)/krb5/krb $(K5UTS)/krb5/krb $(D)/krb5/os $(K5UTS)/krb5/os \
+		$(D)/krb5/posix $(D)/krb5/rcache $(D)/mech $(K5UTS)/mech \
+		uts/common/gssapi $(D)/support
+OBJECTS =	accept_sec_context.o store_cred.o add_cred.o \
+		disp_com_err_status.o disp_major_status.o compare_name.o \
+		context_time.o copy_ccache.o disp_name.o disp_status.o \
+		export_sec_context.o get_tkt_flags.o import_name.o \
+		indicate_mechs.o inq_context.o inq_cred.o inq_names.o \
+		krb5_gss_glue.o pname_to_uid.o process_context_token.o \
+		rel_buffer.o rel_oid.o rel_oid_set.o rel_cred.o rel_name.o \
+		util_buffer.o util_dup.o util_localhost.o util_cksum.o \
+		acquire_cred.o init_sec_context.o set_ccache.o \
+		acquire_cred_with_pw.o lucid_context.o \
+		set_allowable_enctypes.o oid_ops.o export_name.o \
+		gss_libinit.o util_buffer_set.o util_errmap.o \
+		delete_sec_context.o gssapi_krb5.o import_sec_context.o \
+		k5seal.o k5sealv3.o k5unseal.o seal.o ser_sctx.o sign.o \
+		unseal.o util_crypt.o util_ordering.o util_seed.o \
+		util_seqnum.o util_set.o util_token.o util_validate.o \
+		val_cred.o verify.o wrap_size_limit.o gen_oids.o \
+		fake-addrinfo.o init-addrinfo.o threads.o errors.o plugins.o \
+		utf8_conv.o utf8.o kwarnd_clnt_stubs.o kwarnd_clnt.o \
+		kwarnd_handle.o kwarnd_xdr.o prof_tree.o prof_file.o \
+		prof_parse.o prof_init.o prof_set.o prof_get.o prof_solaris.o \
+		cksumtype_to_string.o coll_proof_cksum.o enctype_compare.o \
+		enctype_to_string.o keyed_checksum_types.o keyed_cksum.o \
+		make_random_key.o string_to_cksumtype.o string_to_enctype.o \
+		string_to_key.o valid_cksumtype.o valid_enctype.o \
+		pkcs11slot.o state.o pbkdf2.o old_api_glue.o keylengths.o \
+		random_to_key.o cksumtypes.o decrypt.o encrypt.o \
+		encrypt_length.o etypes.o nfold.o verify_checksum.o \
+		default_state.o prng.o block_size.o make_checksum.o \
+		checksum_length.o hmac.o mandatory_sumtype.o combine_keys.o \
+		crc.o crc32.o afsstring2key.o string2key.o f_cbc.o f_cksum.o \
+		f_parity.o weak_key.o d3_cbc.o md4.o stringtokey.o checksum.o \
+		derive.o dk_decrypt.o dk_encrypt.o arcfour_str2key.o \
+		k5_arcfour.o aes_s2k.o des.o des3.o arcfour_provider.o \
+		aes_provider.o hash_md5.o hash_sha1.o hash_ef_generic.o \
+		hash_crc32.o k5_md5des.o hmac_md5.o descbc.o \
+		des_stringtokey.o old_encrypt.o old_decrypt.o raw_decrypt.o \
+		raw_encrypt.o adb_err.o adm_err.o asn1_err.o \
+		chpass_util_strings.o error_message.o com_err.o \
+		gssapi_err_generic.o import_err.o gssapi_err_krb5.o \
+		kadm_err.o kdb5_err.o kpasswd_strings.o kdc5_err.o krb5_err.o \
+		kv5m_err.o prof_err.o pty_err.o ss_err.o asn1_decode.o \
+		asn1_k_decode.o asn1_encode.o asn1_get.o asn1_make.o \
+		asn1buf.o krb5_decode.o krb5_encode.o asn1_k_encode.o \
+		asn1_misc.o ldap_key_seq.o cc_file.o cc_memory.o ccbase.o \
+		ccfns.o ccdefault.o ccdefops.o ser_cc.o cc_retr.o cccopy.o \
+		ktadd.o ktbase.o ktdefault.o ktfr_entry.o ktremove.o \
+		read_servi.o kt_file.o kt_srvtab.o ktfns.o kt_findrealm.o \
+		kt_solaris.o addr_comp.o addr_order.o addr_srch.o auth_con.o \
+		bld_pr_ext.o bld_princ.o chk_trans.o conv_princ.o \
+		copy_addrs.o copy_creds.o copy_data.o copy_tick.o \
+		cp_key_cnt.o decode_kdc.o decrypt_tk.o encode_kdc.o \
+		encrypt_tk.o free_rtree.o fwd_tgt.o gc_frm_kdc.o gc_via_tkt.o \
+		gen_seqnum.o gen_subkey.o get_creds.o get_in_tkt.o \
+		kdc_rep_dc.o mk_cred.o mk_error.o mk_priv.o mk_rep.o mk_req.o \
+		mk_req_ext.o mk_safe.o pr_to_salt.o princ_comp.o \
+		privacy_allowed.o rd_cred.o rd_error.o rd_priv.o rd_rep.o \
+		rd_req.o rd_req_dec.o rd_safe.o recvauth.o send_tgs.o \
+		sendauth.o srv_rcache.o str_conv.o tgtname.o valid_times.o \
+		walk_rtree.o appdefault.o deltat.o enc_helper.o gic_keytab.o \
+		gic_opt.o gic_pwd.o preauth2.o preauth.o vfy_increds.o \
+		vic_opt.o set_realm.o krb5_libinit.o chpw.o init_keyblock.o \
+		init_allocated_keyblock.o get_set_keyblock.o kerrs.o getuid.o \
+		pac.o copy_athctr.o copy_auth.o copy_cksum.o copy_key.o \
+		copy_princ.o init_ctx.o kfree.o parse.o ser_actx.o \
+		ser_adata.o ser_addr.o ser_auth.o ser_cksum.o ser_ctx.o \
+		ser_key.o ser_princ.o serialize.o unparse.o an_to_ln.o \
+		def_realm.o ccdefname.o free_krbhs.o free_hstrl.o \
+		full_ipadr.o get_krbhst.o gen_port.o genaddrs.o gen_rname.o \
+		gmt_mktime.o hostaddr.o hst_realm.o krbfileio.o ktdefname.o \
+		kuserok.o mk_faddr.o localaddr.o locate_kdc.o lock_file.o \
+		net_read.o net_write.o osconfig.o port2ip.o promptusr.o \
+		read_msg.o read_pwd.o realm_dom.o sendto_kdc.o sn2princ.o \
+		unlck_file.o ustime.o write_msg.o safechown.o prompter.o \
+		realm_iter.o foreachaddr.o dnsglue.o dnssrv.o thread_safe.o \
+		changepw.o accessor.o init_os_ctx.o timeofday.o toffset.o \
+		c_ustime.o setenv.o rc_base.o rc_file.o rc_mem.o rc_common.o \
+		rc_io.o rcdef.o rc_conv.o ser_rc.o rcfns.o rc_none.o
+
+include lib/gss_mechs/krb5.mk
+CPPFIRST =	-I$(D)/gen
+CPPOPTS =	$(KRB5_DEFS) -I$(D)/include -Iuts/common/gssapi \
+		-Iuts/common/gssapi/include -I$(D)/mech -I$(D)/include/krb5 \
+		-I$(D)/krb5/keytab -I$(D)/krb5/krb -I$(D)/krb5/os \
+		-I$(D)/krb5/ccache -I$(D)/krb5/rcache -Ilib/krb5 \
+		-Ilib/krb5/kadm5 -I$(K5UTS)/include -I$(K5UTS)/crypto/des \
+		-I$(D)/krb5/ccache/file -DHAVE_LIBSOCKET -DHAVE_LIBNSL \
+		-DTIME_WITH_SYS_TIME -DHAVE_UNISTD_H -DHAVE_SYS_TIME_H \
+		-DHAVE_REGEX_H -DHAVE_REGEXP_H -DHAVE_RE_COMP -DHAVE_REGCOMP \
+		-DPOSIX_TYPES -DNDBM -DHAVE_STDLIB_H -DHAVE_STDARG_H \
+		-DHAVE_SYS_TYPES_H -DHAVE_NETINET_IN_H -DHAVE_SRAND48 \
+		-DHAVE_SRAND -DHAVE_SRANDOM -DHAVE_GETPID -DHAVE_ERRNO \
+		-DHAVE_STRFTIME -DHAVE_STRPTIME -DHAVE_STRERROR -DHAVE_STAT \
+		-DSIZEOF_INT=4 -DPROVIDE_KERNEL_IMPORT -DHAVE_STDINT_H \
+		-DPOSIX_SIGNALS -DHAVE_GETENV -DHAVE_SETENV -DHAVE_UNSETENV \
+		-DHAVE_FCHMOD -DHAVE_STRUCT_LIFCONF -DHAVE_VASPRINTF \
+		-DHAVE_RES_NINIT -DHAVE_RES_NDESTROY -DHAVE_RES_NSEARCH
+WARN =		-_gcc=-Wno-unused-function -_gcc=-Wno-type-limits \
+		$(CNOWARN_UNINIT) -_gcc=-Wno-parentheses \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-but-set-variable \
+		-_gcc=-Wno-unused-value -_gcc=-Wno-empty-body \
+		-_gcc=-Wno-address
+SMATCH =	off
+VERBOSE =	no
+LDOPTS =	$(ZIGNORE) -Wl,-zinitarray=krb5_ld_init
+LIBS =		gss socket resolv c pkcs11 nsl kstat
+GENHDRS =	$(D)/gen/kwarnd.h
+
+.include <lib.mk>
+
+# The client of the daemon that warns of tickets that expire
+.for f o in kwarnd.h -h kwarnd_xdr.c -c kwarnd_clnt.c -l
+$(D)/gen/$(f): RPCOPT := $(o)
+$(D)/gen/$(f): cmd/krb5/kwarn/kwarnd.x | $(D)/gen
+	$(RPCGEN) -M $(RPCOPT) $< | $(SED) -e 's!cmd/krb5/kwarn/!!' > $@
+.endfor
+$(D)/gen:
+	$(MKDIR) -p $@
+CLOBBER +=	$(D)/gen

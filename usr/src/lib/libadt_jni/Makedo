@@ -1,0 +1,36 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		adt_jni
+VERS =		.1
+OBJECTS =	adt_jni.o adt_jni_event.o
+SRCDIRS =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+CPPOPTS =	-I$(JAVA_ROOT)/include -I$(JAVA_ROOT)/include/solaris -D_REENTRANT
+SMATCH =	off
+LIBS =		c bsm
+JARFILE =	Audit.jar
+JARDIR =	usr/lib/audit
+JAVASRCS =	$(D)/com/sun/audit/AuditEvent.java \
+		$(D)/com/sun/audit/AuditSession.java
+
+# All of these come from the list of events
+.local EVENTS
+EVENTS =	$(D)/common/adt_jni_event.c $(D)/common/mapfile-vers \
+		$(D)/com/sun/audit/AuditEvent.java
+$(D)/common/adt_jni_event.c + $(D)/common/mapfile-vers + \
+    $(D)/com/sun/audit/AuditEvent.java: $(D)/auditxml_jni \
+    lib/libbsm/common/adt.xml lib/libbsm/auditxml.pm lib/libbsm/xmlHandlers.pm
+	cd $(<D); $(PERL) -I ../libbsm ./auditxml_jni ../libbsm/common/adt.xml
+CLOBBER +=	$(EVENTS)
+
+.include <lib.mk>
+.include <java.mk>
