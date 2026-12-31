@@ -321,7 +321,8 @@ soft_sign_update(soft_session_t *session_p, CK_BYTE_PTR pPart,
 	case CKM_DSA_SHA1:
 	case CKM_ECDSA_SHA1:
 
-		return (soft_digest_update(session_p, pPart, ulPartLen));
+		return (soft_digest_update(&session_p->sign_aux, pPart,
+		    ulPartLen));
 
 	default:
 		/* PKCS11: The mechanism only supports single-part operation. */
@@ -491,6 +492,18 @@ soft_sign_recover(soft_session_t *session_p, CK_BYTE_PTR pData,
 }
 
 /*
+ * Free the context of the digest operation that a sign or verify operation
+ * is based on, if there is one.  The caller holds the session mutex.
+ */
+void
+soft_aux_op_cleanup(crypto_active_op_t *aux_op)
+{
+	/* This is only a flat structure. */
+	free(aux_op->context);
+	aux_op->context = NULL;
+}
+
+/*
  * This function frees the allocated active crypto context.
  * It is only called by the first tier of sign/verify routines
  * and the caller of this function may or may not hold the session mutex.
@@ -507,6 +520,7 @@ soft_sign_verify_cleanup(soft_session_t *session_p, boolean_t sign,
 		(void) pthread_mutex_lock(&session_p->session_mutex);
 
 	active_op = (sign) ? &(session_p->sign) : &(session_p->verify);
+	soft_aux_op_cleanup(SOFT_AUX_OP(session_p, sign));
 
 	switch (active_op->mech.mechanism) {
 
@@ -515,13 +529,6 @@ soft_sign_verify_cleanup(soft_session_t *session_p, boolean_t sign,
 	case CKM_SHA256_RSA_PKCS:
 	case CKM_SHA384_RSA_PKCS:
 	case CKM_SHA512_RSA_PKCS:
-		if (session_p->digest.context != NULL) {
-			free(session_p->digest.context);
-			session_p->digest.context = NULL;
-			session_p->digest.flags = 0;
-		}
-		/* FALLTHRU */
-
 	case CKM_RSA_PKCS:
 	case CKM_RSA_X_509:
 	{
@@ -536,13 +543,6 @@ soft_sign_verify_cleanup(soft_session_t *session_p, boolean_t sign,
 
 	}
 	case CKM_DSA_SHA1:
-		if (session_p->digest.context != NULL) {
-			free(session_p->digest.context);
-			session_p->digest.context = NULL;
-			session_p->digest.flags = 0;
-		}
-
-		/* FALLTHRU */
 	case CKM_DSA:
 	{
 		soft_dsa_ctx_t *dsa_ctx =

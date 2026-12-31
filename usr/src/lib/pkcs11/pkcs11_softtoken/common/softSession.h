@@ -98,6 +98,15 @@ typedef struct session {
 	crypto_active_op_t	decrypt; /* context of active decrypt op */
 	crypto_active_op_t	sign;	/* context of active sign op */
 	crypto_active_op_t	verify;	/* context of active verify op */
+
+	/*
+	 * Some sign and verify mechanisms are based on a digest operation.
+	 * These are separate from the operations above, which belong to the
+	 * application, and can be active at the same time.
+	 */
+	crypto_active_op_t	sign_aux;
+	crypto_active_op_t	verify_aux;
+
 	/* context of active FindObjects op */
 	crypto_active_op_t	find_objects;
 } soft_session_t;
@@ -117,6 +126,10 @@ typedef struct slot {
 	/* points to in-core token object list */
 	struct object	*token_object_list;
 } slot_t;
+
+/* The auxiliary operation for the active sign or verify operation */
+#define	SOFT_AUX_OP(session_p, sign)	\
+	((sign) ? &(session_p)->sign_aux : &(session_p)->verify_aux)
 
 /*
  * The following structure is used to link the to-be-freed sessions

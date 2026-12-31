@@ -631,6 +631,7 @@ soft_pkcs12_pbe(soft_session_t *session_p,
 	CK_ULONG Alen, Ilen, Slen, Plen, AiLen, Blen, Dlen;
 	CK_ULONG keysize = OBJ_SEC_VALUE_LEN(derived_key);
 	CK_MECHANISM digest_mech;
+	crypto_active_op_t digest_op = { 0 };
 
 	/* U = hash function output bits */
 	if (pMechanism->mechanism == CKM_PBE_SHA1_RC4_128) {
@@ -755,27 +756,33 @@ soft_pkcs12_pbe(soft_session_t *session_p,
 		(void) pthread_mutex_unlock(&session_p->session_mutex);
 
 		for (j = 0; j < params->ulIteration; j++) {
-			rv = soft_digest_init(session_p, &digest_mech);
+			rv = soft_digest_init(session_p, &digest_op,
+			    &digest_mech);
 			if (rv != CKR_OK)
 				goto digest_done;
 
 			if (j == 0) {
-				rv = soft_digest_update(session_p, D, Dlen);
+				rv = soft_digest_update(&digest_op, D, Dlen);
 				if (rv != CKR_OK)
 					goto digest_done;
 
-				rv = soft_digest_update(session_p, I, Ilen);
+				rv = soft_digest_update(&digest_op, I, Ilen);
 			} else {
-				rv = soft_digest_update(session_p, Ai, AiLen);
+				rv = soft_digest_update(&digest_op, Ai, AiLen);
 			}
 			if (rv != CKR_OK)
 				goto digest_done;
 
-			rv = soft_digest_final(session_p, Ai, &AiLen);
+			rv = soft_digest_final(session_p, &digest_op, Ai,
+			    &AiLen);
 			if (rv != CKR_OK)
 				goto digest_done;
 		}
 digest_done:
+		/* This is only still there if an error occurred. */
+		free(digest_op.context);
+		digest_op.context = NULL;
+
 		(void) pthread_mutex_lock(&session_p->session_mutex);
 		session_p->sign.flags &= ~CRYPTO_OPERATION_ACTIVE;
 		(void) pthread_mutex_unlock(&session_p->session_mutex);
@@ -978,25 +985,9 @@ common:
 		 * Derive the secret key by digesting the value of another
 		 * secret key (base key) with SHA-1 or MD5.
 		 */
-		rv = soft_digest_init_internal(session_p, &digest_mech);
-		if (rv != CKR_OK) {
-			if (IS_TOKEN_OBJECT(secret_key))
-				soft_delete_token_object(secret_key, B_FALSE,
-				    B_FALSE);
-			else
-				soft_delete_object(session_p, secret_key,
-				    B_FALSE, B_FALSE);
-			return (rv);
-		}
-
-		rv = soft_digest(session_p, OBJ_SEC_VALUE(basekey_p),
-		    OBJ_SEC_VALUE_LEN(basekey_p), hash, &hash_len);
-
-		(void) pthread_mutex_lock(&session_p->session_mutex);
-		/* soft_digest_common() has freed the digest context */
-		session_p->digest.flags = 0;
-		(void) pthread_mutex_unlock(&session_p->session_mutex);
-
+		rv = soft_digest_internal(session_p, &digest_mech,
+		    OBJ_SEC_VALUE(basekey_p), OBJ_SEC_VALUE_LEN(basekey_p),
+		    hash, &hash_len);
 		if (rv != CKR_OK) {
 			if (IS_TOKEN_OBJECT(secret_key))
 				soft_delete_token_object(secret_key, B_FALSE,

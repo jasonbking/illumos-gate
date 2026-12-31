@@ -221,13 +221,9 @@ mac_init_ctx(soft_session_t *session_p, soft_object_t *key,
 			digest_mech.mechanism = CKM_MD5;
 			digest_mech.pParameter = NULL_PTR;
 			digest_mech.ulParameterLen = 0;
-			rv = soft_digest_init_internal(session_p, &digest_mech);
-			if (rv != CKR_OK)
-				return (rv);
-			rv = soft_digest(session_p, OBJ_SEC(key)->sk_value,
-			    OBJ_SEC(key)->sk_value_len, (CK_BYTE_PTR)md5_ipad,
-			    &hash_len);
-			session_p->digest.flags = 0;
+			rv = soft_digest_internal(session_p, &digest_mech,
+			    OBJ_SEC(key)->sk_value, OBJ_SEC(key)->sk_value_len,
+			    (CK_BYTE_PTR)md5_ipad, &hash_len);
 			if (rv != CKR_OK)
 				return (rv);
 			(void) memcpy(md5_opad, md5_ipad, hash_len);
@@ -273,13 +269,9 @@ mac_init_ctx(soft_session_t *session_p, soft_object_t *key,
 			digest_mech.mechanism = CKM_SHA_1;
 			digest_mech.pParameter = NULL_PTR;
 			digest_mech.ulParameterLen = 0;
-			rv = soft_digest_init_internal(session_p, &digest_mech);
-			if (rv != CKR_OK)
-				return (rv);
-			rv = soft_digest(session_p, OBJ_SEC(key)->sk_value,
-			    OBJ_SEC(key)->sk_value_len, (CK_BYTE_PTR)sha1_ipad,
-			    &hash_len);
-			session_p->digest.flags = 0;
+			rv = soft_digest_internal(session_p, &digest_mech,
+			    OBJ_SEC(key)->sk_value, OBJ_SEC(key)->sk_value_len,
+			    (CK_BYTE_PTR)sha1_ipad, &hash_len);
 			if (rv != CKR_OK)
 				return (rv);
 			(void) memcpy(sha1_opad, sha1_ipad, hash_len);
@@ -313,13 +305,9 @@ mac_init_ctx(soft_session_t *session_p, soft_object_t *key,
 			digest_mech.mechanism = CKM_SHA256;
 			digest_mech.pParameter = NULL_PTR;
 			digest_mech.ulParameterLen = 0;
-			rv = soft_digest_init_internal(session_p, &digest_mech);
-			if (rv != CKR_OK)
-				return (rv);
-			rv = soft_digest(session_p, OBJ_SEC(key)->sk_value,
-			    OBJ_SEC(key)->sk_value_len, (CK_BYTE_PTR)sha_ipad,
-			    &hash_len);
-			session_p->digest.flags = 0;
+			rv = soft_digest_internal(session_p, &digest_mech,
+			    OBJ_SEC(key)->sk_value, OBJ_SEC(key)->sk_value_len,
+			    (CK_BYTE_PTR)sha_ipad, &hash_len);
 			if (rv != CKR_OK)
 				return (rv);
 			(void) memcpy(sha_opad, sha_ipad, hash_len);
@@ -354,13 +342,9 @@ mac_init_ctx(soft_session_t *session_p, soft_object_t *key,
 			digest_mech.mechanism = CKM_SHA384;
 			digest_mech.pParameter = NULL_PTR;
 			digest_mech.ulParameterLen = 0;
-			rv = soft_digest_init_internal(session_p, &digest_mech);
-			if (rv != CKR_OK)
-				return (rv);
-			rv = soft_digest(session_p, OBJ_SEC(key)->sk_value,
-			    OBJ_SEC(key)->sk_value_len, (CK_BYTE_PTR)sha_ipad,
-			    &hash_len);
-			session_p->digest.flags = 0;
+			rv = soft_digest_internal(session_p, &digest_mech,
+			    OBJ_SEC(key)->sk_value, OBJ_SEC(key)->sk_value_len,
+			    (CK_BYTE_PTR)sha_ipad, &hash_len);
 			if (rv != CKR_OK)
 				return (rv);
 			(void) memcpy(sha_opad, sha_ipad, hash_len);
@@ -395,13 +379,9 @@ mac_init_ctx(soft_session_t *session_p, soft_object_t *key,
 			digest_mech.mechanism = CKM_SHA512;
 			digest_mech.pParameter = NULL_PTR;
 			digest_mech.ulParameterLen = 0;
-			rv = soft_digest_init_internal(session_p, &digest_mech);
-			if (rv != CKR_OK)
-				return (rv);
-			rv = soft_digest(session_p, OBJ_SEC(key)->sk_value,
-			    OBJ_SEC(key)->sk_value_len, (CK_BYTE_PTR)sha_ipad,
-			    &hash_len);
-			session_p->digest.flags = 0;
+			rv = soft_digest_internal(session_p, &digest_mech,
+			    OBJ_SEC(key)->sk_value, OBJ_SEC(key)->sk_value_len,
+			    (CK_BYTE_PTR)sha_ipad, &hash_len);
 			if (rv != CKR_OK)
 				return (rv);
 			(void) memcpy(sha_opad, sha_ipad, hash_len);

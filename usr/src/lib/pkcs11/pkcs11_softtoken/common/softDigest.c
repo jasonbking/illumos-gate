@@ -76,7 +76,7 @@ C_DigestInit(CK_SESSION_HANDLE hSession, CK_MECHANISM_PTR pMechanism)
 
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 
-	rv = soft_digest_init(session_p, pMechanism);
+	rv = soft_digest_init(session_p, &session_p->digest, pMechanism);
 
 	if (rv != CKR_OK) {
 		(void) pthread_mutex_lock(&session_p->session_mutex);
@@ -161,7 +161,8 @@ C_Digest(CK_SESSION_HANDLE hSession, CK_BYTE_PTR pData, CK_ULONG ulDataLen,
 
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 
-	rv = soft_digest(session_p, pData, ulDataLen, pDigest, pulDigestLen);
+	rv = soft_digest(session_p, &session_p->digest, pData, ulDataLen,
+	    pDigest, pulDigestLen);
 
 	if ((rv == CKR_BUFFER_TOO_SMALL) ||
 	    (pDigest == NULL && rv == CKR_OK)) {
@@ -247,7 +248,7 @@ C_DigestUpdate(CK_SESSION_HANDLE hSession, CK_BYTE_PTR pPart,
 
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 
-	rv = soft_digest_update(session_p, pPart, ulPartLen);
+	rv = soft_digest_update(&session_p->digest, pPart, ulPartLen);
 
 	if (rv == CKR_OK) {
 		/*
@@ -407,7 +408,8 @@ C_DigestFinal(CK_SESSION_HANDLE hSession, CK_BYTE_PTR pDigest,
 
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 
-	rv = soft_digest_final(session_p, pDigest, pulDigestLen);
+	rv = soft_digest_final(session_p, &session_p->digest, pDigest,
+	    pulDigestLen);
 
 	if ((rv == CKR_BUFFER_TOO_SMALL) ||
 	    (pDigest == NULL && rv == CKR_OK)) {

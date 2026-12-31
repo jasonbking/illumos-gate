@@ -43,6 +43,7 @@
  *
  * Arguments:
  *	session_p:	pointer to soft_session_t struct
+ *	op:		pointer to the digest operation in the session
  *	pMechanism:	pointer to CK_MECHANISM struct provided by application
  *
  * Description:
@@ -56,7 +57,8 @@
  *	CKR_MECHANISM_INVALID: invalid mechanism type
  */
 CK_RV
-soft_digest_init(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism)
+soft_digest_init(soft_session_t *session_p, crypto_active_op_t *op,
+    CK_MECHANISM_PTR pMechanism)
 {
 
 	switch (pMechanism->mechanism) {
@@ -64,17 +66,17 @@ soft_digest_init(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism)
 	case CKM_MD5:
 		(void) pthread_mutex_lock(&session_p->session_mutex);
 
-		session_p->digest.context = malloc(sizeof (MD5_CTX));
+		op->context = malloc(sizeof (MD5_CTX));
 
-		if (session_p->digest.context == NULL) {
+		if (op->context == NULL) {
 			(void) pthread_mutex_unlock(&session_p->session_mutex);
 			return (CKR_HOST_MEMORY);
 		}
 
-		session_p->digest.mech.mechanism = CKM_MD5;
+		op->mech.mechanism = CKM_MD5;
 		(void) pthread_mutex_unlock(&session_p->session_mutex);
 
-		MD5Init((MD5_CTX *)session_p->digest.context);
+		MD5Init((MD5_CTX *)op->context);
 
 		break;
 
@@ -82,20 +84,20 @@ soft_digest_init(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism)
 
 		(void) pthread_mutex_lock(&session_p->session_mutex);
 
-		session_p->digest.context = malloc(sizeof (SHA1_CTX));
+		op->context = malloc(sizeof (SHA1_CTX));
 
-		if (session_p->digest.context == NULL) {
+		if (op->context == NULL) {
 			(void) pthread_mutex_unlock(&session_p->session_mutex);
 			return (CKR_HOST_MEMORY);
 		}
 
-		session_p->digest.mech.mechanism = CKM_SHA_1;
-		session_p->digest.mech.pParameter = pMechanism->pParameter;
-		session_p->digest.mech.ulParameterLen =
+		op->mech.mechanism = CKM_SHA_1;
+		op->mech.pParameter = pMechanism->pParameter;
+		op->mech.ulParameterLen =
 		    pMechanism->ulParameterLen;
 		(void) pthread_mutex_unlock(&session_p->session_mutex);
 
-		SHA1Init((SHA1_CTX *)session_p->digest.context);
+		SHA1Init((SHA1_CTX *)op->context);
 
 		break;
 
@@ -107,38 +109,38 @@ soft_digest_init(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism)
 
 		(void) pthread_mutex_lock(&session_p->session_mutex);
 
-		session_p->digest.context = malloc(sizeof (SHA2_CTX));
+		op->context = malloc(sizeof (SHA2_CTX));
 
-		if (session_p->digest.context == NULL) {
+		if (op->context == NULL) {
 			(void) pthread_mutex_unlock(&session_p->session_mutex);
 			return (CKR_HOST_MEMORY);
 		}
 
-		session_p->digest.mech.mechanism = pMechanism->mechanism;
+		op->mech.mechanism = pMechanism->mechanism;
 		(void) pthread_mutex_unlock(&session_p->session_mutex);
 
 		switch (pMechanism->mechanism) {
 		case CKM_SHA256:
 			SHA2Init(SHA256,
-			    (SHA2_CTX *)session_p->digest.context);
+			    (SHA2_CTX *)op->context);
 			break;
 
 		case CKM_SHA384:
 			SHA2Init(SHA384,
-			    (SHA2_CTX *)session_p->digest.context);
+			    (SHA2_CTX *)op->context);
 			break;
 
 		case CKM_SHA512:
 			SHA2Init(SHA512,
-			    (SHA2_CTX *)session_p->digest.context);
+			    (SHA2_CTX *)op->context);
 			break;
 		case CKM_SHA512_224:
 			SHA2Init(SHA512_224,
-			    (SHA2_CTX *)session_p->digest.context);
+			    (SHA2_CTX *)op->context);
 			break;
 		case CKM_SHA512_256:
 			SHA2Init(SHA512_256,
-			    (SHA2_CTX *)session_p->digest.context);
+			    (SHA2_CTX *)op->context);
 			break;
 		}
 		break;
@@ -156,6 +158,7 @@ soft_digest_init(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism)
  *
  * Arguments:
  *      session_p:	pointer to soft_session_t struct
+ *	op:		pointer to the digest operation in the session
  *	pData:		pointer to the input data to be digested
  *	ulDataLen:	length of the input data
  *	pDigest:	pointer to the output data after digesting
@@ -173,8 +176,9 @@ soft_digest_init(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism)
  *			      is too small
  */
 CK_RV
-soft_digest_common(soft_session_t *session_p, CK_BYTE_PTR pData,
-    CK_ULONG ulDataLen, CK_BYTE_PTR pDigest, CK_ULONG_PTR pulDigestLen)
+soft_digest_common(soft_session_t *session_p, crypto_active_op_t *op,
+    CK_BYTE_PTR pData, CK_ULONG ulDataLen, CK_BYTE_PTR pDigest,
+    CK_ULONG_PTR pulDigestLen)
 {
 
 	CK_ULONG digestLen = 0;
@@ -183,7 +187,7 @@ soft_digest_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	/*
 	 * Determine the output data length based on the mechanism
 	 */
-	switch (session_p->digest.mech.mechanism) {
+	switch (op->mech.mechanism) {
 
 	case CKM_MD5:
 		digestLen = 16;
@@ -241,7 +245,7 @@ soft_digest_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	 * If the soft_digest_common() is called by soft_digest_final()
 	 * the pData is NULL, and the ulDataLen is zero.
 	 */
-	switch (session_p->digest.mech.mechanism) {
+	switch (op->mech.mechanism) {
 
 	case CKM_MD5:
 		if (pData != NULL) {
@@ -249,19 +253,19 @@ soft_digest_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 			 * this is called by soft_digest()
 			 */
 #ifdef	__sparcv9
-			MD5Update((MD5_CTX *)session_p->digest.context,
+			MD5Update((MD5_CTX *)op->context,
 			    /* LINTED */
 			    pData, (uint_t)ulDataLen);
 #else	/* !__sparcv9 */
-			MD5Update((MD5_CTX *)session_p->digest.context,
+			MD5Update((MD5_CTX *)op->context,
 			    pData, ulDataLen);
 #endif	/* __sparcv9 */
-			MD5Final(pDigest, (MD5_CTX *)session_p->digest.context);
+			MD5Final(pDigest, (MD5_CTX *)op->context);
 		} else {
 			/*
 			 * this is called by soft_digest_final()
 			 */
-			MD5Final(pDigest, (MD5_CTX *)session_p->digest.context);
+			MD5Final(pDigest, (MD5_CTX *)op->context);
 			len = sizeof (MD5_CTX);
 		}
 		break;
@@ -273,21 +277,21 @@ soft_digest_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 			 */
 
 #ifdef	__sparcv9
-			SHA1Update((SHA1_CTX *)session_p->digest.context,
+			SHA1Update((SHA1_CTX *)op->context,
 			    /* LINTED */
 			    pData, (uint32_t)ulDataLen);
 #else	/* !__sparcv9 */
-			SHA1Update((SHA1_CTX *)session_p->digest.context,
+			SHA1Update((SHA1_CTX *)op->context,
 			    pData, ulDataLen);
 #endif	/* __sparcv9 */
 			SHA1Final(pDigest,
-			    (SHA1_CTX *)session_p->digest.context);
+			    (SHA1_CTX *)op->context);
 		} else {
 			/*
 			 * this is called by soft_digest_final()
 			 */
 			SHA1Final(pDigest,
-			    (SHA1_CTX *)session_p->digest.context);
+			    (SHA1_CTX *)op->context);
 			len = sizeof (SHA1_CTX);
 		}
 		break;
@@ -301,17 +305,17 @@ soft_digest_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 			 * this is called by soft_digest()
 			 */
 
-			SHA2Update((SHA2_CTX *)session_p->digest.context,
+			SHA2Update((SHA2_CTX *)op->context,
 			    pData, ulDataLen);
 
 			SHA2Final(pDigest,
-			    (SHA2_CTX *)session_p->digest.context);
+			    (SHA2_CTX *)op->context);
 		} else {
 			/*
 			 * this is called by soft_digest_final()
 			 */
 			SHA2Final(pDigest,
-			    (SHA2_CTX *)session_p->digest.context);
+			    (SHA2_CTX *)op->context);
 			len = sizeof (SHA2_CTX);
 		}
 
@@ -319,14 +323,14 @@ soft_digest_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	}
 
 	/* Paranoia on behalf of C_DigestKey callers: bzero the context */
-	if (session_p->digest.flags & CRYPTO_KEY_DIGESTED) {
-		explicit_bzero(session_p->digest.context, len);
-		session_p->digest.flags &= ~CRYPTO_KEY_DIGESTED;
+	if (op->flags & CRYPTO_KEY_DIGESTED) {
+		explicit_bzero(op->context, len);
+		op->flags &= ~CRYPTO_KEY_DIGESTED;
 	}
 	*pulDigestLen = digestLen;
 	(void) pthread_mutex_lock(&session_p->session_mutex);
-	free(session_p->digest.context);
-	session_p->digest.context = NULL;
+	free(op->context);
+	op->context = NULL;
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 
 	return (CKR_OK);
@@ -338,6 +342,7 @@ soft_digest_common(soft_session_t *session_p, CK_BYTE_PTR pData,
  *
  * Arguments:
  *      session_p:	pointer to soft_session_t struct
+ *	op:		pointer to the digest operation in the session
  *      pData:		pointer to the input data to be digested
  *      ulDataLen:	length of the input data
  *      pDigest:	pointer to the output data after digesting
@@ -350,11 +355,12 @@ soft_digest_common(soft_session_t *session_p, CK_BYTE_PTR pData,
  *      see return values in soft_digest_common().
  */
 CK_RV
-soft_digest(soft_session_t *session_p, CK_BYTE_PTR pData, CK_ULONG ulDataLen,
-    CK_BYTE_PTR pDigest, CK_ULONG_PTR pulDigestLen)
+soft_digest(soft_session_t *session_p, crypto_active_op_t *op,
+    CK_BYTE_PTR pData, CK_ULONG ulDataLen, CK_BYTE_PTR pDigest,
+    CK_ULONG_PTR pulDigestLen)
 {
 
-	return (soft_digest_common(session_p, pData, ulDataLen,
+	return (soft_digest_common(session_p, op, pData, ulDataLen,
 	    pDigest, pulDigestLen));
 }
 
@@ -363,7 +369,7 @@ soft_digest(soft_session_t *session_p, CK_BYTE_PTR pData, CK_ULONG ulDataLen,
  * soft_digest_update()
  *
  * Arguments:
- *      session_p:	pointer to soft_session_t struct
+ *	op:		pointer to the digest operation in the session
  *      pPart:		pointer to the input data to be digested
  *      ulPartLen:	length of the input data
  *
@@ -376,30 +382,30 @@ soft_digest(soft_session_t *session_p, CK_BYTE_PTR pData, CK_ULONG ulDataLen,
  *      CKR_MECHANISM_INVALID: invalid MECHANISM type.
  */
 CK_RV
-soft_digest_update(soft_session_t *session_p, CK_BYTE_PTR pPart,
+soft_digest_update(crypto_active_op_t *op, CK_BYTE_PTR pPart,
     CK_ULONG ulPartLen)
 {
 
-	switch (session_p->digest.mech.mechanism) {
+	switch (op->mech.mechanism) {
 
 	case CKM_MD5:
 #ifdef	__sparcv9
-		MD5Update((MD5_CTX *)session_p->digest.context,
+		MD5Update((MD5_CTX *)op->context,
 		    /* LINTED */
 		    pPart, (uint_t)ulPartLen);
 #else	/* !__sparcv9 */
-		MD5Update((MD5_CTX *)session_p->digest.context,
+		MD5Update((MD5_CTX *)op->context,
 		    pPart, ulPartLen);
 #endif	/* __sparcv9 */
 		break;
 
 	case CKM_SHA_1:
 #ifdef	__sparcv9
-		SHA1Update((SHA1_CTX *)session_p->digest.context,
+		SHA1Update((SHA1_CTX *)op->context,
 		    /* LINTED */
 		    pPart, (uint32_t)ulPartLen);
 #else	/* !__sparcv9 */
-		SHA1Update((SHA1_CTX *)session_p->digest.context,
+		SHA1Update((SHA1_CTX *)op->context,
 		    pPart, ulPartLen);
 #endif	/* __sparcv9 */
 		break;
@@ -409,7 +415,7 @@ soft_digest_update(soft_session_t *session_p, CK_BYTE_PTR pPart,
 	case CKM_SHA512:
 	case CKM_SHA512_224:
 	case CKM_SHA512_256:
-		SHA2Update((SHA2_CTX *)session_p->digest.context,
+		SHA2Update((SHA2_CTX *)op->context,
 		    pPart, ulPartLen);
 		break;
 
@@ -426,6 +432,7 @@ soft_digest_update(soft_session_t *session_p, CK_BYTE_PTR pPart,
  *
  * Arguments:
  *      session_p:	pointer to soft_session_t struct
+ *	op:		pointer to the digest operation in the session
  *      pDigest:	pointer to the output data after digesting
  *      pulDigestLen:	length of the output data
  *
@@ -436,48 +443,35 @@ soft_digest_update(soft_session_t *session_p, CK_BYTE_PTR pPart,
  *	see return values in soft_digest_common().
  */
 CK_RV
-soft_digest_final(soft_session_t *session_p, CK_BYTE_PTR pDigest,
-    CK_ULONG_PTR pulDigestLen)
+soft_digest_final(soft_session_t *session_p, crypto_active_op_t *op,
+    CK_BYTE_PTR pDigest, CK_ULONG_PTR pulDigestLen)
 {
 
-	return (soft_digest_common(session_p, NULL, 0,
+	return (soft_digest_common(session_p, op, NULL, 0,
 	    pDigest, pulDigestLen));
 }
 
 /*
- * Perform digest init operation internally for the support of
- * CKM_MD5_RSA_PKCS, CKM_SHA1_RSA_PKCS, CKM_SHA1_KEY_DERIVATION
- * and CKM_MD5_KEY_DERIVATION mechanisms.
- *
- * This function is called with the session being held, and without
- * its mutex taken.
+ * Digest some data internally, for the support of mechanisms that need the
+ * digest of a key.  This doesn't affect the session's digest operation.
  */
 CK_RV
-soft_digest_init_internal(soft_session_t *session_p,
-    CK_MECHANISM_PTR pMechanism)
+soft_digest_internal(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism,
+    CK_BYTE_PTR pData, CK_ULONG ulDataLen, CK_BYTE_PTR pDigest,
+    CK_ULONG_PTR pulDigestLen)
 {
-
+	crypto_active_op_t digest_op = { 0 };
 	CK_RV rv;
 
-	(void) pthread_mutex_lock(&session_p->session_mutex);
+	rv = soft_digest_init(session_p, &digest_op, pMechanism);
+	if (rv != CKR_OK)
+		return (rv);
 
-	/* Check to see if digest operation is already active */
-	if (session_p->digest.flags & CRYPTO_OPERATION_ACTIVE) {
-		(void) pthread_mutex_unlock(&session_p->session_mutex);
-		return (CKR_OPERATION_ACTIVE);
-	}
+	rv = soft_digest(session_p, &digest_op, pData, ulDataLen, pDigest,
+	    pulDigestLen);
 
-	session_p->digest.flags = CRYPTO_OPERATION_ACTIVE;
-
-	(void) pthread_mutex_unlock(&session_p->session_mutex);
-
-	rv = soft_digest_init(session_p, pMechanism);
-
-	if (rv != CKR_OK) {
-		(void) pthread_mutex_lock(&session_p->session_mutex);
-		session_p->digest.flags &= ~CRYPTO_OPERATION_ACTIVE;
-		(void) pthread_mutex_unlock(&session_p->session_mutex);
-	}
+	/* This is only still there if an error occurred. */
+	free(digest_op.context);
 
 	return (rv);
 }
@@ -499,7 +493,7 @@ soft_digest_key(soft_session_t *session_p, soft_object_t *key_p)
 	    (OBJ_SEC_VALUE_LEN(key_p) == 0))
 		return (CKR_KEY_SIZE_RANGE);
 
-	rv = soft_digest_update(session_p, OBJ_SEC_VALUE(key_p),
+	rv = soft_digest_update(&session_p->digest, OBJ_SEC_VALUE(key_p),
 	    OBJ_SEC_VALUE_LEN(key_p));
 
 	return (rv);

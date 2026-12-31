@@ -345,7 +345,8 @@ soft_ecc_sign_verify_init_common(soft_session_t *session_p,
 
 	if (pMechanism->mechanism == CKM_ECDSA_SHA1) {
 		digest_mech.mechanism = CKM_SHA_1;
-		rv = soft_digest_init_internal(session_p, &digest_mech);
+		rv = soft_digest_init(session_p, SOFT_AUX_OP(session_p, sign),
+		    &digest_mech);
 		if (rv != CKR_OK)
 			return (rv);
 	}
@@ -428,6 +429,7 @@ soft_ecc_digest_sign_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	CK_RV rv = CKR_OK;
 	CK_BYTE hash[SHA1_HASH_SIZE];
 	CK_ULONG hash_len = SHA1_HASH_SIZE;
+	crypto_active_op_t *digest_op = &session_p->sign_aux;
 	soft_ecc_ctx_t *ecc_ctx = session_p->sign.context;
 	CK_ULONG sig_len = 2 * ecc_ctx->ecparams.order.len;
 
@@ -447,26 +449,22 @@ soft_ecc_digest_sign_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	}
 
 	if (Final) {
-		rv = soft_digest_final(session_p, hash, &hash_len);
+		rv = soft_digest_final(session_p, digest_op, hash, &hash_len);
 	} else {
-		rv = soft_digest(session_p, pData, ulDataLen, hash, &hash_len);
+		rv = soft_digest(session_p, digest_op, pData, ulDataLen, hash,
+		    &hash_len);
 	}
 
 	if (rv != CKR_OK) {
 		(void) pthread_mutex_lock(&session_p->session_mutex);
 		soft_free_ecc_context(session_p->sign.context);
 		session_p->sign.context = NULL;
-		session_p->digest.flags = 0;
 		(void) pthread_mutex_unlock(&session_p->session_mutex);
 		return (rv);
 	}
 
 	rv = soft_ecc_sign(session_p, hash, hash_len, pSigned, pulSignedLen);
 
-	(void) pthread_mutex_lock(&session_p->session_mutex);
-	/* soft_digest_common() has freed the digest context */
-	session_p->digest.flags = 0;
-	(void) pthread_mutex_unlock(&session_p->session_mutex);
 
 	return (rv);
 }
@@ -610,18 +608,19 @@ soft_ecc_digest_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	CK_RV rv;
 	CK_BYTE hash[SHA1_HASH_SIZE];
 	CK_ULONG hash_len = SHA1_HASH_SIZE;
+	crypto_active_op_t *digest_op = &session_p->verify_aux;
 
 	if (Final) {
-		rv = soft_digest_final(session_p, hash, &hash_len);
+		rv = soft_digest_final(session_p, digest_op, hash, &hash_len);
 	} else {
-		rv = soft_digest(session_p, pData, ulDataLen, hash, &hash_len);
+		rv = soft_digest(session_p, digest_op, pData, ulDataLen, hash,
+		    &hash_len);
 	}
 
 	if (rv != CKR_OK) {
 		(void) pthread_mutex_lock(&session_p->session_mutex);
 		soft_free_ecc_context(session_p->verify.context);
 		session_p->verify.context = NULL;
-		session_p->digest.flags = 0;
 		(void) pthread_mutex_unlock(&session_p->session_mutex);
 		return (rv);
 	}
@@ -633,9 +632,5 @@ soft_ecc_digest_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	rv = soft_ecc_verify(session_p, hash, hash_len,
 	    pSigned, ulSignedLen);
 
-	(void) pthread_mutex_lock(&session_p->session_mutex);
-	/* soft_digest_common() has freed the digest context */
-	session_p->digest.flags = 0;
-	(void) pthread_mutex_unlock(&session_p->session_mutex);
 	return (rv);
 }

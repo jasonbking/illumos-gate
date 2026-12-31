@@ -65,7 +65,8 @@ soft_dsa_sign_verify_init_common(soft_session_t *session_p,
 
 	if (pMechanism->mechanism == CKM_DSA_SHA1) {
 		digest_mech.mechanism = CKM_SHA_1;
-		rv = soft_digest_init_internal(session_p, &digest_mech);
+		rv = soft_digest_init(session_p, SOFT_AUX_OP(session_p, sign),
+		    &digest_mech);
 		if (rv != CKR_OK)
 			return (rv);
 	}
@@ -224,6 +225,7 @@ soft_dsa_digest_sign_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	CK_RV rv = CKR_OK;
 	CK_BYTE hash[SHA1_HASH_SIZE];  /* space enough for SHA1 and MD5 */
 	CK_ULONG hash_len = SHA1_HASH_SIZE;
+	crypto_active_op_t *digest_op = &session_p->sign_aux;
 	soft_dsa_ctx_t *dsa_ctx = session_p->sign.context;
 	soft_object_t *key = dsa_ctx->key;
 
@@ -242,16 +244,17 @@ soft_dsa_digest_sign_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	}
 
 	if (Final) {
-		rv = soft_digest_final(session_p, hash, &hash_len);
+		rv = soft_digest_final(session_p, digest_op, hash, &hash_len);
 	} else {
-		rv = soft_digest(session_p, pData, ulDataLen, hash, &hash_len);
+		rv = soft_digest(session_p, digest_op, pData, ulDataLen, hash,
+		    &hash_len);
 	}
 
 	if (rv != CKR_OK) {
 		/* free the signature key */
 		soft_cleanup_object(key);
 		free(key);
-		goto clean_exit;
+		goto clean1;
 	}
 
 	/*
@@ -259,12 +262,6 @@ soft_dsa_digest_sign_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	 * soft_dsa_sign() will free the signature key.
 	 */
 	rv = soft_dsa_sign(session_p, hash, hash_len, pSigned, pulSignedLen);
-
-clean_exit:
-	(void) pthread_mutex_lock(&session_p->session_mutex);
-	/* soft_digest_common() has freed the digest context */
-	session_p->digest.flags = 0;
-	(void) pthread_mutex_unlock(&session_p->session_mutex);
 
 clean1:
 	return (rv);
@@ -369,13 +366,15 @@ soft_dsa_digest_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	CK_RV rv;
 	CK_BYTE hash[SHA1_HASH_SIZE];  /* space enough for SHA1 and MD5 */
 	CK_ULONG hash_len = SHA1_HASH_SIZE;
+	crypto_active_op_t *digest_op = &session_p->verify_aux;
 	soft_dsa_ctx_t *dsa_ctx = session_p->verify.context;
 	soft_object_t *key = dsa_ctx->key;
 
 	if (Final) {
-		rv = soft_digest_final(session_p, hash, &hash_len);
+		rv = soft_digest_final(session_p, digest_op, hash, &hash_len);
 	} else {
-		rv = soft_digest(session_p, pData, ulDataLen, hash, &hash_len);
+		rv = soft_digest(session_p, digest_op, pData, ulDataLen, hash,
+		    &hash_len);
 	}
 
 	if (rv != CKR_OK) {
@@ -393,10 +392,6 @@ soft_dsa_digest_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	    pSigned, ulSignedLen);
 
 clean_exit:
-	(void) pthread_mutex_lock(&session_p->session_mutex);
-	/* soft_digest_common() has freed the digest context */
-	session_p->digest.flags = 0;
-	(void) pthread_mutex_unlock(&session_p->session_mutex);
 	return (rv);
 }
 

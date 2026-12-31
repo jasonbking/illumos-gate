@@ -434,7 +434,8 @@ soft_rsa_sign_verify_init_common(soft_session_t *session_p,
 	switch (pMechanism->mechanism) {
 	case CKM_MD5_RSA_PKCS:
 		digest_mech.mechanism = CKM_MD5;
-		rv = soft_digest_init_internal(session_p, &digest_mech);
+		rv = soft_digest_init(session_p, SOFT_AUX_OP(session_p, sign),
+		    &digest_mech);
 		if (rv != CKR_OK)
 			return (rv);
 		break;
@@ -443,28 +444,32 @@ soft_rsa_sign_verify_init_common(soft_session_t *session_p,
 		digest_mech.mechanism = CKM_SHA_1;
 		digest_mech.pParameter = pMechanism->pParameter;
 		digest_mech.ulParameterLen = pMechanism->ulParameterLen;
-		rv = soft_digest_init_internal(session_p, &digest_mech);
+		rv = soft_digest_init(session_p, SOFT_AUX_OP(session_p, sign),
+		    &digest_mech);
 		if (rv != CKR_OK)
 			return (rv);
 		break;
 
 	case CKM_SHA256_RSA_PKCS:
 		digest_mech.mechanism = CKM_SHA256;
-		rv = soft_digest_init_internal(session_p, &digest_mech);
+		rv = soft_digest_init(session_p, SOFT_AUX_OP(session_p, sign),
+		    &digest_mech);
 		if (rv != CKR_OK)
 			return (rv);
 		break;
 
 	case CKM_SHA384_RSA_PKCS:
 		digest_mech.mechanism = CKM_SHA384;
-		rv = soft_digest_init_internal(session_p, &digest_mech);
+		rv = soft_digest_init(session_p, SOFT_AUX_OP(session_p, sign),
+		    &digest_mech);
 		if (rv != CKR_OK)
 			return (rv);
 		break;
 
 	case CKM_SHA512_RSA_PKCS:
 		digest_mech.mechanism = CKM_SHA512;
-		rv = soft_digest_init_internal(session_p, &digest_mech);
+		rv = soft_digest_init(session_p, SOFT_AUX_OP(session_p, sign),
+		    &digest_mech);
 		if (rv != CKR_OK)
 			return (rv);
 		break;
@@ -507,13 +512,7 @@ soft_rsa_sign_verify_init_common(soft_session_t *session_p,
 	return (CKR_OK);
 
 clean_exit:
-	(void) pthread_mutex_lock(&session_p->session_mutex);
-	if (session_p->digest.context != NULL) {
-		free(session_p->digest.context);
-		session_p->digest.context = NULL;
-		session_p->digest.flags = 0;
-	}
-	(void) pthread_mutex_unlock(&session_p->session_mutex);
+	/* C_SignInit() or C_VerifyInit() frees the digest context. */
 	return (rv);
 
 }
@@ -622,11 +621,6 @@ clean_exit:
 	(void) pthread_mutex_lock(&session_p->session_mutex);
 	free(session_p->sign.context);
 	session_p->sign.context = NULL;
-	if (session_p->digest.context != NULL) {
-		free(session_p->digest.context);
-		session_p->digest.context = NULL;
-		session_p->digest.flags = 0;
-	}
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 	soft_cleanup_object(key);
 	free(key);
@@ -732,11 +726,6 @@ clean_exit:
 	(void) pthread_mutex_lock(&session_p->session_mutex);
 	free(session_p->verify.context);
 	session_p->verify.context = NULL;
-	if (session_p->digest.context != NULL) {
-		free(session_p->digest.context);
-		session_p->digest.context = NULL;
-		session_p->digest.flags = 0;
-	}
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 	soft_cleanup_object(key);
 	free(key);
@@ -976,6 +965,7 @@ soft_rsa_digest_sign_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	CK_RV rv = CKR_OK;
 	CK_BYTE hash[SHA512_DIGEST_LENGTH];  /* space enough for all mechs */
 	CK_ULONG hash_len = SHA512_DIGEST_LENGTH;
+	crypto_active_op_t *digest_op = &session_p->sign_aux;
 	/* space enough for all mechs */
 	CK_BYTE der_data[SHA512_DIGEST_LENGTH + SHA2_DER_PREFIX_Len];
 	CK_ULONG der_data_len;
@@ -988,11 +978,6 @@ soft_rsa_digest_sign_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 
 	rv = soft_get_private_value(key, CKA_MODULUS, modulus, &modulus_len);
 	if (rv != CKR_OK) {
-		(void) pthread_mutex_lock(&session_p->session_mutex);
-		free(session_p->digest.context);
-		session_p->digest.context = NULL;
-		session_p->digest.flags = 0;
-		(void) pthread_mutex_unlock(&session_p->session_mutex);
 		soft_cleanup_object(key);
 		free(key);
 		goto clean1;
@@ -1014,16 +999,17 @@ soft_rsa_digest_sign_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	}
 
 	if (Final) {
-		rv = soft_digest_final(session_p, hash, &hash_len);
+		rv = soft_digest_final(session_p, digest_op, hash, &hash_len);
 	} else {
-		rv = soft_digest(session_p, pData, ulDataLen, hash, &hash_len);
+		rv = soft_digest(session_p, digest_op, pData, ulDataLen, hash,
+		    &hash_len);
 	}
 
 	if (rv != CKR_OK) {
 		/* free the signature key */
 		soft_cleanup_object(key);
 		free(key);
-		goto clean_exit;
+		goto clean1;
 	}
 
 	/*
@@ -1032,15 +1018,14 @@ soft_rsa_digest_sign_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	 *
 	 * See rsa_impl.c for more details.
 	 */
-	switch (session_p->digest.mech.mechanism) {
+	switch (digest_op->mech.mechanism) {
 	case CKM_MD5:
 		(void) memcpy(der_data, MD5_DER_PREFIX, MD5_DER_PREFIX_Len);
 		(void) memcpy(der_data + MD5_DER_PREFIX_Len, hash, hash_len);
 		der_data_len = MD5_DER_PREFIX_Len + hash_len;
 		break;
 	case CKM_SHA_1:
-		der_len = get_rsa_sha1_prefix(&(session_p->digest.mech),
-		    &der_prefix);
+		der_len = get_rsa_sha1_prefix(&digest_op->mech, &der_prefix);
 		(void) memcpy(der_data, der_prefix, der_len);
 		(void) memcpy(der_data + der_len, hash, hash_len);
 		der_data_len = der_len + hash_len;
@@ -1072,12 +1057,6 @@ soft_rsa_digest_sign_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	rv = soft_rsa_sign_common(session_p, der_data, der_data_len,
 	    pSigned, pulSignedLen, mechanism);
 
-clean_exit:
-	(void) pthread_mutex_lock(&session_p->session_mutex);
-	/* soft_digest_common() has freed the digest context */
-	session_p->digest.flags = 0;
-	(void) pthread_mutex_unlock(&session_p->session_mutex);
-
 clean1:
 	return (rv);
 }
@@ -1092,6 +1071,7 @@ soft_rsa_digest_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	CK_RV rv = CKR_OK;
 	CK_BYTE hash[SHA512_DIGEST_LENGTH];  /* space for all mechs */
 	CK_ULONG hash_len = SHA512_DIGEST_LENGTH;
+	crypto_active_op_t *digest_op = &session_p->verify_aux;
 	CK_BYTE der_data[SHA512_DIGEST_LENGTH + SHA2_DER_PREFIX_Len];
 	CK_ULONG der_data_len;
 	soft_rsa_ctx_t *rsa_ctx = session_p->verify.context;
@@ -1100,9 +1080,10 @@ soft_rsa_digest_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	CK_BYTE_PTR der_prefix;
 
 	if (Final) {
-		rv = soft_digest_final(session_p, hash, &hash_len);
+		rv = soft_digest_final(session_p, digest_op, hash, &hash_len);
 	} else {
-		rv = soft_digest(session_p, pData, ulDataLen, hash, &hash_len);
+		rv = soft_digest(session_p, digest_op, pData, ulDataLen, hash,
+		    &hash_len);
 	}
 
 	if (rv != CKR_OK) {
@@ -1120,15 +1101,14 @@ soft_rsa_digest_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	 *
 	 * See rsa_impl.c for more details.
 	 */
-	switch (session_p->digest.mech.mechanism) {
+	switch (digest_op->mech.mechanism) {
 	case CKM_MD5:
 		(void) memcpy(der_data, MD5_DER_PREFIX, MD5_DER_PREFIX_Len);
 		(void) memcpy(der_data + MD5_DER_PREFIX_Len, hash, hash_len);
 		der_data_len = MD5_DER_PREFIX_Len + hash_len;
 		break;
 	case CKM_SHA_1:
-		der_len = get_rsa_sha1_prefix(&(session_p->digest.mech),
-		    &der_prefix);
+		der_len = get_rsa_sha1_prefix(&digest_op->mech, &der_prefix);
 		(void) memcpy(der_data, der_prefix, der_len);
 		(void) memcpy(der_data + der_len, hash, hash_len);
 		der_data_len = der_len + hash_len;
@@ -1161,13 +1141,7 @@ soft_rsa_digest_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	    pSigned, ulSignedLen, mechanism);
 
 clean_exit:
-	(void) pthread_mutex_lock(&session_p->session_mutex);
-	/* soft_digest_common() has freed the digest context */
-	session_p->digest.flags = 0;
-	(void) pthread_mutex_unlock(&session_p->session_mutex);
-
 	return (rv);
-
 }
 
 

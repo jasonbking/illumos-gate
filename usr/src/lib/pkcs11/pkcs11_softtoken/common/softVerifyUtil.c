@@ -331,7 +331,8 @@ soft_verify_update(soft_session_t *session_p, CK_BYTE_PTR pPart,
 	case CKM_DSA_SHA1:
 	case CKM_ECDSA_SHA1:
 
-		return (soft_digest_update(session_p, pPart, ulPartLen));
+		return (soft_digest_update(&session_p->verify_aux, pPart,
+		    ulPartLen));
 
 	default:
 		/* PKCS11: The mechanism only supports single-part operation. */

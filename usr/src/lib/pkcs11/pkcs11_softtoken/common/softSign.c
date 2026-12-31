@@ -88,6 +88,7 @@ C_SignInit(CK_SESSION_HANDLE hSession, CK_MECHANISM_PTR pMechanism,
 
 	if (rv != CKR_OK) {
 		(void) pthread_mutex_lock(&session_p->session_mutex);
+		soft_aux_op_cleanup(&session_p->sign_aux);
 		session_p->sign.flags &= ~CRYPTO_OPERATION_ACTIVE;
 		lock_held = B_TRUE;
 	}
