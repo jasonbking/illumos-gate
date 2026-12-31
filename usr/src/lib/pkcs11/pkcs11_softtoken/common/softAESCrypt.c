@@ -304,9 +304,8 @@ soft_aes_init_ctx(aes_ctx_t *aes_ctx, CK_MECHANISM_PTR mech_p,
  * generate AES key schedule to speed up the operation.
  */
 CK_RV
-soft_aes_crypt_init_common(soft_session_t *session_p,
-    CK_MECHANISM_PTR pMechanism, soft_object_t *key_p,
-    boolean_t encrypt)
+soft_aes_crypt_init_common(soft_session_t *session_p, crypto_active_op_t *op,
+    CK_MECHANISM_PTR pMechanism, soft_object_t *key_p, boolean_t encrypt)
 {
 	aes_ctx_t *aes_ctx = NULL;
 	CK_RV rv = CKR_OK;
@@ -331,15 +330,8 @@ soft_aes_crypt_init_common(soft_session_t *session_p,
 	}
 
 	(void) pthread_mutex_lock(&session_p->session_mutex);
-	if (encrypt) {
-		/* Called by C_EncryptInit. */
-		session_p->encrypt.context = aes_ctx;
-		session_p->encrypt.mech.mechanism = pMechanism->mechanism;
-	} else {
-		/* Called by C_DecryptInit. */
-		session_p->decrypt.context = aes_ctx;
-		session_p->decrypt.mech.mechanism = pMechanism->mechanism;
-	}
+	op->context = aes_ctx;
+	op->mech.mechanism = pMechanism->mechanism;
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 
 done:
@@ -352,12 +344,12 @@ done:
 
 
 CK_RV
-soft_aes_encrypt(soft_session_t *session_p, CK_BYTE_PTR pData,
-    CK_ULONG ulDataLen, CK_BYTE_PTR pEncryptedData,
+soft_aes_encrypt(soft_session_t *session_p, crypto_active_op_t *op,
+    CK_BYTE_PTR pData, CK_ULONG ulDataLen, CK_BYTE_PTR pEncryptedData,
     CK_ULONG_PTR pulEncryptedDataLen)
 {
-	aes_ctx_t *aes_ctx = session_p->encrypt.context;
-	CK_MECHANISM_TYPE mech = session_p->encrypt.mech.mechanism;
+	aes_ctx_t *aes_ctx = op->context;
+	CK_MECHANISM_TYPE mech = op->mech.mechanism;
 	size_t length_needed;
 	size_t remainder;
 	int rc = CRYPTO_SUCCESS;
@@ -443,7 +435,7 @@ soft_aes_encrypt(soft_session_t *session_p, CK_BYTE_PTR pData,
 	}
 
 	if (ulDataLen > 0) {
-		rv = soft_aes_encrypt_update(session_p, pData, ulDataLen,
+		rv = soft_aes_encrypt_update(session_p, op, pData, ulDataLen,
 		    pEncryptedData, pulEncryptedDataLen);
 
 		if (rv != CKR_OK) {
@@ -545,7 +537,7 @@ cleanup:
 
 	(void) pthread_mutex_lock(&session_p->session_mutex);
 	soft_aes_free_ctx(aes_ctx);
-	session_p->encrypt.context = NULL;
+	op->context = NULL;
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 
 	return (rv);
@@ -839,11 +831,11 @@ cleanup:
 }
 
 CK_RV
-soft_aes_encrypt_update(soft_session_t *session_p, CK_BYTE_PTR pData,
-    CK_ULONG ulDataLen, CK_BYTE_PTR pEncryptedData,
+soft_aes_encrypt_update(soft_session_t *session_p, crypto_active_op_t *op,
+    CK_BYTE_PTR pData, CK_ULONG ulDataLen, CK_BYTE_PTR pEncryptedData,
     CK_ULONG_PTR pulEncryptedDataLen)
 {
-	aes_ctx_t *aes_ctx = session_p->encrypt.context;
+	aes_ctx_t *aes_ctx = op->context;
 	crypto_data_t out = {
 		.cd_format = CRYPTO_DATA_RAW,
 		.cd_offset = 0,
@@ -851,7 +843,7 @@ soft_aes_encrypt_update(soft_session_t *session_p, CK_BYTE_PTR pData,
 		.cd_raw.iov_base = (char *)pEncryptedData,
 		.cd_raw.iov_len = *pulEncryptedDataLen
 	};
-	CK_MECHANISM_TYPE mech = session_p->encrypt.mech.mechanism;
+	CK_MECHANISM_TYPE mech = op->mech.mechanism;
 	CK_RV rv = CKR_OK;
 	size_t out_len;
 	int rc;
@@ -1189,10 +1181,10 @@ done:
 }
 
 CK_RV
-soft_aes_encrypt_final(soft_session_t *session_p,
+soft_aes_encrypt_final(soft_session_t *session_p, crypto_active_op_t *op,
     CK_BYTE_PTR pLastEncryptedPart, CK_ULONG_PTR pulLastEncryptedPartLen)
 {
-	aes_ctx_t *aes_ctx = session_p->encrypt.context;
+	aes_ctx_t *aes_ctx = op->context;
 	crypto_data_t data = {
 		.cd_format = CRYPTO_DATA_RAW,
 		.cd_offset = 0,
@@ -1200,7 +1192,7 @@ soft_aes_encrypt_final(soft_session_t *session_p,
 		.cd_raw.iov_base = (char *)pLastEncryptedPart,
 		.cd_raw.iov_len = *pulLastEncryptedPartLen
 	};
-	CK_MECHANISM_TYPE mech = session_p->encrypt.mech.mechanism;
+	CK_MECHANISM_TYPE mech = op->mech.mechanism;
 	CK_RV rv = CKR_OK;
 	size_t out_len;
 	int rc = CRYPTO_SUCCESS;
@@ -1311,7 +1303,7 @@ done:
 	}
 
 	soft_aes_free_ctx(aes_ctx);
-	session_p->encrypt.context = NULL;
+	op->context = NULL;
 	return (rv);
 }
 
@@ -1559,8 +1551,8 @@ soft_aes_sign_verify_init_common(soft_session_t *session_p,
 	}
 
 	/* See soft_aes_crypt_init_common */
-	if ((rv = soft_encrypt_init_internal(session_p, &encrypt_mech,
-	    key_p)) != CKR_OK) {
+	if ((rv = soft_encrypt_init(session_p, SOFT_AUX_OP(session_p, sign_op),
+	    &encrypt_mech, key_p)) != CKR_OK) {
 		goto done;
 	}
 
@@ -1597,6 +1589,7 @@ soft_aes_sign_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	CK_BYTE			*pEncrypted = NULL;
 	CK_ULONG		ulEncryptedLen = AES_BLOCK_LEN;
 	CK_BYTE			last_block[AES_BLOCK_LEN];
+	crypto_active_op_t	*encrypt_op = SOFT_AUX_OP(session_p, sign_op);
 
 	if (sign_op) {
 		soft_aes_ctx_sign_verify =
@@ -1624,10 +1617,10 @@ soft_aes_sign_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	}
 
 	if (Final) {
-		rv = soft_encrypt_final(session_p, last_block,
+		rv = soft_encrypt_final(session_p, encrypt_op, last_block,
 		    &ulEncryptedLen);
 	} else {
-		rv = soft_encrypt(session_p, pData, ulDataLen,
+		rv = soft_encrypt(session_p, encrypt_op, pData, ulDataLen,
 		    last_block, &ulEncryptedLen);
 	}
 
@@ -1650,7 +1643,6 @@ clean_exit:
 		free(session_p->verify.context);
 		session_p->verify.context = NULL;
 	}
-	session_p->encrypt.flags = 0;
 
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 
@@ -1666,14 +1658,14 @@ clean_exit:
  */
 CK_RV
 soft_aes_mac_sign_verify_update(soft_session_t *session_p, CK_BYTE_PTR pPart,
-    CK_ULONG ulPartLen)
+    CK_ULONG ulPartLen, boolean_t sign_op)
 {
 	CK_BYTE		buf[AES_BLOCK_LEN];
 	CK_ULONG	ulEncryptedLen = AES_BLOCK_LEN;
 	CK_RV		rv;
 
-	rv = soft_encrypt_update(session_p, pPart, ulPartLen,
-	    buf, &ulEncryptedLen);
+	rv = soft_encrypt_update(session_p, SOFT_AUX_OP(session_p, sign_op),
+	    pPart, ulPartLen, buf, &ulEncryptedLen);
 	explicit_bzero(buf, sizeof (buf));
 
 	return (rv);

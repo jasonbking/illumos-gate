@@ -88,7 +88,7 @@ C_VerifyInit(CK_SESSION_HANDLE hSession, CK_MECHANISM_PTR pMechanism,
 
 	if (rv != CKR_OK) {
 		(void) pthread_mutex_lock(&session_p->session_mutex);
-		soft_aux_op_cleanup(&session_p->verify_aux);
+		soft_crypt_op_cleanup(&session_p->verify_aux);
 		session_p->verify.flags &= ~CRYPTO_OPERATION_ACTIVE;
 		lock_held = B_TRUE;
 	}

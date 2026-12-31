@@ -298,14 +298,14 @@ soft_sign_update(soft_session_t *session_p, CK_BYTE_PTR pPart,
 	case CKM_DES_MAC:
 
 		return (soft_des_mac_sign_verify_update(session_p, pPart,
-		    ulPartLen));
+		    ulPartLen, B_TRUE));
 
 	case CKM_AES_CMAC_GENERAL:
 	case CKM_AES_CMAC:
 	case CKM_AES_GMAC:
 
 		return (soft_aes_mac_sign_verify_update(session_p, pPart,
-		    ulPartLen));
+		    ulPartLen, B_TRUE));
 
 	case CKM_MD5_RSA_PKCS:
 	case CKM_SHA1_RSA_PKCS:
@@ -492,18 +492,6 @@ soft_sign_recover(soft_session_t *session_p, CK_BYTE_PTR pData,
 }
 
 /*
- * Free the context of the digest operation that a sign or verify operation
- * is based on, if there is one.  The caller holds the session mutex.
- */
-void
-soft_aux_op_cleanup(crypto_active_op_t *aux_op)
-{
-	/* This is only a flat structure. */
-	free(aux_op->context);
-	aux_op->context = NULL;
-}
-
-/*
  * This function frees the allocated active crypto context.
  * It is only called by the first tier of sign/verify routines
  * and the caller of this function may or may not hold the session mutex.
@@ -520,7 +508,7 @@ soft_sign_verify_cleanup(soft_session_t *session_p, boolean_t sign,
 		(void) pthread_mutex_lock(&session_p->session_mutex);
 
 	active_op = (sign) ? &(session_p->sign) : &(session_p->verify);
-	soft_aux_op_cleanup(SOFT_AUX_OP(session_p, sign));
+	soft_crypt_op_cleanup(SOFT_AUX_OP(session_p, sign));
 
 	switch (active_op->mech.mechanism) {
 
@@ -574,11 +562,6 @@ soft_sign_verify_cleanup(soft_session_t *session_p, boolean_t sign,
 		break;
 	case CKM_DES_MAC_GENERAL:
 	case CKM_DES_MAC:
-		if (session_p->encrypt.context != NULL) {
-			free(session_p->encrypt.context);
-			session_p->encrypt.context = NULL;
-			session_p->encrypt.flags = 0;
-		}
 		if (active_op->context != NULL) {
 			explicit_bzero(active_op->context,
 			    sizeof (soft_des_ctx_t));
@@ -588,11 +571,6 @@ soft_sign_verify_cleanup(soft_session_t *session_p, boolean_t sign,
 	case CKM_AES_CMAC_GENERAL:
 	case CKM_AES_CMAC:
 	case CKM_AES_GMAC:
-		if (session_p->encrypt.context != NULL) {
-			soft_aes_free_ctx(session_p->encrypt.context);
-			session_p->encrypt.context = NULL;
-			session_p->encrypt.flags = 0;
-		}
 		if (active_op->context != NULL) {
 			explicit_bzero(active_op->context,
 			    sizeof (soft_aes_sign_ctx_t));

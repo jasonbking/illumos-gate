@@ -100,7 +100,8 @@ typedef struct session {
 	crypto_active_op_t	verify;	/* context of active verify op */
 
 	/*
-	 * Some sign and verify mechanisms are based on a digest operation.
+	 * Some sign and verify mechanisms are based on a digest or encrypt
+	 * operation.
 	 * These are separate from the operations above, which belong to the
 	 * application, and can be active at the same time.
 	 */

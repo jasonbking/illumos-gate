@@ -186,9 +186,8 @@ clean1:
  * This function is called without the session lock held.
  */
 CK_RV
-soft_rsa_crypt_init_common(soft_session_t *session_p,
-    CK_MECHANISM_PTR pMechanism, soft_object_t *key_p,
-    boolean_t encrypt)
+soft_rsa_crypt_init_common(soft_session_t *session_p, crypto_active_op_t *op,
+    CK_MECHANISM_PTR pMechanism, soft_object_t *key_p)
 {
 
 	soft_rsa_ctx_t *rsa_ctx;
@@ -222,27 +221,20 @@ soft_rsa_crypt_init_common(soft_session_t *session_p,
 	rsa_ctx->key = tmp_key;
 
 	(void) pthread_mutex_lock(&session_p->session_mutex);
-	if (encrypt) {
-		/* Called by C_EncryptInit. */
-		session_p->encrypt.context = rsa_ctx;
-		session_p->encrypt.mech.mechanism = pMechanism->mechanism;
-	} else {
-		/* Called by C_DecryptInit. */
-		session_p->decrypt.context = rsa_ctx;
-		session_p->decrypt.mech.mechanism = pMechanism->mechanism;
-	}
+	op->context = rsa_ctx;
+	op->mech.mechanism = pMechanism->mechanism;
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 
 	return (CKR_OK);
 }
 
 CK_RV
-soft_rsa_encrypt_common(soft_session_t *session_p, CK_BYTE_PTR pData,
-    CK_ULONG ulDataLen, CK_BYTE_PTR pEncrypted,
+soft_rsa_encrypt_common(soft_session_t *session_p, crypto_active_op_t *op,
+    CK_BYTE_PTR pData, CK_ULONG ulDataLen, CK_BYTE_PTR pEncrypted,
     CK_ULONG_PTR pulEncryptedLen, CK_MECHANISM_TYPE mechanism)
 {
 
-	soft_rsa_ctx_t *rsa_ctx = session_p->encrypt.context;
+	soft_rsa_ctx_t *rsa_ctx = op->context;
 	soft_object_t *key = rsa_ctx->key;
 	uchar_t modulus[MAX_KEY_ATTR_BUFLEN];
 	uint32_t modulus_len = sizeof (modulus);
@@ -316,8 +308,8 @@ soft_rsa_encrypt_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 
 clean_exit:
 	(void) pthread_mutex_lock(&session_p->session_mutex);
-	free(session_p->encrypt.context);
-	session_p->encrypt.context = NULL;
+	free(op->context);
+	op->context = NULL;
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 	soft_cleanup_object(key);
 	free(key);

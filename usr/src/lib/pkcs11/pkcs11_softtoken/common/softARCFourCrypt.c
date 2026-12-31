@@ -41,14 +41,13 @@
  * operation.
  */
 CK_RV
-soft_arcfour_crypt_init(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism,
-    soft_object_t *key_p, boolean_t encrypt)
+soft_arcfour_crypt_init(soft_session_t *session_p, crypto_active_op_t *op,
+    CK_MECHANISM_PTR pMechanism, soft_object_t *key_p)
 {
 
 	uint8_t *keyval;
 	int keyvallen;
 	ARCFour_key *keystream;
-	crypto_active_op_t *active_op;
 
 #ifdef	__sparcv9
 	/* LINTED */
@@ -73,9 +72,8 @@ soft_arcfour_crypt_init(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism,
 	arcfour_key_init(keystream, keyval, keyvallen);
 
 	(void) pthread_mutex_lock(&session_p->session_mutex);
-	active_op = (encrypt) ? &(session_p->encrypt) : &(session_p->decrypt);
-	active_op->context = keystream;
-	active_op->mech.mechanism = pMechanism->mechanism;
+	op->context = keystream;
+	op->mech.mechanism = pMechanism->mechanism;
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 
 	return (CKR_OK);

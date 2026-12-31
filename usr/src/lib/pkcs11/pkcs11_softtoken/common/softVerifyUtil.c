@@ -308,14 +308,14 @@ soft_verify_update(soft_session_t *session_p, CK_BYTE_PTR pPart,
 	case CKM_DES_MAC:
 
 		return (soft_des_mac_sign_verify_update(session_p, pPart,
-		    ulPartLen));
+		    ulPartLen, B_FALSE));
 
 	case CKM_AES_CMAC_GENERAL:
 	case CKM_AES_CMAC:
 	case CKM_AES_GMAC:
 
 		return (soft_aes_mac_sign_verify_update(session_p, pPart,
-		    ulPartLen));
+		    ulPartLen, B_FALSE));
 
 	case CKM_MD5_RSA_PKCS:
 	case CKM_SHA1_RSA_PKCS:

@@ -37,7 +37,7 @@
 
 CK_RV
 soft_blowfish_crypt_init_common(soft_session_t *session_p,
-    CK_MECHANISM_PTR pMechanism, soft_object_t *key_p, boolean_t encrypt)
+    crypto_active_op_t *op, CK_MECHANISM_PTR pMechanism, soft_object_t *key_p)
 {
 	size_t size;
 	soft_blowfish_ctx_t *soft_blowfish_ctx;
@@ -57,15 +57,8 @@ soft_blowfish_crypt_init_common(soft_session_t *session_p,
 	soft_blowfish_ctx->keysched_len = size;
 
 	(void) pthread_mutex_lock(&session_p->session_mutex);
-	if (encrypt) {
-		/* Called by C_EncryptInit */
-		session_p->encrypt.context = soft_blowfish_ctx;
-		session_p->encrypt.mech.mechanism = pMechanism->mechanism;
-	} else {
-		/* Called by C_DecryptInit */
-		session_p->decrypt.context = soft_blowfish_ctx;
-		session_p->decrypt.mech.mechanism = pMechanism->mechanism;
-	}
+	op->context = soft_blowfish_ctx;
+	op->mech.mechanism = pMechanism->mechanism;
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 
 	/*
@@ -139,14 +132,14 @@ soft_blowfish_crypt_init_common(soft_session_t *session_p,
  *	CKR_DATA_LEN_RANGE: the input data is not a multiple of blocksize
  */
 CK_RV
-soft_blowfish_encrypt_common(soft_session_t *session_p, CK_BYTE_PTR pData,
-    CK_ULONG ulDataLen, CK_BYTE_PTR pEncrypted, CK_ULONG_PTR pulEncryptedLen,
-    boolean_t update)
+soft_blowfish_encrypt_common(soft_session_t *session_p, crypto_active_op_t *op,
+    CK_BYTE_PTR pData, CK_ULONG ulDataLen, CK_BYTE_PTR pEncrypted,
+    CK_ULONG_PTR pulEncryptedLen, boolean_t update)
 {
 	int rc = 0;
 	CK_RV rv = CKR_OK;
 	soft_blowfish_ctx_t *soft_blowfish_ctx =
-	    (soft_blowfish_ctx_t *)session_p->encrypt.context;
+	    (soft_blowfish_ctx_t *)op->context;
 	blowfish_ctx_t *blowfish_ctx;
 	CK_BYTE *in_buf = NULL;
 	CK_BYTE *out_buf = NULL;
@@ -301,9 +294,9 @@ cleanup:
 	freezero(blowfish_ctx, sizeof (cbc_ctx_t));
 	freezero(soft_blowfish_ctx->key_sched,
 	    soft_blowfish_ctx->keysched_len);
-	freezero(session_p->encrypt.context,
+	freezero(op->context,
 	    sizeof (soft_blowfish_ctx_t));
-	session_p->encrypt.context = NULL;
+	op->context = NULL;
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 
 	return (rv);

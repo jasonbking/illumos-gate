@@ -106,8 +106,8 @@ soft_decrypt_init(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism,
 
 ecb_common:
 
-		return (soft_des_crypt_init_common(session_p, pMechanism,
-		    key_p, B_FALSE));
+		return (soft_des_crypt_init_common(session_p,
+		    &session_p->decrypt, pMechanism, key_p));
 
 	case CKM_DES_CBC:
 	case CKM_DES_CBC_PAD:
@@ -134,8 +134,8 @@ cbc_common:
 			return (CKR_MECHANISM_PARAM_INVALID);
 		}
 
-		rv = soft_des_crypt_init_common(session_p, pMechanism,
-		    key_p, B_FALSE);
+		rv = soft_des_crypt_init_common(session_p,
+		    &session_p->decrypt, pMechanism, key_p);
 
 		if (rv != CKR_OK)
 			return (rv);
@@ -173,8 +173,8 @@ cbc_common:
 	case CKM_AES_CCM:
 	case CKM_AES_GCM:
 	case CKM_AES_GMAC:
-		return (soft_aes_crypt_init_common(session_p, pMechanism,
-		    key_p, B_FALSE));
+		return (soft_aes_crypt_init_common(session_p,
+		    &session_p->decrypt, pMechanism, key_p, B_FALSE));
 
 	case CKM_BLOWFISH_CBC:
 	{
@@ -187,8 +187,8 @@ cbc_common:
 		    (pMechanism->ulParameterLen != BLOWFISH_BLOCK_LEN))
 			return (CKR_MECHANISM_PARAM_INVALID);
 
-		rv = soft_blowfish_crypt_init_common(session_p, pMechanism,
-		    key_p, B_FALSE);
+		rv = soft_blowfish_crypt_init_common(session_p,
+		    &session_p->decrypt, pMechanism, key_p);
 
 		if (rv != CKR_OK)
 			return (rv);
@@ -228,8 +228,8 @@ cbc_common:
 			return (CKR_KEY_TYPE_INCONSISTENT);
 		}
 
-		return (soft_arcfour_crypt_init(session_p, pMechanism, key_p,
-		    B_FALSE));
+		return (soft_arcfour_crypt_init(session_p, &session_p->decrypt,
+		    pMechanism, key_p));
 
 	case CKM_RSA_X_509:
 	case CKM_RSA_PKCS:
@@ -238,8 +238,8 @@ cbc_common:
 			return (CKR_KEY_TYPE_INCONSISTENT);
 		}
 
-		return (soft_rsa_crypt_init_common(session_p, pMechanism,
-		    key_p, B_FALSE));
+		return (soft_rsa_crypt_init_common(session_p,
+		    &session_p->decrypt, pMechanism, key_p));
 
 	default:
 		return (CKR_MECHANISM_INVALID);

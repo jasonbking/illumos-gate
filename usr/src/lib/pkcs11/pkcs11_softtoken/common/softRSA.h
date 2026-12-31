@@ -53,11 +53,11 @@ CK_RV soft_rsa_encrypt(soft_object_t *, CK_BYTE_PTR, uint32_t, CK_BYTE_PTR,
 
 CK_RV soft_rsa_decrypt(soft_object_t *, CK_BYTE_PTR, uint32_t, CK_BYTE_PTR);
 
-CK_RV soft_rsa_crypt_init_common(soft_session_t *, CK_MECHANISM_PTR,
-	soft_object_t *, boolean_t);
+CK_RV soft_rsa_crypt_init_common(soft_session_t *, crypto_active_op_t *,
+	CK_MECHANISM_PTR, soft_object_t *);
 
-CK_RV soft_rsa_encrypt_common(soft_session_t *, CK_BYTE_PTR, CK_ULONG,
-	CK_BYTE_PTR, CK_ULONG_PTR, CK_MECHANISM_TYPE);
+CK_RV soft_rsa_encrypt_common(soft_session_t *, crypto_active_op_t *,
+	CK_BYTE_PTR, CK_ULONG, CK_BYTE_PTR, CK_ULONG_PTR, CK_MECHANISM_TYPE);
 
 CK_RV soft_rsa_decrypt_common(soft_session_t *, CK_BYTE_PTR, CK_ULONG,
 	CK_BYTE_PTR, CK_ULONG_PTR, CK_MECHANISM_TYPE);

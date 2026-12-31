@@ -83,11 +83,11 @@ typedef struct soft_aes_sign_ctx {
  */
 void *des_cbc_ctx_init(void *, size_t, uint8_t *, CK_KEY_TYPE);
 
-CK_RV soft_des_crypt_init_common(soft_session_t *, CK_MECHANISM_PTR,
-	soft_object_t *, boolean_t);
+CK_RV soft_des_crypt_init_common(soft_session_t *, crypto_active_op_t *,
+	CK_MECHANISM_PTR, soft_object_t *);
 
-CK_RV soft_des_encrypt_common(soft_session_t *, CK_BYTE_PTR, CK_ULONG,
-	CK_BYTE_PTR, CK_ULONG_PTR, boolean_t);
+CK_RV soft_des_encrypt_common(soft_session_t *, crypto_active_op_t *,
+	CK_BYTE_PTR, CK_ULONG, CK_BYTE_PTR, CK_ULONG_PTR, boolean_t);
 
 CK_RV soft_des_decrypt_common(soft_session_t *, CK_BYTE_PTR, CK_ULONG,
 	CK_BYTE_PTR, CK_ULONG_PTR, boolean_t);
@@ -102,34 +102,36 @@ CK_RV soft_des_sign_verify_common(soft_session_t *, CK_BYTE_PTR,
 CK_RV soft_des_sign_verify_init_common(soft_session_t *, CK_MECHANISM_PTR,
 	soft_object_t *, boolean_t);
 
-CK_RV soft_des_mac_sign_verify_update(soft_session_t *, CK_BYTE_PTR, CK_ULONG);
+CK_RV soft_des_mac_sign_verify_update(soft_session_t *, CK_BYTE_PTR, CK_ULONG,
+	boolean_t);
 
 void soft_add_pkcs7_padding(CK_BYTE *, int, CK_ULONG);
 
 CK_RV soft_remove_pkcs7_padding(CK_BYTE *, CK_ULONG, CK_ULONG *);
 
-CK_RV soft_arcfour_crypt_init(soft_session_t *, CK_MECHANISM_PTR,
-	soft_object_t *, boolean_t);
+CK_RV soft_arcfour_crypt_init(soft_session_t *, crypto_active_op_t *,
+	CK_MECHANISM_PTR, soft_object_t *);
 
 CK_RV soft_arcfour_crypt(crypto_active_op_t *, CK_BYTE_PTR, CK_ULONG,
 	CK_BYTE_PTR, CK_ULONG_PTR);
 
-CK_RV soft_aes_crypt_init_common(soft_session_t *, CK_MECHANISM_PTR,
-	soft_object_t *, boolean_t);
+CK_RV soft_aes_crypt_init_common(soft_session_t *, crypto_active_op_t *,
+	CK_MECHANISM_PTR, soft_object_t *, boolean_t);
 
-CK_RV soft_aes_encrypt(soft_session_t *, CK_BYTE_PTR, CK_ULONG,
-	CK_BYTE_PTR, CK_ULONG_PTR);
+CK_RV soft_aes_encrypt(soft_session_t *, crypto_active_op_t *, CK_BYTE_PTR,
+	CK_ULONG, CK_BYTE_PTR, CK_ULONG_PTR);
 
 CK_RV soft_aes_decrypt(soft_session_t *, CK_BYTE_PTR, CK_ULONG,
 	CK_BYTE_PTR, CK_ULONG_PTR);
 
-CK_RV soft_aes_encrypt_update(soft_session_t *, CK_BYTE_PTR, CK_ULONG,
-	CK_BYTE_PTR, CK_ULONG_PTR);
+CK_RV soft_aes_encrypt_update(soft_session_t *, crypto_active_op_t *,
+	CK_BYTE_PTR, CK_ULONG, CK_BYTE_PTR, CK_ULONG_PTR);
 
 CK_RV soft_aes_decrypt_update(soft_session_t *, CK_BYTE_PTR, CK_ULONG,
 	CK_BYTE_PTR, CK_ULONG_PTR);
 
-CK_RV soft_aes_encrypt_final(soft_session_t *, CK_BYTE_PTR, CK_ULONG_PTR);
+CK_RV soft_aes_encrypt_final(soft_session_t *, crypto_active_op_t *,
+	CK_BYTE_PTR, CK_ULONG_PTR);
 
 CK_RV soft_aes_decrypt_final(soft_session_t *, CK_BYTE_PTR, CK_ULONG_PTR);
 
@@ -143,17 +145,18 @@ CK_RV soft_aes_sign_verify_common(soft_session_t *, CK_BYTE_PTR,
 CK_RV soft_aes_sign_verify_init_common(soft_session_t *, CK_MECHANISM_PTR,
 	soft_object_t *, boolean_t);
 
-CK_RV soft_aes_mac_sign_verify_update(soft_session_t *, CK_BYTE_PTR, CK_ULONG);
+CK_RV soft_aes_mac_sign_verify_update(soft_session_t *, CK_BYTE_PTR, CK_ULONG,
+	boolean_t);
 
 void soft_aes_free_ctx(aes_ctx_t *);
 
 void *blowfish_cbc_ctx_init(void *, size_t, uint8_t *);
 
-CK_RV soft_blowfish_crypt_init_common(soft_session_t *, CK_MECHANISM_PTR,
-	soft_object_t *, boolean_t);
+CK_RV soft_blowfish_crypt_init_common(soft_session_t *, crypto_active_op_t *,
+	CK_MECHANISM_PTR, soft_object_t *);
 
-CK_RV soft_blowfish_encrypt_common(soft_session_t *, CK_BYTE_PTR, CK_ULONG,
-	CK_BYTE_PTR, CK_ULONG_PTR, boolean_t);
+CK_RV soft_blowfish_encrypt_common(soft_session_t *, crypto_active_op_t *,
+	CK_BYTE_PTR, CK_ULONG, CK_BYTE_PTR, CK_ULONG_PTR, boolean_t);
 
 CK_RV soft_blowfish_decrypt_common(soft_session_t *, CK_BYTE_PTR, CK_ULONG,
 	CK_BYTE_PTR, CK_ULONG_PTR, boolean_t);

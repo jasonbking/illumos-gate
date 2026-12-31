@@ -42,9 +42,8 @@
  * generate DES or DES3 key schedule to speed up the operation.
  */
 CK_RV
-soft_des_crypt_init_common(soft_session_t *session_p,
-    CK_MECHANISM_PTR pMechanism, soft_object_t *key_p,
-    boolean_t encrypt)
+soft_des_crypt_init_common(soft_session_t *session_p, crypto_active_op_t *op,
+    CK_MECHANISM_PTR pMechanism, soft_object_t *key_p)
 {
 
 	size_t size;
@@ -70,15 +69,8 @@ soft_des_crypt_init_common(soft_session_t *session_p,
 	soft_des_ctx->key_type = key_p->key_type;
 
 	(void) pthread_mutex_lock(&session_p->session_mutex);
-	if (encrypt) {
-		/* Called by C_EncryptInit. */
-		session_p->encrypt.context = soft_des_ctx;
-		session_p->encrypt.mech.mechanism = pMechanism->mechanism;
-	} else {
-		/* Called by C_DecryptInit. */
-		session_p->decrypt.context = soft_des_ctx;
-		session_p->decrypt.mech.mechanism = pMechanism->mechanism;
-	}
+	op->context = soft_des_ctx;
+	op->mech.mechanism = pMechanism->mechanism;
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 
 	/*
@@ -174,16 +166,16 @@ soft_des_crypt_init_common(soft_session_t *session_p,
  *	CKR_DATA_LEN_RANGE: the input data is not a multiple of blocksize
  */
 CK_RV
-soft_des_encrypt_common(soft_session_t *session_p, CK_BYTE_PTR pData,
-    CK_ULONG ulDataLen, CK_BYTE_PTR pEncrypted,
+soft_des_encrypt_common(soft_session_t *session_p, crypto_active_op_t *op,
+    CK_BYTE_PTR pData, CK_ULONG ulDataLen, CK_BYTE_PTR pEncrypted,
     CK_ULONG_PTR pulEncryptedLen, boolean_t update)
 {
 	int rc = 0;
 	CK_RV rv = CKR_OK;
 	soft_des_ctx_t *soft_des_ctx =
-	    (soft_des_ctx_t *)session_p->encrypt.context;
+	    (soft_des_ctx_t *)op->context;
 	des_ctx_t *des_ctx;
-	CK_MECHANISM_TYPE mechanism = session_p->encrypt.mech.mechanism;
+	CK_MECHANISM_TYPE mechanism = op->mech.mechanism;
 	CK_BYTE *in_buf = NULL;
 	CK_BYTE *out_buf = NULL;
 	CK_ULONG out_len;
@@ -451,8 +443,8 @@ cleanup:
 	des_ctx = (des_ctx_t *)soft_des_ctx->des_cbc;
 	free(des_ctx);
 	freezero(soft_des_ctx->key_sched, soft_des_ctx->keysched_len);
-	freezero(session_p->encrypt.context, sizeof (soft_des_ctx_t));
-	session_p->encrypt.context = NULL;
+	freezero(op->context, sizeof (soft_des_ctx_t));
+	op->context = NULL;
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 
 	return (rv);
@@ -914,8 +906,8 @@ soft_des_sign_verify_init_common(soft_session_t *session_p,
 		encrypt_mech.mechanism = CKM_DES_CBC_PAD;
 		encrypt_mech.pParameter = (void *)soft_des_ctx->ivec;
 		encrypt_mech.ulParameterLen = DES_BLOCK_LEN;
-		rv = soft_encrypt_init_internal(session_p, &encrypt_mech,
-		    key_p);
+		rv = soft_encrypt_init(session_p,
+		    SOFT_AUX_OP(session_p, sign_op), &encrypt_mech, key_p);
 		if (rv != CKR_OK) {
 			free(soft_des_ctx);
 			return (rv);
@@ -957,6 +949,7 @@ soft_des_sign_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	/* soft_encrypt_final() may add a block of padding to a full block */
 	CK_BYTE			last_block[2 * DES_BLOCK_LEN];
 	des_ctx_t		*des_ctx = NULL;
+	crypto_active_op_t	*encrypt_op = SOFT_AUX_OP(session_p, sign_op);
 
 	if (sign_op) {
 		soft_des_ctx_sign_verify =
@@ -984,8 +977,7 @@ soft_des_sign_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	}
 
 	if (Final) {
-		soft_des_ctx_encrypt =
-		    (soft_des_ctx_t *)session_p->encrypt.context;
+		soft_des_ctx_encrypt = (soft_des_ctx_t *)encrypt_op->context;
 
 		/*
 		 * If there is data left in the buffer from a previous
@@ -1001,8 +993,8 @@ soft_des_sign_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 			 * we force it to pad the remaining block
 			 * and encrypt it.
 			 */
-			rv = soft_encrypt_final(session_p, last_block,
-			    &ulEncryptedLen);
+			rv = soft_encrypt_final(session_p, encrypt_op,
+			    last_block, &ulEncryptedLen);
 			if (rv != CKR_OK) {
 				goto clean_exit;
 			}
@@ -1012,8 +1004,6 @@ soft_des_sign_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 			 * soft_des_ctx_encrypt->des_cbc->des_ctx->dc_lastp
 			 * Copy that data to last_block
 			 */
-			soft_des_ctx_encrypt =
-			    (soft_des_ctx_t *)session_p->encrypt.context;
 			des_ctx = (des_ctx_t *)soft_des_ctx_encrypt->des_cbc;
 			(void) memcpy(last_block, des_ctx->dc_lastp,
 			    DES_BLOCK_LEN);
@@ -1022,7 +1012,7 @@ soft_des_sign_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 			 * Passing a NULL output buffer here
 			 * forces the routine to just return.
 			 */
-			rv = soft_encrypt_final(session_p, NULL,
+			rv = soft_encrypt_final(session_p, encrypt_op, NULL,
 			    &ulEncryptedLen);
 		}
 
@@ -1053,7 +1043,7 @@ soft_des_sign_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 		bzero(pEncrypted, ulEncryptedLen);
 		(void) memcpy(pEncrypted, pData, ulDataLen);
 
-		rv = soft_encrypt(session_p, pEncrypted, ulDataLen,
+		rv = soft_encrypt(session_p, encrypt_op, pEncrypted, ulDataLen,
 		    pEncrypted, &ulEncryptedLen);
 		(void) memcpy(last_block,
 		    &pEncrypted[ulEncryptedLen - DES_BLOCK_LEN], DES_BLOCK_LEN);
@@ -1078,7 +1068,6 @@ clean_exit:
 		free(session_p->verify.context);
 		session_p->verify.context = NULL;
 	}
-	session_p->encrypt.flags = 0;
 
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 
@@ -1094,7 +1083,7 @@ clean_exit:
  */
 CK_RV
 soft_des_mac_sign_verify_update(soft_session_t *session_p, CK_BYTE_PTR pPart,
-    CK_ULONG ulPartLen)
+    CK_ULONG ulPartLen, boolean_t sign_op)
 {
 	/*
 	 * The DES MAC is calculated by taking the specified number of
@@ -1113,15 +1102,16 @@ soft_des_mac_sign_verify_update(soft_session_t *session_p, CK_BYTE_PTR pPart,
 	CK_ULONG	total_len;
 	uint8_t		remainder;
 	CK_RV		rv;
+	crypto_active_op_t *encrypt_op = SOFT_AUX_OP(session_p, sign_op);
 
-	soft_des_ctx_encrypt = (soft_des_ctx_t *)session_p->encrypt.context;
+	soft_des_ctx_encrypt = (soft_des_ctx_t *)encrypt_op->context;
 
 	/* Avoid the malloc if we won't be encrypting any data */
 	total_len = soft_des_ctx_encrypt->remain_len + ulPartLen;
 
 	if (total_len < DES_BLOCK_LEN) {
-		rv = soft_encrypt_update(session_p, pPart, ulPartLen, NULL,
-		    &ulEncryptedLen);
+		rv = soft_encrypt_update(session_p, encrypt_op, pPart,
+		    ulPartLen, NULL, &ulEncryptedLen);
 	} else {
 		remainder = ulPartLen % DES_BLOCK_LEN;
 
@@ -1130,8 +1120,8 @@ soft_des_mac_sign_verify_update(soft_session_t *session_p, CK_BYTE_PTR pPart,
 		pEncrypted = malloc(sizeof (CK_BYTE) * ulEncryptedLen);
 
 		if (pEncrypted != NULL) {
-			rv = soft_encrypt_update(session_p, pPart, ulPartLen,
-			    pEncrypted, &ulEncryptedLen);
+			rv = soft_encrypt_update(session_p, encrypt_op, pPart,
+			    ulPartLen, pEncrypted, &ulEncryptedLen);
 			free(pEncrypted);
 		} else {
 			rv = CKR_HOST_MEMORY;

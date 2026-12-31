@@ -86,7 +86,8 @@ C_EncryptInit(CK_SESSION_HANDLE hSession, CK_MECHANISM_PTR pMechanism,
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 	lock_held = B_FALSE;
 
-	rv = soft_encrypt_init(session_p, pMechanism, key_p);
+	rv = soft_encrypt_init(session_p, &session_p->encrypt, pMechanism,
+	    key_p);
 
 	if (rv != CKR_OK) {
 		(void) pthread_mutex_lock(&session_p->session_mutex);
@@ -167,8 +168,8 @@ C_Encrypt(CK_SESSION_HANDLE hSession, CK_BYTE_PTR pData, CK_ULONG ulDataLen,
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 	lock_held = B_FALSE;
 
-	rv = soft_encrypt(session_p, pData, ulDataLen, pEncryptedData,
-	    pulEncryptedDataLen);
+	rv = soft_encrypt(session_p, &session_p->encrypt, pData, ulDataLen,
+	    pEncryptedData, pulEncryptedDataLen);
 
 	if ((rv == CKR_BUFFER_TOO_SMALL) ||
 	    (pEncryptedData == NULL && rv == CKR_OK)) {
@@ -246,8 +247,8 @@ C_EncryptUpdate(CK_SESSION_HANDLE hSession, CK_BYTE_PTR pPart,
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 	lock_held = B_FALSE;
 
-	rv = soft_encrypt_update(session_p, pPart, ulPartLen,
-	    pEncryptedPart, pulEncryptedPartLen);
+	rv = soft_encrypt_update(session_p, &session_p->encrypt, pPart,
+	    ulPartLen, pEncryptedPart, pulEncryptedPartLen);
 
 	/*
 	 * If CKR_OK or CKR_BUFFER_TOO_SMALL, don't terminate the
@@ -306,8 +307,8 @@ C_EncryptFinal(CK_SESSION_HANDLE hSession, CK_BYTE_PTR pLastEncryptedPart,
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 	lock_held = B_FALSE;
 
-	rv = soft_encrypt_final(session_p, pLastEncryptedPart,
-	    pulLastEncryptedPartLen);
+	rv = soft_encrypt_final(session_p, &session_p->encrypt,
+	    pLastEncryptedPart, pulLastEncryptedPartLen);
 
 	if ((rv == CKR_BUFFER_TOO_SMALL) ||
 	    (pLastEncryptedPart == NULL && rv == CKR_OK)) {

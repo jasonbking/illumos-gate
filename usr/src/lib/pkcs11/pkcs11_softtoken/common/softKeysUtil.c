@@ -1523,12 +1523,13 @@ soft_wrapkey(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism,
 		break;
 	}
 
-	rv = soft_encrypt_init(session_p, pMechanism, wrappingKey_p);
+	rv = soft_encrypt_init(session_p, &session_p->encrypt, pMechanism,
+	    wrappingKey_p);
 	if (rv != CKR_OK)
 		goto cleanup_wrap;
 
-	rv = soft_encrypt(session_p, padded_data, padded_len,
-	    pWrappedKey, pulWrappedKeyLen);
+	rv = soft_encrypt(session_p, &session_p->encrypt, padded_data,
+	    padded_len, pWrappedKey, pulWrappedKeyLen);
 
 cleanup_wrap:
 	if (padded_data != NULL && padded_len != plain_len) {

@@ -53,18 +53,17 @@ CK_RV soft_digest_internal(soft_session_t *, CK_MECHANISM_PTR, CK_BYTE_PTR,
 
 CK_RV soft_digest_key(soft_session_t *, soft_object_t *);
 
-CK_RV soft_encrypt_init(soft_session_t *, CK_MECHANISM_PTR, soft_object_t *);
+CK_RV soft_encrypt_init(soft_session_t *, crypto_active_op_t *,
+	CK_MECHANISM_PTR, soft_object_t *);
 
-CK_RV soft_encrypt(soft_session_t *, CK_BYTE_PTR, CK_ULONG, CK_BYTE_PTR,
+CK_RV soft_encrypt(soft_session_t *, crypto_active_op_t *, CK_BYTE_PTR,
+	CK_ULONG, CK_BYTE_PTR, CK_ULONG_PTR);
+
+CK_RV soft_encrypt_update(soft_session_t *, crypto_active_op_t *,
+	CK_BYTE_PTR, CK_ULONG, CK_BYTE_PTR, CK_ULONG_PTR);
+
+CK_RV soft_encrypt_final(soft_session_t *, crypto_active_op_t *, CK_BYTE_PTR,
 	CK_ULONG_PTR);
-
-CK_RV soft_encrypt_update(soft_session_t *, CK_BYTE_PTR, CK_ULONG,
-	CK_BYTE_PTR, CK_ULONG_PTR);
-
-CK_RV soft_encrypt_final(soft_session_t *, CK_BYTE_PTR, CK_ULONG_PTR);
-
-CK_RV soft_encrypt_init_internal(soft_session_t *, CK_MECHANISM_PTR,
-	soft_object_t *);
 
 CK_RV soft_decrypt_init(soft_session_t *, CK_MECHANISM_PTR, soft_object_t *);
 
@@ -108,7 +107,7 @@ CK_RV soft_verify_recover(soft_session_t *, CK_BYTE_PTR, CK_ULONG, CK_BYTE_PTR,
 
 void soft_crypt_cleanup(soft_session_t *, boolean_t, boolean_t);
 
-void soft_aux_op_cleanup(crypto_active_op_t *);
+void soft_crypt_op_cleanup(crypto_active_op_t *);
 
 void soft_sign_verify_cleanup(soft_session_t *, boolean_t, boolean_t);
 

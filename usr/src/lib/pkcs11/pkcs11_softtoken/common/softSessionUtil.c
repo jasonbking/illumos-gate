@@ -362,8 +362,8 @@ soft_delete_session(soft_session_t *session_p,
 	if (session_p->digest.context != NULL)
 		free(session_p->digest.context);
 
-	soft_aux_op_cleanup(&session_p->sign_aux);
-	soft_aux_op_cleanup(&session_p->verify_aux);
+	soft_crypt_op_cleanup(&session_p->sign_aux);
+	soft_crypt_op_cleanup(&session_p->verify_aux);
 
 	if (session_p->encrypt.context != NULL)
 		/*

@@ -50,46 +50,11 @@ soft_add_pkcs7_padding(CK_BYTE *buf, int block_size, CK_ULONG data_len)
 }
 
 /*
- * Perform encrypt init operation internally for the support of
- * CKM_AES and CKM_DES MAC operations.
- *
- * This function is called with the session being held, and without
- * its mutex taken.
- */
-CK_RV
-soft_encrypt_init_internal(soft_session_t *session_p, CK_MECHANISM_PTR
-    pMechanism, soft_object_t *key_p)
-{
-	CK_RV rv;
-
-	(void) pthread_mutex_lock(&session_p->session_mutex);
-
-	/* Check to see if encrypt operation is already active */
-	if (session_p->encrypt.flags & CRYPTO_OPERATION_ACTIVE) {
-		(void) pthread_mutex_unlock(&session_p->session_mutex);
-		return (CKR_OPERATION_ACTIVE);
-	}
-
-	session_p->encrypt.flags = CRYPTO_OPERATION_ACTIVE;
-
-	(void) pthread_mutex_unlock(&session_p->session_mutex);
-
-	rv = soft_encrypt_init(session_p, pMechanism, key_p);
-
-	if (rv != CKR_OK) {
-		(void) pthread_mutex_lock(&session_p->session_mutex);
-		session_p->encrypt.flags &= ~CRYPTO_OPERATION_ACTIVE;
-		(void) pthread_mutex_unlock(&session_p->session_mutex);
-	}
-
-	return (rv);
-}
-
-/*
  * soft_encrypt_init()
  *
  * Arguments:
  *	session_p:	pointer to soft_session_t struct
+ *	op:		pointer to the encrypt operation in the session
  *	pMechanism:	pointer to CK_MECHANISM struct provided by application
  *	key_p:		pointer to key soft_object_t struct
  *
@@ -106,8 +71,8 @@ soft_encrypt_init_internal(soft_session_t *session_p, CK_MECHANISM_PTR
  *		with the specified mechanism
  */
 CK_RV
-soft_encrypt_init(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism,
-    soft_object_t *key_p)
+soft_encrypt_init(soft_session_t *session_p, crypto_active_op_t *op,
+    CK_MECHANISM_PTR pMechanism, soft_object_t *key_p)
 {
 
 	CK_RV rv;
@@ -129,8 +94,8 @@ soft_encrypt_init(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism,
 		}
 
 ecb_common:
-		return (soft_des_crypt_init_common(session_p, pMechanism,
-		    key_p, B_TRUE));
+		return (soft_des_crypt_init_common(session_p, op, pMechanism,
+		    key_p));
 
 	case CKM_DES_CBC:
 	case CKM_DES_CBC_PAD:
@@ -158,15 +123,15 @@ cbc_common:
 			return (CKR_MECHANISM_PARAM_INVALID);
 		}
 
-		rv = soft_des_crypt_init_common(session_p, pMechanism,
-		    key_p, B_TRUE);
+		rv = soft_des_crypt_init_common(session_p, op, pMechanism,
+		    key_p);
 
 		if (rv != CKR_OK)
 			return (rv);
 
 		(void) pthread_mutex_lock(&session_p->session_mutex);
 
-		soft_des_ctx = (soft_des_ctx_t *)session_p->encrypt.context;
+		soft_des_ctx = (soft_des_ctx_t *)op->context;
 		/* Copy Initialization Vector (IV) into the context. */
 		(void) memcpy(soft_des_ctx->ivec, pMechanism->pParameter,
 		    DES_BLOCK_LEN);
@@ -179,9 +144,9 @@ cbc_common:
 		if (soft_des_ctx->des_cbc == NULL) {
 			freezero(soft_des_ctx->key_sched,
 			    soft_des_ctx->keysched_len);
-			freezero(session_p->encrypt.context,
+			freezero(op->context,
 			    sizeof (soft_des_ctx_t));
-			session_p->encrypt.context = NULL;
+			op->context = NULL;
 			rv = CKR_HOST_MEMORY;
 		}
 
@@ -198,7 +163,7 @@ cbc_common:
 	case CKM_AES_CCM:
 	case CKM_AES_GCM:
 	case CKM_AES_GMAC:
-		return (soft_aes_crypt_init_common(session_p, pMechanism,
+		return (soft_aes_crypt_init_common(session_p, op, pMechanism,
 		    key_p, B_TRUE));
 
 	case CKM_RC4:
@@ -207,8 +172,8 @@ cbc_common:
 			return (CKR_KEY_TYPE_INCONSISTENT);
 		}
 
-		return (soft_arcfour_crypt_init(session_p, pMechanism, key_p,
-		    B_TRUE));
+		return (soft_arcfour_crypt_init(session_p, op, pMechanism,
+		    key_p));
 
 	case CKM_RSA_X_509:
 	case CKM_RSA_PKCS:
@@ -217,8 +182,8 @@ cbc_common:
 			return (CKR_KEY_TYPE_INCONSISTENT);
 		}
 
-		return (soft_rsa_crypt_init_common(session_p, pMechanism,
-		    key_p, B_TRUE));
+		return (soft_rsa_crypt_init_common(session_p, op, pMechanism,
+		    key_p));
 
 	case CKM_BLOWFISH_CBC:
 	{
@@ -231,8 +196,8 @@ cbc_common:
 		    (pMechanism->ulParameterLen != BLOWFISH_BLOCK_LEN))
 			return (CKR_MECHANISM_PARAM_INVALID);
 
-		rv = soft_blowfish_crypt_init_common(session_p, pMechanism,
-		    key_p, B_TRUE);
+		rv = soft_blowfish_crypt_init_common(session_p, op, pMechanism,
+		    key_p);
 
 		if (rv != CKR_OK)
 			return (rv);
@@ -240,7 +205,7 @@ cbc_common:
 		(void) pthread_mutex_lock(&session_p->session_mutex);
 
 		soft_blowfish_ctx =
-		    (soft_blowfish_ctx_t *)session_p->encrypt.context;
+		    (soft_blowfish_ctx_t *)op->context;
 		/* Copy Initialization Vector (IV) into the context. */
 		(void) memcpy(soft_blowfish_ctx->ivec, pMechanism->pParameter,
 		    BLOWFISH_BLOCK_LEN);
@@ -254,9 +219,9 @@ cbc_common:
 		if (soft_blowfish_ctx->blowfish_cbc == NULL) {
 			freezero(soft_blowfish_ctx->key_sched,
 			    soft_blowfish_ctx->keysched_len);
-			freezero(session_p->encrypt.context,
+			freezero(op->context,
 			    sizeof (soft_blowfish_ctx_t));
-			session_p->encrypt.context = NULL;
+			op->context = NULL;
 			rv = CKR_HOST_MEMORY;
 		}
 
@@ -275,6 +240,7 @@ cbc_common:
  *
  * Arguments:
  *      session_p:	pointer to soft_session_t struct
+ *	op:		pointer to the encrypt operation in the session
  *	pData:		pointer to the input data to be encrypted
  *	ulDataLen:	length of the input data
  *	pEncrypted:	pointer to the output data after encryption
@@ -290,12 +256,12 @@ cbc_common:
  *	see corresponding encrypt routine.
  */
 CK_RV
-soft_encrypt_common(soft_session_t *session_p, CK_BYTE_PTR pData,
-    CK_ULONG ulDataLen, CK_BYTE_PTR pEncrypted,
+soft_encrypt_common(soft_session_t *session_p, crypto_active_op_t *op,
+    CK_BYTE_PTR pData, CK_ULONG ulDataLen, CK_BYTE_PTR pEncrypted,
     CK_ULONG_PTR pulEncryptedLen, boolean_t update)
 {
 
-	CK_MECHANISM_TYPE mechanism = session_p->encrypt.mech.mechanism;
+	CK_MECHANISM_TYPE mechanism = op->mech.mechanism;
 
 	switch (mechanism) {
 
@@ -313,7 +279,7 @@ soft_encrypt_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	case CKM_DES_CBC_PAD:
 	case CKM_DES3_CBC_PAD:
 
-		return (soft_des_encrypt_common(session_p, pData,
+		return (soft_des_encrypt_common(session_p, op, pData,
 		    ulDataLen, pEncrypted, pulEncryptedLen, update));
 
 	case CKM_AES_ECB:
@@ -325,10 +291,10 @@ soft_encrypt_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	case CKM_AES_GCM:
 	case CKM_AES_GMAC:
 		if (update) {
-			return (soft_aes_encrypt_update(session_p, pData,
+			return (soft_aes_encrypt_update(session_p, op, pData,
 			    ulDataLen, pEncrypted, pulEncryptedLen));
 		} else {
-			return (soft_aes_encrypt(session_p, pData,
+			return (soft_aes_encrypt(session_p, op, pData,
 			    ulDataLen, pEncrypted, pulEncryptedLen));
 		}
 
@@ -339,7 +305,7 @@ soft_encrypt_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 			return (CKR_OK);
 		}
 
-		return (soft_blowfish_encrypt_common(session_p, pData,
+		return (soft_blowfish_encrypt_common(session_p, op, pData,
 		    ulDataLen, pEncrypted, pulEncryptedLen, update));
 
 	case CKM_RC4:
@@ -349,13 +315,13 @@ soft_encrypt_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 			return (CKR_OK);
 		}
 
-		return (soft_arcfour_crypt(&(session_p->encrypt), pData,
+		return (soft_arcfour_crypt(op, pData,
 		    ulDataLen, pEncrypted, pulEncryptedLen));
 
 	case CKM_RSA_X_509:
 	case CKM_RSA_PKCS:
 
-		return (soft_rsa_encrypt_common(session_p, pData,
+		return (soft_rsa_encrypt_common(session_p, op, pData,
 		    ulDataLen, pEncrypted, pulEncryptedLen, mechanism));
 
 	default:
@@ -369,6 +335,7 @@ soft_encrypt_common(soft_session_t *session_p, CK_BYTE_PTR pData,
  *
  * Arguments:
  *      session_p:	pointer to soft_session_t struct
+ *	op:		pointer to the encrypt operation in the session
  *	pData:		pointer to the input data to be encrypted
  *	ulDataLen:	length of the input data
  *	pEncryptedData:	pointer to the output data after encryption
@@ -382,11 +349,11 @@ soft_encrypt_common(soft_session_t *session_p, CK_BYTE_PTR pData,
  *	see soft_encrypt_common().
  */
 CK_RV
-soft_encrypt(soft_session_t *session_p, CK_BYTE_PTR pData,
-    CK_ULONG ulDataLen, CK_BYTE_PTR pEncryptedData,
+soft_encrypt(soft_session_t *session_p, crypto_active_op_t *op,
+    CK_BYTE_PTR pData, CK_ULONG ulDataLen, CK_BYTE_PTR pEncryptedData,
     CK_ULONG_PTR pulEncryptedDataLen)
 {
-	return (soft_encrypt_common(session_p, pData, ulDataLen,
+	return (soft_encrypt_common(session_p, op, pData, ulDataLen,
 	    pEncryptedData, pulEncryptedDataLen, B_FALSE));
 }
 
@@ -396,6 +363,7 @@ soft_encrypt(soft_session_t *session_p, CK_BYTE_PTR pData,
  *
  * Arguments:
  *      session_p:	pointer to soft_session_t struct
+ *	op:		pointer to the encrypt operation in the session
  *      pPart:		pointer to the input data to be digested
  *      ulPartLen:	length of the input data
  *	pEncryptedPart:	pointer to the ciphertext
@@ -409,12 +377,12 @@ soft_encrypt(soft_session_t *session_p, CK_BYTE_PTR pData,
  *	see soft_encrypt_common().
  */
 CK_RV
-soft_encrypt_update(soft_session_t *session_p, CK_BYTE_PTR pPart,
-    CK_ULONG ulPartLen, CK_BYTE_PTR pEncryptedPart,
+soft_encrypt_update(soft_session_t *session_p, crypto_active_op_t *op,
+    CK_BYTE_PTR pPart, CK_ULONG ulPartLen, CK_BYTE_PTR pEncryptedPart,
     CK_ULONG_PTR pulEncryptedPartLen)
 {
 
-	CK_MECHANISM_TYPE mechanism = session_p->encrypt.mech.mechanism;
+	CK_MECHANISM_TYPE mechanism = op->mech.mechanism;
 
 	switch (mechanism) {
 
@@ -435,7 +403,7 @@ soft_encrypt_update(soft_session_t *session_p, CK_BYTE_PTR pPart,
 	case CKM_BLOWFISH_CBC:
 	case CKM_RC4:
 
-		return (soft_encrypt_common(session_p, pPart, ulPartLen,
+		return (soft_encrypt_common(session_p, op, pPart, ulPartLen,
 		    pEncryptedPart, pulEncryptedPartLen, B_TRUE));
 
 	default:
@@ -450,6 +418,7 @@ soft_encrypt_update(soft_session_t *session_p, CK_BYTE_PTR pPart,
  *
  * Arguments:
  *      session_p:		pointer to soft_session_t struct
+ *	op:			pointer to the encrypt operation in the session
  *      pLastEncryptedPart:	pointer to the last encrypted data part
  *      pulLastEncryptedPartLen: pointer to the length of the last
  *				encrypted data part
@@ -463,18 +432,18 @@ soft_encrypt_update(soft_session_t *session_p, CK_BYTE_PTR pPart,
  *	CKR_DATA_LEN_RANGE: remaining buffer contains bad length
  */
 CK_RV
-soft_encrypt_final(soft_session_t *session_p, CK_BYTE_PTR pLastEncryptedPart,
-    CK_ULONG_PTR pulLastEncryptedPartLen)
+soft_encrypt_final(soft_session_t *session_p, crypto_active_op_t *op,
+    CK_BYTE_PTR pLastEncryptedPart, CK_ULONG_PTR pulLastEncryptedPartLen)
 {
 
-	CK_MECHANISM_TYPE mechanism = session_p->encrypt.mech.mechanism;
+	CK_MECHANISM_TYPE mechanism = op->mech.mechanism;
 	CK_ULONG out_len;
 	CK_RV rv = CKR_OK;
 	int rc;
 
 	(void) pthread_mutex_lock(&session_p->session_mutex);
 
-	if (session_p->encrypt.context == NULL) {
+	if (op->context == NULL) {
 		rv = CKR_OPERATION_NOT_INITIALIZED;
 		*pulLastEncryptedPartLen = 0;
 		goto clean1;
@@ -486,7 +455,7 @@ soft_encrypt_final(soft_session_t *session_p, CK_BYTE_PTR pLastEncryptedPart,
 	{
 		soft_des_ctx_t *soft_des_ctx;
 
-		soft_des_ctx = (soft_des_ctx_t *)session_p->encrypt.context;
+		soft_des_ctx = (soft_des_ctx_t *)op->context;
 		/*
 		 * For CKM_DES_CBC_PAD, compute output length with
 		 * padding. If the remaining buffer has one block
@@ -559,7 +528,7 @@ soft_encrypt_final(soft_session_t *session_p, CK_BYTE_PTR pLastEncryptedPart,
 
 		soft_des_ctx_t *soft_des_ctx;
 
-		soft_des_ctx = (soft_des_ctx_t *)session_p->encrypt.context;
+		soft_des_ctx = (soft_des_ctx_t *)op->context;
 		/*
 		 * CKM_DES_CBC and CKM_DES_ECB does not do any padding,
 		 * so when the final is called, the remaining buffer
@@ -588,7 +557,7 @@ soft_encrypt_final(soft_session_t *session_p, CK_BYTE_PTR pLastEncryptedPart,
 	case CKM_AES_CCM:
 	case CKM_AES_GCM:
 	case CKM_AES_GMAC:
-		rv = soft_aes_encrypt_final(session_p, pLastEncryptedPart,
+		rv = soft_aes_encrypt_final(session_p, op, pLastEncryptedPart,
 		    pulLastEncryptedPartLen);
 		break;
 
@@ -597,7 +566,7 @@ soft_encrypt_final(soft_session_t *session_p, CK_BYTE_PTR pLastEncryptedPart,
 		soft_blowfish_ctx_t *soft_blowfish_ctx;
 
 		soft_blowfish_ctx =
-		    (soft_blowfish_ctx_t *)session_p->encrypt.context;
+		    (soft_blowfish_ctx_t *)op->context;
 		/*
 		 * CKM_BLOWFISH_CBC does not do any padding, so when the
 		 * final is called, the remaining buffer should not contain
@@ -619,7 +588,7 @@ soft_encrypt_final(soft_session_t *session_p, CK_BYTE_PTR pLastEncryptedPart,
 
 	case CKM_RC4:
 	{
-		ARCFour_key *key = (ARCFour_key *)session_p->encrypt.context;
+		ARCFour_key *key = (ARCFour_key *)op->context;
 		/* Remaining data size is always zero for RC4. */
 		*pulLastEncryptedPartLen = 0;
 		if (pLastEncryptedPart == NULL)
@@ -633,8 +602,8 @@ soft_encrypt_final(soft_session_t *session_p, CK_BYTE_PTR pLastEncryptedPart,
 		break;
 	}
 
-	free(session_p->encrypt.context);
-	session_p->encrypt.context = NULL;
+	free(op->context);
+	op->context = NULL;
 clean1:
 	(void) pthread_mutex_unlock(&session_p->session_mutex);
 
@@ -642,27 +611,14 @@ clean1:
 }
 
 /*
- * This function frees the allocated active crypto context and the
- * lower level of allocated struct as needed.
- * This function is called by the 1st tier of encrypt/decrypt routines
- * or by the 2nd tier of session close routine. Since the 1st tier
- * caller will always call this function without locking the session
- * mutex and the 2nd tier caller will call with the lock, we add the
- * third parameter "lock_held" to distinguish this case.
+ * This function frees the context of an encrypt or decrypt operation and the
+ * lower level of allocated struct as needed.  It can also be used for a digest
+ * operation, whose context is only a flat structure.
+ * The caller holds the session mutex.
  */
 void
-soft_crypt_cleanup(soft_session_t *session_p, boolean_t encrypt,
-    boolean_t lock_held)
+soft_crypt_op_cleanup(crypto_active_op_t *active_op)
 {
-
-	crypto_active_op_t *active_op;
-	boolean_t lock_true = B_TRUE;
-
-	if (!lock_held)
-		(void) pthread_mutex_lock(&session_p->session_mutex);
-
-	active_op = (encrypt) ? &(session_p->encrypt) : &(session_p->decrypt);
-
 	switch (active_op->mech.mechanism) {
 
 	case CKM_DES_CBC_PAD:
@@ -755,6 +711,27 @@ soft_crypt_cleanup(soft_session_t *session_p, boolean_t encrypt,
 	}
 
 	active_op->flags = 0;
+}
+
+/*
+ * This function frees the allocated active crypto context.
+ * This function is called by the 1st tier of encrypt/decrypt routines
+ * or by the 2nd tier of session close routine. Since the 1st tier
+ * caller will always call this function without locking the session
+ * mutex and the 2nd tier caller will call with the lock, we add the
+ * third parameter "lock_held" to distinguish this case.
+ */
+void
+soft_crypt_cleanup(soft_session_t *session_p, boolean_t encrypt,
+    boolean_t lock_held)
+{
+	boolean_t lock_true = B_TRUE;
+
+	if (!lock_held)
+		(void) pthread_mutex_lock(&session_p->session_mutex);
+
+	soft_crypt_op_cleanup((encrypt) ? &session_p->encrypt :
+	    &session_p->decrypt);
 
 	if (!lock_held)
 		SES_REFRELE(session_p, lock_true);

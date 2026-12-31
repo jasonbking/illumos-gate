@@ -2276,11 +2276,11 @@ soft_keystore_crypt(soft_object_t *key_p, uchar_t *ivec, boolean_t encrypt,
 		mech.ulParameterLen = AES_BLOCK_LEN;
 
 		if (encrypt)
-			rv = soft_aes_crypt_init_common(&token_session, &mech,
-			    key_p, B_TRUE);
+			rv = soft_aes_crypt_init_common(&token_session,
+			    &token_session.encrypt, &mech, key_p, B_TRUE);
 		else
-			rv = soft_aes_crypt_init_common(&token_session, &mech,
-			    key_p, B_FALSE);
+			rv = soft_aes_crypt_init_common(&token_session,
+			    &token_session.decrypt, &mech, key_p, B_FALSE);
 
 		if (rv != CKR_OK)
 			return (rv);
@@ -2290,8 +2290,8 @@ soft_keystore_crypt(soft_object_t *key_p, uchar_t *ivec, boolean_t encrypt,
 		 * simply return the output buffer length to the caller.
 		 */
 		if (encrypt) {
-			rv = soft_aes_encrypt(&token_session, in, in_len,
-			    out, out_len);
+			rv = soft_aes_encrypt(&token_session,
+			    &token_session.encrypt, in, in_len, out, out_len);
 		} else {
 			rv = soft_aes_decrypt(&token_session, in, in_len,
 			    out, out_len);
@@ -2304,12 +2304,13 @@ soft_keystore_crypt(soft_object_t *key_p, uchar_t *ivec, boolean_t encrypt,
 		 */
 		tmplen = *out_len;
 		if (encrypt) {
-			rv = soft_aes_encrypt_update(&token_session, in,
-			    in_len, out, &tmplen);
+			rv = soft_aes_encrypt_update(&token_session,
+			    &token_session.encrypt, in, in_len, out, &tmplen);
 			if (rv == CKR_OK) {
 				tmplen1 = *out_len - tmplen;
 				rv = soft_encrypt_final(&token_session,
-				    out+tmplen, &tmplen1);
+				    &token_session.encrypt, out+tmplen,
+				    &tmplen1);
 				*out_len = tmplen + tmplen1;
 			}
 		} else {
