@@ -572,7 +572,7 @@ soft_aes_cbc_pad_decrypt(aes_ctx_t *aes_ctx, CK_BYTE_PTR pEncryptedData,
 	 * input ciphertext, so we use that as an estimate.
 	 */
 	if (out_orig->cd_raw.iov_base == NULL) {
-		out_orig->cd_length = ulEncryptedDataLen;
+		out_orig->cd_offset = ulEncryptedDataLen;
 		return (CKR_OK);
 	}
 
