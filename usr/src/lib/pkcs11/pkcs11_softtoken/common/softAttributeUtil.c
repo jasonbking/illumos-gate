@@ -670,18 +670,21 @@ set_extra_attr_to_object(soft_object_t *object_p, CK_ATTRIBUTE_TYPE type,
 	if ((template->pValue != NULL) &&
 	    (template->ulValueLen > 0)) {
 		if (template->ulValueLen > extra_attr->attr.ulValueLen) {
-			/* The old buffer is too small to hold the new value. */
-			if (extra_attr->attr.pValue != NULL) {
-				/* Free storage for the old attribute value. */
-				freezero(extra_attr->attr.pValue,
-				    extra_attr->attr.ulValueLen);
-			}
+			void *new_value;
 
-			/* Allocate storage for the new attribute value. */
-			extra_attr->attr.pValue = malloc(template->ulValueLen);
-			if (extra_attr->attr.pValue == NULL) {
+			/*
+			 * The old buffer is too small to hold the new value.
+			 * Allocate storage for the new attribute value.
+			 */
+			new_value = malloc(template->ulValueLen);
+			if (new_value == NULL) {
 				return (CKR_HOST_MEMORY);
 			}
+
+			/* Free storage for the old attribute value. */
+			freezero(extra_attr->attr.pValue,
+			    extra_attr->attr.ulValueLen);
+			extra_attr->attr.pValue = new_value;
 		}
 
 		/* Replace the attribute with new value. */
@@ -689,7 +692,9 @@ set_extra_attr_to_object(soft_object_t *object_p, CK_ATTRIBUTE_TYPE type,
 		(void) memcpy(extra_attr->attr.pValue, template->pValue,
 		    template->ulValueLen);
 	} else {
+		freezero(extra_attr->attr.pValue, extra_attr->attr.ulValueLen);
 		extra_attr->attr.pValue = NULL;
+		extra_attr->attr.ulValueLen = 0;
 	}
 
 	return (CKR_OK);
