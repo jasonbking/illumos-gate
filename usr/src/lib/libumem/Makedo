@@ -1,0 +1,50 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+#
+# kmdb links with libstandumem.so in this directory, so that isn't installed.
+#
+.local DTS_ERRNO COMMON
+DTS_ERRNO =
+
+COMMON =	envvar.o getpcstack.o malloc.o misc.o vmem_base.o umem.o vmem.o
+
+LIB =		umem
+VERS =		.1
+ROOTFS =	yes
+HDRS =		umem.h umem_impl.h sys/vmem_impl_user.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+LDOPTS =	$(ZINTERPOSE)
+OBJECTS =	init_lib.o umem_agent_support.o umem_fail.o umem_fork.o \
+		umem_genasm.o umem_update_thread.o vmem_mmap.o vmem_sbrk.o \
+		$(COMMON)
+ASOBJECTS =	asm_subr.o
+STANDOBJECTS =	init_stand.o stub_stand.o vmem_stand.o $(ASOBJECTS) $(COMMON)
+STANDOPTS =	-DUMEM_STANDALONE -Datomic_add_64=umem_atomic_add_64 \
+		-Datomic_add_32_nv=umem_atomic_add_32_nv \
+		-Datomic_swap_64=umem_atomic_swap_64 \
+		-Dsnprintf=umem_snprintf -Dvsnprintf=umem_vsnprintf
+STANDMAPFILES =	$(D)/common/mapfile-vers $(D)/common/stand_mapfile
+STANDINSTALL =	no
+SRCDIRS =	$(D)/common
+SRCDIRS_32 =	$(D)/$(ARCH_32)
+# Both use the assembly in the 32-bit directory
+SRCDIRS_64 =	$(D)/$(ARCH_64) $(D)/$(ARCH_32)
+CPPOPTS =	-I$(D)/common -Ilib/common/inc
+VERBOSE =	64
+LIBS =		c
+
+.include <lib.mk>
+.include <stand.mk>
+
+$(ARCHS:%=$(D)/%/pics/umem.o) $(ARCHS:%=$(D)/%/objs/umem.o): \
+    SMOFF += index_overflow

@@ -32,6 +32,7 @@ include $(SRC)/Makefile.master
 #	VERS		version of a library, such as .1
 #	ROOTFS		the library is in /lib instead of /usr/lib if this is set;
 #			a command uses the runtime linker in /lib
+#	PLUGINDIR	where to install the library instead, such as usr/lib/varpd
 #	COMPAT		if this is no, there are no links to that in /usr/lib
 #	HDRS		headers to install in /usr/include
 #	HDRDIR		where those are, default: the component's directory
@@ -40,12 +41,14 @@ include $(SRC)/Makefile.master
 #	EXTPICS_32	more objects from pics to link, such as those from
 #	EXTPICS_64	assembly; they have no CTF data, and the component has
 #			to have the rules for them
+#	ASOBJECTS	more objects to link, from .S files in SRCDIRS; they have no
+#			CTF data either
 #	BIGPIC		if this is yes, C_BIGPICFLAGS is used as well; it can also
 #			be 32 or 64 for just that one
 #	STATIC		if this is yes, only a static library is built, which isn't
 #			installed and has no CTF data
-#	STANDOBJECTS	objects of the standalone library, see stand.mk
-#	STANDOPTS	added to CPPFLAGS for those
+#	STANDOBJECTS, STANDOPTS, STANDMAPFILES, STANDINSTALL
+#			for the standalone library, see stand.mk
 #	OBJECTS_32, OBJECTS_64, SRCDIRS_32, SRCDIRS_64, CPPOPTS_32, CPPOPTS_64,
 #	LIBS_32, LIBS_64	what to add to OBJECTS, SRCDIRS, CPPOPTS or
 #			LIBS for just that one
@@ -77,7 +80,8 @@ include $(SRC)/Makefile.master
 #	SMATCH SMOFF	options for smatch, see Makefile.smatch
 #
 COMPONENT =	LIB VERS ROOTFS COMPAT HDRS HDRDIR HDRDEST GENHDRS \
-		EXTPICS_32 EXTPICS_64 BIGPIC STATIC STANDOBJECTS STANDOPTS \
+		PLUGINDIR EXTPICS_32 EXTPICS_64 ASOBJECTS BIGPIC STATIC \
+		STANDOBJECTS STANDOPTS STANDMAPFILES STANDINSTALL \
 		OBJECTS_32 OBJECTS_64 SRCDIRS_32 SRCDIRS_64 \
 		CPPOPTS_32 CPPOPTS_64 LIBS_32 LIBS_64 PCFILE VERSPKG \
 		MSGS MSGS_32 MSGS_64 MSGNAME \
@@ -103,6 +107,8 @@ STANDFLAGS_32 =	$(STAND_FLAGS_32)
 STANDFLAGS_64 =	$(STAND_FLAGS_64)
 BIGPICFLAGS_32 =	$(C_BIGPICFLAGS)
 BIGPICFLAGS_64 =	$(C_BIGPICFLAGS64)
+COMPILE_32.s =	$(COMPILE.s)
+COMPILE_64.s =	$(COMPILE64.s)
 LD_32 =		$(LD)
 LD_64 =		$(LD64)
 LDLIBS_32 =	$(LDLIBS32)
@@ -135,11 +141,13 @@ ROOTDIRS =	$(ROOTINC) $(ROOT)/lib $(ROOT)/lib/$(MACH64) \
 		$(ROOT)/usr/lib/pkgconfig \
 		$(ROOT)/usr/lib/$(MACH64)/pkgconfig $(ROOT)/usr/lib/brand \
 		$(ROOT)/usr/demo/ELF \
+		$(ROOT)/usr/lib/varpd $(ROOT)/usr/lib/varpd/$(MACH64) \
 		$(ROOT)/usr/ccs/lib $(ROOT)/usr/ccs/lib/$(MACH64) \
 		$(ROOT)/usr/bin $(ROOT)/usr/bin/$(MACH64) \
 		$(ROOTXPG4) $(ROOTXPG6) $(ROOT)/usr/sbin $(ROOT)/sbin \
 		$(ROOT)/etc $(ROOT)/etc/security \
-		$(ROOTINC)/bsm $(ROOTINC)/rpcsvc $(ROOTINC)/tsol \
+		$(ROOTINC)/bsm $(ROOTINC)/rpcsvc $(ROOTINC)/sys \
+		$(ROOTINC)/tsol \
 		$(ROOT)/lib/svc/manifest/system $(ROOT)/lib/svc/method \
 		$(ROOT)/usr/sadm/install/scripts \
 		$(ROOT)/usr/share/lib/xml/dtd

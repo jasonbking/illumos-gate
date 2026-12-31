@@ -1,0 +1,35 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		dladm
+VERS =		.1
+ROOTFS =	yes
+COMPAT =	no
+HDRS =		libdladm.h libdladm_impl.h libdllink.h libdlaggr.h \
+		libdlwlan.h libdlwlan_impl.h libdlvnic.h libdlvlan.h \
+		libdlmgmt.h libdlflow.h libdlflow_impl.h libdlstat.h \
+		libdlether.h libdlsim.h libdlbridge.h libdliptun.h libdlib.h \
+		libdloverlay.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	libdladm.o secobj.o linkprop.o libdllink.o libdlaggr.o \
+		libdlwlan.o libdlvnic.o libdlmgmt.o libdlvlan.o libdlib.o \
+		flowattr.o flowprop.o propfuncs.o libdlflow.o libdlstat.o \
+		usage.o libdlether.o libdlsim.o libdlbridge.o libdliptun.o \
+		libdloverlay.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/common
+STD =		$(CSTD_GNU99)
+SMATCH =	off
+LIBS =		devinfo c inetutil socket scf rcm nvpair exacct kstat pool \
+		varpd
+
+.include <lib.mk>

@@ -14,7 +14,7 @@
 # the end of the component's Makedo file.
 #
 
-.local DYNLIB LINK STATLIB INC LIBDIR COMPATDIR PCDIR A P X T I
+.local DYNLIB LINK STATLIB INC LIBDIR COMPATDIR PCDIR A P S X T I H
 
 DYNLIB :=	lib$(LIB).so$(VERS)
 LINK :=		lib$(LIB).so
@@ -33,7 +33,9 @@ HDRDIR =	$(D)
 MAPFILES =	$(D)/mapfile-vers
 .endif
 
-.if empty(ROOTFS)
+.if !empty(PLUGINDIR)
+LIBDIR =	$(ROOT)/$(PLUGINDIR)
+.elif empty(ROOTFS)
 LIBDIR =	$(ROOT)/usr/lib
 .else
 LIBDIR =	$(ROOT)/lib
@@ -43,7 +45,8 @@ INC :=		$(ROOTINC)$(HDRDEST:%=/%)
 
 install_h: $(HDRS:%=$(INC)/%)
 .for h in $(HDRS)
-$(INC)/$(h): $(HDRDIR)/$(h) | $(INC)
+H :=		$(INC)/$(h)
+$(H): $(HDRDIR)/$(h) | $(H|dir)
 	$(INS.file)
 .endfor
 
@@ -52,7 +55,8 @@ $(D): install_h
 .for b in $(BITS)
 A :=		$(D)/$(ARCH_$(b))
 P :=		$(OBJECTS:%=$(A)/pics/%) $(OBJECTS_$(b):%=$(A)/pics/%)
-X :=		$(EXTPICS_$(b):%=$(A)/pics/%)
+S :=		$(ASOBJECTS:%=$(A)/pics/%)
+X :=		$(S) $(EXTPICS_$(b):%=$(A)/pics/%)
 .if "$(STATIC)" == "yes"
 T :=		$(A)/$(STATLIB)
 .else
@@ -67,7 +71,18 @@ $(A)/pics:
 $(A)/pics/%.o: $(d)/%.c | $(A)/pics install_h
 	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) -c -o $@ $<
 	$(POST_PROCESS_O)
+.if !empty(ASOBJECTS)
+$(A)/pics/%.o: $(d)/%.S | $(A)/pics install_h
+	$(COMPILE_$(b).s) -o $@ $<
+	$(POST_PROCESS_S_O)
+.endif
 .endfor
+
+.if !empty(ASOBJECTS)
+$(S): $(ARCH_$(b))_CFLAGS += $($(ARCH_$(b))_C_PICFLAGS)
+$(S): AS_CPPFLAGS += -D_ASM
+$(S): TEXT_DOMAIN = SUNW_OST_OSLIB
+.endif
 
 $(P): $(ARCH_$(b))_CFLAGS += $($(ARCH_$(b))_C_PICFLAGS)
 $(P): CFLAGS_$(b) += $(CTF_FLAGS_$(b))

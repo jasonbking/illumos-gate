@@ -23,10 +23,12 @@
 # directory of a component (such as lib/libavl) for just that one.
 #
 
-LIBRARIES =	avl brand bsm cmdutils ctf custr devinfo disasm dlpi dwarf \
-		exacct gen idmap inetutil kstat md mp nsl nvpair pool proc \
-		project rename saveargs scf sec secdb smbios socket sysevent \
-		tsol uuid uutil zonecfg
+LIBRARIES =	avl brand bsm cmdutils ctf custr devinfo disasm dladm dlpi \
+		dwarf exacct gen idmap idspace inetutil kstat md mp nsl \
+		nvpair pool proc project rcm rename saveargs scf sec secdb \
+		smbios socket sysevent tsol umem uuid uutil zonecfg
+
+VARPD =		libvarpd direct files
 
 # Those in cmd/sgs
 SGSLIBRARIES =	conv elf rtld_db
@@ -39,7 +41,8 @@ COMMANDS =	banner basename cat chroot clear col crypt csplit dd dirname \
 		setfacl setpgrp sleep split sync tabs time true tty uname \
 		userattr users uuidgen yes zonename
 
-COMPONENTS =	$(LIBRARIES:%=lib/lib%) $(SGSLIBRARIES:%=cmd/sgs/lib%) \
+COMPONENTS =	$(LIBRARIES:%=lib/lib%) $(VARPD:%=lib/varpd/%) \
+		$(SGSLIBRARIES:%=cmd/sgs/lib%) \
 		$(COMMANDS:%=cmd/%)
 
 # -C has already moved to this directory, but not changed PWD

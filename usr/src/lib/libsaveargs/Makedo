@@ -29,6 +29,3 @@ LIBS =		c disasm
 
 .include <lib.mk>
 .include <stand.mk>
-
-# This is what STACKPROTECT = none does, but also if that's in the environment
-$(D)/amd64/objs/saveargs.o $(D)/amd64/objs/linktest_stand.o: CCSTACKPROTECT =
