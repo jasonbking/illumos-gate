@@ -51,7 +51,7 @@ install_h: $(BSM)/audit_uevents.h
 $(BSM)/audit_uevents.h: $(D)/audit_uevents.h | $(BSM)
 	$(INS.file)
 
-$(ETC) $(ETC)/audit/localhost $(ROOT)/var/audit $(XML)/style:
+$(ETC)/audit/localhost $(ROOT)/var/audit $(XML)/style:
 	$(MKDIR) -p $@
 
 $(ETC)/%: $(D)/%.txt | $(ETC)

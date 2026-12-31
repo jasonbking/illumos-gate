@@ -37,6 +37,10 @@ include $(SRC)/Makefile.master
 #	HDRDIR		where those are, default: the component's directory
 #	HDRDEST		a directory in /usr/include to install them in, if any
 #	GENHDRS		generated headers that have to be there before compiling
+#	EXTPICS_32	more objects from pics to link, such as those from
+#	EXTPICS_64	assembly; they have no CTF data, and the component has
+#			to have the rules for them
+#	BIGPIC		if this is yes, C_BIGPICFLAGS is used as well
 #	LDOPTS		more options for linking the library
 #	MAPFILES	default: mapfile-vers in the component's directory
 #
@@ -61,7 +65,7 @@ include $(SRC)/Makefile.master
 #	SMATCH SMOFF	options for smatch, see Makefile.smatch
 #
 COMPONENT =	LIB VERS ROOTFS COMPAT HDRS HDRDIR HDRDEST GENHDRS \
-		LDOPTS MAPFILES \
+		EXTPICS_32 EXTPICS_64 BIGPIC LDOPTS MAPFILES \
 		PROG BINDIR VARIANTS XPG4_OBJECTS LINKS CTF SCRIPTS \
 		SCRIPTDIR SYMLINKS \
 		BITS OBJECTS SRCDIRS LIBS CPPOPTS WARN STD VERBOSE \
@@ -79,6 +83,8 @@ CC_32 =		$(CC)
 CC_64 =		$(CC64)
 CFLAGS_32 =	$(CFLAGS)
 CFLAGS_64 =	$(CFLAGS64)
+BIGPICFLAGS_32 =	$(C_BIGPICFLAGS)
+BIGPICFLAGS_64 =	$(C_BIGPICFLAGS64)
 LDLIBS_32 =	$(LDLIBS32)
 LDLIBS_64 =	$(LDLIBS64)
 
@@ -106,7 +112,10 @@ ROOTDIRS =	$(ROOTINC) $(ROOT)/lib $(ROOT)/lib/$(MACH64) \
 		$(ROOT)/usr/ccs/lib $(ROOT)/usr/ccs/lib/$(MACH64) \
 		$(ROOT)/usr/bin $(ROOT)/usr/bin/$(MACH64) \
 		$(ROOTXPG4) $(ROOTXPG6) $(ROOT)/usr/sbin $(ROOT)/sbin \
-		$(ROOT)/etc $(ROOTINC)/bsm $(ROOTINC)/rpcsvc \
+		$(ROOT)/etc $(ROOT)/etc/security \
+		$(ROOTINC)/bsm $(ROOTINC)/rpcsvc $(ROOTINC)/tsol \
+		$(ROOT)/lib/svc/manifest/system $(ROOT)/lib/svc/method \
+		$(ROOT)/usr/sadm/install/scripts \
 		$(ROOT)/usr/share/lib/xml/dtd
 
 rootdirs: $(ROOTDIRS)

@@ -1,0 +1,62 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		md
+VERS =		.1
+ROOTFS =	yes
+HDRS =		md4.h md5.h sha1.h sha2.h skein.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	edonr.o md4.o md5.o sha1.o sha2.o skein.o skein_block.o \
+		skein_iv.o
+EXTPICS_64 =	md5_amd64.o sha512-x86_64.o sha256-x86_64.o sha1-x86_64.o \
+		sha1-ni.o.symcap sha256-ni.o.symcap
+SRCDIRS =	common/crypto/edonr common/crypto/md4 common/crypto/md5 \
+		common/crypto/sha1 common/crypto/sha2 common/crypto/skein
+CPPOPTS =	-I$(D)/common
+LIBS =		c
+
+.include <lib.mk>
+
+.local G CAP ASOBJS
+G :=		$(D)/amd64
+CAP :=		$(G)/capabilities/sha.cap
+ASOBJS :=	md5_amd64 sha1-x86_64 sha256-x86_64 sha512-x86_64 sha1-ni \
+		sha256-ni
+
+# The last script looks at the name of its output to see what to make.
+$(G)/md5_amd64.S: common/crypto/md5/amd64/md5_amd64.pl
+	$(PERL) $< $@
+$(G)/sha1-x86_64.S: common/crypto/sha1/amd64/sha1-x86_64.pl
+	$(PERL) $< $@
+$(G)/sha256-x86_64.S $(G)/sha512-x86_64.S: \
+    common/crypto/sha2/amd64/sha512-x86_64.pl
+	$(PERL) $< $@
+
+$(ASOBJS:%=$(G)/pics/%.o): AS_CPPFLAGS += -D_ASM
+$(ASOBJS:%=$(G)/pics/%.o): TEXT_DOMAIN = SUNW_OST_OSLIB
+.for d in $(G) common/crypto/sha1/amd64 common/crypto/sha2/amd64
+$(G)/pics/%.o: $(d)/%.S | $(G)/pics install_h
+	$(COMPILE64.s) -o $@ $<
+	$(POST_PROCESS_O)
+.endfor
+
+# These are only used on CPUs that have the instructions in sha.cap.
+.for o in sha1-ni.o sha256-ni.o
+$(G)/pics/$(o).objcap: $(G)/pics/$(o) $(CAP)
+	$(LD64) -r -o $@ -Wl,-M$(CAP) $(BREDUCE) $<
+	$(POST_PROCESS_O)
+$(G)/pics/$(o).symcap: $(G)/pics/$(o).objcap
+	$(LD64) -r -o $@ -z symbolcap $<
+.endfor
+
+CLOBBER +=	$(G)/md5_amd64.S $(G)/sha1-x86_64.S $(G)/sha256-x86_64.S \
+		$(G)/sha512-x86_64.S

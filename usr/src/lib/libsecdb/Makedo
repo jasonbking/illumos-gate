@@ -1,0 +1,73 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		secdb
+VERS =		.1
+ROOTFS =	yes
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	secdb.o getauthattr.o getexecattr.o getprofattr.o \
+		getuserattr.o chkauthattr.o
+SRCDIRS =	$(D)/common
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
+LIBS =		nsl c
+
+.include <lib.mk>
+
+.local ETC SEC SVC SCR HELP HTML
+ETC :=		$(ROOT)/etc
+SEC :=		$(ETC)/security
+SVC :=		$(ROOT)/lib/svc
+SCR :=		$(ROOT)/usr/sadm/install/scripts
+HELP :=		$(ROOT)/usr/lib/help
+
+# i.rbac merges into a file that is there, and sorts the result.
+.for f d in auth_attr $(SEC) exec_attr $(SEC) prof_attr $(SEC) user_attr $(ETC)
+$(D)/$(f): $(D)/$(f).txt $(D)/common/i.rbac
+	> $@
+	$(ECHO) $< $@ | $(SHELL) $(D)/common/i.rbac
+
+$(d)/$(f): $(D)/$(f) | $(d)
+	$(INS.file)
+$(d)/$(f).d:
+	$(MKDIR) -p $@
+$(d)/$(f).d/SUNWcs: $(D)/$(f) | $(d)/$(f).d
+	$(INS.rename)
+
+$(D): $(d)/$(f) $(d)/$(f).d/SUNWcs
+CLOBBER +=	$(D)/$(f)
+.endfor
+
+$(SEC)/policy.conf: $(D)/policy.conf | $(SEC)
+	$(INS.file)
+
+$(SVC)/manifest/system/rbac.xml: FILEMODE = 0444
+$(SVC)/manifest/system/rbac.xml: $(D)/rbac.xml | $(SVC)/manifest/system
+	$(INS.file)
+$(SVC)/method/svc-rbac: FILEMODE = 0555
+$(SVC)/method/svc-rbac: $(D)/svc-rbac | $(SVC)/method
+	$(INS.file)
+
+$(SCR)/i.rbac $(SCR)/r.rbac: FILEMODE = 0555
+$(SCR)/%.rbac: $(D)/common/%.rbac | $(SCR)
+	$(INS.file)
+
+$(D): $(SEC)/policy.conf $(SVC)/manifest/system/rbac.xml \
+    $(SVC)/method/svc-rbac $(SCR)/i.rbac $(SCR)/r.rbac
+
+.for d in auths profiles
+HTML !=		cd $(D)/help/$(d); echo *.html
+$(HELP)/$(d)/locale/C:
+	$(MKDIR) -p $@
+$(HTML:%=$(HELP)/$(d)/locale/C/%): FILEMODE = 0444
+$(HELP)/$(d)/locale/C/%: $(D)/help/$(d)/% | $(HELP)/$(d)/locale/C
+	$(INS.file)
+$(D): $(HTML:%=$(HELP)/$(d)/locale/C/%)
+.endfor

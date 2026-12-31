@@ -14,7 +14,7 @@
 # the end of the component's Makedo file.
 #
 
-.local DYNLIB LINK INC LIBDIR COMPATDIR A P T I
+.local DYNLIB LINK INC LIBDIR COMPATDIR A P X T I
 
 DYNLIB :=	lib$(LIB).so$(VERS)
 LINK :=		lib$(LIB).so
@@ -51,6 +51,7 @@ $(D): install_h
 .for b in $(BITS)
 A :=		$(D)/$(ARCH_$(b))
 P :=		$(OBJECTS:%=$(A)/pics/%)
+X :=		$(EXTPICS_$(b):%=$(A)/pics/%)
 T :=		$(A)/$(DYNLIB)
 I :=		$(LIBDIR)$(SUBDIR_$(b))
 
@@ -69,6 +70,9 @@ $(P): CPPFLAGS += $(CPPOPTS) -DPIC -D_REENTRANT
 $(P): POST_PROCESS_O += ; $(CTFCONVERT_O)
 $(P) $(T): TEXT_DOMAIN = SUNW_OST_OSLIB
 $(P) $(T): CERRWARN += $(WARN)
+.if "$(BIGPIC)" == "yes"
+$(P) $(T): CFLAGS_$(b) += $(BIGPICFLAGS_$(b))
+.endif
 .if !empty(STD)
 $(P) $(T): CSTD = $(STD)
 .endif
@@ -80,12 +84,13 @@ $(P) $(T): CFLAGS += $(CCVERBOSE)
 .endif
 
 $(T): OBJS := $(P)
-$(T): $(P) $(MAPFILES)
+$(T): EXTOBJS := $(X)
+$(T): $(P) $(X) $(MAPFILES)
 	$(CC_$(b)) $(CFLAGS_$(b)) -o $@ $(GSHARED) -Wl,-h$(DYNLIB) \
 	    $(ZTEXT) $(ZDEFS) $(BDIRECT) $(LDOPTS) \
 	    $(MAPFILES:%=-Wl,-M%) \
 	    $(MAPFILE.PGA:%=-Wl,-M%) $(MAPFILE.NED:%=-Wl,-M%) $(LDCHECKS) \
-	    $(OBJS) $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LIBS:%=-l%)
+	    $(OBJS) $(EXTOBJS) $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LIBS:%=-l%)
 	$(POST_PROCESS_SO) ; \
 	    $(CTFMERGE) $(CTFMRGFLAGS) -t -f -L VERSION -o $@ $(OBJS)
 
