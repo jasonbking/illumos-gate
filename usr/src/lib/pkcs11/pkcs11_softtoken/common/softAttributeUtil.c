@@ -338,9 +338,6 @@ copy_cert_attr(cert_attr_t *src_attr, cert_attr_t **dest_attr)
 	if (src_attr == NULL || dest_attr == NULL)
 		return (CKR_HOST_MEMORY);
 
-	if (src_attr->value == NULL)
-		return (CKR_HOST_MEMORY);
-
 	/* free memory if its already allocated */
 	if (*dest_attr != NULL) {
 		cleanup_cert_attr(*dest_attr);
@@ -930,20 +927,21 @@ get_string_from_template(CK_ATTRIBUTE_PTR dest, CK_ATTRIBUTE_PTR src)
 CK_RV
 get_cert_attr_from_template(cert_attr_t **dest, CK_ATTRIBUTE_PTR src)
 {
-	if (src->pValue != NULL && src->ulValueLen > 0) {
-		/*
-		 * If the attribute was already set, clear out the
-		 * existing value and release the memory.
-		 */
-		if (*dest != NULL) {
-			cleanup_cert_attr(*dest);
-		} else {
-			*dest = malloc(sizeof (cert_attr_t));
-			if (*dest == NULL) {
-				return (CKR_HOST_MEMORY);
-			}
-			(void) memset(*dest, 0, sizeof (cert_attr_t));
+	/*
+	 * If the attribute was already set, clear out the existing value and
+	 * release the memory.  The attribute has to be allocated even if its
+	 * value is empty, since everything else expects it to be there.
+	 */
+	if (*dest != NULL) {
+		cleanup_cert_attr(*dest);
+	} else {
+		*dest = calloc(1, sizeof (cert_attr_t));
+		if (*dest == NULL) {
+			return (CKR_HOST_MEMORY);
 		}
+	}
+
+	if (src->pValue != NULL && src->ulValueLen > 0) {
 		(*dest)->value = malloc(src->ulValueLen);
 		if ((*dest)->value == NULL) {
 			free(*dest);
