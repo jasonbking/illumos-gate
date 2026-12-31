@@ -134,7 +134,7 @@ $(ROOT)/lib/$(MACH64)/libtermlib.so: | $(ROOT)/lib/$(MACH64)/libtermlib.so.1
 # The ed scripts read and write files in the current directory, and have
 # their temporary files in tmp
 $(SCR)/tmp:
-	$(MKDIR) $@
+	$(MKDIR) -p $@
 
 $(SCR)/keycaps: $(SCR)/caps
 	$(GREP) "KEY_" $< > $@
