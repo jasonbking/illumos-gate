@@ -2518,6 +2518,7 @@ soft_build_secret_key_object(CK_ATTRIBUTE_PTR template, CK_ULONG ulAttrNum,
 	int		isValue = 0;
 	/* Must not set flags if mode != SOFT_UNWRAP_KEY, else optional */
 	int		isValueLen = 0;
+	CK_ULONG	value_len = 0;
 
 	CK_ATTRIBUTE	string_tmp;
 
@@ -2659,7 +2660,7 @@ soft_build_secret_key_object(CK_ATTRIBUTE_PTR template, CK_ULONG ulAttrNum,
 
 		case CKA_VALUE_LEN:
 			isValueLen = 1;
-			rv = get_ulong_attr_from_template(&sck->sk_value_len,
+			rv = get_ulong_attr_from_template(&value_len,
 			    &template[i]);
 			if (rv != CKR_OK)
 				goto fail_cleanup;
@@ -2682,6 +2683,13 @@ soft_build_secret_key_object(CK_ATTRIBUTE_PTR template, CK_ULONG ulAttrNum,
 
 		}
 	} /* For */
+
+	/*
+	 * If there is a CKA_VALUE, sk_value_len is the size of the buffer that
+	 * holds it.  It must not be changed to what CKA_VALUE_LEN claims.
+	 */
+	if (isValueLen && !isValue)
+		sck->sk_value_len = value_len;
 
 	switch (mode) {
 	case SOFT_CREATE_OBJ:
@@ -2722,7 +2730,8 @@ soft_build_secret_key_object(CK_ATTRIBUTE_PTR template, CK_ULONG ulAttrNum,
 		 * match the one found in the template.
 		 */
 		if (key_len > 0) {
-			if (isValueLen && sck->sk_value_len != key_len) {
+			if (isValue ||
+			    (isValueLen && value_len != key_len)) {
 				rv = CKR_TEMPLATE_INCONSISTENT;
 				goto fail_cleanup;
 			}
@@ -2851,7 +2860,7 @@ soft_build_secret_key_object(CK_ATTRIBUTE_PTR template, CK_ULONG ulAttrNum,
 			 * CKA_VALUE attribute.
 			 */
 			if ((mode != SOFT_CREATE_OBJ_INT) ||
-			    ((key_len > 0) && sck->sk_value_len != key_len)) {
+			    (value_len != sck->sk_value_len)) {
 				rv = CKR_TEMPLATE_INCONSISTENT;
 				goto fail_cleanup;
 			}
