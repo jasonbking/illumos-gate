@@ -37,13 +37,13 @@ $mapfile_version 2
 LOAD_SEGMENT data {
 	FLAGS = READ WRITE EXECUTE;
 
-	# .data.rel sections from pics/debugdata.o go to data segment
+	# .data.rel sections from debugdata.o go to data segment
 	ASSIGN_SECTION dbg_data {
 		IS_NAME = .data.rel;
-		FILE_PATH = pics/debugdata.o;
+		FILE_BASENAME = debugdata.o;
 	};
 
-	# Put .data.rel sections from pics/debugdata.o ahead of any other
+	# Put .data.rel sections from debugdata.o ahead of any other
 	# .data.rel input sections in the .data.rel output section.
 	IS_ORDER = dbg_data;
 
