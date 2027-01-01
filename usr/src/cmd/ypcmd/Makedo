@@ -1,0 +1,194 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-switch -_gcc=-Wno-extra -_gcc=-Wno-address \
+		-_gcc=-Wno-unused-function
+SMATCH =	off
+VERBOSE =	no
+
+PROG =		makedbm
+BINDIR =	usr/sbin
+OBJECTS =	makedbm.o getlist.o yp_getalias.o
+MAPFILES =	$(D)/mapfile-intf $(MAPFILE.NGB)
+GENHDRS =	$(D)/ypxfrd.h
+CTF =		no
+FILES =		644 etc net_files/publickey \
+		555 var/yp net_files/Makefile \
+		555 var/yp net_files/aliases \
+		644 var/yp net_files/nicknames \
+		500 var/yp net_files/updaters \
+		444 lib/svc/manifest/network/nis server.xml \
+		444 lib/svc/manifest/network/nis client.xml \
+		444 lib/svc/manifest/network/nis xfr.xml
+
+.include <prog.mk>
+
+PROG =		mkalias
+BINDIR =	usr/lib/netsvc/yp
+OBJECTS =	mkalias.o
+MAPFILES =
+GENHDRS =	$(D)/ypxfrd.h
+LIBS =		nsl
+
+.include <prog.mk>
+
+PROG =		stdethers
+OBJECTS =	stdethers.o
+GENHDRS =	$(D)/ypxfrd.h
+LIBS =		socket
+
+.include <prog.mk>
+
+PROG =		stdhosts
+OBJECTS =	stdhosts.o
+GENHDRS =	$(D)/ypxfrd.h
+LIBS =		nsl
+
+.include <prog.mk>
+
+PROG =		udpublickey
+OBJECTS =	udpublickey.o
+GENHDRS =	$(D)/ypxfrd.h
+LIBS =
+
+.include <prog.mk>
+
+PROG =		ypalias
+BINDIR =	usr/sbin
+OBJECTS =	ypalias.o getlist.o yp_getalias.o
+GENHDRS =	$(D)/ypxfrd.h
+
+.include <prog.mk>
+
+PROG =		ypbind
+BINDIR =	usr/lib/netsvc/yp
+OBJECTS =	yp_b_svc.o yp_b_subr.o rpc_bootstrap.o getlist.o
+GENHDRS =	$(D)/ypxfrd.h
+LIBS =		nsl
+
+.include <prog.mk>
+
+PROG =		ypcat
+BINDIR =	usr/bin
+OBJECTS =	ypcat.o nick.o
+GENHDRS =	$(D)/ypxfrd.h
+
+.include <prog.mk>
+
+PROG =		ypmatch
+OBJECTS =	ypmatch.o nick.o
+GENHDRS =	$(D)/ypxfrd.h
+
+.include <prog.mk>
+
+PROG =		yppoll
+BINDIR =	usr/sbin
+GENHDRS =	$(D)/ypxfrd.h
+CTF =
+
+.include <prog.mk>
+
+PROG =		yppush
+BINDIR =	usr/lib/netsvc/yp
+OBJECTS =	yppush.o getlist.o yp_getalias.o
+GENHDRS =	$(D)/ypxfrd.h
+CPPOPTS =	-Ilib/libnisdb/yptol
+CTF =		no
+
+.include <prog.mk>
+
+PROG =		ypserv
+OBJECTS =	ypserv.o ypserv_map.o ypserv_proc.o ypserv_ancil.o \
+		ypserv_resolv.o ypserv_resolv_common.o ypv1_xdr.o \
+		ypserv_net_secure.o getlist.o yp_getalias.o utils.o lockmap.o \
+		ancil.o
+SRCDIRS =	$(D) $(D)/shared
+GENHDRS =	$(D)/ypxfrd.h
+CPPOPTS =	-Ilib/libnisdb/yptol -Ilib/libnisdb/yptol
+CXX =		yes
+LIBS =		c nsl nisdb
+
+.include <prog.mk>
+
+PROG =		ypset
+BINDIR =	usr/sbin
+SRCDIRS =
+GENHDRS =	$(D)/ypxfrd.h
+CPPOPTS =
+CXX =
+CTF =
+LIBS =		nsl
+
+.include <prog.mk>
+
+PROG =		ypwhich
+BINDIR =	usr/bin
+OBJECTS =	ypwhich.o nick.o
+GENHDRS =	$(D)/ypxfrd.h
+CTF =		no
+
+.include <prog.mk>
+
+PROG =		ypxfr
+BINDIR =	usr/lib/netsvc/yp
+OBJECTS =	ypxfr.o ypxfrd_client.o ypxfrd_xdr.o getlist.o yp_getalias.o \
+		utils.o lockmap.o ancil.o
+SRCDIRS =	$(D) $(D)/shared
+GENHDRS =	$(D)/ypxfrd.h
+CPPOPTS =	-Ilib/libnisdb/yptol -Ilib/libnisdb/yptol
+CXX =		yes
+LIBS =		nsl c nsl nisdb
+
+.include <prog.mk>
+
+PROG =		ypxfrd
+OBJECTS =	ypxfrd_svc.o ypxfrd_xdr.o ypxfrd_server.o ypserv_net_secure.o \
+		utils.o lockmap.o ancil.o
+GENHDRS =	$(D)/ypxfrd.h
+CPPOPTS =	-Ilib/libnisdb/yptol
+LIBS =		c nsl nisdb c
+
+.include <prog.mk>
+
+SCRIPTS =	yp
+SCRIPTDIR =	lib/svc/method
+
+.include <prog.mk>
+
+SCRIPTS =	multi multi.awk ypstart ypstop ypxfr_1perday ypxfr_1perhour \
+		ypxfr_2perday
+SCRIPTDIR =	usr/lib/netsvc/yp
+
+.include <prog.mk>
+
+SCRIPTS =	ypinit
+SCRIPTDIR =	usr/sbin
+
+.include <prog.mk>
+
+$(D)/getlist.o $(D)/yp_getalias.o $(D)/getlist.o $(D)/yp_getalias.o \
+    $(D)/getlist.o: CPPFLAGS += -Ilib/libnisdb/yptol
+$(D)/ypalias.o: CPPFLAGS += -DMAIN
+$(D)/yp_b_svc.o: CPPFLAGS += -DINIT_DEFAULT
+$(D)/ypxfrd_svc.o: CPPFLAGS += -Dmain=_main
+
+$(D)/makedbm $(D)/mkalias $(D)/stdethers $(D)/stdhosts $(D)/udpublickey \
+    $(D)/ypalias $(D)/ypbind $(D)/ypcat $(D)/ypmatch $(D)/yppoll $(D)/yppush \
+    $(D)/ypserv $(D)/ypset $(D)/ypwhich $(D)/ypxfr $(D)/ypxfrd: \
+    ZGUIDANCE = -Wl,-zguidance=nounused
+
+$(D)/ypxfrd.h: $(D)/ypxfrd.x
+	cd $(@D); $(RPCGEN) -C -h ypxfrd.x -o ypxfrd.h
+$(D)/ypxfrd_xdr.c: $(D)/ypxfrd.x
+	cd $(@D); $(RPCGEN) -C -c ypxfrd.x -o ypxfrd_xdr.c
+CLOBBER +=	$(D)/ypxfrd.h $(D)/ypxfrd_xdr.c

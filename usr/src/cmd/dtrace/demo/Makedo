@@ -1,0 +1,42 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+DFILES =applicat.d badopen.d begin.d callout.d clause.d clear.d \
+		countdown.d counter.d dateprof.d delay.d denorm.d end.d \
+		error.d errorpath.d find.d firebird.d hello.d howlong.d \
+		interp.d interval.d intr.d iocpu.d iosnoop.d iothrough.d \
+		iotime.d ipio.d ipproto.d iprb.d kstat.d ksyms.d libc.d \
+		lquantize.d lwptime.d normalize.d nscd.d pri.d printa.d \
+		pritime.d prof.d profpri.d progtime.d putnext.d qlen.d qtime.d \
+		renormalize.d restest.d ring.d rtime.d rwinfo.d rwtime.d sig.d \
+		soffice.d spec.d specopen.d ssd.d syscall.d tcp1stbyte.d \
+		tcpbytes.d tcpbytesstat.d tcpconnlat.d tcpio.d tcpioflags.d \
+		tcprst.d tcpsnoop.d tcpstate.d tcptop.d tick.d ticktime.d \
+		time.d tracewrite.d trunc.d trussrw.d udpbytes.d \
+		udpbytesstat.d udpio.d udpsnoop.d udptop.d userfunc.d \
+		whatfor.d whatlock.d where.d whererun.d whoexec.d whofor.d \
+		whoio.d whopreempt.d whoqueue.d whosteal.d whowrite.d writes.d \
+		writesbycmd.d writesbycmdfd.d writetime.d writetimeq.d \
+		xioctl.d xterm.d xwork.d
+
+.for f in $(DFILES) index.html
+FILES +=	644 usr/demo/dtrace $(f)
+$(D)/$(f): $(D)/mkdemo
+	cd $(@D); ./mkdemo $(@|base)
+CLOBBER +=	$(D)/$(f)
+.endfor
+# This is about the others
+$(D)/index.html: $(DFILES:%=$(D)/%)
+
+$(D)/mkdemo: $(D)/mkdemo.pl
+	$(SED) -e "s@TEXT_DOMAIN@\"SUNW_OST_OSCMD\"@" $< > $@
+	chmod +x $@
+CLOBBER +=	$(D)/mkdemo

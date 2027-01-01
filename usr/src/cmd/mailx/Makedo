@@ -1,0 +1,42 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		mailx
+MODE =		02511
+OBJECTS =	myfopen.o cmd1.o cmd2.o cmd3.o cmd4.o cmdtab.o collect.o \
+		config.o edit.o init.o fio.o getname.o head.o hostname.o lex.o \
+		list.o lock.o lpaths.o main.o names.o optim.o popen.o quit.o \
+		receipt.o send.o sigretro.o stralloc.o temp.o translate.o \
+		tty.o usg.local.o util.o vars.o
+MAPFILES =	$(MAPFILE.NGB)
+CPPFIRST =	-I$(D)/hdr
+CPPOPTS =	-DUSG -DOPTIM
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-clobbered
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LIBS =		mail custr
+FILES =		0644 usr/share/lib/mailx mailx.help \
+		0644 usr/share/lib/mailx mailx.help.~ \
+		0644 etc/mail misc/mailx.rc \
+		0644 etc/mail misc/Mail.rc
+SYMLINKS =	usr/ucb/mail ../bin/mailx \
+		usr/ucb/Mail ../bin/mailx
+
+.include <prog.mk>
+
+$(D)/mailx.help: $(D)/misc/mailx.help
+	$(GREP) -v '^#.*@(' $< > $@
+CLOBBER +=	$(D)/mailx.help
+$(D)/mailx.help.~: $(D)/misc/mailx.help.~
+	$(GREP) -v '^#.*@(' $< > $@
+CLOBBER +=	$(D)/mailx.help.~

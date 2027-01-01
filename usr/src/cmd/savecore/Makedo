@@ -1,0 +1,39 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		savecore
+BITS =		64
+OBJECTS =	savecore.o compress.o bz2blocksort.o bz2compress.o \
+		bz2decompress.o bz2randtable.o bz2bzlib.o bz2crctable.o \
+		bz2huffman.o
+SRCDIRS =	$(D) uts/common/os
+OBJSRCS =	bz2blocksort.o common/bzip2/blocksort.c \
+		bz2compress.o common/bzip2/compress.c \
+		bz2decompress.o common/bzip2/decompress.c \
+		bz2randtable.o common/bzip2/randtable.c \
+		bz2bzlib.o common/bzip2/bzlib.c \
+		bz2crctable.o common/bzip2/crctable.c \
+		bz2huffman.o common/bzip2/huffman.c
+CPPOPTS =	-DBZ_NO_STDIO -Icommon -Iuts/common
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		objs
+LDOPTS =	-R/usr/lib/fm/64 $(ZTEXT) -L$(ROOT)/usr/lib/fm/64
+LIBS =		fmevent nvpair
+
+.include <prog.mk>
+
+$(D)/bz2blocksort.o $(D)/bz2compress.o $(D)/bz2decompress.o \
+    $(D)/bz2randtable.o $(D)/bz2bzlib.o $(D)/bz2crctable.o \
+    $(D)/bz2huffman.o: CPPFLAGS += -Icommon/bzip2
+$(D)/bz2blocksort.o $(D)/bz2compress.o $(D)/bz2decompress.o \
+    $(D)/bz2randtable.o $(D)/bz2bzlib.o $(D)/bz2crctable.o \
+    $(D)/bz2huffman.o: CERRWARN += -_smatch=--disable=indenting

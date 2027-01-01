@@ -1,0 +1,33 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+FONTS =AB AI AR AX BI CB CI CO CW CX GR HB HI HX JB JI JR JX KB KI KR \
+		KX NB NI NR NX PA PB PI PX S1 VB VI VR VX ZD ZI B H I R S
+
+P :=		usr/lib/font/devpost
+FILES :=
+.for f in $(FONTS)
+FILES +=	0444 $(P) $(f) 0444 $(P) $(f).name 0444 $(P) $(f).out
+.endfor
+FILES +=	0444 $(P) DESC 0444 $(P) DESC.out
+
+# These are the same as another one
+FILESAS :=
+.for f in G HM HK HL
+FILESAS +=	0444 $(P)/$(f).out H.out
+.endfor
+FILESAS +=	0444 $(P)/GI.out HI.out
+
+.for f in $(FONTS) DESC
+$(D)/$(f).out: $(D)/$(f) cmd/lp/filter/postscript/font/native/makedev
+	cd $(@D); ../native/makedev $(<|base)
+CLOBBER +=	$(D)/$(f).out
+.endfor

@@ -1,0 +1,40 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		oawk
+OBJECTS =	awk.g.o awk.lx.o proctab.o tmptoken.o b.o lib.o main.o parse.o \
+		run.o tran.o
+GENHDRS =	$(D)/awk.h
+CPPFIRST =	-I$(D)
+CPPOPTS =	-D_FILE_OFFSET_BITS=64
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-extra \
+		-_gcc=-Wno-parentheses
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LIBS =		m
+
+.include <prog.mk>
+
+$(D)/awk.g.o $(D)/awk.lx.o: CERRWARN += -_gcc=-Wno-unused-label
+
+$(D)/awk.g.c + $(D)/awk.h: $(D)/awk.g.y
+	cd $(@D); $(YACC) -d $(<|base); $(MV) y.tab.c awk.g.c; $(MV) y.tab.h awk.h
+CLOBBER +=	$(D)/awk.g.c $(D)/awk.h
+$(D)/awk.lx.c: $(D)/awk.lx.l
+	$(LEX) -w -t $< > $@
+CLOBBER +=	$(D)/awk.lx.c
+$(D)/tmptoken.c: $(D)/tokenscript $(D)/token.c $(D)/awk.h
+	cd $(@D); $(ED) - < tokenscript
+$(D)/proctab.c: $(D)/native/makeprctab
+	$< > $@
+CLOBBER +=	$(D)/tmptoken.c $(D)/proctab.c

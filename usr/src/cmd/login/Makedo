@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		login
+MODE =		4555
+OBJECTS =	login.o login_audit.o
+CPPOPTS =	-DSYSV -DCONSOLE='"/dev/console"' -DSECURITY \
+		-D_FILE_OFFSET_BITS=64 -Ilib/pam_modules/krb5
+CTF =		no
+LIBS =		bsm pam devinfo
+FILES =		644 etc logindevperm
+FILESAS =	0644 etc/default/login login.dfl
+
+.include <prog.mk>
+
+$(D)/logindevperm: $(D)/logindevperm.sh
+	/bin/sh $< > $@
+CLOBBER +=	$(D)/logindevperm

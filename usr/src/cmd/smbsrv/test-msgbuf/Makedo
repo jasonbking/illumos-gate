@@ -1,0 +1,35 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		test-msgbuf
+BINDIR =	usr/lib/smbsrv
+OBJECTS =	test_main.o test_misc.o test_conv.o test_mbmarshal.o \
+		test_msgbuf.o smb_mbuf_marshaling.o smb_mbuf_util.o \
+		smb_alloc.o smb_msgbuf.o smb_string.o smb_utf8.o
+SRCDIRS =	$(D) uts/common/fs/smbsrv common/smbsrv
+CPPFIRST =	-I$(D) -Ilib/libfakekernel/common \
+		-Ilib/smbsrv/libfksmbsrv/common
+CPPOPTS =	-D_REENTRANT -DTESTJIG -Dsyslog=smb_syslog \
+		-D_LARGEFILE64_SOURCE=1 -DDEBUG -Iuts/common \
+		-Iuts/common/smbsrv -Icommon/smbsrv -Iuts/common/smbsrv \
+		-Icommon/smbsrv
+WARN =		-_gcc=-Wno-parentheses
+STD =		$(CSTD_GNU99)
+CTF =		objs
+LDOPTS =	$(ZNOLAZYLOAD) -R$$ORIGIN/..
+LIBS =		fakekernel cmdutils
+
+.include <prog.mk>
+
+$(D)/test_main.o: CPPFLAGS += -D_KMEMUSER
+$(D)/test_misc.o $(D)/smb_mbuf_marshaling.o $(D)/smb_mbuf_util.o \
+    $(D)/smb_alloc.o $(D)/smb_msgbuf.o $(D)/smb_string.o $(D)/smb_utf8.o: CPPFLAGS += \
+    -D_FAKE_KERNEL

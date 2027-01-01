@@ -26,6 +26,25 @@ mdb/**/kmod
 lp/filter/postscript/font/devpost/*.out
 
 ptools/*/amd64
+ptools/pargs/pargs
+ptools/pcred/pcred
+ptools/pfiles/pfiles
+ptools/pflags/pflags
+ptools/pldd/pldd
+ptools/plgrp/plgrp
+ptools/pmadvise/pmadvise
+ptools/pmap/pmap
+ptools/ppriv/ppriv
+ptools/preap/preap
+ptools/prun/prun
+ptools/psecflags/psecflags
+ptools/psig/psig
+ptools/pstack/pstack
+ptools/pstop/pstop
+ptools/ptime/ptime
+ptools/ptree/ptree
+ptools/pwait/pwait
+ptools/pwdx/pwdx
 
 Adm/sun/motd
 Adm/sun/smbpasswd
@@ -44,6 +63,8 @@ abi/apptracecmd/apptrace
 abi/spectrans/spec2map/i386/spec2map
 abi/spectrans/spec2map/spec2map
 abi/spectrans/spec2trace/i386/spec2trace
+abi/spectrans/spec2trace/parseproto.c
+abi/spectrans/spec2trace/spec2trace
 
 acct/acct
 acct/acctcms
@@ -87,6 +108,9 @@ acpi/iasl/aslcompiler.y
 acpi/iasl/aslcompiler.y.h
 acpi/iasl/aslcompilerlex.c
 acpi/iasl/aslcompilerparse.c
+acpi/iasl/bison.aslcompiler/
+acpi/iasl/bison.dtparser/
+acpi/iasl/bison.prparser/
 acpi/iasl/dtparser.y.h
 acpi/iasl/dtparserlex.c
 acpi/iasl/dtparserparse.c
@@ -96,8 +120,13 @@ acpi/iasl/prparserlex.c
 acpi/iasl/prparserparse.c
 
 acpihpd/THIRDPARTYLICENSE
+acpihpd/acpihpd
 acpihpd/i386/acpihpd
 
+adbgen/adbgen
+adbgen/adbgen1
+adbgen/adbgen3
+adbgen/adbgen4
 adbgen/i386/adbgen
 adbgen/i386/adbgen1
 adbgen/i386/adbgen3
@@ -203,6 +232,8 @@ awk/nawk
 awk/proctab.c
 awk_xpg4/awk.c
 awk_xpg4/awk.xpg4
+awk_xpg4/maketab
+awk_xpg4/proctab.c
 
 backup/dump/dumpdates
 backup/dump/ufsdump
@@ -217,6 +248,7 @@ basename/basename
 basename/basename.xpg4
 
 bc/bc
+bc/bc.c
 bc/bc.xpg6
 bc/lib.b
 
@@ -327,6 +359,7 @@ cmd-inet/usr.bin/pppdump/pppdump
 cmd-inet/usr.bin/pppstats/pppstats
 cmd-inet/usr.bin/rcp
 cmd-inet/usr.bin/rdate
+cmd-inet/usr.bin/rdist/gram.c
 cmd-inet/usr.bin/rdist/rdist
 cmd-inet/usr.bin/rlogin
 cmd-inet/usr.bin/rsh
@@ -439,6 +472,7 @@ cron/parsetest
 
 crypt/crypt
 
+csh/csh
 csh/i386/csh
 csh/sh.tconst.h
 
@@ -474,6 +508,8 @@ deroff/deroff
 
 devctl/devctl
 
+devfsadm/devfsadm
+devfsadm/devlink.tab
 devfsadm/i386/devfsadm
 devfsadm/i386/devlink.tab
 devfsadm/plcysubr.c
@@ -539,6 +575,7 @@ dmesg/dmesg
 dtrace/amd64/dtrace
 dtrace/demo/index.html
 dtrace/demo/mkdemo
+dtrace/dtrace
 dtrace/test/cmd/baddof/baddof
 dtrace/test/cmd/badioctl/badioctl
 dtrace/test/cmd/chkargs/amd64/chkargs
@@ -692,6 +729,7 @@ fm/eversholt/files/i386/i86pc/amd64.eft
 fm/eversholt/files/i386/i86pc/gcpu.eft
 fm/eversholt/files/i386/i86pc/gcpu_amd.eft
 fm/eversholt/files/i386/i86pc/intel.eft
+fm/eversholt/files/i386/i86pc/pciexrc.eft
 fm/eversholt/files/i386/neptune_xaui.eft
 fm/eversholt/files/i386/neptune_xfp.eft
 fm/eversholt/files/i386/nic.eft
@@ -702,6 +740,8 @@ fm/eversholt/files/i386/sca1000.eft
 fm/eversholt/files/i386/sca500.eft
 fm/eversholt/files/i386/sensor.eft
 fm/eversholt/files/i386/storage.eft
+fm/eversholt/native/esc
+fm/eversholt/native/escparse.c
 fm/eversholt/native/i386/esc
 fm/eversholt/native/i386/y.output
 fm/fmadm/fmadm
@@ -833,6 +873,8 @@ fs.d/smbclnt/umount/umount
 fs.d/tmpfs/mount
 fs.d/udfs/fsck/fsck
 fs.d/udfs/fsdb/fsdb
+fs.d/udfs/fsdb/fsdb_lex.c
+fs.d/udfs/fsdb/fsdb_yacc.c
 fs.d/udfs/labelit/labelit
 fs.d/udfs/mkfs/mkfs
 fs.d/udfs/mount/mount
@@ -874,7 +916,10 @@ gcore/gcore
 
 gencat/gencat
 
+geniconvtbl/geniconvtbl
 geniconvtbl/i386/geniconvtbl
+geniconvtbl/itm_comp.c
+geniconvtbl/itm_lex.c
 geniconvtbl/samples/ISO646%ISO8859-1.bt
 geniconvtbl/samples/ISO8859-1%ISO646.bt
 
@@ -1058,6 +1103,7 @@ ipf/tools/ippool_l.c
 ipf/tools/ippool_l.h
 ipf/tools/ippool_y.c
 ipf/tools/ippool_y.h
+ipf/tools/yacc.ipf/
 
 isaexec/isaexec
 
@@ -1087,6 +1133,7 @@ keyserv/newkey
 
 killall/killall
 
+krb5/kadmin/cli/getdate.c
 krb5/kadmin/cli/k5srvutil
 krb5/kadmin/cli/kadmin
 krb5/kadmin/cli/kadmin.local
@@ -1116,6 +1163,7 @@ krb5/kwarn/ktkt_warnd
 krb5/kwarn/kwarnd.h
 krb5/kwarn/kwarnd_svc.c
 krb5/kwarn/kwarnd_xdr.c
+krb5/ldap_util/getdate.c
 krb5/ldap_util/kdb5_ldap_util
 krb5/slave/iprop.h
 krb5/slave/iprop_xdr.c
@@ -1144,6 +1192,13 @@ ldap/i386/ldaplist
 ldap/i386/ldapmodify
 ldap/i386/ldapmodrdn
 ldap/i386/ldapsearch
+ldap/ldapaddent
+ldap/ldapclient
+ldap/ldapdelete
+ldap/ldaplist
+ldap/ldapmodify
+ldap/ldapmodrdn
+ldap/ldapsearch
 ldapcachemgr/ldap_cachemgr
 
 lgrpinfo/lgrpinfo
@@ -1195,7 +1250,8 @@ lp/filter/postscript/download/download
 lp/filter/postscript/dpost/dpost
 lp/filter/postscript/dpost/ps_include.h
 lp/filter/postscript/font/makedev
-lp/filter/postscript/font/native/
+lp/filter/postscript/font/native/*
+!lp/filter/postscript/font/native/Makedo
 lp/filter/postscript/postcomm/postcomm
 lp/filter/postscript/postio/postio
 lp/filter/postscript/postprint/postprint
@@ -1284,6 +1340,9 @@ mdb/intel/ia32/mdb/mdb_lex.c
 mdb/intel/ia32/mdb/y.output
 mdb/intel/kmdb/amd64/kmdb_context_off.h
 mdb/intel/kmdb/amd64/kmdb_modlinktest.c
+mdb/intel/kmdb/amd64/kmdb_terminfo.c
+mdb/intel/kmdb/amd64/kmdbmod
+mdb/intel/kmdb/amd64/kmdbmod.core
 mdb/intel/kmdb/amd64/mapfile
 mdb/intel/mdb/amd64/mdb
 mdb/intel/mdb/i386/mdb
@@ -1338,6 +1397,7 @@ msgfmt/gmsgfmt_rev
 msgfmt/gnu_po.c
 msgfmt/msgfmt
 msgfmt/xgettext
+msgfmt/xgettext.lx.c
 msgid/msgid
 
 mt/mt
@@ -1410,7 +1470,8 @@ oamuser/user/usermod
 oawk/awk.g.c
 oawk/awk.h
 oawk/awk.lx.c
-oawk/native/
+oawk/native/*
+!oawk/native/Makedo
 oawk/oawk
 oawk/proctab.c
 oawk/temp
@@ -1653,6 +1714,7 @@ sa/sa1
 sa/sa2
 sa/sadc
 sa/sar
+sa/sys.crontab
 sa/timex
 
 saf/pmadm
@@ -1738,6 +1800,7 @@ sgs/elfdump/amd64/gen_struct_layout
 sgs/elfdump/amd64/msg.c
 sgs/elfdump/amd64/msg.h
 sgs/elfdump/amd64/struct_layout_amd64.tmp
+sgs/elfdump/check_struct_layout
 sgs/elfdump/elfdump
 sgs/elfdump/gen_struct_layout
 sgs/elfdump/msg.c
@@ -2083,6 +2146,8 @@ spell/hlista
 spell/hlistb
 spell/hstop
 spell/htemp1
+spell/native/hashmk1
+spell/native/spellin1
 spell/spell
 spell/spellhist
 spell/spellin
@@ -2232,6 +2297,7 @@ syseventd/daemons/syseventd/syseventd
 syslogd/i386/authlog
 syslogd/i386/syslog
 syslogd/i386/syslogd
+syslogd/syslogd
 
 tabs/tabs
 

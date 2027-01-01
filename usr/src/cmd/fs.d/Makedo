@@ -1,0 +1,95 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+CPPOPTS =	-D_LARGEFILE64_SOURCE
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-variable \
+		$(CNOWARN_UNINIT) -_gcc=-Wno-unused-function
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		no
+
+PROG =		clri
+BINDIR =	usr/sbin
+OBJECTS =	switchout.o deffs.o fssnapsup.o
+LIBS =		kstat diskmgt
+FILES =		444 etc mnttab
+FILESAS =	0644 etc/default/fs fs.dfl
+SYMLINKS =	usr/sbin/dcopy ./clri \
+		usr/sbin/fsdb ./clri \
+		usr/sbin/fssnap ./clri \
+		usr/sbin/labelit ./clri \
+		usr/sbin/mkfs ./clri \
+		etc/clri ../usr/sbin/clri \
+		etc/fsdb ../usr/sbin/fsdb \
+		etc/mkfs ../usr/sbin/mkfs \
+		etc/labelit ../usr/sbin/labelit \
+		etc/dcopy ../usr/sbin/dcopy \
+		etc/ncheck ../usr/sbin/ncheck
+
+.include <prog.mk>
+
+PROG =		df
+OBJECTS =	df.o deffs.o fslib.o
+LIBS =		cmdutils
+SYMLINKS =	usr/bin/df ../sbin/df \
+		usr/xpg4/bin/df ../../sbin/df \
+		usr/sbin/devnm ./df
+
+.include <prog.mk>
+
+PROG =		ff
+OBJECTS =	ff.o deffs.o
+LIBS =
+SYMLINKS =	usr/sbin/ncheck ./ff \
+		etc/ff ../usr/sbin/ff
+
+.include <prog.mk>
+
+PROG =		fsck
+OBJECTS =	fsck.o deffs.o preenlib.o
+SYMLINKS =	etc/fsck ../usr/sbin/fsck
+
+.include <prog.mk>
+
+PROG =		mount
+BINDIR =	sbin
+ROOTFS =	yes
+OBJECTS =	mount.o deffs.o fslib.o
+SYMLINKS =	etc/mount ../sbin/mount \
+		usr/sbin/mount ../../sbin/mount
+
+.include <prog.mk>
+
+PROG =		umount
+OBJECTS =	umount.o fslib.o
+SYMLINKS =	etc/umount ../sbin/umount \
+		usr/sbin/umount ../../sbin/umount
+
+.include <prog.mk>
+
+PROG =		volcopy
+BINDIR =	usr/sbin
+ROOTFS =
+OBJECTS =	volcopy.o deffs.o
+SYMLINKS =	etc/volcopy ../usr/sbin/volcopy
+
+.include <prog.mk>
+
+.for f in mnttab
+$(D)/$(f):
+	$(TOUCH) $@
+.endfor
+CLOBBER +=	$(D)/mnttab
+$(D)/fs.dfl:
+	$(ECHO) "LOCAL=ufs" > $@
+CLOBBER +=	$(D)/fs.dfl

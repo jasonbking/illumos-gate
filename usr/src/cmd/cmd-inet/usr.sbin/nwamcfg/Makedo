@@ -1,0 +1,34 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		nwamcfg
+BINDIR =	usr/sbin
+OBJECTS =	nwamcfg.o nwamcfg_lex.o nwamcfg_grammar.tab.o
+GENHDRS =	$(D)/nwamcfg_grammar.tab.h
+WARN =		-_gcc=-Wno-switch -_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-implicit-function-declaration
+SMOFF =		all_func_returns
+VERBOSE =	no
+CTF =		no
+LIBS =		l tecla nwam umem
+
+.include <prog.mk>
+
+$(D)/nwamcfg_lex.o $(D)/nwamcfg_grammar.tab.o: CERRWARN += \
+    -_gcc=-Wno-unused-label
+
+$(D)/nwamcfg_grammar.tab.c + $(D)/nwamcfg_grammar.tab.h: \
+    $(D)/nwamcfg_grammar.y
+	cd $(@D); $(YACC) -d -b nwamcfg_grammar nwamcfg_grammar.y
+CLOBBER +=	$(D)/nwamcfg_grammar.tab.c $(D)/nwamcfg_grammar.tab.h
+$(D)/nwamcfg_lex.c: $(D)/nwamcfg_lex.l
+	$(LEX) -t $< > $@
+CLOBBER +=	$(D)/nwamcfg_lex.c

@@ -1,0 +1,30 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		mkfs
+BINDIR =	usr/lib/fs/ufs
+OBJECTS =	mkfs.o roll_log.o fslib.o
+SRCDIRS =	$(D) cmd/fs.d/ufs/roll_log cmd/fs.d
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		no
+LIBS =		adm adm efi
+
+.include <prog.mk>
+
+$(D)/mkfs.o $(D)/fslib.o: CPPFLAGS += \
+    -Icmd/fs.d/ufs/roll_log -Icmd/fs.d -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64
+$(D)/mkfs.o $(D)/fslib.o: CERRWARN += \
+    -_gcc=-Wno-implicit-function-declaration -_gcc=-Wno-unused-variable -_gcc=-Wno-empty-body $(CNOWARN_UNINIT)
+$(D)/roll_log.o: CERRWARN += -_gcc=-Wno-switch
+$(D)/roll_log.o: SMATCH =
+

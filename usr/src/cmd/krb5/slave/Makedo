@@ -1,0 +1,54 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+BINDIR =	usr/lib/krb5
+CPPOPTS =	-DHAVE_LIBSOCKET=1 -DHAVE_LIBNSL=1 -DHAVE_COMPILE=1 \
+		-DHAVE_STEP=1 $(NDEBUGDEF) -DKRB5_DNS_LOOKUP \
+		-DKRB5_DNS_LOOKUP_KDC -I$(D) -Icmd/krb5/iprop \
+		-Ilib/gss_mechs/mech_krb5/include \
+		-Ilib/gss_mechs/mech_krb5/include/krb5 -Ilib/krb5 \
+		-Ilib/krb5/kadm5 -Iuts/common/gssapi/mechs/krb5/include
+WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-function \
+		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-value \
+		-_gcc=-Wno-address
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LDOPTS =	-R/usr/lib/gss -R/usr/lib/krb5 -R/usr/lib/gss -R/usr/lib/krb5 \
+		-L$(ROOT)/usr/lib/krb5
+
+PROG =		kprop
+OBJECTS =	kprop.o utils.o
+GENHDRS =	$(D)/iprop.h
+LIBS =		mech_krb5 socket kadm5srv
+FILES =		444 lib/svc/manifest/network/security krb5_prop.xml
+
+.include <prog.mk>
+
+PROG =		kpropd
+OBJECTS =	kpropd.o kpropd_rpc.o iprop_xdr.o utils.o
+GENHDRS =	$(D)/iprop.h
+LIBS =		mech_krb5 socket nsl kdb kadm5clnt
+
+.include <prog.mk>
+
+SCRIPTS =	kprop_script
+SCRIPTDIR =	usr/lib/krb5
+
+.include <prog.mk>
+
+$(D)/iprop.h: cmd/krb5/iprop/iprop.x
+	$(RPCGEN) -h $(SRC)/$< > $@
+CLOBBER +=	$(D)/iprop.h
+$(D)/iprop_xdr.c: cmd/krb5/iprop/iprop.x
+	$(RPCGEN) -c $(SRC)/$< | $(GREP) -v "usr/src/cmd/krb5/iprop" > $@
+CLOBBER +=	$(D)/iprop_xdr.c

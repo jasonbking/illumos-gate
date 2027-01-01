@@ -1,0 +1,28 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+FILES =		0600 var/spool/cron/crontabs adm \
+		0600 var/spool/cron/crontabs root \
+		0744 etc/cron.d .proto \
+		0644 etc/cron.d at.deny \
+		0644 etc/cron.d cron.deny \
+		0644 etc/cron.d queuedefs \
+		0644 etc group \
+		0644 etc project \
+		0644 etc ttysrch \
+		0644 etc mailcap \
+		0644 etc mime.types
+
+.include <prog.mk>
+
+FILESAS =	0644 etc/zones/index zones-index
+
+.include <prog.mk>

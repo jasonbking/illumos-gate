@@ -1,0 +1,75 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+FILES =		0444 lib/svc/manifest/system/filesystem local-fs.xml \
+		0444 lib/svc/manifest/system/filesystem minimal-fs.xml \
+		0444 lib/svc/manifest/system/filesystem root-fs.xml \
+		0444 lib/svc/manifest/system/filesystem usr-fs.xml \
+		0444 lib/svc/manifest/milestone multi-user-server.xml \
+		0444 lib/svc/manifest/milestone multi-user.xml \
+		0444 lib/svc/manifest/milestone name-services.xml \
+		0444 lib/svc/manifest/milestone network.xml \
+		0444 lib/svc/manifest/milestone single-user.xml \
+		0444 lib/svc/manifest/milestone sysconfig.xml \
+		0444 lib/svc/manifest/network network-initial.xml \
+		0444 lib/svc/manifest/network network-install.xml \
+		0444 lib/svc/manifest/network network-iptun.xml \
+		0444 lib/svc/manifest/network network-ipqos.xml \
+		0444 lib/svc/manifest/network network-location.xml \
+		0444 lib/svc/manifest/network network-loopback.xml \
+		0444 lib/svc/manifest/network network-netcfg.xml \
+		0444 lib/svc/manifest/network network-netmask.xml \
+		0444 lib/svc/manifest/network network-physical.xml \
+		0444 lib/svc/manifest/network network-routing-setup.xml \
+		0444 lib/svc/manifest/network network-service.xml \
+		0444 lib/svc/manifest/system boot-archive.xml \
+		0444 lib/svc/manifest/system console-login.xml \
+		0444 lib/svc/manifest/system early-manifest-import.xml \
+		0444 lib/svc/manifest/system identity.xml \
+		0444 lib/svc/manifest/system manifest-import.xml \
+		0444 lib/svc/manifest/system process-security.xml \
+		0444 lib/svc/manifest/system rmtmpfiles.xml \
+		0444 lib/svc/manifest/system vtdaemon.xml \
+		0555 lib/svc/method boot-archive \
+		0555 lib/svc/method console-login \
+		0555 lib/svc/method devices-audio \
+		0555 lib/svc/method devices-local \
+		0555 lib/svc/method fs-local \
+		0555 lib/svc/method fs-minimal \
+		0555 lib/svc/method fs-root \
+		0555 lib/svc/method fs-usr \
+		0555 lib/svc/method identity-domain \
+		0555 lib/svc/method identity-node \
+		0555 lib/svc/method manifest-import \
+		0555 lib/svc/method net-loc \
+		0555 lib/svc/method net-loopback \
+		0555 lib/svc/method net-init \
+		0555 lib/svc/method net-install \
+		0555 lib/svc/method net-iptun \
+		0555 lib/svc/method net-ipqos \
+		0555 lib/svc/method net-netmask \
+		0555 lib/svc/method net-nwam \
+		0555 lib/svc/method net-physical \
+		0555 lib/svc/method net-routing-setup \
+		0555 lib/svc/method net-svc \
+		0555 lib/svc/method rmtmpfiles \
+		0555 lib/svc/method vtdaemon \
+		0444 lib/svc/manifest/system/device devices-local.xml \
+		0444 lib/svc/manifest/system/device devices-audio.xml \
+		0444 lib/svc/manifest/system/svc restarter.xml \
+		0444 lib/svc/manifest/system/svc global.xml
+FILESAS =	0444 lib/svc/share/README README.share
+
+.include <prog.mk>
+
+$(D)/console-login.xml: $(D)/make-console-login-xml
+	cd $(@D); $(SH) ./$(<|base)
+CLOBBER +=	$(D)/console-login.xml

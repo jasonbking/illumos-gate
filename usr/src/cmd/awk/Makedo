@@ -1,0 +1,39 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		nawk
+LINKS =		awk
+OBJECTS =	awk.g.o b.o lib.o main.o parse.o proctab.o run.o tran.o lex.o
+GENHDRS =	$(D)/y.tab.h
+CPPOPTS =	-D_FILE_OFFSET_BITS=64
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-variable \
+		$(CNOWARN_UNINIT)
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LIBS =		m umem
+
+.include <prog.mk>
+
+$(D)/awk.g.o: CERRWARN += -_gcc=-Wno-unused-label
+
+$(D)/awk.g.c + $(D)/y.tab.h: $(D)/awk.g.y
+	cd $(@D); $(YACC) -d $(<|base); $(MV) y.tab.c awk.g.c
+CLOBBER +=	$(D)/awk.g.c $(D)/y.tab.h
+$(D)/proctab.c: $(D)/maketab
+	cd $(@D); ./maketab > $(@F)
+CLOBBER +=	$(D)/proctab.c
+# This runs during the build
+PROG =		maketab
+SRCS =		$(D)/maketab.c
+
+.include <native.mk>
+$(D)/maketab.o: | $(D)/y.tab.h

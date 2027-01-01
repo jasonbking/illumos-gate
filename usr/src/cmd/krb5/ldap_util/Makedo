@@ -1,0 +1,38 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		kdb5_ldap_util
+BINDIR =	usr/sbin
+OBJECTS =	kdb5_ldap_list.o kdb5_ldap_policy.o kdb5_ldap_realm.o \
+		kdb5_ldap_services.o kdb5_ldap_util.o getdate.o
+CPPOPTS =	$(NDEBUGDEF) -DKRB5_DNS_LOOKUP -DKRB5_DNS_LOOKUP_KDC \
+		-Ilib/gss_mechs/mech_krb5 -Ilib/gss_mechs/mech_krb5/include \
+		-Ilib/gss_mechs/mech_krb5/include/krb5 -Ilib/krb5 \
+		-Ilib/krb5/kdb -Ilib/krb5/plugins/kdb/ldap/libkdb_ldap \
+		-Icmd/krb5/kadmin/cli -Iuts/common/gssapi/mechs/krb5/include \
+		-Iuts/common/gssapi/mechs/krb5/include/krb5 -Icmd/krb5/kwarn \
+		-DHAVE_PWD_H -DUSE_KADM5_API_VERSION=2
+WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-function \
+		-_gcc=-Wno-implicit-function-declaration
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LDOPTS =	-R/usr/lib/gss -R/usr/lib/krb5 -L$(ROOT)//usr/lib/gss \
+		-L$(ROOT)/usr/lib/krb5
+LIBS =		kadm5srv kdb kdb_ldap mech_krb5
+
+.include <prog.mk>
+
+$(D)/getdate.o: CERRWARN += -_gcc=-Wno-unused-label
+
+$(D)/getdate.c: cmd/krb5/kadmin/cli/getdate.y
+	cd $(@D); $(YACC) $(SRC)/$<; $(MV) y.tab.c getdate.c
+CLOBBER +=	$(D)/getdate.c

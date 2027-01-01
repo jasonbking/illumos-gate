@@ -1,0 +1,60 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+BINDIR =	usr/sbin
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-unused-function -_gcc=-Wno-parentheses \
+		-_gcc=-Wno-unused-variable
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LDOPTS =	-R/usr/lib/gss -R/usr/lib/krb5 -L$(ROOT)/usr/lib/gss \
+		-L$(ROOT)/usr/lib/krb5
+
+PROG =		kadmin
+OBJECTS =	kadmin.o kadmin_ct.o ss_wrapper.o getdate.o keytab.o \
+		kadmin_rmt.o
+CPPOPTS =	$(NDEBUGDEF) -DKRB5_DNS_LOOKUP -DKRB5_DNS_LOOKUP_KDC \
+		-Iuts/common/gssapi/include \
+		-Iuts/common/gssapi/mechs/krb5/include \
+		-Iuts/common/gssapi/include -Icmd/krb5/iprop -Ilib/krb5 \
+		-Ilib/gss_mechs/mech_krb5/include -DHAVE_LIBSOCKET=1 \
+		-DHAVE_LIBNSL=1 -DHAVE_UNISTD_H=1 -DHAVE_SYS_TIMEB_H=1 \
+		-DHAVE_ALLOCA_H=1 -DHAVE_FTIME=1 -DHAVE_TIMEZONE
+LIBS =		mech_krb5 ss kadm5clnt
+
+.include <prog.mk>
+
+PROG =		kadmin.local
+OBJECTS =	kadmin.o kadmin_ct.o ss_wrapper.o getdate.o keytab.o \
+		kadmin_loc.o
+CPPOPTS =	$(NDEBUGDEF) -DKRB5_DNS_LOOKUP -DKRB5_DNS_LOOKUP_KDC \
+		-Iuts/common/gssapi/include \
+		-Iuts/common/gssapi/mechs/krb5/include \
+		-Iuts/common/gssapi/include -Icmd/krb5/iprop -Ilib/krb5 \
+		-Ilib/gss_mechs/mech_krb5/include -DHAVE_LIBSOCKET=1 \
+		-DHAVE_LIBNSL=1 -DHAVE_UNISTD_H=1 -DHAVE_SYS_TIMEB_H=1 \
+		-DHAVE_ALLOCA_H=1 -DHAVE_FTIME=1 -DHAVE_TIMEZONE
+LIBS =		mech_krb5 ss kadm5srv
+
+.include <prog.mk>
+
+SCRIPTS =	k5srvutil
+SCRIPTDIR =	usr/sbin
+
+.include <prog.mk>
+
+$(D)/kadmin.local $(D)/kadmin_loc.o: CPPFLAGS += -D_KADMIN_LOCAL_
+$(D)/getdate.o: CERRWARN += -_gcc=-Wno-unused-label
+
+$(D)/getdate.c: $(D)/getdate.y
+	cd $(@D); $(YACC) $(<|base); $(MV) y.tab.c getdate.c
+CLOBBER +=	$(D)/getdate.c

@@ -1,0 +1,35 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		tip
+MODE =		4511
+OBJECTS =	acu.o cmds.o cmdtab.o cu.o hunt.o log.o partab.o remote.o \
+		tip.o tipout.o value.o vars.o acutab.o remcap.o uucplock.o
+CPPOPTS =	-DDEFBR=300 -DDEFFS=BUFSIZ -DACULOG -DUSG
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-clobbered $(CNOWARN_UNINIT)
+VERBOSE =	no
+CTF =		no
+ARCHIVES =	$(D)/aculib/libaculib.a
+FILES =		600 var/adm aculog
+FILESAS =	644 etc/remote etc.remote
+
+.include <prog.mk>
+
+$(D)/tip: LDSTACKPROTECT =
+$(D)/acutab.o: CPPFLAGS += \
+    -DV831 -DVENTEL -DV3451 -DDF02 -DDF03 -DBIZ1031 -DBIZ1022 -DHAYES
+$(D)/remcap.o: CPPFLAGS += -DBUFSIZ=1024
+
+.for f in aculog
+$(D)/$(f):
+	$(TOUCH) $@
+.endfor
+CLOBBER +=	$(D)/aculog

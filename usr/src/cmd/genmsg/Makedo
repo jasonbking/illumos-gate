@@ -1,0 +1,32 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		genmsg
+OBJECTS =	main.o util.o genmsg.o lex.yy.o
+MAPFILES =	$(MAPFILE.LEX) $(MAPFILE.NGB)
+GENHDRS =	$(D)/y.tab.h
+CPPFIRST =	-Icmd/head
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-variable
+VERBOSE =	no
+CTF =		no
+LIBS =		l
+
+.include <prog.mk>
+
+$(D)/genmsg.o: CERRWARN += -_gcc=-Wno-unused-label
+$(D)/genmsg.o: SMATCH = off
+
+$(D)/genmsg.c + $(D)/y.tab.h: $(D)/genmsg.y
+	cd $(@D); $(YACC) -d $(<|base); $(MV) y.tab.c genmsg.c
+CLOBBER +=	$(D)/genmsg.c $(D)/y.tab.h
+$(D)/lex.yy.c: $(D)/genmsg.l
+	$(LEX) -t $< > $@
+CLOBBER +=	$(D)/lex.yy.c

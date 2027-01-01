@@ -1,0 +1,153 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+CPPOPTS =	-DDBUS_API_SUBJECT_TO_CHANGE \
+		-DDBUS_SYSTEMD_DIR=\"/etc/dbus-1/system.d\" \
+		-I$(ADJUNCT_PROTO)/usr/include/dbus-1.0 \
+		-I$(ADJUNCT_PROTO)/usr/lib/dbus-1.0/include \
+		-I$(ADJUNCT_PROTO)/usr/include/glib-2.0 \
+		-I$(ADJUNCT_PROTO)/usr/lib/glib-2.0/include \
+		-DPACKAGE_DATA_DIR=\"/usr/share\" \
+		-DPACKAGE_OLD_DATA_DIR=\"/usr/lib\" \
+		-DPACKAGE_BIN_DIR=\"/usr/bin\" \
+		-DPACKAGE_LIBEXEC_DIR=\"/usr/lib/hal\" \
+		-DPACKAGE_SCRIPT_DIR=\"/usr/lib/hal\" \
+		-DPACKAGE_LOCALSTATEDIR=\"/var\" \
+		-DPACKAGE_SYSCONF_DIR=\"/etc\" \
+		-DPACKAGE_LOCALE_DIR=\"/usr/lib/locale\" \
+		-DPACKAGE_VERSION=\"0.5.8\" -DPACKAGE_STRING=\""hal 0.5.8"\" \
+		-DHALD_PID_FILE=\"/var/run/hald/pid\" \
+		-DHALD_SOCKET_DIR=\"/var/run/hald\" -DHAVE_ASPRINTF \
+		-DHAVE_POLKIT -DHWDATA_DIR=\"/usr/share/hwdata\" \
+		-DHAL_USER=\"daemon\" -DHAL_GROUP=\"daemon\" \
+		-I$(ROOT)/usr/include/hal -I$(ROOT)/usr/include/libpolkit
+WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-value \
+		-_gcc=-Wno-extra -_gcc=-Wno-parentheses -_gcc=-Wno-address \
+		-_gcc=-Wno-unused-function
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+
+PROG =		hal-device
+BINDIR =	usr/sbin
+LDOPTS =	-Wl,-zassert-deflib=libdbus-1.so \
+		-Wl,-zassert-deflib=libdbus-glib-1.so \
+		-Wl,-zassert-deflib=libglib-2.0.so
+LIBS =		c dbus-1 hal
+
+.include <prog.mk>
+
+PROG =		hal-find-by-capability
+OBJECTS =	hal_find_by_capability.o
+
+.include <prog.mk>
+
+PROG =		hal-find-by-property
+OBJECTS =	hal_find_by_property.o
+
+.include <prog.mk>
+
+PROG =		hal-get-property
+OBJECTS =	hal_get_property.o
+
+.include <prog.mk>
+
+PROG =		hal-is-caller-privileged
+BINDIR =	usr/lib/hal
+LDOPTS =	-Wl,-zassert-deflib=libdbus-1.so \
+		-Wl,-zassert-deflib=libdbus-glib-1.so \
+		-Wl,-zassert-deflib=libglib-2.0.so $(ZIGNORE)
+LIBS =		c dbus-1 polkit glib-2.0
+
+.include <prog.mk>
+
+PROG =		hal-set-property
+BINDIR =	usr/sbin
+OBJECTS =	hal_set_property.o
+LDOPTS =	-Wl,-zassert-deflib=libdbus-1.so \
+		-Wl,-zassert-deflib=libdbus-glib-1.so \
+		-Wl,-zassert-deflib=libglib-2.0.so
+LIBS =		c dbus-1 hal
+
+.include <prog.mk>
+
+PROG =		hal-storage-cleanup-all-mountpoints
+BINDIR =	usr/lib/hal
+OBJECTS =	hal-storage-cleanup-all-mountpoints.o hal-storage-shared.o \
+		adt_data.o
+SRCDIRS =	$(D) cmd/hal/utils
+CTF =		no
+LIBS =		c dbus-1 glib-2.0 hal hal-storage bsm
+
+.include <prog.mk>
+
+PROG =		hal-storage-cleanup-mountpoint
+OBJECTS =	hal-storage-cleanup-mountpoint.o hal-storage-shared.o \
+		adt_data.o
+
+.include <prog.mk>
+
+PROG =		hal-storage-closetray
+OBJECTS =	hal-storage-closetray.o hal-storage-shared.o adt_data.o
+LIBS =		c dbus-1 glib-2.0 hal hal-storage bsm polkit
+
+.include <prog.mk>
+
+PROG =		hal-storage-eject
+OBJECTS =	hal-storage-eject.o hal-storage-shared.o adt_data.o
+
+.include <prog.mk>
+
+PROG =		hal-storage-mount
+OBJECTS =	hal-storage-mount.o hal-storage-shared.o adt_data.o
+
+.include <prog.mk>
+
+PROG =		hal-storage-unmount
+OBJECTS =	hal-storage-unmount.o hal-storage-shared.o adt_data.o
+
+.include <prog.mk>
+
+PROG =		hal-storage-zpool-export
+OBJECTS =	hal-storage-zpool-export.o hal-storage-shared.o adt_data.o
+OBJSRCS =	hal-storage-zpool-export.o $(D)/hal-storage-zpool.c
+
+.include <prog.mk>
+
+PROG =		hal-storage-zpool-import
+OBJECTS =	hal-storage-zpool-import.o hal-storage-shared.o adt_data.o
+OBJSRCS =	hal-storage-zpool-import.o $(D)/hal-storage-zpool.c
+
+.include <prog.mk>
+
+PROG =		lshal
+BINDIR =	usr/sbin
+SRCDIRS =
+CTF =
+LIBS =		c dbus-1 hal dbus-glib-1 glib-2.0
+
+.include <prog.mk>
+
+SCRIPTS =	hal-functions hal-system-lcd-get-brightness \
+		hal-system-lcd-set-brightness hal-system-power-hibernate \
+		hal-system-power-reboot hal-system-power-shutdown \
+		hal-system-power-suspend
+SCRIPTDIR =	usr/lib/hal
+
+.include <prog.mk>
+
+SCRIPTS =	hal-fdi-validate
+SCRIPTDIR =	usr/sbin
+
+.include <prog.mk>
+
+$(D)/hal-storage-zpool-export.o: CPPFLAGS += -DZPOOL_SUBCMD=\"export\"
+$(D)/hal-storage-zpool-import.o: CPPFLAGS += -DZPOOL_SUBCMD=\"import\"

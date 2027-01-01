@@ -1,0 +1,69 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+BINDIR =	usr/sbin
+CPPOPTS =	-D_REENTRANT
+WARN =		-_gcc=-Wno-unused-value $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-parentheses -_gcc=-Wno-clobbered
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+
+PROG =		add_allocatable
+LINKS =		remove_allocatable
+OBJECTS =	add_allocatable.o
+LIBS =		bsm secdb tsol
+FILES =		0400 etc/security/dev audio \
+		0400 etc/security/dev fd0 \
+		0400 etc/security/dev sr0 \
+		0400 etc/security/dev st0 \
+		0400 etc/security/dev st1 \
+		0644 etc/security/tsol devalloc_defaults \
+		444 lib/svc/manifest/system/device allocate.xml \
+		0555 lib/svc/method svc-allocate
+FILESAS =	0555 etc/security/lib/fd_clean fd_clean.sh \
+		0555 etc/security/lib/sr_clean sr_clean.sh \
+		0555 etc/security/lib/st_clean st_clean.sh \
+		0555 etc/security/lib/audio_clean audio_clean.sh \
+		0555 etc/security/lib/disk_clean disk_clean.sh \
+		0555 etc/security/lib/wdwmsg wdwmsg.sh \
+		0555 etc/security/lib/wdwwrapper wdwwrapper.sh
+SYMLINKS =	etc/security/lib/audio_clean.windowing audio_clean \
+		etc/security/lib/disk_clean.windowing disk_clean \
+		etc/security/lib/st_clean.windowing st_clean
+
+.include <prog.mk>
+
+PROG =		allocate
+MODE =		4555
+LINKS =		deallocate list_devices
+OBJECTS =	allocate.o allocate3.o
+LIBS =		bsm sec secdb devinfo tsol
+
+.include <prog.mk>
+
+PROG =		dminfo
+OBJECTS =	dminfo.o
+LIBS =		bsm
+
+.include <prog.mk>
+
+PROG =		mkdevalloc
+LINKS =		mkdevmaps
+OBJECTS =	mkdevalloc.o
+
+.include <prog.mk>
+
+.for f in audio fd0 sr0 st0 st1
+$(D)/$(f):
+	$(TOUCH) $@
+.endfor
+CLOBBER +=	$(D)/audio $(D)/fd0 $(D)/sr0 $(D)/st0 $(D)/st1

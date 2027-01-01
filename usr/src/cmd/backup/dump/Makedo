@@ -1,0 +1,48 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		ufsdump
+BINDIR =	usr/lib/fs/ufs
+MODE =		04555
+OBJECTS =	dumponline.o dumpfstab.o dumpitime.o dumpmain.o dumpoptr.o \
+		dumptape.o dumptraverse.o unctime.o partial.o lftw.o \
+		roll_log.o
+SRCDIRS =	$(D) cmd/fs.d/ufs/roll_log
+CPPFIRST =	-I$(D) -Icmd/backup/include -Ihead -Icmd/fs.d/ufs/roll_log
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		no
+LDOPTS =	-Wl,-Bstatic -Lcmd/backup/lib -Wl,-Bdynamic
+LIBS =		dump socket nsl adm m kstat
+FILES =		0664 etc dumpdates
+SYMLINKS =	usr/sbin/ufsdump ../lib/fs/ufs/ufsdump
+
+.include <prog.mk>
+
+$(D)/dumponline.o $(D)/dumpfstab.o $(D)/dumpitime.o $(D)/dumpmain.o \
+    $(D)/dumpoptr.o $(D)/dumptape.o $(D)/dumptraverse.o $(D)/unctime.o \
+    $(D)/partial.o $(D)/lftw.o: CPPFLAGS += -DPARTIAL -D_LARGEFILE64_SOURCE=1
+$(D)/dumponline.o $(D)/dumpfstab.o $(D)/dumpitime.o $(D)/dumpmain.o \
+    $(D)/dumpoptr.o $(D)/dumptape.o $(D)/dumptraverse.o $(D)/unctime.o \
+    $(D)/partial.o $(D)/lftw.o: CERRWARN += \
+    -_gcc=-Wno-implicit-function-declaration -_gcc=-Wno-parentheses $(CNOWARN_UNINIT) -_gcc=-Wno-clobbered -_gcc=-Wno-implicit-function-declaration -_gcc=-Wno-parentheses $(CNOWARN_UNINIT) -_gcc=-Wno-clobbered -_gcc=-Wno-extra
+$(D)/roll_log.o: CERRWARN += -_gcc=-Wno-switch
+$(D)/dumponline.o $(D)/dumpfstab.o $(D)/dumpitime.o $(D)/dumpmain.o \
+    $(D)/dumpoptr.o $(D)/dumptape.o $(D)/dumptraverse.o $(D)/unctime.o \
+    $(D)/partial.o $(D)/lftw.o: CSTD = $(CSTD_GNU89)
+$(D)/roll_log.o: SMATCH =
+
+.for f in dumpdates
+$(D)/$(f):
+	$(TOUCH) $@
+.endfor
+CLOBBER +=	$(D)/dumpdates

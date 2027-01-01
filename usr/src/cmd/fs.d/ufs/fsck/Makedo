@@ -1,0 +1,38 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		fsck
+BINDIR =	usr/lib/fs/ufs
+OBJECTS =	main.o dir.o dup_avl.o inode.o pass1.o pass1b.o pass2.o \
+		pass3.o pass3b.o pass4.o pass5.o setup.o utilities.o \
+		ufs_subr.o ufs_tables.o roll_log.o fslib.o
+SRCDIRS =	$(D) uts/common/fs/ufs cmd/fs.d/ufs/roll_log cmd/fs.d
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		no
+LIBS =		adm efi avl
+
+.include <prog.mk>
+
+$(D)/main.o $(D)/dir.o $(D)/dup_avl.o $(D)/inode.o $(D)/pass1.o \
+    $(D)/pass1b.o $(D)/pass2.o $(D)/pass3.o $(D)/pass3b.o $(D)/pass4.o \
+    $(D)/pass5.o $(D)/setup.o $(D)/utilities.o $(D)/ufs_subr.o \
+    $(D)/ufs_tables.o $(D)/fslib.o: CPPFLAGS += \
+    -Icmd/fs.d/ufs/roll_log -D_LARGEFILE64_SOURCE -Icmd/fs.d -Ilib/libadm/inc
+$(D)/main.o $(D)/dir.o $(D)/dup_avl.o $(D)/inode.o $(D)/pass1.o \
+    $(D)/pass1b.o $(D)/pass2.o $(D)/pass3.o $(D)/pass3b.o $(D)/pass4.o \
+    $(D)/pass5.o $(D)/setup.o $(D)/utilities.o $(D)/ufs_subr.o \
+    $(D)/ufs_tables.o $(D)/fslib.o: CERRWARN += \
+    -_gcc=-Wno-parentheses -_gcc=-Wno-implicit-function-declaration $(CNOWARN_UNINIT)
+$(D)/roll_log.o: CERRWARN += -_gcc=-Wno-switch
+$(D)/roll_log.o: SMATCH =
+

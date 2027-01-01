@@ -1,0 +1,192 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+CPPOPTS =	-D_POSIX_PTHREAD_SEMANTICS -D_REENTRANT -I$(D) -Iuts/common \
+		-Icmd/modload
+COPTS =		$(C_PICFLAGS)
+CTF =		no
+
+PROG =		SUNW_audio_link.so
+BINDIR =	usr/lib/devfsadm/linkmod
+MODE =		755
+OBJECTS =	audio_link.o
+MAPFILES =	$(D)/mapfile-vers
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_audio_link.so
+LIBS =		devinfo c
+FILES =		0644 usr/include devfsadm.h \
+		644 etc devlink.tab \
+		0644 etc/dev reserved_devnames
+FILESAS =	0644 etc/default/devfsadm devfsadm.dfl
+
+.include <prog.mk>
+
+PROG =		SUNW_cfg_link.so
+MODE =		755
+OBJECTS =	cfg_link.o
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_cfg_link.so
+
+.include <prog.mk>
+
+PROG =		SUNW_dcam1394_link.so
+MODE =		755
+OBJECTS =	dcam1394_link.o
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_dcam1394_link.so
+
+.include <prog.mk>
+
+PROG =		SUNW_disk_link.so
+MODE =		755
+OBJECTS =	disk_link.o
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_disk_link.so
+LIBS =		devinfo devid c
+
+.include <prog.mk>
+
+PROG =		SUNW_dpio_link.so
+MODE =		755
+OBJECTS =	dpio_link.o
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_dpio_link.so
+LIBS =		devinfo c
+
+.include <prog.mk>
+
+PROG =		SUNW_dtrace_link.so
+MODE =		755
+OBJECTS =	dtrace_link.o
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_dtrace_link.so
+
+.include <prog.mk>
+
+PROG =		SUNW_fssnap_link.so
+MODE =		755
+OBJECTS =	fssnap_link.o
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_fssnap_link.so
+
+.include <prog.mk>
+
+PROG =		SUNW_ieee1394_link.so
+MODE =		755
+OBJECTS =	ieee1394_link.o
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_ieee1394_link.so
+
+.include <prog.mk>
+
+PROG =		SUNW_lofi_link.so
+MODE =		755
+OBJECTS =	lofi_link.o
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_lofi_link.so
+
+.include <prog.mk>
+
+PROG =		SUNW_misc_link.so
+MODE =		755
+OBJECTS =	misc_link.o
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_misc_link.so
+
+.include <prog.mk>
+
+PROG =		SUNW_misc_link_i386.so
+MODE =		755
+OBJECTS =	misc_link_i386.o
+SRCDIRS =	$(D)/i386
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_misc_link_i386.so
+
+.include <prog.mk>
+
+PROG =		SUNW_port_link.so
+MODE =		755
+OBJECTS =	port_link.o
+SRCDIRS =
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_port_link.so
+
+.include <prog.mk>
+
+PROG =		SUNW_ramdisk_link.so
+MODE =		755
+OBJECTS =	ramdisk_link.o
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_ramdisk_link.so
+
+.include <prog.mk>
+
+PROG =		SUNW_sensor_link.so
+MODE =		755
+OBJECTS =	sensor_link.o
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_sensor_link.so
+
+.include <prog.mk>
+
+PROG =		SUNW_sgen_link.so
+MODE =		755
+OBJECTS =	sgen_link.o
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_sgen_link.so
+LIBS =		devinfo devid c
+
+.include <prog.mk>
+
+PROG =		SUNW_smp_link.so
+MODE =		755
+OBJECTS =	smp_link.o
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_smp_link.so
+LIBS =		devinfo c
+
+.include <prog.mk>
+
+PROG =		SUNW_tape_link.so
+MODE =		755
+OBJECTS =	tape_link.o
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_tape_link.so
+
+.include <prog.mk>
+
+PROG =		SUNW_usb_link.so
+MODE =		755
+OBJECTS =	usb_link.o
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_usb_link.so
+
+.include <prog.mk>
+
+PROG =		SUNW_vscan_link.so
+MODE =		755
+OBJECTS =	vscan_link.o
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_vscan_link.so
+
+.include <prog.mk>
+
+PROG =		SUNW_zfs_link.so
+MODE =		755
+OBJECTS =	zfs_link.o
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_zfs_link.so
+
+.include <prog.mk>
+
+PROG =		SUNW_zut_link.so
+MODE =		755
+OBJECTS =	zut_link.o
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS) -Wl,-hSUNW_zut_link.so
+
+.include <prog.mk>
+
+PROG =		devfsadm
+BINDIR =	usr/sbin
+MODE =		755
+LINKS =		disks tapes ports audlinks devlinks drvconfig
+OBJECTS =	devfsadm.o devalloc.o devpolicy.o plcysubr.o
+MAPFILES =
+LDOPTS =
+SRCDIRS =	$(D) cmd/modload
+LIBS =		devinfo gen sysevent nvpair zonecfg bsm
+SYMLINKS =	usr/lib/devfsadm/devfsadmd ../../sbin/devfsadm
+
+.include <prog.mk>
+
+$(D)/devlink.tab: $(D)/devlink.tab.sh
+	/bin/sh $< > $@
+CLOBBER +=	$(D)/devlink.tab

@@ -1,0 +1,30 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		bc
+VARIANTS =	xpg6
+XPG6FLAGS =	-DXPG6
+OBJECTS =	bc.o
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-label
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+
+.include <prog.mk>
+
+FILESAS =	0444 usr/lib/lib.b lib.b.data
+
+.include <prog.mk>
+
+$(D)/bc.c: $(D)/bc.y
+	cd $(@D); $(YACC) $(<|base); $(MV) y.tab.c bc.c
+CLOBBER +=	$(D)/bc.c

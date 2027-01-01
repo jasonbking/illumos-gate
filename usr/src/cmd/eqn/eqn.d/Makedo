@@ -1,0 +1,31 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		eqn
+OBJECTS =	e.o diacrit.o eqnbox.o font.o fromto.o funny.o glob.o \
+		integral.o io.o lex.o lookup.o mark.o matrix.o move.o over.o \
+		paren.o pile.o shift.o size.o sqrt.o text.o
+SRCDIRS =	$(D) cmd/eqn
+MAPFILES =	$(MAPFILE.NGB)
+GENHDRS =	$(D)/e.def
+CPPFIRST =	-I$(D) -Icmd/eqn
+WARN =		-_gcc=-Wno-implicit-function-declaration $(CNOWARN_UNINIT)
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+
+.include <prog.mk>
+
+$(D)/e.o: CERRWARN += -_gcc=-Wno-unused-label
+
+$(D)/e.c + $(D)/e.def: cmd/eqn/e.y
+	cd $(@D); $(YACC) -d $(SRC)/$<; $(MV) y.tab.c e.c; $(MV) y.tab.h e.def
+CLOBBER +=	$(D)/e.c $(D)/e.def

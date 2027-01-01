@@ -1,0 +1,38 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		fsdb
+BINDIR =	usr/lib/fs/udfs
+OBJECTS =	fsdb.o fsdb_yacc.o fsdb_lex.o ud_lib.o
+SRCDIRS =	$(D) cmd/fs.d/udfs/common
+MAPFILES =	$(D)/mapfile-intf $(MAPFILE.LEX) $(MAPFILE.NGB)
+GENHDRS =	$(D)/y.tab.h
+CPPOPTS =	-D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 \
+		-Icmd/fs.d/udfs/common
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-value \
+		-_gcc=-Wno-unused-function
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		no
+LIBS =		malloc l adm
+
+.include <prog.mk>
+
+$(D)/fsdb_yacc.o $(D)/fsdb_lex.o: CERRWARN += -_gcc=-Wno-unused-label
+
+$(D)/fsdb_yacc.c + $(D)/y.tab.h: $(D)/fsdb_yacc.y
+	cd $(@D); $(YACC) -d $(<|base); $(MV) y.tab.c fsdb_yacc.c
+CLOBBER +=	$(D)/fsdb_yacc.c $(D)/y.tab.h
+$(D)/fsdb_lex.c: $(D)/fsdb_lex.l
+	$(LEX) -e -t $< > $@
+CLOBBER +=	$(D)/fsdb_lex.c

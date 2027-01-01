@@ -1,0 +1,73 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+CPPOPTS =	-DSUN -DSVR4 -DSOLARIS_LDAP_CMD -Ilib/libldap5/include/ldap \
+		-Ilib/libsldap/common -Ilib/libnsl/include/rpcsvc \
+		-DNO_LIBLCACHE -DLDAP_REFERRALS -DNET_SSL -DLDAPSSLIO \
+		-DHAVE_SASL_OPTIONS -DSOLARIS_LDAP_CMD
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-function \
+		-_gcc=-Wno-unused-variable $(CNOWARN_UNINIT)
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+
+PROG =		ldapaddent
+BINDIR =	usr/sbin
+OBJECTS =	ldapaddent.o ldapaddrbac.o ldapaddtsol.o standalone.o
+SRCDIRS =	$(D)/ns_ldap
+STD =		$(CSTD_GNU99)
+LIBS =		sldap nsl secdb
+FILESAS =	0555 usr/lib/ldap/idsconfig ns_ldap/idsconfig.sh
+
+.include <prog.mk>
+
+PROG =		ldapclient
+OBJECTS =	ldapclient.o standalone.o
+LIBS =		sldap scf
+
+.include <prog.mk>
+
+PROG =		ldapdelete
+BINDIR =	usr/bin
+OBJECTS =	ldapdelete.o common.o ldaptool-sasl.o fileurl.o convutf8.o
+SRCDIRS =	$(D)/common
+STD =
+LIBS =		ldap
+
+.include <prog.mk>
+
+PROG =		ldaplist
+OBJECTS =	ldaplist.o mapping.o printResult.o standalone.o
+SRCDIRS =	$(D)/ns_ldap
+STD =		$(CSTD_GNU99)
+LIBS =		sldap
+
+.include <prog.mk>
+
+PROG =		ldapmodify
+LINKS =		ldapadd
+OBJECTS =	ldapmodify.o common.o ldaptool-sasl.o fileurl.o convutf8.o
+SRCDIRS =	$(D)/common
+STD =
+LIBS =		ldap
+
+.include <prog.mk>
+
+PROG =		ldapmodrdn
+OBJECTS =	ldapmodrdn.o common.o ldaptool-sasl.o fileurl.o convutf8.o
+
+.include <prog.mk>
+
+PROG =		ldapsearch
+OBJECTS =	ldapsearch.o common.o ldaptool-sasl.o fileurl.o convutf8.o
+
+.include <prog.mk>

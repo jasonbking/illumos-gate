@@ -1,0 +1,31 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		vfontedpr
+BINDIR =	usr/lib
+OBJECTS =	vfontedpr.o vgrindefs.o regexp.o
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-unused-function
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+FILES =		0644 usr/share/lib/tmac tmac.vgrind
+
+FILESAS =	0444 usr/lib/vgrindefs vgrindefs.src
+
+.include <prog.mk>
+
+SCRIPTS =	vgrind.ksh
+SCRIPTDIR =	usr/bin
+SCRIPTSED =	-e "s/TEXT_DOMAIN/SUNW_OST_OSCMD/g"
+
+.include <prog.mk>

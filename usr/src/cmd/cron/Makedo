@@ -1,0 +1,99 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-value
+SMOFF =		signed_integer_overflow_check,all_func_returns
+CTF =		no
+
+PROG =		at
+MODE =		04755
+VARIANTS =	xpg4
+OBJECTS =	at.o att1.o att2.o permit.o funcs.o
+OBJECTS_xpg4 =	values-xpg4.o
+SRCDIRS =	$(D) lib/crt/common
+GENHDRS =	$(D)/att1.h
+CPPOPTS =	-D_FILE_OFFSET_BITS=64 -Icommon/util
+LIBS =		bsm project secdb
+FILES =		444 lib/svc/manifest/system cron.xml \
+		0555 lib/svc/method svc-cron
+SYMLINKS =	usr/lib/cron ../../etc/cron.d
+
+.include <prog.mk>
+
+PROG =		atq
+MODE =		04755
+VARIANTS =
+OBJECTS =	atq.o permit.o funcs.o
+OBJECTS_xpg4 =
+SRCDIRS =
+GENHDRS =	$(D)/att1.h
+LIBS =		bsm secdb
+
+.include <prog.mk>
+
+PROG =		atrm
+MODE =		04755
+OBJECTS =	atrm.o getresponse.o permit.o funcs.o
+SRCDIRS =	$(D) common/util
+GENHDRS =	$(D)/att1.h
+
+.include <prog.mk>
+
+PROG =		cron
+BINDIR =	usr/sbin
+OBJECTS =	cron.o elm.o parse.o funcs.o
+SRCDIRS =
+GENHDRS =	$(D)/att1.h
+LIBS =		bsm pam project contract zoneinfo custr
+SYMLINKS =	etc/cron ../usr/sbin/cron
+
+.include <prog.mk>
+
+PROG =		crontab
+BINDIR =	usr/bin
+MODE =		04555
+VARIANTS =	xpg4 xpg6
+XPG6FLAGS =	-DXPG6
+OBJECTS =	crontab.o parse.o getresponse.o permit.o funcs.o
+SRCDIRS =	$(D) common/util
+GENHDRS =	$(D)/att1.h
+LIBS =		bsm secdb pam zoneinfo custr
+
+.include <prog.mk>
+
+PROG =		parsetest
+BINDIR =	none
+VARIANTS =
+OBJECTS =	parsetest.o
+OBJSRCS =	parsetest.o $(D)/parse.c
+SRCDIRS =
+GENHDRS =	$(D)/att1.h
+CPPOPTS =	-DPARSETEST -D_FILE_OFFSET_BITS=64 -Icommon/util
+LIBS =		custr
+
+.include <prog.mk>
+
+FILESAS =	0555 usr/bin/batch batch.sh \
+		0555 usr/xpg4/bin/batch batch.xpg4.sh \
+		0644 etc/default/cron cron.dfl
+
+.include <prog.mk>
+
+$(D)/att1.o $(D)/att2.o $(D)/xpg4_att1.o $(D)/xpg4_att2.o: CERRWARN += -_gcc=-Wno-unused-label
+
+$(D)/att1.c + $(D)/att1.h: $(D)/att1.y
+	cd $(@D); $(YACC) -d $(<|base); $(MV) y.tab.c att1.c; $(MV) y.tab.h att1.h
+CLOBBER +=	$(D)/att1.c $(D)/att1.h
+$(D)/att2.c: $(D)/att2.l $(D)/att2.ed
+	cd $(@D); $(LEX) att2.l; $(ED) - lex.yy.c < att2.ed; \
+	    $(MV) -f lex.yy.c att2.c
+CLOBBER +=	$(D)/att2.c

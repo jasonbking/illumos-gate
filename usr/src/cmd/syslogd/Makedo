@@ -1,0 +1,33 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		syslogd
+BINDIR =	usr/sbin
+OBJECTS =	syslogd.o queue.o list.o conf.o
+CPPOPTS =	-DNDEBUG -D_POSIX_PTHREAD_SEMANTICS -D_REENTRANT
+WARN =		$(CNOWARN_UNINIT)
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LIBS =		scf nsl
+FILES =		444 lib/svc/manifest/system system-log.xml \
+		0555 lib/svc/method system-log \
+		0644 etc syslog.conf \
+		0555 usr/lib newsyslog \
+		0644 var/log i386/syslog \
+		0600 var/log i386/authlog
+FILESAS =	0644 etc/default/syslogd syslogd.dfl
+
+.include <prog.mk>
+
+$(D)/$(MACH)/syslog $(D)/$(MACH)/authlog: | $(D)/$(MACH)
+	$(ECHO) '\c' > $@
+CLOBBER +=	$(D)/$(MACH)/syslog $(D)/$(MACH)/authlog

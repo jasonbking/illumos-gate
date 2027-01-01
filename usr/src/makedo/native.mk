@@ -23,12 +23,16 @@ NATIVEOBJS :=
 O :=		$(D)/$(s|base|noext).o
 NATIVEOBJS :=	$(NATIVEOBJS) $(O)
 $(O): $(s)
-	$(NATIVECC) $(NATIVE_CFLAGS) $(NATIVE_CFLAGS.my) $(CPPOPTS) -c -o $@ $<
+	$(NATIVECC) $(NATIVE_CFLAGS) $(NATIVE_CFLAGS.my) $(NATIVE_CPP.my) \
+	    -c -o $@ $<
 .endfor
 $(D)/$(PROG): $(NATIVEOBJS)
 	$(NATIVECC) $(NATIVE_CFLAGS) $(NATIVE_CFLAGS.my) -o $@ $(NATIVEOBJS) \
-	    $(LIBS:%=-l%)
-$(NATIVEOBJS) $(D)/$(PROG): CERRWARN += $(WARN)
+	    $(NATIVE_LIBS.my)
+$(D)/$(PROG): NATIVE_LIBS.my := $(LIBS:%=-l%)
+$(NATIVEOBJS): NATIVE_CPP.my := $(CPPOPTS)
+$(NATIVEOBJS) $(D)/$(PROG): CERRWARN += $(WARN.my)
+$(NATIVEOBJS) $(D)/$(PROG): WARN.my := $(WARN)
 $(NATIVEOBJS) $(D)/$(PROG): NATIVE_CFLAGS.my :=
 .if "$(VERBOSE)" != "no"
 $(NATIVEOBJS) $(D)/$(PROG): NATIVE_CFLAGS.my := $(CCVERBOSE)

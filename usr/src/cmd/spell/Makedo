@@ -1,0 +1,69 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+BINDIR =	usr/lib/spell
+WARN =		-_gcc=-Wno-parentheses
+CTF =		no
+
+PROG =		hashcheck
+OBJECTS =	hashcheck.o hash.o huff.o
+FILES =		0644 usr/lib/spell hstop \
+		0644 usr/lib/spell hlistb \
+		0644 usr/lib/spell hlista \
+		0666 var/adm spellhist
+
+.include <prog.mk>
+
+PROG =		hashmake
+OBJECTS =	hashmake.o hash.o
+
+.include <prog.mk>
+
+PROG =		spellin
+OBJECTS =	spellin.o huff.o
+
+.include <prog.mk>
+
+PROG =		spellprog
+OBJECTS =	spellprog.o hash.o hashlook.o huff.o
+
+.include <prog.mk>
+
+SCRIPTS =	spell
+SCRIPTDIR =	usr/bin
+
+.include <prog.mk>
+
+SCRIPTS =	compress
+SCRIPTDIR =	usr/lib/spell
+
+.include <prog.mk>
+
+# The dictionaries are made with these, see native/Makedo
+H :=		$(D)/native
+$(D)/htemp1: $(D)/list $(D)/local $(D)/extra $(H)/hashmk1
+	$(CAT) $(@D)/list $(@D)/local $(@D)/extra | $(@D)/native/hashmk1 > $@
+.for h w in hlista american hlistb british
+$(D)/$(h): $(D)/$(w) $(D)/htemp1 $(H)/hashmk1 $(H)/spellin1
+	$(@D)/native/hashmk1 < $< | sort -u - $(@D)/htemp1 > $@.tmp
+	$(@D)/native/spellin1 `wc $@.tmp | \
+	    $(SED) -n 's/\([^ ]\) .*/\1/p'` < $@.tmp > $@
+	$(RM) $@.tmp
+.endfor
+$(D)/hstop: $(D)/stop $(H)/hashmk1 $(H)/spellin1
+	$(@D)/native/hashmk1 < $< | sort -u > $@.tmp
+	$(@D)/native/spellin1 `wc $@.tmp | \
+	    $(SED) -n 's/\([^ ]\) .*/\1/p'` < $@.tmp > $@
+	$(RM) $@.tmp
+
+$(D)/spellhist:
+	$(ECHO) '\c' > $@
+CLOBBER +=	$(D)/htemp1 $(D)/hlista $(D)/hlistb $(D)/hstop $(D)/spellhist

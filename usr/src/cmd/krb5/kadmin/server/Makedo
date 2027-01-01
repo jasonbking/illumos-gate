@@ -1,0 +1,41 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		kadmind
+BINDIR =	usr/lib/krb5
+MODE =		0500
+OBJECTS =	kadm_rpc_svc.o server_stubs.o ovsec_kadmd.o misc.o \
+		server_glue_v1.o ipropd_svc.o iprop_xdr.o
+GENHDRS =	$(D)/iprop.h
+CPPOPTS =	$(NDEBUGDEF) -DKRB5_DNS_LOOKUP -DKRB5_DNS_LOOKUP_KDC -I$(D) \
+		-Iuts/common/gssapi/mechs/krb5/include -Iuts/common/gssapi \
+		-Ilib/krb5 -Ilib/krb5/kadm5 -Ilib/krb5/kadm5/srv \
+		-Ilib/gss_mechs/mech_krb5/include -Icmd/krb5/iprop \
+		-Iuts/common/gssapi/include -DHAVE_LIBSOCKET=1 -DHAVE_LIBNSL=1 \
+		-DHAVE_COMPILE=1 -DHAVE_STEP=1 -DKRB5_KRB4_COMPAT
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-parentheses \
+		-_gcc=-Wno-unused-function
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LDOPTS =	-R/usr/lib/gss -R/usr/lib/krb5 -L$(ROOT)/usr/lib/krb5
+LIBS =		gss mech_krb5 kadm5srv kdb nsl resolv bsm pam socket
+FILES =		444 lib/svc/manifest/network/security kadmin.xml
+
+.include <prog.mk>
+
+$(D)/iprop.h: cmd/krb5/iprop/iprop.x
+	$(RPCGEN) -h $(SRC)/$< > $@
+CLOBBER +=	$(D)/iprop.h
+$(D)/iprop_xdr.c: cmd/krb5/iprop/iprop.x
+	$(RPCGEN) -c $(SRC)/$< | $(GREP) -v "usr/src/cmd/krb5/iprop" > $@
+CLOBBER +=	$(D)/iprop_xdr.c

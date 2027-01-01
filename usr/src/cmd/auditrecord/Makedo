@@ -1,0 +1,27 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+SCRIPTS =	auditrecord.pl
+SCRIPTDIR =	usr/sbin
+SCRIPTSED =	-e "s@TEXT_DOMAIN@\"SUNW_OST_OSCMD\"@"
+FILES =		0444 usr/lib/audit audit_record_attr
+
+.include <prog.mk>
+
+$(D)/filter_txt: $(D)/filter_txt.pl
+	$(SED) -e "s@TEXT_DOMAIN@\"SUNW_OST_OSCMD\"@" $< > $@
+	chmod +x $@
+$(D)/audit_record_attr: $(D)/audit_record_attr.txt $(D)/filter_txt \
+    $(D)/audit_record_xml lib/libbsm/common/adt.xml
+	$(@D)/filter_txt < $< > $@
+	$(PERL) -I lib/libbsm $(@D)/audit_record_xml lib/libbsm/common/adt.xml \
+	    >> $@
+CLOBBER +=	$(D)/filter_txt $(D)/audit_record_attr

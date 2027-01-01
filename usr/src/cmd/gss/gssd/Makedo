@@ -1,0 +1,56 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+CPPOPTS =	-Iuts/common/gssapi/include -I$(D)
+TEXTDOMAIN =	SUNW_OST_NETRPC
+WARN =		-_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LIBS =		gss nsl
+
+PROG =		gssd
+BINDIR =	usr/lib/gss
+OBJECTS =	gssd.o gssd_proc.o gssd_generic.o gssd_getuid.o gssd_svc.o \
+		gssd_xdr.o
+MAPFILES =	$(D)/mapfile-intf $(MAPFILE.NGB)
+GENHDRS =	$(D)/gssd.h
+FILES =		444 lib/svc/manifest/network/rpc gss.xml
+
+.include <prog.mk>
+
+PROG =		gssdtest
+BINDIR =	none
+OBJECTS =	gssdtest.o gssd_release_name_and_type.o gssd_clnt_stubs.o \
+		gssd_handle.o gssd_clnt.o gssd_xdr.o
+MAPFILES =
+GENHDRS =	$(D)/gssd.h
+
+.include <prog.mk>
+
+# rpcgen puts the name that it's given into what it makes
+$(D)/gssd.x: uts/common/gssapi/gssd.x
+	$(CP) $< $@
+CLOBBER +=	$(D)/gssd.x
+$(D)/gssd.h: $(D)/gssd.x
+	cd $(@D); $(RPCGEN) -M -h gssd.x > gssd.h
+CLOBBER +=	$(D)/gssd.h
+$(D)/gssd_svc.c: $(D)/gssd.x
+	cd $(@D); $(RPCGEN) -M -m gssd.x > gssd_svc.c
+CLOBBER +=	$(D)/gssd_svc.c
+$(D)/gssd_xdr.c: $(D)/gssd.x
+	cd $(@D); $(RPCGEN) -M -c gssd.x > gssd_xdr.c
+CLOBBER +=	$(D)/gssd_xdr.c
+$(D)/gssd_clnt.c: $(D)/gssd.x
+	cd $(@D); $(RPCGEN) -M -l gssd.x > gssd_clnt.c
+CLOBBER +=	$(D)/gssd_clnt.c

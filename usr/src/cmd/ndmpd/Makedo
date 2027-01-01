@@ -1,0 +1,48 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		ndmpd
+BINDIR =	usr/lib/ndmp
+OBJECTS =	ndmp_xdr.o ndmpd_callbacks.o ndmpd_chkpnt.o ndmpd_comm.o \
+		ndmpd_config.o ndmpd_connect.o ndmpd_data.o ndmpd_door.o \
+		ndmpd_dtime.o ndmpd_fhistory.o ndmpd_handler.o ndmpd_log.o \
+		ndmpd_main.o ndmpd_mark.o ndmpd_mover.o ndmpd_prop.o \
+		ndmpd_scsi.o ndmpd_tape.o ndmpd_tar.o ndmpd_tar3.o \
+		ndmpd_util.o ndmpd_zfs.o tlm_backup_reader.o tlm_bitmap.o \
+		tlm_buffers.o tlm_info.o tlm_init.o tlm_lib.o \
+		tlm_restore_writer.o tlm_traverse.o tlm_util.o tlm_hardlink.o
+SRCDIRS =	$(D)/ndmp $(D)/tlm
+GENHDRS =	$(D)/ndmp/ndmp.h $(D)/ndmp/ndmp_xdr.h
+CPPOPTS =	-D_FILE_OFFSET_BITS=64 -DDEBUG -I$(D) -I$(D)/include
+WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-switch $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-address
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+CTF =		no
+LIBS =		socket nsl zfs sec ndmp md5 nvpair umem bsm gen cmdutils \
+		inetutil
+FILES =		0555 lib/svc/method svc-ndmp \
+		444 lib/svc/manifest/system ndmp.xml
+
+.include <prog.mk>
+
+$(D)/ndmp/ndmp.h: $(D)/ndmp/ndmp.x
+	cd $(D.my); $(RPCGEN) -C -h -o ndmp/ndmp.h ndmp/ndmp.x
+$(D)/ndmp/ndmp.h: D.my := $(D)
+CLOBBER +=	$(D)/ndmp/ndmp.h
+$(D)/ndmp/ndmp_xdr.c: $(D)/ndmp/ndmp.x
+	cd $(D.my); $(RPCGEN) -c -o ndmp/ndmp_xdr.c ndmp/ndmp.x
+$(D)/ndmp/ndmp_xdr.c: D.my := $(D)
+CLOBBER +=	$(D)/ndmp/ndmp_xdr.c
+$(D)/ndmp/ndmp_xdr.h: $(D)/ndmp/ndmp.x
+	cd $(D.my); $(RPCGEN) -C -h -o ndmp/ndmp_xdr.h ndmp/ndmp.x
+$(D)/ndmp/ndmp_xdr.h: D.my := $(D)
+CLOBBER +=	$(D)/ndmp/ndmp_xdr.h

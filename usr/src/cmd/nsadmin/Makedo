@@ -1,0 +1,33 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+FILES =		0644 etc ksh.kshrc \
+		0644 etc system
+FILESAS =	0644 etc/profile etc-profile.sh \
+		0644 etc/.login login.csh \
+		0644 etc/skel/.profile dot-profile.sh \
+		0644 root/.profile dot-profile.sh \
+		0644 etc/skel/.kshrc dot-kshrc.sh \
+		0644 root/.bashrc bashrc.sh
+
+.include <prog.mk>
+
+# nightly and bldenv set BUILDVERSION_EXEC
+ROOTDIRS +=	$(ROOT)/etc/versions
+$(D): $(ROOT)/etc/versions/build
+.if !empty(BUILDVERSION_EXEC)
+.PHONY: $(ROOT)/etc/versions/build
+$(ROOT)/etc/versions/build: | $(ROOT)/etc/versions
+	$(BUILDVERSION_EXEC) > $@
+.else
+$(ROOT)/etc/versions/build: | $(ROOT)/etc/versions
+	$(TOUCH) $@
+.endif

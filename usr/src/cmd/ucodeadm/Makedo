@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		ucodeadm
+BINDIR =	usr/sbin
+OBJECTS =	ucodeadm.o ucode_errno.o ucode_utils_intel.o ucode_utils_amd.o \
+		bitext.o
+SRCDIRS =	$(D) common/ucode common/bitext
+CPPOPTS =	-Icommon
+STD =		$(CSTD_GNU17)
+CTF =		objs
+LIBS =		gen
+
+.include <prog.mk>
+
+$(D)/ucode_errno.c: common/ucode/mkerrno.sh common/ucode/ucode_errno.h
+	sh common/ucode/mkerrno.sh common/ucode/ucode_errno.h > $@
+CLOBBER +=	$(D)/ucode_errno.c

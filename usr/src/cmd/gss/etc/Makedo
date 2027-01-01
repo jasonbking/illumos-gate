@@ -1,0 +1,27 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+FILES =		0644 etc/gss mech \
+		0644 etc/gss qop \
+		0644 etc/gss gsscred.conf \
+		0644 etc/krb5 warn.conf \
+		0644 etc/krb5 krb5.conf \
+		0644 etc/krb5 kdc.conf \
+		0644 etc/krb5 kpropd.acl \
+		0644 etc/krb5 kadm5.acl
+
+.include <prog.mk>
+
+all: $(D)/dummy_mech_token.conf
+$(D): $(D)/dummy_mech_token.conf
+$(D)/dummy_mech_token.conf: $(D)/dummy_mech_token.conf.sh
+	cd $(@D); sh $(<|base)
+CLOBBER +=	$(D)/dummy_mech_token.conf

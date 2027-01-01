@@ -1,0 +1,39 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		csh
+BINDIR =	usr/has/bin
+OBJECTS =	printf.o sh.char.o sh.dir.o sh.dol.o sh.err.o sh.exec.o \
+		sh.exp.o sh.file.o sh.func.o sh.glob.o sh.hist.o sh.init.o \
+		sh.lex.o sh.misc.o sh.parse.o sh.print.o sh.proc.o sh.sem.o \
+		sh.set.o sh.time.o sh.tchar.o sh.tconst.o sh.o wait3.o \
+		signal.o
+SRCDIRS =	$(D) $(D)/i386
+MAPFILES =	$(D)/mapfile-intf $(MAPFILE.NGB)
+GENHDRS =	$(D)/sh.tconst.h
+CPPFIRST =	-I$(D)
+CPPOPTS =	-DVFORK -DFILEC -DBSD_COMP -DFIVE -DMBCHAR -Icmd/sh \
+		-D_FILE_OFFSET_BITS=64
+WARN =		-_gcc=-Wno-implicit-function-declaration $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-parentheses -_gcc=-Wno-implicit-int \
+		-_gcc=-Wno-unused-function -_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-clobbered -_gcc=-Wno-extra
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LIBS =		curses
+SYMLINKS =	usr/bin/csh ../has/bin/csh
+
+.include <prog.mk>
+
+$(D)/sh.tconst.h: $(D)/sh.tconst.c $(D)/make.sh.tconst.h.ed
+	cd $(@D); $(ED) sh.tconst.c < make.sh.tconst.h.ed
+CLOBBER +=	$(D)/sh.tconst.h

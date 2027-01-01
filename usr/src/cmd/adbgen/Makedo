@@ -1,0 +1,49 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODE =		0755
+BINDIR =	usr/lib/adb
+SRCDIRS =	$(D)/common
+SMATCH =	off
+VERBOSE =	no
+
+PROG =		adbgen1
+
+.include <prog.mk>
+
+MODE =		0755
+PROG =		adbgen3
+
+.include <prog.mk>
+
+MODE =		0755
+PROG =		adbgen4
+
+.include <prog.mk>
+
+# What these make is linked with adbsub.o
+MODE =		0755
+SCRIPTS =	common/adbgen.sh
+SCRIPTDIR =	usr/lib/adb
+FILES =		0644 usr/lib/adb $(MACH)/adbsub.o \
+		0644 usr/lib/adb/$(MACH64) $(MACH64)/adbsub.o
+
+.include <prog.mk>
+
+.for b in 32 64
+$(D)/$(ARCH_$(b)):
+	$(MKDIR) -p $@
+$(D)/$(ARCH_$(b))/adbsub.o: $(D)/common/adbsub.c | $(D)/$(ARCH_$(b)) install_h
+	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) -c -o $@ $<
+	$(POST_PROCESS_O)
+$(D)/$(ARCH_$(b))/adbsub.o: TEXT_DOMAIN = SUNW_OST_OSCMD
+CLOBBER +=	$(D)/$(ARCH_$(b))/adbsub.o
+.endfor

@@ -1,0 +1,40 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+CPPOPTS =	-Icmd/fs.d/nfs/lib -D_POSIX_PTHREAD_SEMANTICS
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-parentheses \
+		$(CNOWARN_UNINIT)
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		no
+
+PROG =		nfsmapid
+BINDIR =	usr/lib/nfs
+OBJECTS =	nfsmapid.o nfsmapid_server.o nfs_resolve.o
+SRCDIRS =	$(D) cmd/fs.d/nfs/lib
+PROBES =	$(D)/nfsmapid_dt.d
+LDOPTS =	$(ZIGNORE) -L$(ROOT)/usr/lib/nfs -R/usr/lib/nfs
+LIBS =		nsl mapid dtrace idmap
+
+.include <prog.mk>
+
+PROG =		nfsmapid_test
+BINDIR =	none
+OBJECTS =	nfsmapid_test.o
+SRCDIRS =
+PROBES =
+LDOPTS =	-L$(ROOT)/usr/lib/nfs -R/usr/lib/nfs
+LIBS =
+
+.include <prog.mk>
+

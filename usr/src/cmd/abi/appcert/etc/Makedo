@@ -1,0 +1,23 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+FILES =		0444 usr/lib/abi/appcert etc.alt \
+		0444 usr/lib/abi/appcert etc.scoped \
+		0444 usr/lib/abi/appcert etc.tweaks \
+		0444 usr/lib/abi/appcert etc.warn
+
+.include <prog.mk>
+
+.for f in etc.alt etc.scoped etc.tweaks etc.warn
+$(D)/$(f): $(D)/$(f).in
+	$(SED) -e 's,gettext("\([^"]*\)"),\1,' $< > $@
+CLOBBER +=	$(D)/$(f)
+.endfor

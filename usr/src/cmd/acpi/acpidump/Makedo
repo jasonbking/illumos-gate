@@ -1,0 +1,28 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		acpidump
+BINDIR =	usr/sbin
+OBJECTS =	apmain.o apdump.o apfiles.o getopt.o tbprint.o tbxfroot.o \
+		osillumostbl.o utascii.o utbuffer.o utdebug.o utexcep.o \
+		utmath.o utnonansi.o utxferror.o utglobal.o osunixdir.o osl.o \
+		osunixxf.o uthex.o utstrsuppt.o utstrtoul64.o
+SRCDIRS =	$(D) cmd/acpi/common common/acpica/tables \
+		common/acpica/utilities
+CPPOPTS =	-Iuts/intel/sys/acpi -DACPI_DUMP_APP \
+		-DACPI_DATE=\"`echo SunOS Development | sed -e 's/ /_/g'`\"
+WARN =		-_gcc=-Wno-unused-function
+SMOFF =		all_func_returns
+VERBOSE =	no
+CTF =		objs
+LIBS =		devinfo
+
+.include <prog.mk>

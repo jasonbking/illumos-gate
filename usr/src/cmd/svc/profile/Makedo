@@ -1,0 +1,46 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+FILES =		0444 etc/svc/profile generic_open.xml \
+		0444 etc/svc/profile generic_limited_net.xml \
+		0444 etc/svc/profile inetd_generic.xml \
+		0444 etc/svc/profile inetd_upgrade.xml \
+		0444 etc/svc/profile ns_dns.xml \
+		0444 etc/svc/profile ns_files.xml \
+		0444 etc/svc/profile ns_ldap.xml \
+		0444 etc/svc/profile ns_nis.xml \
+		0444 etc/svc/profile ns_none.xml \
+		0444 etc/svc/profile platform_SUNW,SPARC-Enterprise.xml \
+		0444 etc/svc/profile platform_SUNW,Sun-Fire-880.xml \
+		0444 etc/svc/profile platform_SUNW,Sun-Fire.xml \
+		0444 etc/svc/profile platform_none.xml \
+		0444 etc/svc/profile platform_sun4v.xml
+HARDLINKS =	etc/svc/profile/platform_SUNW,Sun-Fire-V890.xml etc/svc/profile/platform_SUNW,Sun-Fire-880.xml
+
+.include <prog.mk>
+
+all: $(D)/check_open $(D)/check_limited
+$(D): $(D)/check_open $(D)/check_limited
+OPEN :=		$(D)/generic_open.xml $(D)/inetd_generic.xml
+LIMITED :=	$(D)/generic_limited_net.xml
+$(D)/check_open: CHECKED := $(OPEN)
+$(D)/check_open: COVERING := $(LIMITED)
+$(D)/check_limited: CHECKED := $(LIMITED)
+$(D)/check_limited: COVERING := $(OPEN)
+.for p in open limited
+$(D)/check_$(p): $(D)/listsvcs.pl $(OPEN) $(LIMITED)
+	$(PERL) -w $< -e $(CHECKED) > $@.enabled
+	$(PERL) -w $< $(COVERING) > $@.all
+	/usr/bin/comm -23 $@.enabled $@.all | tee $@.notcovered
+	test ! -s $@.notcovered && $(TOUCH) $@
+CLOBBER +=	$(D)/check_$(p) $(D)/check_$(p).enabled \
+		$(D)/check_$(p).all $(D)/check_$(p).notcovered
+.endfor

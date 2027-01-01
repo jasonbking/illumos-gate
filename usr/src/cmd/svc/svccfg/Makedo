@@ -1,0 +1,37 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		svccfg
+BINDIR =	usr/sbin
+OBJECTS =	svccfg_main.o svccfg_engine.o svccfg_internal.o \
+		svccfg_libscf.o svccfg_tmpl.o svccfg_xml.o svccfg_help.o \
+		svccfg_grammar.o svccfg_lex.o manifest_find.o manifest_hash.o \
+		notify_params.o
+SRCDIRS =	$(D) cmd/svc/common
+MAPFILES =	$(MAPFILE.LEX) $(MAPFILE.NGB)
+GENHDRS =	$(D)/svccfg_grammar.h
+CPPOPTS =	-Icmd/svc/common -I$(ADJUNCT_PROTO)/usr/include/libxml2
+WARN =		-_gcc=-Wno-unused-label -_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-switch $(CNOWARN_UNINIT) -_gcc=-Wno-unused-label
+SMATCH =	off
+VERBOSE =	no
+CTF =		objs
+LDOPTS =	-Wl,-zassert-deflib=libxml2.so
+LIBS =		xml2 scf l uutil umem md nvpair tecla
+
+.include <prog.mk>
+
+$(D)/svccfg_grammar.c + $(D)/svccfg_grammar.h: $(D)/svccfg.y
+	cd $(@D); $(YACC) -d $(<|base); $(MV) y.tab.c svccfg_grammar.c; $(MV) y.tab.h svccfg_grammar.h
+CLOBBER +=	$(D)/svccfg_grammar.c $(D)/svccfg_grammar.h
+$(D)/svccfg_lex.c: $(D)/svccfg.l
+	$(LEX) -t $< > $@
+CLOBBER +=	$(D)/svccfg_lex.c

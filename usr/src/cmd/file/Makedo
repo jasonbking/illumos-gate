@@ -1,0 +1,31 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		file
+BINDIR =	usr/has/bin
+VARIANTS =	xpg4
+OBJECTS =	file.o elf_read32.o elf_read64.o magicutils.o elfcap.o
+SRCDIRS =	$(D) common/elfcap
+OBJSRCS =	elf_read32.o $(D)/elf_read.c \
+		elf_read64.o $(D)/elf_read.c
+CPPOPTS =	-Icommon/elfcap -Icommon/sgsrtcid
+WARN =		$(CNOWARN_UNINIT) -_gcc=-Wno-type-limits
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		no
+LIBS =		elf
+FILES =		0444 etc magic
+SYMLINKS =	usr/bin/file ../has/bin/file
+
+.include <prog.mk>
+
+$(D)/elf_read64.o: CPPFLAGS += -D_ELF64
+$(D)/xpg4_elf_read64.o: CPPFLAGS += -D_ELF64

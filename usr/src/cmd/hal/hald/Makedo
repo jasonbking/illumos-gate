@@ -1,0 +1,62 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		hald
+BINDIR =	usr/lib/hal
+OBJECTS =	hald_marshal.o device.o device_info.o device_store.o hald.o \
+		hald_dbus.o hald_runner.o ids.o logger.o property.o util.o \
+		util_helper.o util_pm.o devinfo.o devinfo_ieee1394.o \
+		devinfo_misc.o devinfo_pci.o devinfo_storage.o devinfo_usb.o \
+		hotplug.o osspec.o sysevent.o devinfo_acpi.o devinfo_cpu.o \
+		hexdump.o ilstr.o
+SRCDIRS =	$(D) $(D)/solaris common/hexdump common/ilstr
+GENHDRS =	$(D)/hald_marshal.h
+CPPOPTS =	-DDBUS_API_SUBJECT_TO_CHANGE \
+		-DDBUS_SYSTEMD_DIR=\"/etc/dbus-1/system.d\" \
+		-I$(ADJUNCT_PROTO)/usr/include/dbus-1.0 \
+		-I$(ADJUNCT_PROTO)/usr/lib/dbus-1.0/include \
+		-I$(ADJUNCT_PROTO)/usr/include/glib-2.0 \
+		-I$(ADJUNCT_PROTO)/usr/lib/glib-2.0/include \
+		-DPACKAGE_DATA_DIR=\"/usr/share\" \
+		-DPACKAGE_OLD_DATA_DIR=\"/usr/lib\" \
+		-DPACKAGE_BIN_DIR=\"/usr/bin\" \
+		-DPACKAGE_LIBEXEC_DIR=\"/usr/lib/hal\" \
+		-DPACKAGE_SCRIPT_DIR=\"/usr/lib/hal\" \
+		-DPACKAGE_LOCALSTATEDIR=\"/var\" \
+		-DPACKAGE_SYSCONF_DIR=\"/etc\" \
+		-DPACKAGE_LOCALE_DIR=\"/usr/lib/locale\" \
+		-DPACKAGE_VERSION=\"0.5.8\" -DPACKAGE_STRING=\""hal 0.5.8"\" \
+		-DHALD_PID_FILE=\"/var/run/hald/pid\" \
+		-DHALD_SOCKET_DIR=\"/var/run/hald\" -DHAVE_ASPRINTF \
+		-DHAVE_POLKIT -DHWDATA_DIR=\"/usr/share/hwdata\" \
+		-DHAL_USER=\"daemon\" -DHAL_GROUP=\"daemon\"
+WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-value \
+		-_gcc=-Wno-extra -_gcc=-Wno-parentheses -_gcc=-Wno-address \
+		-_gcc=-Wno-unused-function
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		no
+LDOPTS =	-Wl,-zassert-deflib=libdbus-1.so \
+		-Wl,-zassert-deflib=libdbus-glib-1.so \
+		-Wl,-zassert-deflib=libglib-2.0.so \
+		-Wl,-zassert-deflib=libgobject-2.0.so \
+		-Wl,-zassert-deflib=libexpat.so
+LIBS =		c m dbus-1 dbus-glib-1 glib-2.0 gobject-2.0 devinfo sysevent \
+		nvpair kstat cfgadm expat expat
+
+.include <prog.mk>
+
+.for e o in h --header c --body
+$(D)/hald_marshal.$(e): $(D)/hald_marshal.list
+	glib-genmarshal --prefix=hald_marshal $< $(o) > $@
+CLOBBER +=	$(D)/hald_marshal.$(e)
+.endfor

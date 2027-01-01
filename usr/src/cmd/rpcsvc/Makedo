@@ -1,0 +1,123 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+CPPFIRST =	-I$(D)
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-parentheses \
+		-_gcc=-Wno-extra -_gcc=-Wno-unused-function
+SMATCH =	off
+
+PROG =		rpc.rstatd
+BINDIR =	usr/lib/netsvc/rstat
+OBJECTS =	rstat_main.o rstat_proc.o rstat_svc.o rstat_v2_svc.o \
+		rstat_v2_xdr.o
+GENHDRS =	$(D)/rwall.h $(D)/spray.h $(D)/rstat.h $(D)/rstat_v2.h
+VERBOSE =	no
+CTF =		no
+LIBS =		nsl rpcsvc kstat
+FILES =		0644 etc net_files/rpc \
+		444 lib/svc/manifest/network/rpc rusers.xml \
+		444 lib/svc/manifest/network/rpc spray.xml \
+		444 lib/svc/manifest/network/rpc wall.xml \
+		444 lib/svc/manifest/network/rpc rstat.xml
+
+.include <prog.mk>
+
+PROG =		rpc.rusersd
+BINDIR =	usr/lib/netsvc/rusers
+GENHDRS =	$(D)/rwall.h $(D)/spray.h $(D)/rstat.h $(D)/rstat_v2.h
+CTF =
+LIBS =		nsl rpcsvc
+
+.include <prog.mk>
+
+PROG =		rpc.rwalld
+BINDIR =	usr/lib/netsvc/rwall
+OBJECTS =	rwall_subr.o rwall_svc.o
+GENHDRS =	$(D)/rwall.h $(D)/spray.h $(D)/rstat.h $(D)/rstat_v2.h
+CPPOPTS =	-D_REENTRANT
+CTF =		no
+LIBS =		nsl
+
+.include <prog.mk>
+
+PROG =		rpc.sprayd
+BINDIR =	usr/lib/netsvc/spray
+OBJECTS =	spray_subr.o spray_svc.o
+GENHDRS =	$(D)/rwall.h $(D)/spray.h $(D)/rstat.h $(D)/rstat_v2.h
+CPPOPTS =
+LIBS =		nsl rpcsvc
+
+.include <prog.mk>
+
+PROG =		rup
+BINDIR =	usr/bin
+GENHDRS =	$(D)/rwall.h $(D)/spray.h $(D)/rstat.h $(D)/rstat_v2.h
+CTF =
+
+.include <prog.mk>
+
+PROG =		rusers
+GENHDRS =	$(D)/rwall.h $(D)/spray.h $(D)/rstat.h $(D)/rstat_v2.h
+VERBOSE =
+
+.include <prog.mk>
+
+PROG =		rwall
+BINDIR =	usr/sbin
+OBJECTS =	rwall.o rwall_clnt.o
+GENHDRS =	$(D)/rwall.h $(D)/spray.h $(D)/rstat.h $(D)/rstat_v2.h
+CPPOPTS =	-D_REENTRANT
+VERBOSE =	no
+CTF =		no
+LIBS =		nsl
+
+.include <prog.mk>
+
+PROG =		spray
+OBJECTS =	spray.o spray_clnt.o
+GENHDRS =	$(D)/rwall.h $(D)/spray.h $(D)/rstat.h $(D)/rstat_v2.h
+CPPOPTS =
+LIBS =		nsl rpcsvc
+
+.include <prog.mk>
+
+.for p in rwall spray rstat
+.for e in x h
+$(D)/$(p).$(e): $(ROOTINC)/rpcsvc/$(p).$(e)
+	$(CP) $< $@
+CLOBBER +=	$(D)/$(p).$(e)
+.endfor
+.endfor
+$(D)/rwall_clnt.c: $(D)/rwall.x
+	cd $(@D); $(RPCGEN) -l -M rwall.x > rwall_clnt.c
+CLOBBER +=	$(D)/rwall_clnt.c
+$(D)/rwall_svc.c: $(D)/rwall.x
+	cd $(@D); $(RPCGEN) -A -s datagram_v rwall.x > rwall_svc.c
+CLOBBER +=	$(D)/rwall_svc.c
+$(D)/spray_clnt.c: $(D)/spray.x
+	cd $(@D); $(RPCGEN) -l spray.x > spray_clnt.c
+CLOBBER +=	$(D)/spray_clnt.c
+$(D)/spray_svc.c: $(D)/spray.x
+	cd $(@D); $(RPCGEN) -s datagram_v -s circuit_v spray.x > spray_svc.c
+CLOBBER +=	$(D)/spray_svc.c
+$(D)/rstat_svc.c: $(D)/rstat.x
+	cd $(@D); $(RPCGEN) -C -m rstat.x > rstat_svc.c
+CLOBBER +=	$(D)/rstat_svc.c
+$(D)/rstat_v2.h: $(D)/rstat_v2.x
+	cd $(@D); $(RPCGEN) -C -h rstat_v2.x > rstat_v2.h
+CLOBBER +=	$(D)/rstat_v2.h
+$(D)/rstat_v2_svc.c: $(D)/rstat_v2.x
+	cd $(@D); $(RPCGEN) -C -m rstat_v2.x > rstat_v2_svc.c
+CLOBBER +=	$(D)/rstat_v2_svc.c
+$(D)/rstat_v2_xdr.c: $(D)/rstat_v2.x
+	cd $(@D); $(RPCGEN) -c rstat_v2.x > rstat_v2_xdr.c
+CLOBBER +=	$(D)/rstat_v2_xdr.c

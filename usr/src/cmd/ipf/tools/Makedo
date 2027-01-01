@@ -1,0 +1,118 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+BITS =		64
+MAPFILES =	$(MAPFILE.NGB)
+CPPOPTS =	-Iuts/common/inet/ipf -Iuts/common/inet/pfil -DSUNDDI \
+		-DUSE_INET6 -DSOLARIS2=11 -I$(D) -DIPFILTER_LOOKUP \
+		-DIPFILTER_LOG
+WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-type-limits \
+		$(CNOWARN_UNINIT) -_gcc=-Wno-parentheses \
+		-_gcc=-Wno-unused-function -_gcc=-Wno-empty-body
+SMATCH =	off
+VERBOSE =	no
+CTF =		objs
+
+PROG =		ipf
+BINDIR =	usr/sbin
+OBJECTS =	ipf.o ipfcomp.o ipfzone.o ipf_y.o ipf_l.o
+GENHDRS =	$(D)/ipf_y.h $(D)/ipf_l.h $(D)/ipmon_y.h $(D)/ipmon_l.h \
+		$(D)/ipnat_y.h $(D)/ipnat_l.h $(D)/ippool_y.h $(D)/ippool_l.h
+LDOPTS =	-Lcmd/ipf/lib
+LIBS =		ipf socket nsl
+FILES =		0644 usr/lib/ipf IPFILTER.LICENCE
+
+.include <prog.mk>
+
+PROG =		ipfs
+OBJECTS =	ipfs.o ipfzone.o
+GENHDRS =	$(D)/ipf_y.h $(D)/ipf_l.h $(D)/ipmon_y.h $(D)/ipmon_l.h \
+		$(D)/ipnat_y.h $(D)/ipnat_l.h $(D)/ippool_y.h $(D)/ippool_l.h
+LIBS =		ipf
+
+.include <prog.mk>
+
+PROG =		ipfstat
+OBJECTS =	ipfstat.o ipfzone.o
+GENHDRS =	$(D)/ipf_y.h $(D)/ipf_l.h $(D)/ipmon_y.h $(D)/ipmon_l.h \
+		$(D)/ipnat_y.h $(D)/ipnat_l.h $(D)/ippool_y.h $(D)/ippool_l.h
+LIBS =		ipf curses socket nsl kvm elf
+
+.include <prog.mk>
+
+PROG =		ipftest
+BINDIR =	usr/lib/ipf
+OBJECTS =	ipftest.o ipfzone.o ip_fil.o ip_state.o ip_compat.o ip_frag.o \
+		ip_nat.o ip_nat6.o fil.o ip_htable.o ip_lookup.o ip_proxy.o \
+		ip_auth.o ip_log.o ipf_y.o ipf_l.o ipnat_y.o ipnat_l.o \
+		ippool_y.o ippool_l.o ip_pool.o radix.o
+SRCDIRS =	$(D) uts/common/inet/ipf common/net/patricia
+GENHDRS =	$(D)/ipf_y.h $(D)/ipf_l.h $(D)/ipmon_y.h $(D)/ipmon_l.h \
+		$(D)/ipnat_y.h $(D)/ipnat_l.h $(D)/ippool_y.h $(D)/ippool_l.h
+LDOPTS =	$(ZIGNORE) -Lcmd/ipf/lib
+LIBS =		ipf socket nsl md
+
+.include <prog.mk>
+
+PROG =		ipmon
+BINDIR =	usr/sbin
+OBJECTS =	ipmon.o ipfzone.o ipmon_y.o ipmon_l.o
+SRCDIRS =
+GENHDRS =	$(D)/ipf_y.h $(D)/ipf_l.h $(D)/ipmon_y.h $(D)/ipmon_l.h \
+		$(D)/ipnat_y.h $(D)/ipnat_l.h $(D)/ippool_y.h $(D)/ippool_l.h
+LDOPTS =	-Lcmd/ipf/lib
+LIBS =		ipf socket nsl
+
+.include <prog.mk>
+
+PROG =		ipnat
+OBJECTS =	ipnat.o ipfzone.o ipnat_y.o ipnat_l.o
+GENHDRS =	$(D)/ipf_y.h $(D)/ipf_l.h $(D)/ipmon_y.h $(D)/ipmon_l.h \
+		$(D)/ipnat_y.h $(D)/ipnat_l.h $(D)/ippool_y.h $(D)/ippool_l.h
+LIBS =		ipf socket nsl kvm elf
+
+.include <prog.mk>
+
+PROG =		ippool
+OBJECTS =	ippool.o ipfzone.o ippool_y.o ippool_l.o
+GENHDRS =	$(D)/ipf_y.h $(D)/ipf_l.h $(D)/ipmon_y.h $(D)/ipmon_l.h \
+		$(D)/ipnat_y.h $(D)/ipnat_l.h $(D)/ippool_y.h $(D)/ippool_l.h
+
+.include <prog.mk>
+
+$(D)/ipf_y.o $(D)/ipf_y.o $(D)/ipnat_y.o $(D)/ippool_y.o \
+    $(D)/ipmon_y.o $(D)/ipnat_y.o $(D)/ippool_y.o: CERRWARN += \
+    -_gcc=-Wno-unused-label
+$(D)/ipfstat.o: CPPFLAGS += -DSTATETOP
+
+.for p in ipf ipmon ipnat ippool
+# yacc's temporary files have fixed names, so each one gets its own directory
+$(D)/$(p)_y.c + $(D)/$(p)_y.h: $(D)/$(p)_y.y
+	$(MKDIR) -p $(@D)/yacc.$(p)
+	cd $(@D)/yacc.$(p); $(YACC) -d -b $(p) ../$(p)_y.y; \
+	    $(SED) $(YSED) $(p).tab.c > ../$(p)_y.c; \
+	    $(SED) -e 's/yy/$(p)_yy/g' -e 's/y.tab.h/$(p)_y.h/' \
+	    $(p).tab.h > ../$(p)_y.h
+	$(RM) -r $(@D)/yacc.$(p)
+.if $(p) == ipf
+$(D)/$(p)_y.c: YSED = -e 's/yy/$(p)_yy/g' -e 's/y.tab.h/$(p)_y.c/'
+.else
+$(D)/$(p)_y.c: YSED = -e 's/yy/$(p)_yy/g' -e 's/extern [a-z]* .*();//' \
+	    -e 's/^\(static [a-z]* .*\)();/\1(void);/'
+.endif
+
+$(D)/$(p)_l.c: $(D)/lexer.c
+	$(SED) -e 's/yy/$(p)_yy/g' -e 's/y.tab.h/$(p)_y.h/' \
+	    -e 's/lexer.h/$(p)_l.h/' $< > $@
+$(D)/$(p)_l.h: $(D)/lexer.h
+	$(SED) -e 's/yy/$(p)_yy/g' $< > $@
+CLOBBER +=	$(D)/$(p)_y.c $(D)/$(p)_y.h $(D)/$(p)_l.c $(D)/$(p)_l.h
+.endfor

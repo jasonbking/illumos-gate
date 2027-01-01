@@ -17,7 +17,7 @@
 # A Makedo file for several commands sets their variables and then includes this
 # for each one. The recipes use these copies, since the component's own
 # variables have other values by the time that they run.
-.local A B M O T I N S LIBS.my LAZYLIBS.my CPPOPTS.my CPPFIRST.my WARN.my STD.my \
+.local A B G M O T I N S LIBS.my LAZYLIBS.my CPPOPTS.my CPPFIRST.my WARN.my STD.my \
     LDOPTS.my COPTS.my LIBS_32.my LIBS_64.my CPPOPTS_32.my \
     CPPOPTS_64.my LDOPTS_32.my LDOPTS_64.my ARCHIVES.my CPPFIRST_32.my \
     CPPFIRST_64.my CPPOPTS_xpg4.my CPPOPTS_xpg6.my CPPFIRST_xpg4.my \
@@ -145,6 +145,20 @@ BUILT +=	$(A)/$(v)_%.o:$(d)
 .endfor
 .endif
 
+# These have a source with another name
+.for o s in $(OBJSRCS)
+.if $(v) == std
+N :=		$(A)/$(o)
+.else
+N :=		$(A)/$(v)_$(o)
+.endif
+.if !empty(O|match $(N)) && empty(BUILT|match $(N))
+$(N): $(s) | install_h
+	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) -c -o $@ $<
+	$(POST_PROCESS_O)
+.endif
+.endfor
+
 # N is what's new: an object can be in more than one command
 .if empty(BUILT|match *.o)
 N :=		$(O)
@@ -245,6 +259,21 @@ $(T): PROCESS_CTF = $(CTFCONVERT) -L VERSION $@
 .endif
 .endif
 $(T): OBJS := $(O)
+.if !empty(PROBES)
+# dtrace changes its objects, so it gets copies, which are linked
+G :=		$(PROBES|base|noext)
+G :=		$(A)/$(G).o
+$(A)/dt:
+	$(MKDIR) -p $@
+$(G): $(PROBES) $(O) | $(A)/dt
+	$(CP) $(OBJS) $(@|dir)/dt
+	$(DTRACE) -G -$(b) -s $< -o $@ $(DTOBJS)
+$(G): OBJS := $(O)
+$(G): DTOBJS := $(O:$(A)/%=$(A)/dt/%)
+$(T): OBJS := $(G) $(O:$(A)/%=$(A)/dt/%)
+$(T): $(G)
+CLOBBER +=	$(G) $(O:$(A)/%=$(A)/dt/%)
+.endif
 .if !empty(ARCHIVE)
 $(T): $(O)
 	$(RM) $@
@@ -334,6 +363,8 @@ install: $(D)
 PROG :=
 ARCHIVE :=
 OBJECTS :=
+OBJSRCS :=
+PROBES :=
 LINKS :=
 ISAEXEC :=
 SCRIPTS :=

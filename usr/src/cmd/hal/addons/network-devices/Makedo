@@ -1,0 +1,53 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		hald-addon-network-discovery
+BINDIR =	usr/lib/hal
+OBJECTS =	addon-network-discovery.o probe-snmp.o snmp.o logger.o cache.o \
+		common.o printer.o
+SRCDIRS =	$(D) cmd/hal/probing/network-printer cmd/hal/hald \
+		cmd/hal/utils
+CPPOPTS =	-DDBUS_API_SUBJECT_TO_CHANGE \
+		-DDBUS_SYSTEMD_DIR=\"/etc/dbus-1/system.d\" \
+		-I$(ADJUNCT_PROTO)/usr/include/dbus-1.0 \
+		-I$(ADJUNCT_PROTO)/usr/lib/dbus-1.0/include \
+		-I$(ADJUNCT_PROTO)/usr/include/glib-2.0 \
+		-I$(ADJUNCT_PROTO)/usr/lib/glib-2.0/include \
+		-DPACKAGE_DATA_DIR=\"/usr/share\" \
+		-DPACKAGE_OLD_DATA_DIR=\"/usr/lib\" \
+		-DPACKAGE_BIN_DIR=\"/usr/bin\" \
+		-DPACKAGE_LIBEXEC_DIR=\"/usr/lib/hal\" \
+		-DPACKAGE_SCRIPT_DIR=\"/usr/lib/hal\" \
+		-DPACKAGE_LOCALSTATEDIR=\"/var\" \
+		-DPACKAGE_SYSCONF_DIR=\"/etc\" \
+		-DPACKAGE_LOCALE_DIR=\"/usr/lib/locale\" \
+		-DPACKAGE_VERSION=\"0.5.8\" -DPACKAGE_STRING=\""hal 0.5.8"\" \
+		-DHALD_PID_FILE=\"/var/run/hald/pid\" \
+		-DHALD_SOCKET_DIR=\"/var/run/hald\" -DHAVE_ASPRINTF \
+		-DHAVE_POLKIT -DHWDATA_DIR=\"/usr/share/hwdata\" \
+		-DHAL_USER=\"daemon\" -DHAL_GROUP=\"daemon\" \
+		-I$(ROOT)/usr/include/hal -Icmd/hal/hald -Icmd/hal/utils
+WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-value \
+		-_gcc=-Wno-extra -_gcc=-Wno-parentheses -_gcc=-Wno-address \
+		-_gcc=-Wno-unused-function
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		no
+LDOPTS =	-Wl,-zassert-deflib=libdbus-1.so \
+		-Wl,-zassert-deflib=libglib-2.0.so \
+		-Wl,-zassert-deflib=libdbus-glib-1.so \
+		-Wl,-zassert-deflib=libnetsnmp.so $(ZIGNORE)
+LIBS =		c dbus-1 hal glib-2.0 dbus-glib-1 nsl socket netsnmp
+FILES =		444 lib/svc/manifest/network network-discovery.xml \
+		555 lib/svc/method svc-network-discovery
+
+.include <prog.mk>

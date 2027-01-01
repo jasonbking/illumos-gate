@@ -1,0 +1,51 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+CPPOPTS =	-I$(D)
+WARN =		$(CNOWARN_UNINIT) -_gcc=-Wno-switch \
+		-_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-implicit-function-declaration
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+
+PROG =		geniconvtbl
+OBJECTS =	itmcomp.o assemble.o disassemble.o itm_util.o itm_comp.o \
+		itm_lex.o
+GENHDRS =	$(D)/y.tab.h
+CPPOPTS_32 =	-D_FILE_OFFSET_BITS=64
+LIBS =		gen
+
+.include <prog.mk>
+
+# The iconv module that reads the tables
+PROG =		geniconvtbl.so
+OBJECTS =	geniconvtbl.o
+BINDIR =	usr/lib/iconv
+BITS =		32 64
+CPPOPTS =	-I$(D) -D_REENTRANT
+COPTS =		$(C_PICFLAGS)
+LDOPTS =	$(GSHARED) -Wl,-hgeniconvtbl.so $(ZTEXT) $(ZDEFS)
+MAPFILES =	$(D)/mapfile
+LIBS =		c
+
+.include <prog.mk>
+
+$(ARCHS:%=$(D)/%/geniconvtbl.so): MAPFILE.NES =
+$(ARCHS:%=$(D)/%/geniconvtbl.so): LDSTACKPROTECT =
+$(D)/itm_comp.o $(D)/itm_lex.o: CERRWARN += -_gcc=-Wno-unused-label
+
+$(D)/itm_comp.c + $(D)/y.tab.h: $(D)/itm_comp.y $(D)/yacc.sed
+	cd $(@D); $(YACC) -d itm_comp.y; $(SED) -f yacc.sed y.tab.c > itm_comp.c; \
+	    $(RM) y.tab.c
+$(D)/itm_lex.c: $(D)/itm_comp.l $(D)/lex.sed
+	$(LEX) -t $< | $(SED) -f $(@D)/lex.sed > $@
+CLOBBER +=	$(D)/itm_comp.c $(D)/y.tab.h $(D)/itm_lex.c

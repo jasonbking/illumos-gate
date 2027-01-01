@@ -1,0 +1,54 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-variable
+VERBOSE =	no
+CTF =		no
+
+PROG =		gmsgfmt
+BINDIR =	usr/lib
+OBJECTS =	gnu_msgfmt.o gnu_handle.o gnu_lex.o gnu_hash.o gnu_check.o \
+		gnu_po.o gnu_msgs.o option.o util.o
+GENHDRS =	$(D)/y.tab.h
+
+.include <prog.mk>
+
+PROG =		gmsgfmt_rev
+BINDIR =	none
+OBJECTS =	gnu_msgfmt.o gnu_handle.o gnu_lex.o gnu_hash.o gnu_check.o \
+		gnu_po.o gnu_msgs_rev.o option.o util.o
+GENHDRS =	$(D)/y.tab.h
+
+.include <prog.mk>
+
+PROG =		msgfmt
+BINDIR =	usr/bin
+OBJECTS =	msgfmt.o check_header.o option.o util.o
+GENHDRS =	$(D)/y.tab.h
+
+.include <prog.mk>
+
+PROG =		xgettext
+OBJECTS =	xgettext.o xgettext.lx.o
+GENHDRS =	$(D)/y.tab.h
+
+.include <prog.mk>
+
+$(D)/gnu_po.o $(D)/gnu_po.o $(D)/xgettext.lx.o: CERRWARN += \
+    -_gcc=-Wno-unused-label
+
+$(D)/gnu_po.c + $(D)/y.tab.h: $(D)/gnu_po.y
+	cd $(@D); $(YACC) -d $(<|base); $(MV) y.tab.c gnu_po.c
+CLOBBER +=	$(D)/gnu_po.c $(D)/y.tab.h
+$(D)/xgettext.lx.c: $(D)/xgettext.lx.l
+	$(LEX) -t $< > $@
+CLOBBER +=	$(D)/xgettext.lx.c

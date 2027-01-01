@@ -1,0 +1,32 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		isns
+BINDIR =	usr/sbin
+OBJECTS =	main.o qry.o admintf.o dsapi.o log.o sched.o dseng.o scn.o \
+		cache.o dump.o msgq.o server.o config.o esi.o obj.o utils.o \
+		dd.o func.o pdu.o door.o htable.o
+GENHDRS =	$(D)/isns_provider.h
+CPPOPTS =	-I$(D) -I$(ADJUNCT_PROTO)/usr/include/libxml2 \
+		-DTARGET_DATA_STORE=xml -D_POSIX_PTHREAD_SEMANTICS
+PROBES =	$(D)/isns_provider.d
+WARN =		-_gcc=-Wno-char-subscripts -_gcc=-Wno-ignored-qualifiers \
+		$(CNOWARN_UNINIT) -_gcc=-Wno-implicit-function-declaration
+SMATCH =	off
+LDOPTS =	-Wl,-zassert-deflib=libxml2.so
+LIBS =		secdb socket nsl scf xml2
+FILES =		444 lib/svc/manifest/network isns_server.xml
+
+.include <prog.mk>
+
+$(D)/isns_provider.h: $(D)/isns_provider.d
+	$(DTRACE) -h -s $< -o $@
+CLOBBER +=	$(D)/isns_provider.h

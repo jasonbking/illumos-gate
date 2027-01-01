@@ -1,0 +1,92 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+CPPFIRST =	-I$(D) -Icmd/fs.d -Icmd/fs.d/nfs/lib
+CPPOPTS =	-D_FILE_OFFSET_BITS=64 -D_REENTRANT
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-switch $(CNOWARN_UNINIT) -_gcc=-Wno-unused-function
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+CTF =		no
+
+PROG =		automount
+BINDIR =	usr/lib/fs/autofs
+OBJECTS =	automount.o ns_generic.o ns_files.o ns_nis.o ns_ldap.o \
+		auto_mnttab.o auto_subr.o debug_alloc.o fslib.o smfcfg.o
+SRCDIRS =	$(D) cmd/fs.d cmd/fs.d/nfs/lib
+GENHDRS =	$(D)/webnfs.h
+LIBS =		nsl sldap scf
+FILES =		0644 etc auto_master \
+		0644 etc auto_home \
+		0444 lib/svc/manifest/system/filesystem autofs.xml \
+		0555 lib/svc/method svc-autofs
+FILESAS =	0644 etc/default/autofs autofs.dfl
+SYMLINKS =	usr/sbin/automount ../lib/fs/autofs/automount
+
+.include <prog.mk>
+
+PROG =		automountd
+BINDIR =	usr/lib/autofs
+OBJECTS =	autod_main.o autod_parse.o autod_mount.o autod_nfs.o \
+		nfs_cast.o autod_autofs.o autod_xdr.o autod_readdir.o \
+		autod_lookup.o smfcfg.o ns_generic.o ns_files.o ns_nis.o \
+		ns_ldap.o auto_mnttab.o auto_subr.o debug_alloc.o replica.o \
+		nfs_sec.o nfs_resolve.o nfs_subr.o fslib.o webnfs_xdr.o \
+		webnfs_client.o selfcheck.o
+SRCDIRS =	$(D) cmd/fs.d/nfs/lib cmd/fs.d
+GENHDRS =	$(D)/webnfs.h
+LIBS =		rpcsvc socket nsl sldap kstat scf
+
+.include <prog.mk>
+
+PROG =		mount
+BINDIR =	usr/lib/fs/autofs
+OBJECTS =	mount.o fslib.o debug_alloc.o
+SRCDIRS =	$(D) cmd/fs.d
+GENHDRS =	$(D)/webnfs.h
+LIBS =		scf
+
+.include <prog.mk>
+
+PROG =		share
+OBJECTS =	share.o
+SRCDIRS =
+GENHDRS =	$(D)/webnfs.h
+LIBS =
+
+.include <prog.mk>
+
+PROG =		unshare
+OBJECTS =	unshare.o
+GENHDRS =	$(D)/webnfs.h
+
+.include <prog.mk>
+
+SCRIPTS =	dfshares
+SCRIPTDIR =	usr/lib/fs/autofs
+
+.include <prog.mk>
+
+$(D)/nfs_sec.o: CPPFLAGS += -DWNFS_SEC_NEGO
+
+# rpcgen puts the name that it's given into what it makes
+$(D)/webnfs.x: cmd/fs.d/nfs/lib/webnfs.x
+	$(CP) $< $@
+CLOBBER +=	$(D)/webnfs.x
+$(D)/webnfs.h: $(D)/webnfs.x
+	cd $(@D); $(RPCGEN) -M -C -h -o webnfs.h webnfs.x
+CLOBBER +=	$(D)/webnfs.h
+$(D)/webnfs_client.c: $(D)/webnfs.x
+	cd $(@D); $(RPCGEN) -M -C -l -o webnfs_client.c webnfs.x
+CLOBBER +=	$(D)/webnfs_client.c
+$(D)/webnfs_xdr.c: $(D)/webnfs.x
+	cd $(@D); $(RPCGEN) -M -C -c -o webnfs_xdr.c webnfs.x
+CLOBBER +=	$(D)/webnfs_xdr.c

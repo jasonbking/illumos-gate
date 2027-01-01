@@ -1,0 +1,35 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+FILES =		0644 etc ioctl.syscon \
+		0644 etc passwd \
+		400 etc shadow \
+		0644 etc motd \
+		0644 etc/ftpd ftpusers \
+		0644 usr/kvm README \
+		0400 var/smb smbpasswd
+SYMLINKS =	etc/ftpusers ftpd/ftpusers
+
+.include <prog.mk>
+
+# This has the date in its recipe, so it's made again when that changes
+MOTDDATE !=	date +'%h. %d, %Y'
+$(D)/motd: $(D)/release_info
+	$(RELEASE_BUILD)$(ECHO) "The illumos Project\t$(VERSION)\t$(RELEASE_DATE)" > $@
+	$(NOT_RELEASE_BUILD)$(ECHO) "The illumos Project\t$(VERSION)\t$(MOTDDATE)" > $@
+	$(NOT_RELEASE_BUILD)$(ECHO) $(DEV_CM) | $(SED) -e "s/@(#)//" >> $@
+	$(CAT) $< >> $@
+CLOBBER +=	$(D)/motd
+.for f in smbpasswd
+$(D)/$(f):
+	$(TOUCH) $@
+.endfor
+CLOBBER +=	$(D)/smbpasswd

@@ -1,0 +1,33 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		latencytop
+BITS =		64
+OBJECTS =	latencytop.o display.o dwrapper.o klog.o stat.o table.o util.o
+CPPOPTS =	-DEMBED_CONFIGS -I$(ADJUNCT_PROTO)/usr/include/glib-2.0 \
+		-I$(ADJUNCT_PROTO)/usr/lib/64/glib-2.0/include
+WARN =		$(CNOWARN_UNINIT)
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		no
+LDOPTS =	-Wl,-zassert-deflib=libglib-2.0.so
+ARCHIVES =	$(D)/latencytop_wrap.o
+LIBS =		curses dtrace glib-2.0
+
+.include <prog.mk>
+
+# What the program runs is put into it
+$(D)/latencytop_wrap.o: $(D)/latencytop.d $(D)/latencytop.trans
+	cd $(@D); $(CP) latencytop.d latencytop_d; \
+	    $(CP) latencytop.trans latencytop_trans; \
+	    $(ELFWRAP) -64 -o latencytop_wrap.o latencytop_d latencytop_trans
+CLOBBER +=	$(D)/latencytop_wrap.o $(D)/latencytop_d $(D)/latencytop_trans

@@ -1,0 +1,45 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		mount
+BINDIR =	etc/fs/nfs
+ROOTFS =	yes
+OBJECTS =	mount.o fslib.o nfs_sec.o replica.o nfs_subr.o selfcheck.o \
+		smfcfg.o webnfs_client.o webnfs_xdr.o
+SRCDIRS =	$(D) cmd/fs.d cmd/fs.d/nfs/lib
+GENHDRS =	$(D)/webnfs.h
+CPPOPTS =	-I$(D) -Icmd/fs.d -Icmd/fs.d/nfs/lib
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-switch \
+		-_gcc=-Wno-unused-variable $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-address -_gcc=-Wno-unused-function
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+CTF =		no
+LIBS =		rpcsvc nsl socket scf
+SYMLINKS =	usr/lib/fs/nfs/mount ../../../../etc/fs/nfs/mount
+
+.include <prog.mk>
+
+$(D)/nfs_sec.o: CPPFLAGS += -DWNFS_SEC_NEGO
+
+# rpcgen puts the name that it's given into what it makes
+$(D)/webnfs.x: cmd/fs.d/nfs/lib/webnfs.x
+	$(CP) $< $@
+CLOBBER +=	$(D)/webnfs.x
+$(D)/webnfs.h: $(D)/webnfs.x
+	cd $(@D); $(RPCGEN) -M -C -h -o webnfs.h webnfs.x
+CLOBBER +=	$(D)/webnfs.h
+$(D)/webnfs_client.c: $(D)/webnfs.x
+	cd $(@D); $(RPCGEN) -M -C -l -o webnfs_client.c webnfs.x
+CLOBBER +=	$(D)/webnfs_client.c
+$(D)/webnfs_xdr.c: $(D)/webnfs.x
+	cd $(@D); $(RPCGEN) -M -C -c -o webnfs_xdr.c webnfs.x
+CLOBBER +=	$(D)/webnfs_xdr.c

@@ -1,0 +1,31 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		spec2trace
+BINDIR =	usr/lib/abi
+MODE =		755
+OBJECTS =	trace.o util.o db.o symtab.o bindings.o printfuncs.o io.o \
+		linkage.o interceptor.o parseproto.o
+CPPOPTS =	-Icmd/abi/spectrans/parser -I$(D)
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-switch \
+		-_gcc=-Wno-unused-variable
+SMATCH =	off
+CTF =		no
+LDOPTS =	-Lcmd/abi/spectrans/parser/i386
+LIBS =		parse gen
+
+.include <prog.mk>
+
+$(D)/parseproto.o: CERRWARN += -_gcc=-Wno-unused-label
+
+$(D)/parseproto.c: $(D)/parseproto.y
+	cd $(@D); $(YACC) $(<|base); $(MV) y.tab.c parseproto.c
+CLOBBER +=	$(D)/parseproto.c

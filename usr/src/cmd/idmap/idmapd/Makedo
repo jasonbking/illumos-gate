@@ -1,0 +1,46 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+IDMAPDEBUG =
+$(NOT_RELEASE_BUILD)IDMAPDEBUG = -DIDMAPD_DEBUG
+
+PROG =		idmapd
+BINDIR =	usr/lib
+OBJECTS =	adspriv_impl.o directory_provider_builtin.o \
+		directory_provider_nsswitch.o directory_provider_ad.o \
+		directory_server.o adutils.o dbutils.o idmap_config.o idmapd.o \
+		init.o idmap_lsa.o krb5_lookup.o nldaputils.o server.o \
+		wksids.o adspriv_srv.o rpc_svc.o
+CPPOPTS =	$(IDMAPDEBUG) -I$(D) -Ilib/libidmap/common \
+		-Ilib/libsldap/common -Ilib/libadutils/common \
+		-Ilib/libads/common -Ilib/smbsrv/libsmb/common \
+		-I$(ROOT)/usr/include/kerberosv5 -D_REENTRANT
+TEXTDOMAIN =	SUNW_OST_OSLIB
+WARN =		-_gcc=-Wno-type-limits -_gcc=-Wno-switch $(CNOWARN_UNINIT)
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+CTF =		objs
+LDOPTS =	-R/usr/lib/smbsrv -L$(ROOT)/usr/lib/smbsrv
+LIBS =		sqlite-sys secdb socket nsl idmap scf sldap ldap uuid adutils \
+		ads umem nvpair uutil smb
+FILES =		444 lib/svc/manifest/system idmap.xml
+
+.include <prog.mk>
+
+$(D)/rpc_svc.o: CPPFLAGS += -DRPC_MSGOUT=idmap_rpc_msgout
+
+# rpcgen puts the name that it's given into what it makes
+$(D)/adspriv_srv.c: lib/libads/common/ads_priv.x
+	cd $(@D); $(RPCGEN) -CMN -m ../../../lib/libads/common/ads_priv.x \
+	    > adspriv_srv.c
+$(D)/rpc_svc.c: uts/common/rpcsvc/idmap_prot.x
+	cd uts/common; $(RPCGEN) -CMN -m rpcsvc/idmap_prot.x > $(SRC)/$@
+CLOBBER +=	$(D)/adspriv_srv.c $(D)/rpc_svc.c

@@ -1,0 +1,32 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		fksmbd
+BINDIR =	usr/lib/smbsrv
+OBJECTS =	smbd_authsvc.o smbd_doorsvc.o smbd_join.o smbd_krb5lookup.o \
+		smbd_krb5ssp.o smbd_logon.o smbd_main.o smbd_nicmon.o \
+		smbd_ntlmssp.o smbd_pipesvc.o smbd_share_doorsvc.o \
+		smbd_spool.o smbd_vss.o fksmbd_door.o fksmbd_kmod.o \
+		fksmbd_ksock.o fksmbd_log.o fksmbd_shr.o
+SRCDIRS =	cmd/smbsrv/smbd $(D)
+CPPFIRST =	-Ilib/smbsrv/libfksmbsrv/common
+CPPOPTS =	-D_REENTRANT -Dsyslog=smb_syslog -D_LARGEFILE64_SOURCE=1 \
+		-DFKSMBD -DDEBUG -Icmd/smbsrv/smbd -Iuts/common \
+		-Iuts/common/smbsrv -Icommon/smbsrv \
+		-I$(ROOT)/usr/include/kerberosv5
+STD =		$(CSTD_GNU99)
+CTF =		objs
+LDOPTS =	$(ZNOLAZYLOAD) -R$$ORIGIN -R$$ORIGIN/.. \
+		-L$(ROOT)/usr/lib/smbsrv
+LIBS =		fksmbsrv fakekernel mlsvc mlrpc smbns smb smbfs gss zfs bsm \
+		scf cmdutils socket nsl umem krb5
+
+.include <prog.mk>

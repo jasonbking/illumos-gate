@@ -1,0 +1,46 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+FILES =		644 usr/share/lib/nterm tab.2631 \
+		644 usr/share/lib/nterm tab.2631-c \
+		644 usr/share/lib/nterm tab.2631-e \
+		644 usr/share/lib/nterm tab.lp \
+		644 usr/share/lib/nterm tab.300 \
+		644 usr/share/lib/nterm tab.300-12 \
+		644 usr/share/lib/nterm tab.300s \
+		644 usr/share/lib/nterm tab.300s-12 \
+		644 usr/share/lib/nterm tab.382 \
+		644 usr/share/lib/nterm tab.4000a \
+		644 usr/share/lib/nterm tab.450 \
+		644 usr/share/lib/nterm tab.450-12 \
+		644 usr/share/lib/nterm tab.832 \
+		644 usr/share/lib/nterm tab.37 \
+		644 usr/share/lib/nterm tab.8510 \
+		644 usr/share/lib/nterm tab.X \
+		644 usr/share/lib/nterm tab.tn300
+HARDLINKS =	usr/share/lib/nterm/tab.300S usr/share/lib/nterm/tab.300s \
+		usr/share/lib/nterm/tab.300S-12 usr/share/lib/nterm/tab.300s-12 \
+		usr/share/lib/nterm/tab.4000A usr/share/lib/nterm/tab.4000a
+
+.include <prog.mk>
+
+TERMS =		2631.lp 2631-c.lp 2631-e.lp lp.lp 300.300 300-12.300 300s.300 \
+		300s-12.300 382.300 4000a.300 450.300 450-12.300 832.300
+.for x in $(TERMS)
+$(D)/tab.$(x|noext): $(D)/a.$(x|noext) $(D)/b.$(x:$(x|noext).%=%)
+	$(CAT) $^ > $@
+CLOBBER +=	$(D)/tab.$(x|noext)
+.endfor
+.for t in 37 8510 X tn300
+$(D)/tab.$(t): $(D)/ab.$(t)
+	$(CAT) $< > $@
+CLOBBER +=	$(D)/tab.$(t)
+.endfor

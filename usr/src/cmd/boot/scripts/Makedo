@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+SCRIPTS =	create_diskmap.ksh create_ramdisk.ksh \
+		extract_boot_filelist.ksh update_grub.ksh
+SCRIPTDIR =	boot/solaris/bin
+FILES =		444 lib/svc/manifest/system boot-archive-update.xml
+SYMLINKS =	boot/solaris/bin/root_archive ../../../usr/sbin/root_archive
+
+.include <prog.mk>
+
+SCRIPTS =	boot-archive-update.ksh
+SCRIPTDIR =	lib/svc/method
+
+.include <prog.mk>
+
+SCRIPTS =	root_archive.ksh
+SCRIPTDIR =	usr/sbin
+
+.include <prog.mk>
+

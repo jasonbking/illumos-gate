@@ -1,0 +1,43 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		ktkt_warnd
+BINDIR =	usr/lib/krb5
+OBJECTS =	kwarnd.o kwarnd_svc.o kwarnd_proc.o kwarnd_generic.o \
+		kwarnd_send.o kwarnd_xdr.o
+MAPFILES =	$(D)/mapfile-intf $(MAPFILE.NGB)
+GENHDRS =	$(D)/kwarnd.h
+CPPOPTS =	$(NDEBUGDEF) -DKRB5_DNS_LOOKUP -DKRB5_DNS_LOOKUP_KDC \
+		-D_REENTRANT -Icmd/lib/gss_mechs/mech_krb5/include \
+		-Ilib/gss_mechs/mech_krb5 -Ilib/gss_mechs/mech_krb5/include \
+		-Iuts/common/gssapi/mechs/krb5/include
+WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-function \
+		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-parentheses
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LDOPTS =	-R/usr/lib/gss -R/usr/lib/gss
+ARCHIVES =	$(ROOT)/usr/lib/gss/mech_krb5.so
+LIBS =		nsl
+FILES =		444 lib/svc/manifest/network/security ktkt_warn.xml
+
+.include <prog.mk>
+
+$(D)/kwarnd.h: $(D)/kwarnd.x
+	cd $(@D); $(RPCGEN) -M -h kwarnd.x > kwarnd.h
+CLOBBER +=	$(D)/kwarnd.h
+$(D)/kwarnd_xdr.c: $(D)/kwarnd.x
+	cd $(@D); $(RPCGEN) -M -c kwarnd.x > kwarnd_xdr.c
+CLOBBER +=	$(D)/kwarnd_xdr.c
+$(D)/kwarnd_svc.c: $(D)/kwarnd.x
+	cd $(@D); $(RPCGEN) -M -m kwarnd.x > kwarnd_svc.c
+CLOBBER +=	$(D)/kwarnd_svc.c

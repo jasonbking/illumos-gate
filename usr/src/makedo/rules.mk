@@ -84,7 +84,7 @@ include $(SRC)/Makefile.master
 #	RUNPATH		directory with libraries that aren't in the usual ones, both
 #			for linking and at run time; RUNPATH_64 is for the 64-bit
 #			one, default: the directory for the architecture in RUNPATH
-#	PROBES		D script with the probes that a library's objects have
+#	PROBES		D script with the probes that the objects have
 #
 #	PROG		name of a command
 #	BINDIR		where to install it, default: usr/bin
@@ -132,6 +132,8 @@ include $(SRC)/Makefile.master
 #	BITS		32 and/or 64
 #	OBJECTS		objects; a command without them is built from PROG.c
 #	SRCDIRS		where their sources are, default: the component's directory
+#	OBJSRCS		pairs of an object and its source, for a command's objects
+#			that have another name than their source
 #	LIBS		libraries to link with, such as c for -lc
 #	CPPFIRST	options that go in front of the others in CPPFLAGS
 #	CPPOPTS WARN	added to CPPFLAGS and CERRWARN
@@ -161,7 +163,7 @@ COMPONENT =	LIB VERS ROOTFS DEVLINK COMPAT HDRS HDRDIR HDRDEST GENHDRS \
 		BINDIR_32 BINDIR_64 ISAEXEC ASTSED ASTNOTE FILESAS DIRS \
 		HARDLINKS XPG4FLAGS XPG6FLAGS LIBS_std OBJECTS_xpg4 \
 		OBJECTS_xpg6 CPPOPTS_xpg4 CPPOPTS_xpg6 CPPFIRST_xpg4 \
-		CPPFIRST_xpg6 LIBS_xpg4 LIBS_xpg6
+		CPPFIRST_xpg6 LIBS_xpg4 LIBS_xpg6 OBJSRCS
 
 # For CPPOPTS: one of these is empty, depending on whether it's a DEBUG build
 DEBUGDEF =

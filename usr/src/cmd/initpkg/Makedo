@@ -1,0 +1,53 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+SCRIPTS =	mountall umountall
+SCRIPTDIR =	sbin
+FILES =		0555 usr/sbin mountall \
+		0555 usr/sbin umountall \
+		0644 etc vfstab \
+		0644 etc inittab \
+		0644 etc nscd.conf \
+		0644 etc/security security/crypt.conf \
+		0644 etc/dfs dfstab
+HARDLINKS =	sbin/rc5 sbin/rc0 \
+		sbin/rc6 sbin/rc0
+SYMLINKS =	etc/rcS ../sbin/rcS \
+		etc/mountall ../sbin/mountall \
+		etc/rc0 ../sbin/rc0 \
+		etc/rc1 ../sbin/rc1 \
+		etc/rc2 ../sbin/rc2 \
+		etc/rc3 ../sbin/rc3 \
+		etc/rc5 ../sbin/rc5 \
+		etc/rc6 ../sbin/rc6 \
+		etc/swapadd ../sbin/swapadd \
+		etc/umountall ../sbin/umountall \
+		etc/shutdown ../usr/sbin/shutdown
+
+.include <prog.mk>
+
+MODE =		0744
+SCRIPTS =	rc0 rc1 rc2 rc3 rcS swapadd
+SCRIPTDIR =	sbin
+
+.include <prog.mk>
+
+MODE =		0755
+SCRIPTS =	shutdown
+SCRIPTDIR =	usr/sbin
+
+.include <prog.mk>
+
+.for f in dfstab vfstab
+$(D)/$(f): $(D)/$(f).sh
+	cd $(@D); sh $(<|base) $(ROOT)
+.endfor
+CLOBBER +=	$(D)/dfstab $(D)/vfstab

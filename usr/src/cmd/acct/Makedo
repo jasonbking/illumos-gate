@@ -1,0 +1,135 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-address
+SMATCH =	off
+VERBOSE =	no
+
+PROG =		acctcms
+BINDIR =	usr/lib/acct
+ARCHIVES =	cmd/acct/lib/liba.a
+FILES =		0555 usr/lib/acct ptecms.awk \
+		0555 usr/lib/acct ptelus.awk \
+		0644 etc/acct holidays
+
+.include <prog.mk>
+
+PROG =		acctcom
+BINDIR =	usr/bin
+
+.include <prog.mk>
+
+PROG =		acctcon
+BINDIR =	usr/lib/acct
+
+.include <prog.mk>
+
+PROG =		acctcon1
+
+.include <prog.mk>
+
+PROG =		acctcon2
+ARCHIVES =
+
+.include <prog.mk>
+
+PROG =		acctdisk
+
+.include <prog.mk>
+
+PROG =		acctdusg
+CPPOPTS =	-D_FILE_OFFSET_BITS=64
+LIBS =		cmdutils
+
+.include <prog.mk>
+
+PROG =		acctmerg
+CPPOPTS =
+ARCHIVES =	cmd/acct/lib/liba.a
+LIBS =
+
+.include <prog.mk>
+
+PROG =		accton
+MODE =		04755
+ARCHIVES =
+
+.include <prog.mk>
+
+PROG =		acctprc
+ARCHIVES =	cmd/acct/lib/liba.a
+
+.include <prog.mk>
+
+PROG =		acctprc1
+
+.include <prog.mk>
+
+PROG =		acctprc2
+ARCHIVES =
+
+.include <prog.mk>
+
+PROG =		acctwtmp
+
+.include <prog.mk>
+
+PROG =		closewtmp
+
+.include <prog.mk>
+
+PROG =		fwtmp
+
+.include <prog.mk>
+
+PROG =		utmp2wtmp
+
+.include <prog.mk>
+
+PROG =		wtmpfix
+
+.include <prog.mk>
+
+SCRIPTS =	chargefee ckpacct dodisk lastlogin monacct nulladm prctmp \
+		prdaily prtacct remove runacct shutacct startup turnacct
+SCRIPTDIR =	usr/lib/acct
+
+.include <prog.mk>
+
+MODE =		0744
+SCRIPTS =	acct
+SCRIPTDIR =	etc/init.d
+
+.include <prog.mk>
+
+# The year is in the recipe, so this is made again when that changes
+YEAR !=		date +%Y
+$(D)/holidays:
+	( $(ECHO) "* @(#)holidays\tJanuary 1, $(YEAR)"; \
+	$(ECHO) "*"; \
+	$(ECHO) "* Prime/Nonprime Table for UNIX Accounting System"; \
+	$(ECHO) "*"; \
+	$(ECHO) "* Curr\tPrime\tNon-Prime"; \
+	$(ECHO) "* Year\tStart\tStart"; \
+	$(ECHO) "*"; \
+	$(ECHO) "  $(YEAR)\t0800\t1800"; \
+	$(ECHO) "*"; \
+	$(ECHO) "* only the first column (month/day) is significiant."; \
+	$(ECHO) "*"; \
+	$(ECHO) "* month/day\tCompany"; \
+	$(ECHO) "* \t\tHoliday"; \
+	$(ECHO) "*"; \
+	$(ECHO) "1/1\t\tNew Years Day"; \
+	$(ECHO) "7/4\t\tIndep. Day"; \
+	$(ECHO) "12/25\t\tChristmas" ) > $@
+CLOBBER +=	$(D)/holidays

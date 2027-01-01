@@ -1,0 +1,47 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MAPFILES =	$(MAPFILE.NGB)
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-extra
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+
+PROG =		pmadm
+BINDIR =	usr/sbin
+OBJECTS =	pmadm.o admutil.o util2.o
+OBJSRCS =	util2.o $(D)/util.c
+LIBS =		nsl
+FILES =		444 lib/svc/manifest/system sac.xml
+
+.include <prog.mk>
+
+PROG =		sac
+BINDIR =	usr/lib/saf
+OBJECTS =	sac.o readtab.o global.o log.o misc.o util1.o
+OBJSRCS =	util1.o $(D)/util.c
+LIBS =		nsl pam
+
+.include <prog.mk>
+
+PROG =		sacadm
+BINDIR =	usr/sbin
+MODE =		04755
+OBJECTS =	sacadm.o admutil.o util2.o
+OBJSRCS =	util2.o $(D)/util.c
+LIBS =		nsl
+
+.include <prog.mk>
+
+$(D)/util2.o: CPPFLAGS += -USAC
+$(D)/util1.o: CPPFLAGS += -DSAC

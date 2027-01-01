@@ -1,0 +1,33 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		rpc.smserverd
+BINDIR =	usr/lib/smedia
+OBJECTS =	smediad.o smediad_err.o myaudit.o smed_svc.o smed_xdr.o
+GENHDRS =	$(D)/smed.h
+CPPOPTS =	-D_REENTRANT
+WARN =		$(CNOWARN_UNINIT) -_gcc=-Wno-unused-variable
+SMATCH =	off
+CTF =		no
+LIBS =		nsl bsm
+FILES =		444 lib/svc/manifest/network/rpc smserver.xml
+
+.include <prog.mk>
+
+$(D)/smed.h: $(D)/smed.x
+	cd $(@D); $(RPCGEN) -C -h smed.x > smed.h
+CLOBBER +=	$(D)/smed.h
+$(D)/smed_xdr.c: $(D)/smed.x
+	cd $(@D); $(RPCGEN) -c smed.x > smed_xdr.c
+CLOBBER +=	$(D)/smed_xdr.c
+$(D)/smed_svc.c: $(D)/smed.x
+	cd $(@D); $(RPCGEN) -m smed.x > smed_svc.c
+CLOBBER +=	$(D)/smed_svc.c

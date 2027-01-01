@@ -1,0 +1,35 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		init
+BINDIR =	sbin
+ROOTFS =	yes
+OBJECTS =	init.o bootbanner.o definit.o ilstr.o
+SRCDIRS =	$(D) common/bootbanner common/definit common/ilstr
+CPPOPTS =	-Icommon/definit -DBOOTBANNER1='"^o Version ^v ^w-bit"' \
+		-DBOOTBANNER2='""' -DBOOTBANNER3='""' -DBOOTBANNER4='""' \
+		-DBOOTBANNER5='""'
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		no
+LIBS =		pam bsm contract scf
+FILESAS =	0644 etc/default/init init.dfl
+SYMLINKS =	etc/init ../sbin/init \
+		usr/sbin/init ../../sbin/init \
+		etc/telinit ../sbin/init
+
+.include <prog.mk>
+
+SYMLINKS =	etc/TIMEZONE default/init
+
+.include <prog.mk>

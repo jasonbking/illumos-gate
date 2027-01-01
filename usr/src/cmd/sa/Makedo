@@ -1,0 +1,54 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
+SMOFF =		all_func_returns
+VERBOSE =	no
+
+PROG =		sadc
+BINDIR =	usr/lib/sa
+OBJECTS =	sadc.o
+CTF =		no
+LIBS =		kstat
+FILES =		444 lib/svc/manifest/system sar.xml \
+		0555 lib/svc/method svc-sar
+FILESAS =	0600 var/spool/cron/crontabs/sys sys.crontab
+
+.include <prog.mk>
+
+PROG =		sar
+BINDIR =	usr/sbin
+CTF =
+LIBS =
+
+.include <prog.mk>
+
+PROG =		timex
+BINDIR =	usr/bin
+
+.include <prog.mk>
+
+SCRIPTS =	sa1 sa2
+SCRIPTDIR =	usr/lib/sa
+
+.include <prog.mk>
+
+# Collecting performance data isn't enabled by default, so these are comments
+$(D)/sys.crontab: cmd/Adm/sys
+	$(CAT) $< > $@
+	$(ECHO) '# 0 * * * 0-6 /usr/lib/sa/sa1' >> $@
+	$(ECHO) '# 20,40 8-17 * * 1-5 /usr/lib/sa/sa1' >> $@
+	$(ECHO) '# 5 18 * * 1-5 /usr/lib/sa/sa2 -s 8:00 -e 18:01 -i 1200 -A' >> $@
+CLOBBER +=	$(D)/sys.crontab
+
+SYMLINKS =	usr/bin/sar ../sbin/sar
+
+.include <prog.mk>

@@ -1,0 +1,35 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		kproplog
+BINDIR =	usr/sbin
+OBJECTS =	kproplog.o iprop_xdr.o
+GENHDRS =	$(D)/iprop.h
+CPPOPTS =	$(NDEBUGDEF) -DKRB5_DNS_LOOKUP -DKRB5_DNS_LOOKUP_KDC -I$(D) \
+		-Ilib/krb5 -Icmd/krb5/iprop -Ilib/gss_mechs/mech_krb5/include \
+		-Iuts/common/gssapi/mechs/krb5/include
+WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-function \
+		-_gcc=-Wno-implicit-function-declaration
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LDOPTS =	-R/usr/lib/krb5 -R/usr/lib/gss -L$(ROOT)/usr/lib/krb5
+ARCHIVES =	$(ROOT)/usr/lib/gss/mech_krb5.so
+LIBS =		nsl kdb kadm5clnt
+
+.include <prog.mk>
+
+$(D)/iprop.h: cmd/krb5/iprop/iprop.x
+	$(RPCGEN) -h $(SRC)/$< > $@
+CLOBBER +=	$(D)/iprop.h
+$(D)/iprop_xdr.c: cmd/krb5/iprop/iprop.x
+	$(RPCGEN) -c $(SRC)/$< | $(GREP) -v "usr/src/cmd/krb5/iprop" > $@
+CLOBBER +=	$(D)/iprop_xdr.c

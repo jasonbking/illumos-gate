@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		testoplock
+BINDIR =	usr/lib/smbsrv
+OBJECTS =	tol_main.o tol_misc.o smb_cmn_oplock.o smb_status_tbl.o
+SRCDIRS =	$(D) uts/common/fs/smbsrv lib/smbsrv/libsmb/common
+CPPOPTS =	-I$(D) -Ilib/libfakekernel/common \
+		-Ilib/smbsrv/libfksmbsrv/common -D_REENTRANT -DTESTJIG \
+		-Dsyslog=smb_syslog -D_LARGEFILE64_SOURCE=1 -DDEBUG \
+		-Iuts/common
+STD =		$(CSTD_GNU99)
+CTF =		objs
+LDOPTS =	$(ZNOLAZYLOAD) -R$$ORIGIN/..
+LIBS =		fakekernel cmdutils
+
+.include <prog.mk>
+
+$(D)/tol_main.o: CPPFLAGS += -D_KMEMUSER
+$(D)/tol_misc.o $(D)/smb_cmn_oplock.o: CPPFLAGS += \
+    -D_FAKE_KERNEL -Iuts/common/smbsrv -Icommon/smbsrv

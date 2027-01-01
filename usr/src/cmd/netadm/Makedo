@@ -1,0 +1,32 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+FILES =		0644 etc/saf _sactab \
+		0644 etc/saf _sysconfig \
+		0644 etc ttydefs \
+		0644 etc iu.ap \
+		0644 etc/saf/zsmon _pmtab \
+		0644 var/saf/zsmon log
+
+.include <prog.mk>
+
+.for f s in _sactab _sactab _pmtab _pmtab _sysconfig _sysconf iu.ap iu.ap \
+    ttydefs ttydefs
+$(D)/$(f): $(D)/$(s).sh
+	cd $(@D); $(SH) $(<|base)
+CLOBBER +=	$(D)/$(f)
+.endfor
+
+.for f in log
+$(D)/$(f):
+	$(TOUCH) $@
+.endfor
+CLOBBER +=	$(D)/log

@@ -1,0 +1,35 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		poolcfg
+BINDIR =	usr/sbin
+OBJECTS =	poolcfg_lex.o poolcfg_grammar.o utils.o
+SRCDIRS =	$(D) cmd/pools/common
+MAPFILES =	$(MAPFILE.LEX) $(MAPFILE.NGB)
+GENHDRS =	$(D)/poolcfg_grammar.h
+CPPFIRST =	-Icmd/pools/common
+WARN =		$(CNOWARN_UNINIT) -_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-implicit-function-declaration
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LIBS =		pool l
+
+.include <prog.mk>
+
+$(D)/poolcfg_lex.o $(D)/poolcfg_grammar.o: CERRWARN += -_gcc=-Wno-unused-label
+
+$(D)/poolcfg_grammar.c + $(D)/poolcfg_grammar.h: $(D)/poolcfg.y
+	cd $(@D); $(YACC) -d $(<|base); $(MV) y.tab.c poolcfg_grammar.c; $(MV) y.tab.h poolcfg_grammar.h
+CLOBBER +=	$(D)/poolcfg_grammar.c $(D)/poolcfg_grammar.h
+$(D)/poolcfg_lex.c: $(D)/poolcfg.l
+	$(LEX) -t $< > $@
+CLOBBER +=	$(D)/poolcfg_lex.c
