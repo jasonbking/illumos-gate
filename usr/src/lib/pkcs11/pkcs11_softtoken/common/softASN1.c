@@ -109,9 +109,12 @@ pad_bigint_attr(biginteger_t *src, biginteger_t *dst)
  * be interpreted as an ASN.1 negative number (i.e, the first bit is
  * non-zero, the first byte is 0x80 or greater).  Remove first byte
  * of zero-padding in those cases from the decoded octet strings.
+ *
+ * max_len is the maximum length of the integer without the padding, so the
+ * caller has to accept an encoded integer that is one byte longer.
  */
 static CK_RV
-unpad_bigint_attr(biginteger_t src, biginteger_t *dst)
+unpad_bigint_attr(biginteger_t src, size_t max_len, biginteger_t *dst)
 {
 	int	offset;
 
@@ -125,6 +128,9 @@ unpad_bigint_attr(biginteger_t src, biginteger_t *dst)
 	}
 
 	offset = (src.big_value[0] == 0x00) ? 1 : 0;
+	if (src.big_value_len - offset > max_len)
+		return (CKR_FUNCTION_NOT_SUPPORTED);
+
 	dst->big_value_len = src.big_value_len - offset;
 
 	/*
@@ -1034,7 +1040,7 @@ asn1_to_rsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 		rv = CKR_WRAPPED_KEY_INVALID;
 		goto cleanup_asn2rsapri;
 	}
-	if (size > MAX_RSA_KEY) {
+	if (size > MAX_RSA_KEY + 1) {
 		rv = CKR_FUNCTION_NOT_SUPPORTED;
 		goto cleanup_asn2rsapri;
 	}
@@ -1045,7 +1051,8 @@ asn1_to_rsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	}
 	(void) ber_scanf(key_asn, "s", tmp.big_value, &tmplen);
 	tmp.big_value_len = tmplen;
-	if ((rv = unpad_bigint_attr(tmp, &tmp_nopad)) != CKR_OK) {
+	if ((rv = unpad_bigint_attr(tmp, MAX_RSA_KEY, &tmp_nopad)) !=
+	    CKR_OK) {
 		free(tmp.big_value);
 		goto cleanup_asn2rsapri;
 	}
@@ -1057,7 +1064,7 @@ asn1_to_rsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 		rv = CKR_WRAPPED_KEY_INVALID;
 		goto error_asn2rsapri;
 	}
-	if (size > MAX_RSA_KEY) {
+	if (size > MAX_RSA_KEY + 1) {
 		rv = CKR_FUNCTION_NOT_SUPPORTED;
 		goto error_asn2rsapri;
 	}
@@ -1068,7 +1075,8 @@ asn1_to_rsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	}
 	(void) ber_scanf(key_asn, "s", tmp.big_value, &tmplen);
 	tmp.big_value_len = tmplen;
-	if ((rv = unpad_bigint_attr(tmp, &tmp_nopad)) != CKR_OK) {
+	if ((rv = unpad_bigint_attr(tmp, MAX_RSA_KEY, &tmp_nopad)) !=
+	    CKR_OK) {
 		free(tmp.big_value);
 		goto error_asn2rsapri;
 	}
@@ -1080,7 +1088,7 @@ asn1_to_rsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 		rv = CKR_WRAPPED_KEY_INVALID;
 		goto error_asn2rsapri;
 	}
-	if (size > MAX_RSA_KEY) {
+	if (size > MAX_RSA_KEY + 1) {
 		rv = CKR_FUNCTION_NOT_SUPPORTED;
 		goto error_asn2rsapri;
 	}
@@ -1091,7 +1099,8 @@ asn1_to_rsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	}
 	(void) ber_scanf(key_asn, "s", tmp.big_value, &tmplen);
 	tmp.big_value_len = tmplen;
-	if ((rv = unpad_bigint_attr(tmp, &tmp_nopad)) != CKR_OK) {
+	if ((rv = unpad_bigint_attr(tmp, MAX_RSA_KEY, &tmp_nopad)) !=
+	    CKR_OK) {
 		free(tmp.big_value);
 		goto error_asn2rsapri;
 	}
@@ -1103,7 +1112,7 @@ asn1_to_rsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 		rv = CKR_WRAPPED_KEY_INVALID;
 		goto error_asn2rsapri;
 	}
-	if (size > MAX_RSA_KEY) {
+	if (size > MAX_RSA_KEY + 1) {
 		rv = CKR_FUNCTION_NOT_SUPPORTED;
 		goto error_asn2rsapri;
 	}
@@ -1114,7 +1123,8 @@ asn1_to_rsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	}
 	(void) ber_scanf(key_asn, "s", tmp.big_value, &tmplen);
 	tmp.big_value_len = tmplen;
-	if ((rv = unpad_bigint_attr(tmp, &tmp_nopad)) != CKR_OK) {
+	if ((rv = unpad_bigint_attr(tmp, MAX_RSA_KEY, &tmp_nopad)) !=
+	    CKR_OK) {
 		free(tmp.big_value);
 		goto error_asn2rsapri;
 	}
@@ -1126,7 +1136,7 @@ asn1_to_rsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 		rv = CKR_WRAPPED_KEY_INVALID;
 		goto error_asn2rsapri;
 	}
-	if (size > MAX_RSA_KEY) {
+	if (size > MAX_RSA_KEY + 1) {
 		rv = CKR_FUNCTION_NOT_SUPPORTED;
 		goto error_asn2rsapri;
 	}
@@ -1137,7 +1147,8 @@ asn1_to_rsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	}
 	(void) ber_scanf(key_asn, "s", tmp.big_value, &tmplen);
 	tmp.big_value_len = tmplen;
-	if ((rv = unpad_bigint_attr(tmp, &tmp_nopad)) != CKR_OK) {
+	if ((rv = unpad_bigint_attr(tmp, MAX_RSA_KEY, &tmp_nopad)) !=
+	    CKR_OK) {
 		free(tmp.big_value);
 		goto error_asn2rsapri;
 	}
@@ -1149,7 +1160,7 @@ asn1_to_rsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 		rv = CKR_WRAPPED_KEY_INVALID;
 		goto error_asn2rsapri;
 	}
-	if (size > MAX_RSA_KEY) {
+	if (size > MAX_RSA_KEY + 1) {
 		rv = CKR_FUNCTION_NOT_SUPPORTED;
 		goto error_asn2rsapri;
 	}
@@ -1160,7 +1171,8 @@ asn1_to_rsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	}
 	(void) ber_scanf(key_asn, "s", tmp.big_value, &tmplen);
 	tmp.big_value_len = tmplen;
-	if ((rv = unpad_bigint_attr(tmp, &tmp_nopad)) != CKR_OK) {
+	if ((rv = unpad_bigint_attr(tmp, MAX_RSA_KEY, &tmp_nopad)) !=
+	    CKR_OK) {
 		free(tmp.big_value);
 		goto error_asn2rsapri;
 	}
@@ -1172,7 +1184,7 @@ asn1_to_rsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 		rv = CKR_WRAPPED_KEY_INVALID;
 		goto error_asn2rsapri;
 	}
-	if (size > MAX_RSA_KEY) {
+	if (size > MAX_RSA_KEY + 1) {
 		rv = CKR_FUNCTION_NOT_SUPPORTED;
 		goto error_asn2rsapri;
 	}
@@ -1183,7 +1195,8 @@ asn1_to_rsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	}
 	(void) ber_scanf(key_asn, "s", tmp.big_value, &tmplen);
 	tmp.big_value_len = tmplen;
-	if ((rv = unpad_bigint_attr(tmp, &tmp_nopad)) != CKR_OK) {
+	if ((rv = unpad_bigint_attr(tmp, MAX_RSA_KEY, &tmp_nopad)) !=
+	    CKR_OK) {
 		free(tmp.big_value);
 		goto error_asn2rsapri;
 	}
@@ -1195,7 +1208,7 @@ asn1_to_rsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 		rv = CKR_WRAPPED_KEY_INVALID;
 		goto error_asn2rsapri;
 	}
-	if (size > MAX_RSA_KEY) {
+	if (size > MAX_RSA_KEY + 1) {
 		rv = CKR_FUNCTION_NOT_SUPPORTED;
 		goto error_asn2rsapri;
 	}
@@ -1207,7 +1220,8 @@ asn1_to_rsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	(void) ber_scanf(key_asn, "s",		/* "s}" ? */
 	    tmp.big_value, &tmplen);
 	tmp.big_value_len = tmplen;
-	if ((rv = unpad_bigint_attr(tmp, &tmp_nopad)) != CKR_OK) {
+	if ((rv = unpad_bigint_attr(tmp, MAX_RSA_KEY, &tmp_nopad)) !=
+	    CKR_OK) {
 		free(tmp.big_value);
 		goto error_asn2rsapri;
 	}
@@ -1314,7 +1328,7 @@ asn1_to_dsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 		goto cleanup_asn2dsapri;
 	}
 	/* ... prime, */
-	if (size > MAX_DSA_KEY) {
+	if (size > MAX_DSA_KEY + 1) {
 		rv = CKR_FUNCTION_NOT_SUPPORTED;
 		goto cleanup_asn2dsapri;
 	}
@@ -1325,7 +1339,8 @@ asn1_to_dsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	}
 	(void) ber_scanf(p8obj_asn, "s", tmp.big_value, &tmplen);
 	tmp.big_value_len = tmplen;
-	if ((rv = unpad_bigint_attr(tmp, &tmp_nopad)) != CKR_OK) {
+	if ((rv = unpad_bigint_attr(tmp, MAX_DSA_KEY, &tmp_nopad)) !=
+	    CKR_OK) {
 		free(tmp.big_value);
 		goto cleanup_asn2dsapri;
 	}
@@ -1337,7 +1352,7 @@ asn1_to_dsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 		goto error_asn2dsapri;
 	}
 	/* ... subprime, */
-	if (size > MAX_DSA_KEY) {
+	if (size > MAX_DSA_KEY + 1) {
 		rv = CKR_FUNCTION_NOT_SUPPORTED;
 		goto error_asn2dsapri;
 	}
@@ -1348,7 +1363,8 @@ asn1_to_dsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	}
 	(void) ber_scanf(p8obj_asn, "s", tmp.big_value, &tmplen);
 	tmp.big_value_len = tmplen;
-	if ((rv = unpad_bigint_attr(tmp, &tmp_nopad)) != CKR_OK) {
+	if ((rv = unpad_bigint_attr(tmp, MAX_DSA_KEY, &tmp_nopad)) !=
+	    CKR_OK) {
 		free(tmp.big_value);
 		goto error_asn2dsapri;
 	}
@@ -1360,7 +1376,7 @@ asn1_to_dsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 		goto error_asn2dsapri;
 	}
 	/* ... base } end-sequence } end-sequence */
-	if (size > MAX_DSA_KEY) {
+	if (size > MAX_DSA_KEY + 1) {
 		rv = CKR_FUNCTION_NOT_SUPPORTED;
 		goto error_asn2dsapri;
 	}
@@ -1372,7 +1388,8 @@ asn1_to_dsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	(void) ber_scanf(p8obj_asn, "s",		/* "s}}" ? */
 	    tmp.big_value, &tmplen);
 	tmp.big_value_len = tmplen;
-	if ((rv = unpad_bigint_attr(tmp, &tmp_nopad)) != CKR_OK) {
+	if ((rv = unpad_bigint_attr(tmp, MAX_DSA_KEY, &tmp_nopad)) !=
+	    CKR_OK) {
 		free(tmp.big_value);
 		goto error_asn2dsapri;
 	}
@@ -1403,7 +1420,7 @@ asn1_to_dsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 		goto error_asn2dsapri;
 	}
 	/* ... value } end-sequence */
-	if (size > MAX_DSA_KEY) {
+	if (size > MAX_DSA_KEY + 1) {
 		rv = CKR_FUNCTION_NOT_SUPPORTED;
 		goto error_asn2dsapri;
 	}
@@ -1415,7 +1432,8 @@ asn1_to_dsa_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	(void) ber_scanf(key_asn, "s",		/* "s}" ? */
 	    tmp.big_value, &tmplen);
 	tmp.big_value_len = tmplen;
-	if ((rv = unpad_bigint_attr(tmp, &tmp_nopad)) != CKR_OK) {
+	if ((rv = unpad_bigint_attr(tmp, MAX_DSA_KEY, &tmp_nopad)) !=
+	    CKR_OK) {
 		free(tmp.big_value);
 		goto error_asn2dsapri;
 	}
@@ -1518,7 +1536,7 @@ asn1_to_dh_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 		goto cleanup_asn2dhpri;
 	}
 	/* ... prime, */
-	if (size > MAX_DH_KEY) {
+	if (size > MAX_DH_KEY + 1) {
 		rv = CKR_FUNCTION_NOT_SUPPORTED;
 		goto cleanup_asn2dhpri;
 	}
@@ -1529,7 +1547,8 @@ asn1_to_dh_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	}
 	(void) ber_scanf(p8obj_asn, "s", tmp.big_value, &tmplen);
 	tmp.big_value_len = tmplen;
-	if ((rv = unpad_bigint_attr(tmp, &tmp_nopad)) != CKR_OK) {
+	if ((rv = unpad_bigint_attr(tmp, MAX_DH_KEY, &tmp_nopad)) !=
+	    CKR_OK) {
 		free(tmp.big_value);
 		goto cleanup_asn2dhpri;
 	}
@@ -1541,7 +1560,7 @@ asn1_to_dh_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 		goto error_asn2dhpri;
 	}
 	/* ... base } end-sequence } end-sequence */
-	if (size > MAX_DH_KEY) {
+	if (size > MAX_DH_KEY + 1) {
 		rv = CKR_FUNCTION_NOT_SUPPORTED;
 		goto error_asn2dhpri;
 	}
@@ -1553,7 +1572,8 @@ asn1_to_dh_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	(void) ber_scanf(p8obj_asn, "s",		/* "s}}" ? */
 	    tmp.big_value, &tmplen);
 	tmp.big_value_len = tmplen;
-	if ((rv = unpad_bigint_attr(tmp, &tmp_nopad)) != CKR_OK) {
+	if ((rv = unpad_bigint_attr(tmp, MAX_DH_KEY, &tmp_nopad)) !=
+	    CKR_OK) {
 		free(tmp.big_value);
 		goto error_asn2dhpri;
 	}
@@ -1584,7 +1604,7 @@ asn1_to_dh_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 		goto error_asn2dhpri;
 	}
 	/* ... value } end-sequence */
-	if (size > MAX_DH_KEY) {
+	if (size > MAX_DH_KEY + 1) {
 		rv = CKR_FUNCTION_NOT_SUPPORTED;
 		goto error_asn2dhpri;
 	}
@@ -1596,7 +1616,8 @@ asn1_to_dh_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	(void) ber_scanf(key_asn, "s",		/* "s}" ? */
 	    tmp.big_value, &tmplen);
 	tmp.big_value_len = tmplen;
-	if ((rv = unpad_bigint_attr(tmp, &tmp_nopad)) != CKR_OK) {
+	if ((rv = unpad_bigint_attr(tmp, MAX_DH_KEY, &tmp_nopad)) !=
+	    CKR_OK) {
 		free(tmp.big_value);
 		goto error_asn2dhpri;
 	}
@@ -1698,7 +1719,7 @@ asn1_to_x942_dh_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 		goto cleanup_asn2x942dhpri;
 	}
 	/* ... prime, */
-	if (size > MAX_DH942_KEY) {
+	if (size > MAX_DH942_KEY + 1) {
 		rv = CKR_FUNCTION_NOT_SUPPORTED;
 		goto cleanup_asn2x942dhpri;
 	}
@@ -1709,7 +1730,8 @@ asn1_to_x942_dh_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	}
 	(void) ber_scanf(p8obj_asn, "s", tmp.big_value, &tmplen);
 	tmp.big_value_len = tmplen;
-	if ((rv = unpad_bigint_attr(tmp, &tmp_nopad)) != CKR_OK) {
+	if ((rv = unpad_bigint_attr(tmp, MAX_DH942_KEY, &tmp_nopad)) !=
+	    CKR_OK) {
 		free(tmp.big_value);
 		goto cleanup_asn2x942dhpri;
 	}
@@ -1721,7 +1743,7 @@ asn1_to_x942_dh_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 		goto error_asn2x942dhpri;
 	}
 	/* ... base, */
-	if (size > MAX_DH942_KEY) {
+	if (size > MAX_DH942_KEY + 1) {
 		rv = CKR_FUNCTION_NOT_SUPPORTED;
 		goto error_asn2x942dhpri;
 	}
@@ -1732,7 +1754,8 @@ asn1_to_x942_dh_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	}
 	(void) ber_scanf(p8obj_asn, "s", tmp.big_value, &tmplen);
 	tmp.big_value_len = tmplen;
-	if ((rv = unpad_bigint_attr(tmp, &tmp_nopad)) != CKR_OK) {
+	if ((rv = unpad_bigint_attr(tmp, MAX_DH942_KEY, &tmp_nopad)) !=
+	    CKR_OK) {
 		free(tmp.big_value);
 		goto error_asn2x942dhpri;
 	}
@@ -1744,7 +1767,7 @@ asn1_to_x942_dh_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 		goto error_asn2x942dhpri;
 	}
 	/* ... subprime } end-sequence } end-sequence */
-	if (size > MAX_DH942_KEY) {
+	if (size > MAX_DH942_KEY + 1) {
 		rv = CKR_FUNCTION_NOT_SUPPORTED;
 		goto error_asn2x942dhpri;
 	}
@@ -1756,7 +1779,8 @@ asn1_to_x942_dh_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	(void) ber_scanf(p8obj_asn, "s",		/* "s}}" ? */
 	    tmp.big_value, &tmplen);
 	tmp.big_value_len = tmplen;
-	if ((rv = unpad_bigint_attr(tmp, &tmp_nopad)) != CKR_OK) {
+	if ((rv = unpad_bigint_attr(tmp, MAX_DH942_KEY, &tmp_nopad)) !=
+	    CKR_OK) {
 		free(tmp.big_value);
 		goto error_asn2x942dhpri;
 	}
@@ -1787,7 +1811,7 @@ asn1_to_x942_dh_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 		goto error_asn2x942dhpri;
 	}
 	/* ... value } end-sequence */
-	if (size > MAX_DH942_KEY) {
+	if (size > MAX_DH942_KEY + 1) {
 		rv = CKR_FUNCTION_NOT_SUPPORTED;
 		goto error_asn2x942dhpri;
 	}
@@ -1799,7 +1823,8 @@ asn1_to_x942_dh_pri(private_key_obj_t *keyp, uchar_t *buf, ulong_t buf_len)
 	(void) ber_scanf(key_asn, "s",		/* "s}" ? */
 	    tmp.big_value, &tmplen);
 	tmp.big_value_len = tmplen;
-	if ((rv = unpad_bigint_attr(tmp, &tmp_nopad)) != CKR_OK) {
+	if ((rv = unpad_bigint_attr(tmp, MAX_DH942_KEY, &tmp_nopad)) !=
+	    CKR_OK) {
 		free(tmp.big_value);
 		goto error_asn2x942dhpri;
 	}
