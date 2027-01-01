@@ -1567,9 +1567,10 @@ soft_unwrap_secret_len_check(CK_KEY_TYPE keytype, CK_MECHANISM_TYPE mechtype,
 	 * keys, such as RC4, AES, and GENERIC_SECRET.  These variable-length
 	 * secret keys would have been padded with trailing null-bytes so
 	 * that they could be successfully wrapped with *_ECB and *_CBC
-	 * mechanisms.  Hence for unwrapping with these mechs, CKA_VALUE_LEN
-	 * must be specified.  For unwrapping with other mechs, such as
-	 * *_CBC_PAD, the CKA_VALUE_LEN is not needed.
+	 * mechanisms, or with leading null-bytes for CKM_RSA_X_509.  Hence
+	 * for unwrapping with these mechs, CKA_VALUE_LEN must be specified.
+	 * For unwrapping with other mechs, such as *_CBC_PAD, the
+	 * CKA_VALUE_LEN is not needed.
 	 */
 
 	/* Find out if template has CKA_VALUE_LEN. */
@@ -1583,6 +1584,7 @@ soft_unwrap_secret_len_check(CK_KEY_TYPE keytype, CK_MECHANISM_TYPE mechtype,
 
 	/* Does its presence  conflict with the mech type and key type? */
 	switch (mechtype) {
+	case CKM_RSA_X_509:
 	case CKM_DES_ECB:
 	case CKM_DES3_ECB:
 	case CKM_AES_ECB:
@@ -1792,6 +1794,24 @@ soft_unwrapkey(soft_session_t *session_p, CK_MECHANISM_PTR pMechanism,
 			/* Length can't be bigger than what was decrypted */
 			rv = CKR_WRAPPED_KEY_LEN_RANGE;
 			goto cleanup_unwrap;
+		} else if (pMechanism->mechanism == CKM_RSA_X_509) {
+			/*
+			 * The key is at the end of the block, and everything
+			 * before it is padding.
+			 */
+			OBJ_SEC_VALUE(new_objp) =
+			    malloc(OBJ_SEC_VALUE_LEN(new_objp));
+			if (OBJ_SEC_VALUE(new_objp) != NULL) {
+				(void) memcpy(OBJ_SEC_VALUE(new_objp),
+				    plain_data + plain_len -
+				    OBJ_SEC_VALUE_LEN(new_objp),
+				    OBJ_SEC_VALUE_LEN(new_objp));
+			}
+			freezero(plain_data, plain_len);
+			if (OBJ_SEC_VALUE(new_objp) == NULL) {
+				rv = CKR_HOST_MEMORY;
+				goto cleanup_unwrap;
+			}
 		} else {	/* betw 0 and plain_len, hence padded */
 			/* Truncate the data before saving. */
 			OBJ_SEC_VALUE(new_objp) = realloc(plain_data,
