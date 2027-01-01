@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	solaris10_librtld_db.so.1
+PLUGINDIR =	usr/lib/brand/solaris10
+MAPFILES =	lib/brand/shared/librtld_db/common/mapfile-vers
+OBJECTS =	brand_librtld_db.o
+OBJECTS_64 =	brand_librtld_db64.o
+SRCDIRS =	lib/brand/shared/librtld_db/common
+CPPOPTS =	-Icmd/sgs/librtld_db/common -Icmd/sgs/include \
+		-Icmd/sgs/include/i386
+SMATCH =	off
+LIBS =		c rtld_db
+
+.include <lib.mk>
+
+$(D)/$(ARCH_64)/pics/%64.o: lib/brand/shared/librtld_db/common/%.c \
+    | $(D)/$(ARCH_64)/pics install_h
+	$(CC_64) $(CFLAGS_64) $(CPPFLAGS) -c -o $@ $<
+	$(POST_PROCESS_O)
+$(D)/$(ARCH_64)/pics/brand_librtld_db64.o: CPPFLAGS += -D_ELF64

@@ -1,0 +1,32 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		ipp-listener
+VERS =		.0
+BITS =		32
+MAPFILES =	$(D)/common/mapfile
+OBJECTS =	cancel-job.o common.o create-job.o cups-accept-jobs.o \
+		cups-get-classes.o cups-get-default.o cups-get-printers.o \
+		cups-move-job.o cups-reject-jobs.o disable-printer.o \
+		enable-printer.o get-job-attributes.o get-jobs.o \
+		get-printer-attributes.o hold-job.o ipp-listener.o \
+		pause-printer.o print-job.o purge-jobs.o release-job.o \
+		restart-job.o resume-printer.o send-document.o \
+		set-job-attributes.o set-printer-attributes.o validate-job.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-DSOLARIS_PRIVATE_POST_0_9 -I$(D)/common \
+		-Ilib/print/libpapi-common/common \
+		-Ilib/print/libipp-core/common
+WARN =		-_gcc=-Wno-unused-variable $(CNOWARN_UNINIT)
+SMATCH =	off
+LIBS =		ipp-core papi c socket nsl
+
+.include <lib.mk>

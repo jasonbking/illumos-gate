@@ -1,0 +1,37 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	mech_dh.so.1
+PLUGINDIR =	usr/lib/gss
+PLUGINDIR_64 =	usr/lib/$(MACH64)/gss
+DEVLINK =	mech_dh.so
+OBJECTS =	context.o context_establish.o cred.o crypto.o dhmech.o \
+		MICwrap.o name.o oid.o seq.o token.o support.o validate.o \
+		md5.o xdr_token.o
+GENHDRS =	$(D)/mech/dhmech_prot.h
+SRCDIRS =	$(D)/mech $(D)/crypto
+CPPOPTS =	-I$(D)/mech -I$(D)/crypto -Iuts/common/gssapi/include
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-variable \
+		$(CNOWARN_UNINIT)
+SMATCH =	off
+VERBOSE =	no
+LDOPTS =	$(ZIGNORE)
+LIBS =		gss nsl c
+
+.include <lib.mk>
+
+# rpcgen writes the path of the .x file to what it makes
+$(D)/mech/dhmech_prot.h: $(D)/mech/dhmech_prot.x
+	cd $(@D)/.. && $(RPCGEN) -h mech/dhmech_prot.x > mech/dhmech_prot.h
+$(D)/mech/xdr_token.c: $(D)/mech/dhmech_prot.x
+	cd $(@D)/.. && $(RPCGEN) -c mech/dhmech_prot.x | \
+	    $(SED) -e 's!mech/dhmech_prot.h!dhmech_prot.h!' > mech/xdr_token.c
+CLOBBER +=	$(D)/mech/dhmech_prot.h $(D)/mech/xdr_token.c

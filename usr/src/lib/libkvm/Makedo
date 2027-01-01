@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		kvm
+VERS =		.1
+HDRS =		kvm.h
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	kvm.o kvm_getcmd.o
+SRCDIRS =	$(D)/common
+CPPFIRST =	-I$(D)
+CPPOPTS =	-D_KMEMUSER -D_LARGEFILE64_SOURCE=1
+WARN =		$(CNOWARN_UNINIT)
+SMOFF =		signed
+LDOPTS_32 =	-Wl,-f,/usr/platform/\$$PLATFORM/lib/libkvm_psr.so.1
+LDOPTS_64 =	-Wl,-f,/usr/platform/\$$PLATFORM/lib/$(MACH64)/libkvm_psr.so.1
+LIBS =		elf c
+
+.include <lib.mk>

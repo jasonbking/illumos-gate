@@ -1,0 +1,35 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		rsm
+VERS =		.2
+HDRS =		rsmapi.h
+HDRDIR =	$(D)/inc
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	rsmlib.o rsmgen.o rsmloopback.o
+SRCDIRS =	$(D)/common
+CPPFIRST =	-I$(D)/inc -Ilib/common/inc
+CPPOPTS =	$(DEBUGDEF)
+WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-parentheses
+SMATCH =	off
+VERBOSE =	no
+LDOPTS_32 =	-R/usr/platform/\$$PLATFORM/lib/rsmlib
+LDOPTS_64 =	-R/usr/platform/\$$PLATFORM/lib/rsmlib/$(MACH64)
+LIBS =		c
+FILES =		644 usr/include/sys/rsm inc/rsmndi.h
+
+.include <lib.mk>
+
+# Without optimization in a DEBUG build
+.if !empty(RELEASE_BUILD)
+$(OBJECTS:%=$(D)/$(ARCH_32)/pics/%): COPTFLAG =
+$(OBJECTS:%=$(D)/$(ARCH_64)/pics/%): COPTFLAG64 =
+.endif

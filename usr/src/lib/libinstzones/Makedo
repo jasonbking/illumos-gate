@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		instzones
+VERS =		.1
+HDRS =		instzones_api.h
+HDRDIR =	$(D)/hdrs
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	zones_args.o zones_exec.o zones_locks.o zones_paths.o \
+		zones_states.o zones_str.o zones_utils.o zones_lofs.o zones.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/common
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-clobbered -_gcc=-Wno-address
+SMATCH =	off
+LDOPTS =	$(ZLAZYLOAD)
+LIBS =		c contract zonecfg
+
+.include <lib.mk>

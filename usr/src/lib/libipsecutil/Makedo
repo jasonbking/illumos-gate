@@ -1,0 +1,25 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		ipsecutil
+VERS =		.1
+HDRS =		ipsec_util.h ikedoor.h errfp.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	ipsec_util.o algs.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/common -Ilib/libkmf/ber_der/inc
+WARN =		-_gcc=-Wno-unused-function $(CNOWARN_UNINIT)
+SMOFF =		shift_to_zero
+LDOPTS =	$(ZLAZYLOAD) $(ZNOLAZYLOAD)
+LIBS =		tecla socket nsl c kmf kmfberder tsol
+
+.include <lib.mk>

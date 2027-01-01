@@ -1,0 +1,65 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		resolv
+VERS =		.2
+ROOTFS =	yes
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	putenv.o strcasecmp.o strsep.o ftruncate.o readv.o strdup.o \
+		strtoul.o gettimeofday.o setenv.o strerror.o utimes.o mktemp.o \
+		setitimer.o strpbrk.o writev.o dst_api.o support.o hmac_link.o \
+		inet_net_pton.o inet_neta.o inet_lnaof.o inet_netof.o \
+		nsap_addr.o inet_makeaddr.o inet_network.o inet_net_ntop.o \
+		inet_cidr_ntop.o inet_cidr_pton.o inet_data.o gethostent_r.o \
+		getnetent_r.o getnetgrent_r.o getprotoent_r.o getservent_r.o \
+		dns.o dns_ho.o dns_nw.o dns_pr.o dns_sv.o gai_strerror.o gen.o \
+		gen_ho.o gen_ng.o gen_nw.o gen_pr.o gen_sv.o getaddrinfo.o \
+		gethostent.o getnameinfo.o getnetent.o getnetgrent.o \
+		getprotoent.o getservent.o hesiod.o irp.o irp_ho.o irp_ng.o \
+		irp_nw.o irp_pr.o irp_sv.o irpmarshall.o irs_data.o lcl.o \
+		lcl_ho.o lcl_ng.o lcl_nw.o lcl_pr.o lcl_sv.o nis.o nul_ng.o \
+		util.o assertions.o base64.o bitncmp.o ctl_clnt.o ctl_p.o \
+		ctl_srvr.o ev_connects.o ev_files.o ev_streams.o ev_timers.o \
+		ev_waits.o eventlib.o heap.o hex.o logging.o memcluster.o \
+		movefile.o tree.o ns_date.o ns_name.o ns_netint.o ns_parse.o \
+		ns_print.o ns_samedomain.o ns_sign.o ns_ttl.o ns_verify.o \
+		ns_rdata.o ns_newmsg.o herror.o mtctxres.o res_comp.o \
+		res_data.o res_debug.o res_findzonecut.o res_init.o \
+		res_mkquery.o res_mkupdate.o res_query.o res_send.o \
+		res_sendsigned.o res_update.o sunw_mtctxres.o sunw_updrec.o \
+		sunw_wrappers.o
+GENHDRS =	$(D)/include/os_version.h $(D)/include/port_ipv6.h
+SRCDIRS =	$(D)/common/bsd $(D)/common/dst $(D)/common/inet \
+		$(D)/common/irs $(D)/common/isc $(D)/common/nameser \
+		$(D)/common/resolv $(D)/common/sunw
+CPPOPTS =	-DHMAC_MD5 -DUSE_MD5 -D_SYS_STREAM_H -DSVR4 -DSUNW_OPTIONS \
+		-Dsocket=_socket -I$(D)/include -Ilib/common/inc
+WARN =		-_gcc=-Wno-implicit-function-declaration
+SMATCH =	off
+VERBOSE =	no
+LDOPTS =	$(ZNODELETE)
+LIBS =		socket nsl c md
+FILES =		444 lib/svc/manifest/network/dns client.xml \
+		444 lib/svc/manifest/network/dns install.xml \
+		555 lib/svc/method dns-install
+
+.include <lib.mk>
+
+# These are about the system that it's built on. The scripts write to the
+# current directory, and leave a header alone that wouldn't change.
+.local OSREL
+OSREL !=	uname -r
+$(D)/include/os_version.h: $(D)/include/make_os_version.sh
+	cd $(@D) && OSREL=$(OSREL) sh ./make_os_version.sh
+$(D)/include/port_ipv6.h: $(D)/include/probe_ipv6.sh | install_h
+	cd $(@D) && CC="$(CC)" \
+	    CPPFLAGS="$(CPPFLAGS.master) $(CSTD_GNU17)" sh ./probe_ipv6.sh
+CLOBBER +=	$(D)/include/os_version.h $(D)/include/port_ipv6.h

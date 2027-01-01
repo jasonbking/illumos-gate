@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		dns_sd
+VERS =		.1
+HDRS =		dns_sd.h
+HDRDIR =	contrib/mDNSResponder/mDNSShared
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	dnssd_clientlib.o dnssd_clientstub.o dnssd_ipc.o
+SRCDIRS =	contrib/mDNSResponder/mDNSShared
+CPPOPTS =	-Icontrib/mDNSResponder/mDNSShared -DNOT_HAVE_SA_LEN -D_XPG4_2 \
+		-D__EXTENSIONS__ -DMDNS_VERSIONSTR_NODTS \
+		-DmDNSResponderVersion=1310.80.1
+STD =		$(CSTD_GNU99)
+SMATCH =	off
+VERBOSE =	no
+LIBS =		socket nsl c
+
+.include <lib.mk>
+
+$(ARCHS:%=$(D)/%/pics/dnssd_clientstub.o): CERRWARN += -_gcc=-Wno-unused-but-set-variable

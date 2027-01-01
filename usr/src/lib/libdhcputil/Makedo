@@ -1,0 +1,32 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		dhcputil
+VERS =		.1
+ROOTFS =	yes
+HDRS =		dhcp_inittab.h dhcp_symbol.h dhcpmsg.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	dhcp_inittab.o dhcp_symbol.o dhcpmsg.o scan.o ilstr.o
+SRCDIRS =	$(D)/common common/net/dhcp common/ilstr
+CPPOPTS =	-Icommon/net/dhcp
+WARN =		-_gcc=-Wno-switch $(CNOWARN_UNINIT)
+SMATCH =	off
+LIBS =		c gen inetutil dlpi
+
+.include <lib.mk>
+
+# These come from the sources that it has in common with others
+.for h in dhcp_impl.h dhcp_symbol_common.h
+$(ROOTINC)/$(h): common/net/dhcp/$(h) | $(ROOTINC)
+	$(INS.file)
+install_h: $(ROOTINC)/$(h)
+.endfor

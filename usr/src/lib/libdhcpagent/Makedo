@@ -1,0 +1,24 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		dhcpagent
+VERS =		.1
+ROOTFS =	yes
+HDRS =		dhcp_hostconf.h dhcpagent_ipc.h dhcpagent_util.h dhcp_stable.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	dhcp_hostconf.o dhcpagent_ipc.o dhcpagent_util.o dhcp_stable.o
+SRCDIRS =	$(D)/common
+WARN =		-_gcc=-Wno-type-limits
+SMOFF =		allocating_enough_data
+LIBS =		c socket dhcputil uuid dlpi contract
+
+.include <lib.mk>

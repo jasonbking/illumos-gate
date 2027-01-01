@@ -57,5 +57,4 @@ $(ASOBJECTS:%=$(D)/$(MACH64)/%): TEXT_DOMAIN = SUNW_OST_OSCMD
 $(ASOBJECTS:%=$(D)/$(MACH64)/%): DTS_ERRNO =
 $(ASOBJECTS:%=$(D)/$(MACH64)/%): AS_CPPFLAGS += -D_ASM $(ASOPTS)
 
-install: $(D)
 CLOBBER +=	$(OBJS.my) $(ASOBJECTS:%=$(D)/$(MACH64)/%)

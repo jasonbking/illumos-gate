@@ -1,0 +1,24 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		demangle-sys
+VERS =		.1
+HDRS =		demangle-sys.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	cxx.o cxx_util.o demangle.o rust.o rust-legacy.o rust-v0puny.o \
+		rust-v0.o str.o strview.o util.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/common -D__EXTENSIONS__
+STD =		$(CSTD_GNU99)
+LIBS =		c custr
+
+.include <lib.mk>

@@ -1,0 +1,28 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	fp.so.1
+PLUGINDIR =	usr/lib/cfgadm
+DEVLINK =	fp.so
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	cfga_fp.o cfga_rcm.o cfga_cs.o cfga_utils.o cfga_cvt.o \
+		cfga_list.o cfga_rep.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-D_POSIX_PTHREAD_SEMANTICS
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-char-subscripts \
+		$(CNOWARN_UNINIT) -_gcc=-Wno-switch -_gcc=-Wno-address
+SMATCH =	off
+VERBOSE =	both
+LIBS =		c device devinfo rcm HBAAPI gen
+FILES =		444 lib/svc/manifest/system/device common/devices-fc-fabric.xml \
+		555 lib/svc/method common/fc-fabric
+
+.include <lib.mk>

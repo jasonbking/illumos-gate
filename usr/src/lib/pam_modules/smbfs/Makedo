@@ -1,0 +1,20 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	pam_smbfs_login.so.1
+PLUGINDIR =	usr/lib/security
+DEVLINK =	pam_smbfs_login.so
+OBJECTS =	smbfs_login.o
+CPPFIRST =	-Ilib/libsmbfs
+TEXTDOMAIN =	SUNW_OST_SYSOSPAM
+LIBS =		pam c smbfs
+
+.include <lib.mk>

@@ -1,0 +1,52 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		ldap
+VERS =		.5
+OBJECTS =	bprint.o decode.o encode.o io.o abandon.o add.o bind.o cache.o \
+		charray.o charset.o compare.o compat.o control.o countvalues.o \
+		delete.o disptmpl.o dsparse.o error.o extendop.o free.o \
+		freevalues.o friendly.o getattr.o getdn.o getdxbyname.o \
+		getentry.o getfilter.o getoption.o getvalues.o memcache.o \
+		message.o modify.o open.o os-ip.o proxyauthctrl.o psearch.o \
+		referral.o rename.o request.o reslist.o result.o saslbind.o \
+		sasl.o sbind.o search.o setoption.o sort.o sortctrl.o \
+		srchpref.o tmplout.o ufn.o unbind.o unescape.o url.o \
+		ldaputf8.o vlistctrl.o cram_md5.o secutil.o spagectrl.o \
+		digest_md5.o clientinit.o ldapsinit.o errormap.o ldappr-dns.o \
+		ldappr-error.o ldappr-public.o ldappr-io.o ldappr-threads.o \
+		log.o line64.o
+SRCDIRS =	$(D)/sources/ldap/ber $(D)/sources/ldap/common \
+		$(D)/sources/ldap/ssldap $(D)/sources/ldap/prldap \
+		$(D)/sources/ldap/util
+CPPFIRST =	-I$(D)/include/ldap -I$(ADJUNCT_PROTO)/usr/include/mps
+CPPOPTS =	-DSVR4 -DSYSV -D__svr4 -D__svr4__ -DSOLARIS -D_SOLARIS_SDK \
+		-DUSE_WAITPID -DNEEDPROTOS -DNET_SSL -DNO_LIBLCACHE \
+		-DLDAP_REFERRALS -DNS_DOMESTIC -DLDAP_SSLIO_HOOKS \
+		-DSTR_TRANSLATION -DLDAP_SASLIO_HOOKS -I$(D)/include/ldap \
+		-I$(ADJUNCT_PROTO)/usr/include/mps
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-type-limits -_gcc=-Wno-unused-function \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-value \
+		-_gcc=-Wno-address
+SMATCH =	off
+LDOPTS =	$(ZNODELETE)
+LDOPTS_32 =	-R/usr/lib/mps -L$(ADJUNCT_PROTO)/usr/lib/mps
+LDOPTS_64 =	-R/usr/lib/mps/64 -L$(ADJUNCT_PROTO)/usr/lib/mps/64
+LIBS =		sasl socket nsl md c nspr4 plc4 nss3 ssl3
+
+.include <lib.mk>
+# The warnings in these are turned off
+.for o in clientinit ldapsinit errormap ldappr-dns ldappr-error ldappr-public \
+    ldappr-io ldappr-threads log line64
+$(D)/$(ARCH_32)/pics/$(o).o: CFLAGS += -w
+$(D)/$(ARCH_64)/pics/$(o).o: CFLAGS64 += -w
+.endfor

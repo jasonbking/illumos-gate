@@ -1,0 +1,49 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+.local A L S
+MODULE =	c_synonyms.so.1
+ROOTFS =	yes
+COMPAT =	no
+MAPFILES =	none
+LDOPTS_32 =	-Wl,-M$(D)/i386/mapfile-vers
+LDOPTS_64 =	-Wl,-M$(D)/amd64/mapfile-vers
+ASOBJECTS =	synonyms.o
+SRCDIRS_32 =	$(D)/i386
+SRCDIRS_64 =	$(D)/amd64
+LINKER =	ld
+LIBS =		c
+
+.include <lib.mk>
+
+.for a in $(ARCHS)
+A :=		$(D)/$(a)
+L :=		$(D)/syn_common $(A)/syn_isa
+S :=		$(D)/syn2_common
+$(A)/pics/synonyms.o: | $(A)/synonym_list
+$(A)/c_synonyms.so.1: $(A)/mapfile-vers
+$(A)/synonym_list: $(L) $(S)
+	$(CAT) $(L) | \
+	    $(SED) -e '/^#/d' -e '/^$$/d' -e 's/.*/	SYN(&)/' > $@
+	$(CAT) $(S) | \
+	    $(SED) -e '/^#/d' -e '/^$$/d' -e 's/.*/	SYN2(&)/' >> $@
+$(A)/mapfile-vers: $(L) $(S)
+	echo "\$$mapfile_version 2\n\nSYMBOL_VERSION SUNWprivate_1.1 {\n" > $@
+	echo "    global:" >> $@
+	$(CAT) $(L) | \
+	    $(SED) -e '/^#/d' -e '/^$$/d' -e 's/.*/	_&;/' >> $@
+	$(CAT) $(S) | \
+	    $(SED) -e '/^#/d' -e '/^$$/d' -e 's/.*/	__&;/' >> $@
+	echo "    local:\n	*;\n};" >> $@
+$(A)/synonym_list $(A)/mapfile-vers: L := $(L)
+$(A)/synonym_list $(A)/mapfile-vers: S := $(S)
+CLOBBER +=	$(A)/synonym_list $(A)/mapfile-vers
+.endfor

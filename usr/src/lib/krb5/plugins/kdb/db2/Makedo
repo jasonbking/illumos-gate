@@ -1,0 +1,34 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	db2.so.1
+PLUGINDIR =	usr/lib/krb5
+DEVLINK =	db2.so
+BITS =		32
+GENHDRS =	lib/krb5/kdb/iprop.h
+OBJECTS =	adb_openclose.o adb_policy.o db2_exp.o kdb_db2.o kdb_xdr.o \
+		pol_xdr.o
+CPPOPTS =	-DKRB5_DNS_LOOKUP -DKRB5_DNS_LOOKUP_KDC $(NDEBUGDEF) \
+		-DHAVE_CONFIG_H -DHAVE_BT_RSEQ -Icmd/krb5/iprop -Ilib/krb5 \
+		-Ilib/krb5/kdb -Ilib/gss_mechs/mech_krb5/include \
+		-Ilib/gss_mechs/mech_krb5/krb5/os \
+		-Ilib/gss_mechs/mech_krb5/include/krb5 \
+		-Iuts/common/gssapi/include \
+		-Iuts/common/gssapi/mechs/krb5/include
+WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-function \
+		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
+SMATCH =	off
+RUNPATH =	usr/lib/krb5
+LDOPTS =	-R/usr/lib/gss
+ARCHIVES =	$(ROOT)/usr/lib/gss/mech_krb5.so
+LIBS =		db2 kdb kadm5srv c nsl
+
+.include <lib.mk>

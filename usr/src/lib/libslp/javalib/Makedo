@@ -1,0 +1,93 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+# Two jar files that share their classes: slpd.jar has all of them, for slpd, and
+# slp.jar those that an application needs.
+.local C P T ALL APP
+C :=		$(D)/classes
+P :=		com/sun/slp
+ALL :=		UARequester SARequester slpd SunServerDATable \
+		AttributeVerifier SunDATable SLPHeaderV2 SLPServerHeaderV2 \
+		SLPHeaderV1 SLPV1Manager Syslog StderrLog SLPDgui \
+		ServiceLocationException ServiceLocationEnumeration \
+		ServiceLocationEnumerator Assert ServiceType ServiceURL \
+		ServiceLocationAttribute ServerAttribute AttributeString \
+		AttributePattern Opaque AuthBlock Defaults SLPConfig SrvLocMsg \
+		SrvLocHeader SrvLocMsgImpl CAttrMsg SAttrMsg CDAAdvert \
+		SDAAdvert CSAAdvert SSAAdvert CSrvMsg SSrvMsg CSrvTypeMsg \
+		SSrvTypeMsg CSrvReg SSrvReg CSrvDereg SSrvDereg DATable \
+		ServiceStore ServiceStoreFactory ServiceTable \
+		ServiceStoreInMemory Advertiser Locator ServiceLocationManager \
+		PermSARegTable DAAdvertiser ServerDATable Listener \
+		StreamListener RequestHandler Transact SLPV1SAttrMsg \
+		SLPV1SDAAdvert SLPV1SSrvDereg SLPV1SSrvMsg SLPV1SSrvReg \
+		SLPV1SSrvTypeMsg ServiceLocationAttributeV1 ServiceURLV1 \
+		SLPTemplateRegistry ActiveDiscoverer AttributeDescriptor \
+		ClientMsgManager IANACharCode Parser \
+		ServiceLocationAttributeVerifier SLPV1CDAAdvert \
+		URLAttributeVerifier TemplateRegistry \
+		ServiceLocationAttributeDescriptor SLPTokenizer
+APP :=		Advertiser Assert AttributeString AuthBlock CAttrMsg CDAAdvert \
+		CSAAdvert CSrvDereg CSrvMsg CSrvReg CSrvTypeMsg \
+		DATable$$DARecord SLPHeaderV2 SrvLocHeader SrvLocMsgImpl \
+		DATable Defaults Locator Opaque PermSARegTable SARequester \
+		SLPConfig Syslog ServiceURL SrvLocMsg Transact ServerAttribute \
+		ServiceLocationAttribute ServiceLocationEnumeration \
+		ServiceLocationEnumerator ServiceLocationException ServiceType \
+		UARequester ServiceLocationManager SunDATable TemplateRegistry \
+		SLPTemplateRegistry ServiceLocationAttributeVerifier \
+		AttributeVerifier ServiceLocationAttributeDescriptor \
+		AttributeDescriptor URLAttributeVerifier StderrLog \
+		SLPConfig$$SLPProperties SLPHeaderV2$$OptionParser \
+		SLPHeaderV2$$SLPOption SLPTokenizer
+
+# What these classes are goes in the manifest, which ends with their names. The $
+# in the name of a nested class is for the shell.
+T :=		$(C)/manifest
+$(T).slp + $(T).slpd: $(ALL:%=$(D)/$(P)/%.java) \
+    $(D)/$(P)/ClientLib_en.properties $(D)/$(P)/Server_en.properties
+	$(RM) -r $(@D)
+	$(MKDIR) -p $(@D)
+	$(JAVAC) -O $(JAVAFLAGS) -d $(@D) $(JAVASRCS)
+	$(CP) $(PROPS) $(@D)/com/sun/slp
+	cd $(@D) && for t in API Daemon; do \
+	    if [ $$t = API ]; then \
+		f=manifest.slp; m=; \
+		l='$(APPCLASSES)'; \
+	    else \
+		f=manifest.slpd; m="Main-class: com.sun.slp.slpd"; \
+		l=`ls com/sun/slp/*.class com/sun/slp/*.properties`; \
+	    fi; \
+	    { echo "Manifest-Version: 1.0"; \
+	    echo "Specification-Title: Service Location Protocol $$t"; \
+	    echo "Specification-Version: 1.0"; \
+	    echo "Specification-Vendor: IETF"; \
+	    echo "Implementation-Title: com.sun.slp"; \
+	    echo "Implementation-Version: [`date`]"; \
+	    echo "Implementation-Vendor: Sun Microsystems, Inc."; \
+	    [ -z "$$m" ] || echo "$$m"; echo; \
+	    for c in $$l; do echo "Name: $$c"; echo; done; } > $$f; \
+	done
+$(T).slp + $(T).slpd: JAVASRCS := $(ALL:%=$(D)/$(P)/%.java)
+$(T).slp + $(T).slpd: PROPS := $(D)/$(P)/ClientLib_en.properties \
+    $(D)/$(P)/Server_en.properties
+$(T).slp + $(T).slpd: APPCLASSES := $(APP:%=$(P)/%.class) \
+    $(P)/ClientLib_en.properties
+$(C)/slp.jar: $(T).slp
+	cd $(@D) && $(JAR) cmf manifest.slp slp.jar \
+	    `sed -n 's/^Name: //p' manifest.slp`
+$(C)/slpd.jar: $(T).slpd
+	cd $(@D) && $(JAR) cmf manifest.slpd slpd.jar com/sun/slp
+all: $(C)/slp.jar $(C)/slpd.jar
+CLOBBER +=	$(C)
+
+FILES =		644 usr/share/lib/slp classes/slp.jar \
+		600 usr/share/lib/slp classes/slpd.jar

@@ -1,0 +1,30 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	nss_ldap.so.1
+SONAME_32 =	none
+SONAME_64 =	none
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	getauthattr.o getauuser.o getbootparams.o getether.o \
+		getexecattr.o getgrent.o gethostent.o gethostent6.o \
+		getkeyent.o getnetent.o getnetgrent.o getnetmasks.o \
+		getprofattr.o getprojent.o getprotoent.o getpwnam.o \
+		getprinter.o getrpcent.o getservent.o getspent.o getuserattr.o \
+		tsol_getrhent.o tsol_gettpent.o ldap_common.o ldap_utils.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-Ilib/libsldap/common
+WARN =		-_gcc=-Wno-switch $(CNOWARN_UNINIT) -_gcc=-Wno-parentheses \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-address
+SMATCH =	off
+VERBOSE =	no
+LIBS =		c sldap nsl ldap
+
+.include <lib.mk>

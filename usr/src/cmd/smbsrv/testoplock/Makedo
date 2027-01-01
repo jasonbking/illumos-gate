@@ -11,6 +11,8 @@
 
 PROG =		testoplock
 BINDIR =	usr/lib/smbsrv
+GENHDRS =	lib/smbsrv/libfksmbsrv/common/fksmb_dt.h \
+		lib/smbsrv/libsmb/common/smb_status_tbl.h
 OBJECTS =	tol_main.o tol_misc.o smb_cmn_oplock.o smb_status_tbl.o
 SRCDIRS =	$(D) uts/common/fs/smbsrv lib/smbsrv/libsmb/common
 # These have to come before the headers in the proto area

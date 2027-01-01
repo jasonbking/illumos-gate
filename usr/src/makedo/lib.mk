@@ -116,9 +116,13 @@ X :=		$(S) $(EXTPICS_$(b):%=$(A)/pics/%)
 SONAME.my :=	$(SONAME_$(b))
 .if empty(SONAME_$(b))
 SONAME.my :=	$(DYNLIB)
+.elif "$(SONAME_$(b))" == "none"
+SONAME.my :=
 .endif
 .if "$(STATIC)" == "yes"
 T :=		$(A)/$(STATLIB)
+.elif "$(STATIC)" == "objs"
+T :=
 .else
 T :=		$(A)/$(DYNLIB)
 .endif
@@ -132,7 +136,9 @@ H :=		$(RUNPATH.my)
 G :=		$(ARCHIVES_64.my)
 H :=		$(RUNPATH_64.my)
 .endif
+.if !empty(T)
 $(T): RUNDIR := $(H)
+.endif
 X +=		$(G)
 
 .if empty(BUILT|match $(A)/pics)
@@ -227,15 +233,19 @@ $(G): $(PROBES) $(P) | $(A)/pics/dt
 $(G): OBJS := $(P)
 $(G): DTOBJS := $(P:$(A)/pics/%=$(A)/pics/dt/%)
 $(T): OBJS := $(P:$(A)/pics/%=$(A)/pics/dt/%)
-.else
+.elif !empty(T)
 $(T): OBJS := $(P)
 .endif
+.if !empty(T)
 $(T): EXTOBJS := $(X)
+.endif
 
 all: $(T)
 CLOBBER +=	$(A)/pics $(T)
 
-.if "$(STATIC)" == "yes"
+.if "$(STATIC)" == "objs"
+all $(D): $(P) $(X)
+.elif "$(STATIC)" == "yes"
 $(T): $(P) $(X)
 	$(RM) $@
 	$(AR) cr $@ $(OBJS) $(EXTOBJS)
@@ -256,7 +266,7 @@ $(T): SONAME := $(SONAME.my)
 $(T): FLAG64 := -64
 .endif
 $(T): $(MAPFILES.my) $(MAPFILE.FLT)
-	$(LD_$(b)) $(FLAG64) -o $@ $(GSHARED) -Wl,-h$(SONAME) $(ZTEXT) \
+	$(LD_$(b)) $(FLAG64) -o $@ $(GSHARED) $(SONAME:%=-Wl,-h%) $(ZTEXT) \
 	    $(ZDEFS) $(BDIRECT) $(MAPFILES.my:%=-Wl,-M%) $(MAPFILE.FLT:%=-Wl,-M%) \
 	    $(MAPFILE.PGA:%=-Wl,-M%) $(MAPFILE.NED:%=-Wl,-M%) $(LDCHECKS) \
 	    $(ZNODUMP) $(ZNOLDYNSYM) $(LDOPTS.my) $(LDOPTS_$(b).my) $(DYNOPTS)
@@ -282,7 +292,7 @@ $(T): CRTN := $(A)/pics/crtn.o
 .endif
 $(T): SONAME := $(SONAME.my)
 $(T): $(P) $(X) $(MAPFILES.my)
-	$(LINKCMD) -o $@ $(GSHARED) -Wl,-h$(SONAME) \
+	$(LINKCMD) -o $@ $(GSHARED) $(SONAME:%=-Wl,-h%) \
 	    $(ZTEXT) $(ZDEFS) $(BDIRECT) $(LDOPTS.my) $(LDOPTS_$(b).my) $(DYNOPTS) \
 	    $(MAPFILES.my:%=-Wl,-M%) \
 	    $(MAPFILE.PGA:%=-Wl,-M%) $(MAPFILE.NED:%=-Wl,-M%) $(LDCHECKS) \
@@ -350,7 +360,6 @@ $(ROOT)/$(l): | $(INSTALLED_$(LIB)_32) $(INSTALLED_$(LIB)_64) $(ROOT)/$(l|dir)
 $(D): $(ROOT)/$(l)
 .endfor
 
-install: $(D)
 
 # The others keep their values for the next one
 HDRS :=

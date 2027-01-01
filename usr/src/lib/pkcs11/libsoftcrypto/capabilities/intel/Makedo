@@ -1,0 +1,37 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+# The versions of some functions for processors with MMX and SSE2, which the
+# 32-bit libsoftcrypto is linked with
+.local P
+LIB =		softcrypto_cap
+STATIC =	objs
+BITS =		32
+OBJECTS =	bignumimpl.o bignum_i386.o
+ASOBJECTS =	bignum_i386_asm.o
+SRCDIRS =	common/bignum common/bignum/i386
+CPPOPTS =	-Icommon/crypto -Iuts/common -D_POSIX_PTHREAD_SEMANTICS \
+		-Icommon/bignum -DMMX_MANAGE -DHWCAP -DPSR_MUL -DNO_BIG_ONE \
+		-DNO_BIG_TWO
+ASOPTS =	-DPIC -D_REENTRANT -D$(MACH)
+WARN =		-_gcc=-Wno-unused-variable
+
+.include <lib.mk>
+
+P :=		$(D)/$(ARCH_32)/pics
+$(P)/objcap.o: $(D)/common/mapfile-cap $(P)/bignumimpl.o $(P)/bignum_i386.o \
+    $(P)/bignum_i386_asm.o
+	$(LD) -r -o $@ -Wl,-M$< $(BREDUCE) $(CAPOBJS)
+$(P)/objcap.o: CAPOBJS := $(P)/bignumimpl.o $(P)/bignum_i386.o \
+    $(P)/bignum_i386_asm.o
+$(P)/symcap.o: $(P)/objcap.o
+	$(LD) -r -o $@ -z symbolcap $<
+all $(D): $(P)/symcap.o

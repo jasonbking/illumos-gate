@@ -1,0 +1,45 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		mvec_hwcap1
+VERS =		.1
+PLUGINDIR =	lib/libmvec
+DEVLINK =	no
+BITS =		32
+MAPFILES =	lib/libmvec/common/mapfile-vers $(D)/mapfile
+OBJECTS =	__vTBL_atan1.o __vTBL_atan2.o __vTBL_rsqrt.o __vTBL_sincos.o \
+		__vTBL_sincos2.o __vTBL_sqrtf.o __vatan.o __vatan2.o \
+		__vatan2f.o __vatanf.o __vc_abs.o __vc_exp.o __vc_log.o \
+		__vc_pow.o __vcos.o __vcosbig.o __vcosbigf.o __vcosf.o \
+		__vexp.o __vexpf.o __vhypot.o __vhypotf.o __vlog.o __vlogf.o \
+		__vpow.o __vpowf.o __vrem_pio2m.o __vrhypot.o __vrhypotf.o \
+		__vrsqrt.o __vrsqrtf.o __vsin.o __vsinbig.o __vsinbigf.o \
+		__vsincos.o __vsincosbig.o __vsincosbigf.o __vsincosf.o \
+		__vsinf.o __vsqrt.o __vsqrtf.o __vz_abs.o __vz_exp.o \
+		__vz_log.o __vz_pow.o vatan2_.o vatan2f_.o vatan_.o vatanf_.o \
+		vc_abs_.o vc_exp_.o vc_log_.o vc_pow_.o vcos_.o vcosf_.o \
+		vexp_.o vexpf_.o vhypot_.o vhypotf_.o vlog_.o vlogf_.o vpow_.o \
+		vpowf_.o vrhypot_.o vrhypotf_.o vrsqrt_.o vrsqrtf_.o vsin_.o \
+		vsincos_.o vsincosf_.o vsinf_.o vsqrt_.o vsqrtf_.o vz_abs_.o \
+		vz_exp_.o vz_log_.o vz_pow_.o
+SRCDIRS =	lib/libmvec/common
+CPPOPTS =	-Ilib/libm/common/C -Ilib/libm/common/LD -Ilib/libm/i386/src \
+		$(NDEBUGDEF) -D_CMOV_INSN -D_SSE_INSN -D_SSE2_INSN
+STD =		-std=gnu89
+COPTS =		-_gcc=-D__C99FEATURES__ -_gcc=-fno-strict-overflow \
+		-xtarget=pentium_pro -xarch=sse2
+SMATCH =	off
+VERBOSE =	no
+LDOPTS =	-_gcc=-D__C99FEATURES__ -xtarget=pentium_pro -xarch=sse2 \
+		$(ZIGNORE)
+LIBS =		c
+
+.include <lib.mk>

@@ -1,0 +1,73 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		sun_fc
+VERS =		.1
+HDRS =		sun_fc_version.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	Lockable.o HBA.o HBAPort.o Handle.o HandlePort.o IOError.o \
+		InternalError.o Listener.o EventBridgeFactory.o HBAList.o \
+		FCHBA.o FCHBAPort.o TgtFCHBA.o TgtFCHBAPort.o \
+		FCSyseventBridge.o AdapterAddEventListener.o \
+		AdapterEventListener.o AdapterPortEventListener.o \
+		AdapterPortStatEventListener.o LinkEventListener.o \
+		TargetEventListener.o HBA_RegisterLibrary.o \
+		HBA_RegisterLibraryV2.o Sun_fcCloseAdapter.o \
+		Sun_fcFreeLibrary.o Sun_fcGetAdapterAttributes.o \
+		Sun_fcGetAdapterName.o Sun_fcGetAdapterPortAttributes.o \
+		Sun_fcGetBindingCapability.o Sun_fcGetBindingSupport.o \
+		Sun_fcGetDiscPortAttrs.o Sun_fcGetEventBuffer.o \
+		Sun_fcGetFC4Statistics.o Sun_fcGetFCPStatistics.o \
+		Sun_fcGetFcpPersistentBinding.o Sun_fcGetFcpTargetMapping.o \
+		Sun_fcGetFcpTargetMappingV2.o Sun_fcGetNumberOfAdapters.o \
+		Sun_fcGetPersistentBindingV2.o Sun_fcGetPortAttributesByWWN.o \
+		Sun_fcGetPortStatistics.o Sun_fcGetRNIDMgmtInfo.o \
+		Sun_fcGetVendorLibraryAttributes.o Sun_fcGetVersion.o \
+		Sun_fcLoadLibrary.o Sun_fcOpenAdapter.o \
+		Sun_fcOpenAdapterByWWN.o Sun_fcRefreshAdapterConfiguration.o \
+		Sun_fcRefreshInformation.o Sun_fcRegisterForAdapterAddEvents.o \
+		Sun_fcRegisterForAdapterEvents.o \
+		Sun_fcRegisterForAdapterPortEvents.o \
+		Sun_fcRegisterForAdapterPortStatEvents.o \
+		Sun_fcRegisterForLinkEvents.o Sun_fcRegisterForTargetEvents.o \
+		Sun_fcRemoveAllPersistentBindings.o Sun_fcRemoveCallback.o \
+		Sun_fcRemovePersistentBinding.o Sun_fcResetStatistics.o \
+		Sun_fcScsiInquiryV2.o Sun_fcScsiReadCapacityV2.o \
+		Sun_fcScsiReportLUNsV2.o Sun_fcSendCTPassThru.o \
+		Sun_fcSendCTPassThruV2.o Sun_fcSendLIRR.o Sun_fcSendRLS.o \
+		Sun_fcSendRNID.o Sun_fcSendRNIDV2.o Sun_fcSendRPL.o \
+		Sun_fcSendRPS.o Sun_fcSendReadCapacity.o \
+		Sun_fcSendReportLUNs.o Sun_fcSendSRL.o Sun_fcSendScsiInquiry.o \
+		Sun_fcSetBindingSupport.o Sun_fcSetPersistentBindingV2.o \
+		Sun_fcSetRNIDMgmtInfo.o Sun_fcGetNumberOfTgtAdapters.o \
+		Sun_fcGetTgtAdapterName.o Sun_fcOpenTgtAdapter.o \
+		Sun_fcOpenTgtAdapterByWWN.o Trace.o \
+		Sun_fcNPIVGetAdapterAttributes.o Sun_fcGetPortNPIVAttributes.o \
+		Sun_fcCreateNPIVPort.o Sun_fcGetNPIVPortInfo.o \
+		Sun_fcDeleteNPIVPort.o HBANPIVPort.o FCHBANPIVPort.o \
+		HandleNPIVPort.o AdapterDeviceEventListener.o \
+		Sun_fcRegisterForAdapterDeviceEvents.o Sun_fcDoForceLip.o \
+		Sun_fcAdapterCreateWWN.o Sun_fcAdapterReturnWWN.o
+SRCDIRS =	$(D)/common
+CXX =		yes
+CPPOPTS =	-D_POSIX_PTHREAD_SEMANTICS -I$(D)/common -Ilib/hbaapi/common \
+		-DBUILD_TIME='"Wed Sep 24 12:00:00 2008"'
+COPTS =		-_g++=-std=c++98
+WARN =		-_gcc=-Wno-reorder -_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-unused-value -_gcc=-Wno-unused-function \
+		-_gcc=-Wno-type-limits -_gcc=-Wno-return-type
+VERBOSE =	no
+LIBS =		devinfo sysevent nvpair c
+
+.include <lib.mk>
+
+$(ARCHS:%=$(D)/%/libsun_fc.so.1): LDCHECKS =

@@ -1,0 +1,44 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+# The objects that the libraries of the brands have in common
+.local A STACKPROTECT
+# As in Makefile.com, this has no effect if it's also in the environment
+STACKPROTECT =	none
+
+LIB =		brand_shared
+STATIC =	objs
+OBJECTS =	brand_util.o
+ASOBJECTS =	crt.o handler.o runexe.o
+SRCDIRS =	$(D)/common
+SRCDIRS_32 =	$(D)/$(ARCH_32)
+SRCDIRS_64 =	$(D)/$(ARCH_64)
+CPPOPTS =	-U_ASM -I$(D)/sys
+CPPOPTS_32 =	-I$(D)/$(ARCH_32)
+CPPOPTS_64 =	-I$(D)/$(ARCH_64) -D_SYSCALL32
+ASOPTS =	-I$(D)/sys
+ASOPTS_32 =	-I$(D)/$(ARCH_32)
+ASOPTS_64 =	-I$(D)/$(ARCH_64)
+SMOFF =		unreachable
+
+.include <lib.mk>
+
+.for b in 32 64
+A :=		$(D)/$(ARCH_$(b))
+$(A)/pics/brand_util.o $(ASOBJECTS:%=$(A)/pics/%): | $(A)/assym.h
+# genoffsets gets the offsets from the debug information
+$(A)/assym.h: $(D)/common/offsets.in | install_h
+	$(OFFSETS_CREATE_$(b)) < $< > $@
+$(A)/assym.h: CFLAGS += $(CTF_FLAGS_32) $(i386_C_PICFLAGS)
+$(A)/assym.h: CFLAGS64 += $(CTF_FLAGS_64) $(amd64_C_PICFLAGS)
+$(A)/assym.h: CPPFLAGS += $(CPPOPTS) $(CPPOPTS_$(b)) -D_REENTRANT
+CLOBBER +=	$(A)/assym.h
+.endfor

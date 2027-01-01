@@ -1,0 +1,24 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		i2c
+VERS =		.1
+HDRS =		libi2c.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	libi2c.o libi2c_ctrl.o libi2c_device.o libi2c_error.o \
+		libi2c_io.o libi2c_mux.o libi2c_port.o ilstr.o
+SRCDIRS =	$(D)/common common/ilstr
+STD =		$(CSTD_GNU17)
+VERBOSE =	no
+LIBS =		c devinfo nvpair
+
+.include <lib.mk>

@@ -1,0 +1,42 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		sun_sas
+VERS =		.1
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	devtree_hba_disco.o devtree_device_disco.o devtree_phy_disco.o \
+		devlink_disco.o event.o verify.o SMHBA_RegisterLibrary.o \
+		Sun_sasLoadLibrary.o Sun_sasGetNumberOfAdapters.o \
+		Sun_sasGetTargetMapping.o Sun_sasGetAdapterName.o \
+		Sun_sasGetAdapterAttributes.o \
+		Sun_sasGetAdapterPortAttributes.o \
+		Sun_sasGetDiscoveredPortAttributes.o \
+		Sun_sasGetPortAttributesByWWN.o Sun_sasGetSASPhyAttributes.o \
+		Sun_sasGetPortType.o Sun_sasGetNumberOfPorts.o \
+		Sun_sasGetVersion.o Sun_sasGetPhyStatistics.o \
+		Sun_sasGetVendorLibraryAttributes.o Sun_sasFreeLibrary.o \
+		Sun_sasOpenAdapter.o Sun_sasCloseAdapter.o \
+		Sun_sasRefreshInformation.o \
+		Sun_sasRefreshAdapterConfiguration.o Sun_sasGetLUNStatistics.o \
+		Sun_sasGetProtocolStatistics.o Sun_sasGetPersistentBinding.o \
+		Sun_sasSetPersistentBinding.o Sun_sasSendSMPPassThru.o \
+		Sun_sasScsiInquiry.o Sun_sasScsiReportLUNs.o \
+		Sun_sasScsiReadCapacity.o sun_sas.o log.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/common -Ilib/smhba/common -Ilib/hbaapi/common \
+		-Ilib/libdevid -D_POSIX_PTHREAD_SEMANTICS \
+		-DBUILD_TIME='"Wed Feb 4 12:00:00 2009"'
+COPTS =		-mt
+VERBOSE =	both
+LDOPTS =	-mt
+LIBS =		devinfo sysevent nvpair c kstat devid
+
+.include <lib.mk>

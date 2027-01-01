@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	usmp.so
+PLUGINDIR =	usr/lib/scsi/plugins/smp/engine
+SONAME_32 =	none
+SONAME_64 =	none
+MAPFILES =	lib/scsi/libsmp/libsmp_api.map
+OBJECTS =	usmp.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-D_POSIX_PTHREAD_SEMANTICS $(DEBUGDEF)
+STD =		$(CSTD_GNU99)
+VERBOSE =	both
+TEXTDOMAIN =	SUNW_OST_OSCMD
+LDOPTS =	$(MAPFILE.NES:%=-Wl,-M%) $(ZIGNORE)
+LIBS =		devinfo devid c
+
+.include <lib.mk>

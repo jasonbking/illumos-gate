@@ -1,0 +1,35 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		smedia
+VERS =		.1
+HDRS =		smedia.h
+HDRDIR =	$(D)/inc
+HDRDEST =	sys
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	smed_clnt.o smed_xdr.o l_generic.o l_misc.o
+GENHDRS =	$(D)/common/smed.h
+SRCDIRS =	$(D)/common
+CPPOPTS =	-Icmd/smserverd
+WARN =		-_gcc=-Wno-unused-variable
+VERBOSE =	both
+LIBS =		nsl c
+
+.include <lib.mk>
+
+# rpcgen writes the path of the .x file to what it makes
+.for o f in -l smed_clnt.c -c smed_xdr.c -h smed.h
+$(D)/common/$(f): cmd/smserverd/smed.x
+	$(RPCGEN) $(RPCOPT) $< | $(SED) -e 's!cmd/smserverd/!!' > $@
+$(D)/common/$(f): RPCOPT := $(o)
+CLOBBER +=	$(D)/common/$(f)
+.endfor
+$(D)/common/smed.h: RPCOPT := -C -h

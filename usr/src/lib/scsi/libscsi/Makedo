@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		scsi
+VERS =		.1
+PLUGINDIR =	usr/lib/scsi
+HDRS =		libscsi.h
+HDRDIR =	$(D)/common
+HDRDEST =	scsi
+OBJECTS =	scsi_engine.o scsi_errno.o scsi_status.o scsi_subr.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/common $(DEBUGDEF)
+STD =		$(CSTD_GNU99)
+WARN =		-_gcc=-Wno-type-limits
+LIBS =		umem c
+
+.include <lib.mk>
+
+$(D)/common/scsi_errno.c: $(D)/common/mkerrno.sh $(D)/common/libscsi.h
+	sh $(@D)/mkerrno.sh < $(@D)/libscsi.h > $@
+CLOBBER +=	$(D)/common/scsi_errno.c

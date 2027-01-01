@@ -1,0 +1,31 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	pam_krb5.so.1
+PLUGINDIR =	usr/lib/security
+DEVLINK =	pam_krb5.so
+OBJECTS =	krb5_authenticate.o krb5_setcred.o krb5_acct_mgmt.o \
+		krb5_password.o krb5_session.o utils.o
+CPPOPTS =	-DKRB5_DNS_LOOKUP -DKRB5_DNS_LOOKUP_KDC $(NDEBUGDEF) \
+		-Ilib/gss_mechs/mech_krb5/include -Iuts/common/gssapi/include \
+		-Iuts/common/gssapi/mechs/krb5/include \
+		-Ilib/gss_mechs/mech_krb5 -Ilib/krb5
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-function
+SMATCH =	off
+TEXTDOMAIN =	SUNW_OST_SYSOSPAM
+RUNPATH =	usr/lib/gss
+RUNPATH_64 =	usr/lib/$(MACH64)/gss
+LDOPTS =	$(ZNODELETE)
+LDOPTS_32 =	-L$(ROOT)/usr/lib/krb5 -R/usr/lib/krb5
+LDOPTS_64 =	-L$(ROOT)/usr/lib/krb5/$(MACH64) -R/usr/lib/krb5/$(MACH64)
+LIBS =		kadm5clnt mech_krb5 pam c
+
+.include <lib.mk>

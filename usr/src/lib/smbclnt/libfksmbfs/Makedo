@@ -1,0 +1,41 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+.local DTS_ERRNO
+DTS_ERRNO =
+
+LIB =		fksmbfs
+VERS =		.1
+PLUGINDIR =	usr/lib/smbfs
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	fksmbfs_rwlock.o fake_fssub.o fake_getdents.o fake_lookup.o \
+		fake_misc.o fake_modconf.o fake_nbmlock.o fake_open.o \
+		fake_rename.o fake_rw.o fake_stat.o fake_unlink.o fake_vfs.o \
+		fake_vnode.o fake_zone.o smbfs_vfsops.o smbfs_vnops.o \
+		smbfs_client.o smbfs_node.o smbfs_smb.o smbfs_smb1.o \
+		smbfs_smb2.o smbfs_subr.o smbfs_subr2.o smbfs_acl.o \
+		smbfs_xattr.o smbfs_ntacl.o acl_common.o pathname.o refstr.o
+SRCDIRS =	$(D)/common uts/common/fs/smbclnt/smbfs common/smbclnt \
+		common/acl uts/common/fs uts/common/os
+CPPFIRST =	-Ilib/libfakekernel/common -Ilib/smbclnt/libfknsmb/common \
+		-I$(D)/common -Iuts/common/fs/smbclnt -Iuts/common \
+		-Icommon/smbclnt -Icommon
+CPPOPTS =	-D_FAKE_KERNEL -D_FILE_OFFSET_BITS=64 -DDEBUG
+STD =		$(CSTD_GNU99)
+WARN =		-_gcc=-Wno-switch -_gcc=-Wno-parentheses
+SMOFF =		all_func_returns,deref_check,signed,or_vs_and
+VERBOSE =	no
+RUNPATH =	usr/lib/smbfs
+LIBS =		fknsmb fakekernel idmap cmdutils avl c
+
+.include <lib.mk>
+
+$(ARCHS:%=$(D)/%/libfksmbfs.so.1): STRIP_STABS = :

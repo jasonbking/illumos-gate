@@ -1,0 +1,30 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		zfs_jni
+VERS =		.1
+HDRS =		libzfs_jni_dataset.h libzfs_jni_disk.h libzfs_jni_diskmgt.h \
+		libzfs_jni_ipool.h libzfs_jni_main.h libzfs_jni_pool.h \
+		libzfs_jni_property.h libzfs_jni_util.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	libzfs_jni_dataset.o libzfs_jni_disk.o libzfs_jni_diskmgt.o \
+		libzfs_jni_main.o libzfs_jni_pool.o libzfs_jni_property.o \
+		libzfs_jni_util.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(JAVA_ROOT)/include -I$(JAVA_ROOT)/include/solaris \
+		-Ilib/libzutil/common $(DEBUGDEF)
+WARN =		-_gcc=-Wno-switch
+SMOFF =		all_func_returns
+VERBOSE =	no
+LIBS =		c nvpair diskmgt zfs zutil
+
+.include <lib.mk>

@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		dat
+VERS =		.1
+HDRS =		dat.h dat_error.h dat_redirection.h dat_registry.h \
+		dat_vendor_specific.h dat_platform_specific.h udat.h \
+		udat_redirection.h udat_vendor_specific.h udat_config.h
+HDRDIR =	$(D)/include/dat
+HDRDEST =	dat
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	dat_dictionary.o dat_init.o dat_dr.o dat_osd.o dat_sr.o \
+		dat_strerror.o dat_api.o udat.o udat_api.o udat_sr_parser.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/include $(DEBUGDEF)
+WARN =		-_gcc=-Wno-type-limits
+SMOFF =		signed
+LIBS =		c
+FILES =		644 etc/dat dat.conf
+
+.include <lib.mk>

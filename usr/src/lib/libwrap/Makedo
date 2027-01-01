@@ -1,0 +1,32 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		wrap
+VERS =		.1.0
+HDRS =		tcpd.h
+SONAME_32 =	libwrap.so.1
+SONAME_64 =	libwrap.so.1
+OBJECTS =	hosts_access.o options.o shell_cmd.o rfc931.o eval.o \
+		hosts_ctl.o refuse.o percent_x.o clean_exit.o fromhost.o \
+		fix_options.o socket.o tli.o workarounds.o update.o misc.o \
+		diag.o percent_m.o libvars.o
+CPPOPTS =	-DNETGROUP -DTLI -DALWAYS_HOSTNAME -DPROCESS_OPTIONS \
+		-DHOSTS_DENY=\"/etc/hosts.deny\" \
+		-DHOSTS_ALLOW=\"/etc/hosts.allow\" -DGETPEERNAME_BUG \
+		-DBROKEN_FGETS -DLIBC_CALLS_STRTOK -DRFC931_TIMEOUT=10 -I$(D)
+WARN =		-_gcc=-Wno-return-type -_gcc=-Wno-parentheses \
+		-_gcc=-Wno-unused-variable $(CNOWARN_UNINIT)
+SMATCH =	off
+LIBS =		socket nsl c
+SYMLINKS =	usr/lib/libwrap.so.1 libwrap.so.1.0 \
+		usr/lib/$(MACH64)/libwrap.so.1 libwrap.so.1.0
+
+.include <lib.mk>

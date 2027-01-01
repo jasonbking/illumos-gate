@@ -14,6 +14,7 @@ $(NOT_RELEASE_BUILD)IDMAPDEBUG = -DIDMAPD_DEBUG
 
 PROG =		idmapd
 BINDIR =	usr/lib
+GENHDRS =	lib/libads/common/ads_priv.h
 OBJECTS =	adspriv_impl.o directory_provider_builtin.o \
 		directory_provider_nsswitch.o directory_provider_ad.o \
 		directory_server.o adutils.o dbutils.o idmap_config.o idmapd.o \

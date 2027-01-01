@@ -183,6 +183,7 @@ libfakekernel/common/sid.c
 libficl/softcore/softcore.c
 
 libfru/amd64/pics/
+libfru/gen/
 libfru/i386/pics/
 
 libfsmgt/common/nfs_sec.c
@@ -263,6 +264,7 @@ libsecdb/prof_attr
 libsecdb/user_attr
 
 libslp/classes/
+libslp/javalib/classes/
 
 libsmbios/common/smb_tables.c
 libsmedia/library/common/smed.h
@@ -315,6 +317,7 @@ pkcs11/libsoftcrypto/amd64/arcfour-x86_64.S
 policykit/libpolkit/i386/polkit.pc
 
 print/libpapi-lpd/i386/lpd-port
+print/libpapi-lpd/lpd-port
 
 sasl_plugins/gssapi/THIRDPARTYLICENSE
 

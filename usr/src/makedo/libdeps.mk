@@ -38,6 +38,9 @@ INSTALLED_$(N)_$(B) :=	$(INSTALLED_$(N)_$(B)) $(ROOT)/$(l)
 .for l in $(LIBS_$(t))
 $(t): $(INSTALLED_$(l)_$(b))
 .endfor
+.if !empty(LDSTACKPROTECT)
+$(t): $(INSTALLED_ssp_ns_$(b))
+.endif
 .endfor
 .endfor
 

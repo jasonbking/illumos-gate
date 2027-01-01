@@ -1,0 +1,37 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	libses.so
+PLUGINDIR =	usr/lib/scsi/plugins/ses/framework
+HDRS =		libses.h
+HDRDIR =	$(D)/common
+HDRDEST =	scsi/plugins/ses/framework
+SONAME_32 =	none
+SONAME_64 =	none
+MAPFILES =	lib/scsi/libses/libses_api.map
+OBJECTS =	libses.o libses_elemtype.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-D_POSIX_PTHREAD_SEMANTICS $(DEBUGDEF)
+STD =		$(CSTD_GNU99)
+VERBOSE =	both
+TEXTDOMAIN =	SUNW_OST_OSCMD
+LDOPTS =	$(MAPFILE.NES:%=-Wl,-M%) $(ZIGNORE)
+LIBS =		c nvpair
+
+.include <lib.mk>
+
+.local H
+H :=		$(ROOTINC)/scsi/plugins/ses/framework/ses2.h \
+		$(ROOTINC)/scsi/plugins/ses/vendor/sun.h
+$(D)/common/libses_elemtype.c: $(D)/common/mkelemtype.sh $(H)
+	sh $(@D)/mkelemtype.sh $(TYPEHDRS) > $@
+$(D)/common/libses_elemtype.c: TYPEHDRS := $(H)
+CLOBBER +=	$(D)/common/libses_elemtype.c

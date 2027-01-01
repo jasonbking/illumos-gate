@@ -1,0 +1,42 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+.local DTS_ERRNO
+DTS_ERRNO =
+
+LIB =		fknsmb
+VERS =		.1
+PLUGINDIR =	usr/lib/smbfs
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	fksmb_crypt_pkcs.o fksmb_sign_pkcs.o fake_ddi.o fake_fio.o \
+		fake_kmem.o fake_ktli.o fake_pkey.o fake_policy.o fake_sdt.o \
+		fake_softc.o fake_stream.o fake_strsubr.o nsmb_kdf.o \
+		nsmb_preauth.o smb_dev.o smb_conn.o smb_iod.o smb_rq.o \
+		smb_sign.o smb_smb.o smb_subrs.o smb_time.o smb_tran.o \
+		smb_trantcp.o smb_usr.o smb2_rq.o smb2_sign.o smb2_smb.o \
+		smb3_crypt.o smb3_negctx.o subr_mchain.o
+SRCDIRS =	$(D)/common uts/common/fs/smbclnt/netsmb
+CPPFIRST =	-Ilib/libfakekernel/common -I$(D)/common \
+		-Iuts/common/fs/smbclnt -Iuts/common
+CPPOPTS =	-D_FAKE_KERNEL -D_FILE_OFFSET_BITS=64 -DDEBUG
+STD =		$(CSTD_GNU99)
+WARN =		-_gcc=-Wno-switch
+SMOFF =		all_func_returns,deref_check,signed
+VERBOSE =	no
+LDOPTS_32 =	-L$(ROOT)/usr/lib/smbfs
+LDOPTS_64 =	-L$(ROOT)/usr/lib/smbfs/$(MACH64)
+LIBS =		fakekernel pkcs11 nsl umem c
+
+.include <lib.mk>
+
+$(ARCHS:%=$(D)/%/libfknsmb.so.1): ZGUIDANCE = -Wl,-zguidance=noasserts
+
+$(ARCHS:%=$(D)/%/libfknsmb.so.1): STRIP_STABS = :

@@ -1,0 +1,20 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	audit_remote.so.1
+PLUGINDIR =	usr/lib/security
+DEVLINK =	audit_remote.so
+BITS =		32
+OBJECTS =	audit_remote.o transport.o
+CPPOPTS =	-Ilib/libbsm/common -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64
+LIBS =		mtmalloc bsm secdb c nsl socket gss
+
+.include <lib.mk>

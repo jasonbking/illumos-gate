@@ -1,0 +1,25 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		grubmgmt
+VERS =		.1
+ROOTFS =	yes
+COMPAT =	no
+BITS =		32
+HDRS =		libgrubmgmt.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	libgrub_cmd.o libgrub_entry.o libgrub_fs.o libgrub_menu.o \
+		libgrub_bargs.o libgrub_errno.o
+SRCDIRS =	$(D)/common
+LIBS =		c zfs devinfo fstyp efi fdisk
+
+.include <lib.mk>

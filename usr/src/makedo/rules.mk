@@ -61,11 +61,13 @@ include $(SRC)/Makefile.master
 #	BIGPIC		if this is yes, C_BIGPICFLAGS is used as well; it can also
 #			be 32 or 64 for just that one
 #	STATIC		if this is yes, only a static library is built, which isn't
-#			installed and has no CTF data
+#			installed and has no CTF data; if it's objs, only the
+#			objects are built, for others to link with by their paths
 #	FILTER		if this is yes, it's a filter: it has no objects, its MAPFILES
 #			or LDOPTS name the libraries that it stands for
 #	SONAME_32, SONAME_64
-#			the name in the library, if it isn't the one of the file
+#			the name in the library, if it isn't the one of the file,
+#			or none if it doesn't have one
 #	LINKER		ld if ld links it, rather than the compiler; LINKER_32 and
 #			LINKER_64 are for just that one
 #	CRT		yes, 32 or 64 to link crti.o and crtn.o, for LINKER = ld
@@ -156,7 +158,8 @@ COMPONENT =	LIB VERS ROOTFS DEVLINK COMPAT HDRS HDRDIR HDRDEST GENHDRS \
 		CPPOPTS WARN STD VERBOSE SMATCH SMOFF TEXTDOMAIN MODE \
 		SCRIPTSED MODULE LDOPTS_32 LDOPTS_64 BUILT FILTER LINKER \
 		LINKER_32 LINKER_64 CRT SONAME_32 SONAME_64 MDBTGT KMDB \
-		KMDBDIR MDB_OBJECTS CXX ARCHIVE ARCHIVES JARFILE JARDIR \
+		MDBDIR KMDBDIR MDB_OBJECTS CXX ARCHIVE ARCHIVES JARFILE \
+		JARDIR \
 		JAVASRCS CLASSPATH JAVAOPTS MANIFEST SRCS CPPFIRST_32 \
 		CPPFIRST_64 ASTLICENSE ASTHDRS PLUGINDIR_64 RUNPATH_64 \
 		ARCHIVES_64 FMDTYPE FMLIBS ASTSRC ASTDIRS ASTCOPIES ASTMORE \
@@ -186,7 +189,7 @@ CCC_64 =	$(CCC64)
 CCFLAGS_32 =	$(CCFLAGS)
 CCFLAGS_64 =	$(CCFLAGS64)
 CCNEEDED_32 =	$(CCNEEDED)
-CCNEEDED_64 =	$(CCNEEDED64)
+CCNEEDED_64 =	$(CCNEEDED64:%$(GCCLIBDIR)=%$(GCCLIBDIR64))
 CFLAGS_32 =	$(CFLAGS)
 CFLAGS_64 =	$(CFLAGS64)
 STANDFLAGS_32 =	$(STAND_FLAGS_32)
@@ -195,6 +198,8 @@ BIGPICFLAGS_32 =	$(C_BIGPICFLAGS)
 BIGPICFLAGS_64 =	$(C_BIGPICFLAGS64)
 COMPILE_32.s =	$(COMPILE.s)
 COMPILE_64.s =	$(COMPILE64.s)
+OFFSETS_CREATE_32 = $(OFFSETS_CREATE)
+OFFSETS_CREATE_64 = $(OFFSETS_CREATE64)
 LD_32 =		$(LD)
 LD_64 =		$(LD64)
 LDLIBS_32 =	$(LDLIBS32)

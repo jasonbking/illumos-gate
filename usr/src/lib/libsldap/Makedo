@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		sldap
+VERS =		.1
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	ns_common.o ns_reads.o ns_writes.o ns_connect.o ns_config.o \
+		ns_error.o ns_cache_door.o ns_getalias.o ns_trace.o ns_init.o \
+		ns_crypt.o ns_confmgr.o ns_mapping.o ns_wrapper.o ns_sasl.o \
+		ns_standalone.o ns_connmgmt.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/common -Ilib/libldap5/include/ldap \
+		-I$(ADJUNCT_PROTO)/usr/include/mps -DSUNW_OPTIONS
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-switch $(CNOWARN_UNINIT)
+SMATCH =	off
+LIBS =		nsl ldap scf c
+
+.include <lib.mk>

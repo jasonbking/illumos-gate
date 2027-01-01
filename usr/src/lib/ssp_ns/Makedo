@@ -1,0 +1,28 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		ssp_ns
+STATIC =	yes
+OBJECTS =	ssp_ns.o
+SRCDIRS =	$(D)/common
+CTF =		no
+VERBOSE =	no
+FILES =		644 usr/lib $(MACH)/libssp_ns.a \
+		644 usr/lib/$(MACH64) $(MACH64)/libssp_ns.a
+
+.include <lib.mk>
+
+# This is what the stack protector's code is linked with
+$(ARCHS:%=$(D)/%/pics/ssp_ns.o): CCSTACKPROTECT =
+
+# Everything is linked with the ones in the proto area
+INSTALLED_ssp_ns_32 :=	$(ROOT)/usr/lib/libssp_ns.a
+INSTALLED_ssp_ns_64 :=	$(ROOT)/usr/lib/$(MACH64)/libssp_ns.a

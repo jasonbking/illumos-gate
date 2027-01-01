@@ -1,0 +1,28 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		SMHBAAPI
+VERS =		.1
+HDRS =		smhbaapi.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	SMHBAAPILIB.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/common -Ilib/hbaapi/common -DPOSIX_THREADS
+CPPOPTS_32 =	-DSOLARIS -DVERSION='"Version 1"' -DUSESYSLOG
+WARN =		-_gcc=-Wno-unused-variable $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-function
+SMOFF =		indenting,all_func_returns
+VERBOSE =	no
+LIBS =		c
+FILES =		644 etc common/smhba.conf
+
+.include <lib.mk>

@@ -1,0 +1,69 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		softcrypto
+VERS =		.1
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	aes_impl.o aes_modes.o arcfour_crypt.o bignumimpl.o \
+		blowfish_impl.o des_impl.o des_ks.o modes.o ecb.o cbc.o ctr.o \
+		ccm.o gcm.o dh_impl.o dsa_impl.o rsa_impl.o pkcs1.o pkcs7.o
+OBJECTS_64 =	aeskey.o bignum_amd64.o
+ASOBJECTS_64 =	aes_amd64.o aes_intel.o arcfour-x86_64.o bignum_amd64_asm.o \
+		gcm_intel.o
+SRCDIRS =	common/crypto/aes common/crypto/arcfour common/bignum \
+		common/crypto/blowfish common/crypto/des common/crypto/modes \
+		common/crypto/dh common/crypto/dsa common/crypto/rsa \
+		common/crypto/padding
+SRCDIRS_64 =	common/crypto/aes/amd64 common/bignum/amd64 $(D)/amd64 \
+		common/crypto/modes/amd64
+CPPOPTS =	-Icommon/crypto -Iuts/common -D_POSIX_PTHREAD_SEMANTICS
+STD =		$(CSTD_GNU99)
+WARN =		-_gcc=-Wno-type-limits -_gcc=-Wno-parentheses \
+		$(CNOWARN_UNINIT)
+SMATCH =	off
+LIBS =		cryptoutil c
+
+.include <lib.mk>
+
+# Each algorithm has its own options
+.local P C S
+P :=		$(D)/$(ARCH_64)/pics
+.for a in $(ARCHS)
+C :=		$(D)/$(a)/pics
+$(C)/aes_impl.o $(C)/aes_modes.o: CPPFLAGS += -Icommon/crypto/aes
+$(C)/arcfour_crypt.o: CPPFLAGS += -Icommon/crypto/arcfour
+$(C)/blowfish_impl.o: CPPFLAGS += -Icommon/crypto/blowfish
+$(C)/des_impl.o $(C)/des_ks.o: CPPFLAGS += -Icommon/crypto/des
+$(C)/bignumimpl.o $(C)/dh_impl.o $(C)/dsa_impl.o $(C)/rsa_impl.o: \
+    CPPFLAGS += -Icommon/bignum
+$(C)/dh_impl.o: CPPFLAGS += -Icommon/crypto/dh
+$(C)/dsa_impl.o: CPPFLAGS += -Icommon/crypto/dsa
+$(C)/rsa_impl.o: CPPFLAGS += -Icommon/crypto/rsa
+$(C)/pkcs1.o $(C)/pkcs7.o: CPPFLAGS += -Icommon/crypto/padding
+.endfor
+$(P)/aeskey.o: CPPFLAGS += -Icommon/crypto/aes
+$(P)/bignum_amd64.o: CPPFLAGS += -Icommon/bignum
+$(P)/bignumimpl.o $(P)/dh_impl.o $(P)/dsa_impl.o $(P)/rsa_impl.o \
+    $(P)/bignum_amd64.o: CPPFLAGS += -DPSR_MUL
+$(P)/aes_amd64.o $(P)/aes_intel.o: AS_CPPFLAGS += -Icommon/crypto/aes
+$(P)/arcfour-x86_64.o: AS_CPPFLAGS += -Icommon/crypto/arcfour
+$(P)/bignum_amd64_asm.o: AS_CPPFLAGS += -Icommon/bignum -DPSR_MUL
+$(P)/gcm_intel.o: AS_CPPFLAGS += -Icommon/crypto/modes
+
+$(D)/$(ARCH_64)/arcfour-x86_64.S: common/crypto/arcfour/amd64/arcfour-x86_64.pl
+	$(PERL) $< $@
+CLOBBER +=	$(D)/$(ARCH_64)/arcfour-x86_64.S
+
+# The versions for other processors, see the Makedo file there
+.for s in $(D)/capabilities/intel/$(ARCH_32)/pics/symcap.o
+$(D)/$(ARCH_32)/libsoftcrypto.so.1: $(s)
+$(D)/$(ARCH_32)/libsoftcrypto.so.1: EXTOBJS += $(s)
+.endfor

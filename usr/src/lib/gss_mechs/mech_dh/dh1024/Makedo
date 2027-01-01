@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	dh1024-0.so.1
+PLUGINDIR =	usr/lib/gss
+PLUGINDIR_64 =	usr/lib/$(MACH64)/gss
+DEVLINK =	dh1024-0.so
+GENHDRS =	lib/gss_mechs/mech_dh/backend/mech/dhmech_prot.h
+OBJECTS =	dh1024.o dh_common.o generic_key.o
+SRCDIRS =	$(D) lib/gss_mechs/mech_dh/dh_common
+CPPOPTS =	-Ilib/gss_mechs/mech_dh/backend/mech \
+		-Ilib/gss_mechs/mech_dh/backend/crypto -Ilib/libnsl/include \
+		-Iuts/common/gssapi/include
+VERBOSE =	no
+LDOPTS =	$(ZIGNORE)
+LIBS =		nsl mp c
+
+.include <lib.mk>

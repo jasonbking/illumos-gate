@@ -1,0 +1,47 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+.local A C V
+V :=		values-Xa.o values-Xc.o values-Xs.o values-Xt.o values-xpg4.o \
+		values-xpg6.o
+C :=		common-crt.o $(V)
+
+.for b in 32 64
+A :=		$(D)/$(ARCH_$(b))
+$(A)/%.o: $(D)/common/%.c | install_h
+	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) -c -o $@ $<
+	$(POST_PROCESS_O)
+.for e in s S
+$(A)/%.o: $(A)/%.$(e) | install_h
+	$(COMPILE_$(b).s) -o $@ $<
+	$(POST_PROCESS_O)
+.endfor
+$(C:%=$(A)/%): CFLAGS_$(b) += $($(ARCH_$(b))_C_PICFLAGS)
+$(C:%=$(A)/%): SMOFF += unreachable
+$(A)/values-xpg6.o: CPPFLAGS += -Ilib/libc/inc
+$(A)/mach-crt1.o $(A)/crti.o $(A)/crtn.o: AS_CPPFLAGS += -D_ASM -DPIC
+$(C:%=$(A)/%) $(A)/mach-crt1.o $(A)/crti.o $(A)/crtn.o: \
+    POST_PROCESS_O = $(PROCESS_COMMENT) $@ ; $(STRIP) -x $@
+$(A)/crt1.o: $(A)/mach-crt1.o $(A)/common-crt.o
+	$(LD) -r $(@D)/mach-crt1.o $(@D)/common-crt.o -o $@
+CLOBBER +=	$(C:%=$(A)/%) $(A)/mach-crt1.o $(A)/crt1.o $(A)/crti.o \
+		$(A)/crtn.o
+
+FILES :=	$(FILES) $(V:%=644 usr/lib$(SUBDIR_$(b)) $(ARCH_$(b))/%) \
+		644 usr/lib$(SUBDIR_$(b)) $(ARCH_$(b))/crt1.o \
+		644 usr/lib$(SUBDIR_$(b)) $(ARCH_$(b))/crti.o \
+		644 usr/lib$(SUBDIR_$(b)) $(ARCH_$(b))/crtn.o
+SYMLINKS :=	$(SYMLINKS) usr/lib$(SUBDIR_$(b))/gcrt1.o crt1.o
+.for v in $(V)
+SYMLINKS :=	$(SYMLINKS) usr/ccs/lib$(SUBDIR_$(b))/$(v) \
+		../../$(SUBDIR_$(b):/%=../)lib$(SUBDIR_$(b))/$(v)
+.endfor
+.endfor

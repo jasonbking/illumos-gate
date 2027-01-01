@@ -1,0 +1,41 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		hal-storage
+VERS =		.1.0.0
+HDRS =		libhal-storage.h
+HDRDIR =	$(D)/common
+HDRDEST =	hal
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	libhal-storage.o
+SRCDIRS =	$(D)/common
+CPPFIRST =	-I$(ADJUNCT_PROTO)/usr/include/dbus-1.0 \
+		-I$(ADJUNCT_PROTO)/usr/lib/dbus-1.0/include \
+		-I$(ADJUNCT_PROTO)/usr/include/glib-2.0 \
+		-I$(ADJUNCT_PROTO)/usr/lib/glib-2.0/include
+CPPOPTS =	-DDBUS_API_SUBJECT_TO_CHANGE \
+		-DDBUS_SYSTEMD_DIR=\"/etc/dbus-1/system.d\" \
+		-DGETTEXT_PACKAGE=\"SUNW_OST_OSLIB\" -DENABLE_NLS \
+		-DPACKAGE_LOCALE_DIR=\"/usr/lib/locale\" \
+		-I$(ROOT)/usr/include/hal
+WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-value \
+		-_gcc=-Wno-extra -_gcc=-Wno-parentheses -_gcc=-Wno-address \
+		-_gcc=-Wno-unused-function -_gcc=-Wno-deprecated-declarations
+SMATCH =	off
+SMOFF =		all_func_returns
+LDOPTS =	$(ZASSERTDEFLIB)=libdbus-1.so
+PCFILE =	hal-storage.pc
+VERSPKG =	0.5.8
+LIBS =		c dbus-1 hal
+SYMLINKS =	usr/lib/libhal-storage.so.1 libhal-storage.so.1.0.0 \
+		usr/lib/$(MACH64)/libhal-storage.so.1 libhal-storage.so.1.0.0
+
+.include <lib.mk>

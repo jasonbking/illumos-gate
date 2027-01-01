@@ -1,0 +1,23 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	kmf_pkcs11.so.1
+PLUGINDIR =	lib/crypto
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	pkcs11_spi.o bignumimpl.o
+SRCDIRS =	$(D)/common common/bignum
+CPPOPTS =	-Ilib/libkmf/include -Ilib/libkmf/ber_der/inc \
+		-Ilib/libkmf/plugins/include \
+		-I$(ADJUNCT_PROTO)/usr/include/libxml2 -Icommon/bignum
+SMATCH =	off
+LIBS =		kmf kmfberder md pkcs11 cryptoutil c
+
+.include <lib.mk>

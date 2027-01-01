@@ -1,0 +1,129 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		dtrace
+VERS =		.1
+HDRS =		dtrace.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	dt_lex.o dt_grammar.o dis_tables.o dt_aggregate.o dt_as.o \
+		dt_buf.o dt_cc.o dt_cg.o dt_consume.o dt_decl.o dt_dis.o \
+		dt_dof.o dt_error.o dt_errtags.o dt_sugar.o dt_handle.o \
+		dt_ident.o dt_inttab.o dt_link.o dt_list.o dt_open.o \
+		dt_options.o dt_program.o dt_map.o dt_module.o dt_names.o \
+		dt_parser.o dt_pcb.o dt_pid.o dt_pq.o dt_pragma.o dt_print.o \
+		dt_printf.o dt_proc.o dt_provider.o dt_regset.o dt_string.o \
+		dt_strtab.o dt_subr.o dt_work.o dt_xlator.o dt_isadep.o
+GENHDRS =	$(D)/$(MACH)/dt_grammar.h
+SRCDIRS =	$(D)/i386 common/dis/i386 $(D)/common $(D)/amd64
+CPPOPTS =	-I$(D)/common -I$(D)/$(MACH) -Icommon/dis/i386
+CPPOPTS_64 =	-D_ELF64
+BIGPIC =	yes
+WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-parentheses \
+		$(CNOWARN_UNINIT) -_gcc=-Wno-switch
+SMATCH =	off
+VERBOSE =	both
+LIBS =		gen proc rtld_db nsl socket ctf elf c
+
+.include <lib.mk>
+
+LIB =
+VERS =
+MODULE =	libdtrace_forceload.so
+PLUGINDIR =	usr/lib/dtrace
+PLUGINDIR_64 =	usr/lib/dtrace/64
+MODE =		555
+HDRS =
+HDRDIR =
+MAPFILES =	none
+OBJECTS =	dlink_audit.o dlink_common.o
+SRCDIRS =	$(D)/common
+CTF =		no
+LIBS =		mapmalloc c proc
+
+.include <lib.mk>
+
+MODULE =
+PLUGINDIR =
+PLUGINDIR_64 =
+MODE =
+LIB =		dtrace_drti
+STATIC =	objs
+OBJECTS =	dlink_init.o
+LIBS =
+
+.include <lib.mk>
+
+FILES =		444 usr/lib/dtrace $(MACH)/regs.d \
+		444 usr/lib/dtrace $(MACH)/drti.o \
+		444 usr/lib/dtrace/64 $(MACH64)/drti.o
+.for d in errno fc io ip iscsit net nfs nfssrv procfs sched signal scsi smb srp \
+    sysevent tcp udp unistd
+FILES :=	$(FILES) 444 usr/lib/dtrace common/$(d).d
+.endfor
+
+$(ARCHS:%=$(D)/%/pics/dt_lex.o) $(ARCHS:%=$(D)/%/pics/dt_grammar.o): \
+    CERRWARN += -_gcc=-Wno-unused-label
+
+# dtrace links this with the objects that have probes, which may not have the
+# stack protector's code
+$(ARCHS:%=$(D)/%/pics/dlink_init.o) $(ARCHS:%=$(D)/%/pics/dlink_common.o): \
+    CCSTACKPROTECT =
+.for a in $(ARCHS)
+$(D)/$(a)/drti.o: $(D)/$(a)/pics/dlink_init.o $(D)/$(a)/pics/dlink_common.o
+	$(LD) -o $@ -r $(BLOCAL) $(BREDUCE) $(OBJS)
+	$(POST_PROCESS_O)
+$(D)/$(a)/drti.o: OBJS := $(D)/$(a)/pics/dlink_init.o \
+    $(D)/$(a)/pics/dlink_common.o
+CLOBBER +=	$(D)/$(a)/drti.o
+.endfor
+
+.local C G S
+C :=		$(D)/common
+S :=		uts/common/sys
+
+# yacc writes to the current directory, always with the same names
+G :=		$(D)/$(MACH)/dt_grammar
+$(G).c + $(G).h: $(C)/dt_grammar.y
+	cd $(@D) && $(YACC) -d -v ../common/dt_grammar.y && \
+	    mv y.tab.h dt_grammar.h && mv y.tab.c dt_grammar.c
+$(D)/$(MACH)/dt_lex.c: $(C)/dt_lex.l
+	$(LEX) -t -v $< > $@
+CLOBBER +=	$(G).c $(G).h $(D)/$(MACH)/dt_lex.c $(D)/$(MACH)/y.output
+
+$(C)/dt_errtags.c: $(C)/mkerrtags.sh $(C)/dt_errtags.h
+	sh $(@D)/mkerrtags.sh < $(@D)/dt_errtags.h > $@
+$(C)/dt_names.c: $(C)/mknames.sh $(S)/dtrace.h
+	sh $(@D)/mknames.sh < uts/common/sys/dtrace.h > $@
+$(C)/errno.d: $(C)/mkerrno.sh $(S)/errno.h
+	sh $(@D)/mkerrno.sh < uts/common/sys/errno.h > $@
+$(C)/signal.d: $(C)/mksignal.sh $(S)/iso/signal_iso.h
+	sh $(@D)/mksignal.sh < uts/common/sys/iso/signal_iso.h > $@
+CLOBBER +=	$(C)/dt_errtags.c $(C)/dt_names.c $(C)/errno.d $(C)/signal.d
+
+# The compiler puts the values of constants in these
+.for d in io ip net procfs sysevent tcp udp
+$(C)/$(d).sed: $(C)/$(d).sed.in | install_h
+	$(COMPILE.cpp) -D_KERNEL $< | tr -d ' ' | tr '"' '@' | \
+	    sed 's/\&/\\\&/g' | grep '^s/' > $@
+$(C)/$(d).d: $(C)/$(d).sed $(C)/$(d).d.in
+	sed -f $(@:%.d=%.sed) < $@.in > $@
+$(C)/$(d).sed: CPPFLAGS += -I$(C) -I$(D)/$(MACH) -Icommon/dis/i386
+CLOBBER +=	$(C)/$(d).sed $(C)/$(d).d
+.endfor
+G :=		$(D)/$(MACH)/regs
+$(G).sed: $(G).sed.in | install_h
+	$(COMPILE.cpp) -D_KERNEL $< | \
+	    tr -d ' ' | tr '@' ' ' | tr '"' '@' | grep '^s/' > $@
+$(G).sed: CPPFLAGS += -I$(C) -I$(D)/$(MACH) -Icommon/dis/i386
+$(G).d: $(G).sed $(G).d.in
+	sed -f $(@:%.d=%.sed) < $@.in > $@
+CLOBBER +=	$(G).sed $(G).d

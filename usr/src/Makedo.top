@@ -23,17 +23,27 @@
 # directory of a component (such as lib/libavl) for just that one.
 #
 
-LIBRARIES =	adm ads adt_jni aio avl brand bsm cmdutils contract cryptoutil \
-		crypt ctf curses custr c device devid devinfo disasm diskmgt \
-		dladm dlpi door dwarf efi exacct fakekernel fdisk fsmgt fstyp \
-		gen gss idmap idspace inetutil intl krb5 kstat m1 mapid md5 md \
-		mlrpc mp m nsl nvpair ofmt picltree picl pool proc project \
-		pthread rcm rename reparse rstp rt saveargs scf sched secdb \
-		sec share smbfs smbios socket sysevent tecla termcap thread \
-		tsnet tsol umem uuid uutil w xnet zfs_core zfsbootenv zfs \
-		zonecfg zpool zutil
+LIBRARIES =	9p adm ads adt_jni adutils aio avl be brand bsdmalloc bsm c_db \
+		cfgadm cmdutils commputil contract cpc cryptoutil crypt ctf \
+		curses custr c demangle device devid devinfo dhcpagent \
+		dhcputil disasm diskmgt dladm dlpi dns_sd door dtrace_jni \
+		dtrace dwarf efivar efi elfsign eti exacct fakekernel fcoe \
+		fdisk ficl fruutils fru fsmgt fstyp gen grubmgmt gss hotplug \
+		i2c idmap idspace ilb ima inetsvc inetutil instzones intl \
+		ipadm ipd ipmi ipmp ipp ipsecutil iscsit jedec kmf krb5 kstat \
+		ktest kvm ldap5 lgrp lm m1 mail malloc mapid mapmalloc md5 md \
+		mlrpc mp mtmalloc mvec m ndmp nisdb nls nsl nvme nvpair nwam \
+		ofmt pam pcidb pcsc pctx picltree picl pkg pool ppt proc \
+		project pthread raidcfg rcm rename reparse resolv2 resolv \
+		restart rpcsvc rsm rstp rt sasl saveargs scf sched sctp secdb \
+		sec sendfile sff share sip sldap slp smbfs smbios socket \
+		sqlite srpt stmfproxy stmf sun_ima sysevent tecla termcap \
+		thread tsnet tsol umem utempter uuid uutil vmmapi vmm volmgt \
+		vrrpadm vscan wrap w xcurses2 xcurses xnet xpio zfs_core \
+		zfs_jni zfsbootenv zfs zonecfg zoneinfo zonestat zpool zutil
 
-PKCS11 =	libpkcs11
+PKCS11 =	libkcfd libpkcs11 libsoftcrypto/capabilities/intel \
+		libsoftcrypto pkcs11_kernel pkcs11_softtoken pkcs11_tpm
 
 SHARE =		autofs nfs smb smbfs
 
@@ -42,9 +52,22 @@ SMBSRV =	libfksmbsrv libmlsvc libsmb libsmbns libsmbrp
 VARPD =		libvarpd direct files
 
 # Those in cmd/sgs
-OTHERLIBS =	fm/libdiagcode fm/libdiskstatus fm/libfmd_adm fm/libfmd_agent \
-		fm/libfmd_log fm/libfmd_msg fm/libfmd_snmp fm/libfmevent \
-		fm/libfmnotify fm/libseslog fm/topo/libtopo fm/topo/maps \
+OTHERLIBS =	abi/apptrace auditd_plugins/binfile auditd_plugins/remote \
+		auditd_plugins/syslog auditd_plugins brand/ipkg/zone \
+		brand/labeled/zone brand/shared/brand brand/shared/zone \
+		brand/sn1/librtld_db brand/sn1/sn1_brand brand/sn1/zone \
+		brand/solaris10/cmd brand/solaris10/librtld_db \
+		brand/solaris10/s10_brand brand/solaris10/s10_npreload \
+		brand/solaris10/s10_replacefile brand/solaris10/s10_support \
+		brand/solaris10/zone c_synonyms cfgadm_plugins/ccid \
+		cfgadm_plugins/fp cfgadm_plugins/ib cfgadm_plugins/pci \
+		cfgadm_plugins/sata cfgadm_plugins/sbd cfgadm_plugins/scsi \
+		cfgadm_plugins/shp cfgadm_plugins/usb crt crypt_modules/bsdbf \
+		crypt_modules/bsdmd5 crypt_modules/sha256 crypt_modules/sha512 \
+		crypt_modules/sunmd5 extendedFILE fm/libdiagcode \
+		fm/libdiskstatus fm/libfmd_adm fm/libfmd_agent fm/libfmd_log \
+		fm/libfmd_msg fm/libfmd_snmp fm/libfmevent fm/libfmnotify \
+		fm/libseslog fm/topo/libtopo fm/topo/maps \
 		fm/topo/modules/common/dimm fm/topo/modules/common/disk \
 		fm/topo/modules/common/fac_prov_ahci \
 		fm/topo/modules/common/fac_prov_ipmi \
@@ -57,8 +80,47 @@ OTHERLIBS =	fm/libdiagcode fm/libdiskstatus fm/libfmd_adm fm/libfmd_agent \
 		fm/topo/modules/i86pc/chipset fm/topo/modules/i86pc/chip \
 		fm/topo/modules/i86pc/hostbridge fm/topo/modules/i86pc/pcibus \
 		fm/topo/modules/i86pc/pciebus fm/topo/modules/i86pc/x86pi \
-		fm/topo/modules/i86pc/zen gss_mechs/mech_dummy \
-		gss_mechs/mech_krb5 gss_mechs/mech_spnego krb5/ss
+		fm/topo/modules/i86pc/zen getloginx gss_mechs/mech_dh/backend \
+		gss_mechs/mech_dh/dh1024 gss_mechs/mech_dh/dh192 \
+		gss_mechs/mech_dh/dh640 gss_mechs/mech_dummy \
+		gss_mechs/mech_krb5 gss_mechs/mech_spnego hal/libhal-storage \
+		hal/libhal hbaapi krb5/dyn krb5/kadm5/clnt krb5/kadm5/srv \
+		krb5/kdb krb5/plugins/kdb/db2/libdb2 krb5/plugins/kdb/db2 \
+		krb5/plugins/kdb/ldap/libkdb_ldap krb5/plugins/kdb/ldap \
+		krb5/plugins/preauth/pkinit krb5/ss libdtrace_jni/java \
+		libeti/form libeti/menu libeti/panel libexacct/demo \
+		libfru/conf libfru/libfruraw libfru/libfrureg libfru/libnvfru \
+		libkmf/ber_der libkmf/libkmf libkmf/mappers/kmf_mapper_cn \
+		libkmf/plugins/kmf_nss libkmf/plugins/kmf_openssl \
+		libkmf/plugins/kmf_pkcs11 libmvec/i386_hwcap1 libslp/etc \
+		libslp/javalib libsmedia/library libsmedia/plugins/blkdev \
+		libsmedia/plugins/floppy libsmedia/plugins/scsi madv \
+		mpapi/libmpapi mpapi/libmpscsi_vhci mpss nametoaddr/straddr \
+		nsswitch/ad nsswitch/compat nsswitch/dns nsswitch/files \
+		nsswitch/ldap nsswitch/mdns nsswitch/nis nsswitch/user \
+		pam_modules/allow pam_modules/authtok_check \
+		pam_modules/authtok_get pam_modules/authtok_store \
+		pam_modules/deny pam_modules/dhkeys pam_modules/dial_auth \
+		pam_modules/krb5_migrate pam_modules/krb5 pam_modules/ldap \
+		pam_modules/list pam_modules/passwd_auth \
+		pam_modules/rhosts_auth pam_modules/roles pam_modules/sample \
+		pam_modules/smbfs pam_modules/smb pam_modules/timestamp \
+		pam_modules/tsol_acct pam_modules/unix_account \
+		pam_modules/unix_auth pam_modules/unix_cred \
+		pam_modules/unix_session passwdutil policykit/libpolkit \
+		print/libhttp-core print/libipp-core print/libipp-listener \
+		print/libpapi-common print/libpapi-dynamic print/libpapi-ipp \
+		print/libpapi-lpd print/libprint rpcsec_gss sasl_plugins/cram \
+		sasl_plugins/digestmd5 sasl_plugins/gssapi sasl_plugins/login \
+		sasl_plugins/plain scsi/libscsi scsi/libses scsi/libsmp \
+		scsi/plugins/scsi/engines/uscsi \
+		scsi/plugins/ses/LSILOGIC-SASX28-A.0 \
+		scsi/plugins/ses/SUN-Storage-J4400 \
+		scsi/plugins/ses/SUN-Storage-J4500 scsi/plugins/ses/SUN \
+		scsi/plugins/ses/libses scsi/plugins/ses/ses2 \
+		scsi/plugins/smp/sas2 scsi/plugins/smp/usmp smbclnt/libfknsmb \
+		smbclnt/libfksmbfs smhba ssp_ns sun_fc sun_sas udapl/libdat \
+		udapl/udapl_tavor watchmalloc
 
 SGSLIBRARIES =	conv elf rtld_db
 
@@ -246,7 +308,9 @@ COMMANDS =	Adm/sun Adm abi/appcert/etc abi/appcert/scripts \
 		mdb/common/modules/stmf_sbd mdb/common/modules/stmf \
 		mdb/common/modules/svc.configd mdb/common/modules/svc.startd \
 		mdb/common/modules/ufs mdb/common/modules/uhci \
-		mdb/common/modules/usba mdb/common/modules/zfs mdb/intel/kmdb \
+		mdb/common/modules/usba mdb/common/modules/zfs \
+		mdb/i86pc/modules/apix mdb/i86pc/modules/pcplusmp \
+		mdb/i86pc/modules/unix mdb/i86pc/modules/uppc mdb/intel/kmdb \
 		mdb/intel/libstandctf mdb/intel/libstand mdb/intel/mdb_ks \
 		mdb/intel/mdb mdb/intel/modules/amd_opteron \
 		mdb/intel/modules/generic_cpu mdb/intel/modules/i40e \
@@ -330,10 +394,10 @@ COMMANDS =	Adm/sun Adm abi/appcert/etc abi/appcert/scripts \
 		zoneadm zonecfg zonename zonestat/zonestatd zonestat/zonestat \
 		zpool zstreamdump ztest
 
-COMPONENTS =	$(LIBRARIES:%=lib/lib%) $(PKCS11:%=lib/pkcs11/%) \
+COMPONENTS =	$(OTHERLIBS:%=lib/%) \
+		$(LIBRARIES:%=lib/lib%) $(PKCS11:%=lib/pkcs11/%) \
 		$(SHARE:%=lib/libshare/%) $(SMBSRV:%=lib/smbsrv/%) \
 		$(VARPD:%=lib/varpd/%) \
-		$(OTHERLIBS:%=lib/%) \
 		$(SGSLIBRARIES:%=cmd/sgs/lib%) \
 		$(COMMANDS:%=cmd/%) cmd/fs.d/nfs/rp_basic
 

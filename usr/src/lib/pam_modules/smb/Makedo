@@ -1,0 +1,22 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	pam_smb_passwd.so.1
+PLUGINDIR =	usr/lib/security
+DEVLINK =	pam_smb_passwd.so
+OBJECTS =	smb_passwd.o
+TEXTDOMAIN =	SUNW_OST_SYSOSPAM
+RUNPATH =	usr/lib/smbsrv
+ARCHIVES =	$(ROOT)/usr/lib/passwdutil.so.1
+ARCHIVES_64 =	$(ROOT)/usr/lib/$(MACH64)/passwdutil.so.1
+LIBS =		smb pam c
+
+.include <lib.mk>

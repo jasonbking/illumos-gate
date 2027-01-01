@@ -21,6 +21,8 @@ BUILT :=
 
 include $(D)/Makedo
 
+install: $(D)
+
 .for m d f in $(FILES)
 F :=		$(ROOT)/$(d)/$(f|base)
 $(F): FILEMODE = $(m)

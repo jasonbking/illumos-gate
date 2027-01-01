@@ -1,0 +1,34 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+.local N
+N :=		AbstractAggregationValue Aggregate AggregateSpec Aggregation \
+		AggregationRecord AggregationValue AvgValue Consumer \
+		ConsumerAdapter ConsumerEvent ConsumerException \
+		ConsumerListener CountValue DTraceException DataEvent \
+		Distribution Drop DropEvent Error ErrorEvent ExceptionHandler \
+		ExitRecord Flow InterfaceAttributes KernelStackRecord \
+		KernelSymbolRecord LinearDistribution LocalConsumer \
+		LogDistribution LogLinearDistribution MaxValue MinValue \
+		NativeException Option PrintaRecord PrintfRecord Probe \
+		ProbeData ProbeDescription ProbeInfo ProcessEvent ProcessState \
+		Program ProgramInfo Record ResourceLimitException ScalarRecord \
+		StackFrame StackValueRecord StddevValue SumValue \
+		SymbolValueRecord Tuple UserStackRecord UserSymbolRecord \
+		Utility ValueRecord
+
+JARFILE =	dtrace.jar
+JARDIR =	usr/share/lib/java
+MANIFEST =	$(D)/manifest/dtrace.mf
+JAVASRCS =	$(N:%=$(D)/src/org/opensolaris/os/dtrace/%.java)
+JAVAOPTS =	-g -Xlint:all,-deprecation,-rawtypes,-options
+
+.include <java.mk>

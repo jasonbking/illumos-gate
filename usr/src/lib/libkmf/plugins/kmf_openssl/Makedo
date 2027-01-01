@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	kmf_openssl.so.1
+PLUGINDIR =	lib/crypto
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	openssl_spi.o compat.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-Ilib/libkmf/include -Ilib/libkmf/ber_der/inc \
+		-Ilib/libkmf/plugins/include \
+		-I$(ADJUNCT_PROTO)/usr/include/libxml2 \
+		-DOPENSSL_API_COMPAT=10101
+WARN =		-_gcc=-Wno-unused-value $(CNOWARN_UNINIT)
+SMATCH =	off
+LDOPTS =	$(ZASSERTDEFLIB)=libcrypto.so
+LIBS =		kmf kmfberder crypto cryptoutil c
+
+.include <lib.mk>

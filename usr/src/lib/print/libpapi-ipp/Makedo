@@ -1,0 +1,28 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	psm-ipp.so.1
+PLUGINDIR =	usr/lib/print
+DEVLINK =	psm-ipp.so
+BITS =		32
+MAPFILES =	$(D)/common/mapfile
+OBJECTS =	ipp-support.o job.o printer.o service.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/common -Ilib/print/libpapi-common/common \
+		-Ilib/print/libipp-core/common -Ilib/print/libhttp-core/common
+WARN =		-_gcc=-Wno-type-limits -_gcc=-Wno-unused-variable \
+		$(CNOWARN_UNINIT)
+SMATCH =	off
+RUNPATH =	usr/lib/print
+LIBS =		http-core md ipp-core c
+SYMLINKS =	usr/lib/print/psm-http.so psm-ipp.so
+
+.include <lib.mk>

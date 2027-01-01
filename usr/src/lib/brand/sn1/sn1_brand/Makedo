@@ -1,0 +1,35 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+.local S_32 S_64
+MODULE =	sn1_brand.so.1
+MAPFILES =	$(D)/common/mapfile-vers
+GENHDRS =	lib/brand/shared/brand/$(MACH)/assym.h \
+		lib/brand/shared/brand/$(MACH64)/assym.h
+OBJECTS =	sn1_brand.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-U_ASM -Ilib/brand/shared/brand/sys -Iuts/common/brand/sn1
+CPPOPTS_32 =	-Ilib/brand/shared/brand/i386
+CPPOPTS_64 =	-Ilib/brand/shared/brand/amd64 -D_SYSCALL32
+LDOPTS =	$(BLOCAL) $(ZNOVERSION) -Wl,-e_start
+LDOPTS_32 =	-Wl,-I/.SUNWnative/usr/lib/ld.so.1
+LDOPTS_64 =	-Wl,-I/.SUNWnative/usr/lib/64/ld.so.1
+S_32 :=		lib/brand/shared/brand/$(ARCH_32)/pics
+S_64 :=		lib/brand/shared/brand/$(ARCH_64)/pics
+ARCHIVES =	$(S_32)/crt.o $(S_32)/handler.o $(S_32)/runexe.o \
+		$(S_32)/brand_util.o
+ARCHIVES_64 =	$(S_64)/crt.o $(S_64)/handler.o $(S_64)/runexe.o \
+		$(S_64)/brand_util.o
+LIBS =		mapmalloc c
+
+.include <lib.mk>
+
+$(ARCHS:%=$(D)/%/sn1_brand.so.1): ZGUIDANCE = -Wl,-zguidance=nounused

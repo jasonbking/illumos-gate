@@ -1,0 +1,33 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	pkcs11_kernel.so.1
+PLUGINDIR =	usr/lib/security
+DEVLINK =	pkcs11_kernel.so
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	kernelGeneral.o kernelSlottable.o kernelSlotToken.o \
+		kernelObject.o kernelDigest.o kernelSign.o kernelVerify.o \
+		kernelDualCrypt.o kernelKeys.o kernelRand.o kernelSession.o \
+		kernelSessionUtil.o kernelUtil.o kernelEncrypt.o \
+		kernelDecrypt.o kernelObjectUtil.o kernelAttributeUtil.o \
+		kernelEmulate.o kernelSoftCommon.o softDigestUtil.o softMAC.o
+SRCDIRS =	$(D)/common lib/pkcs11/pkcs11_softtoken/common
+WARN =		$(CNOWARN_UNINIT)
+SMATCH =	off
+LIBS =		c cryptoutil md
+
+.include <lib.mk>
+
+$(ARCHS:%=$(D)/%/pics/kernelKeys.o): CPPFLAGS += -Icommon/crypto/ecc
+$(ARCHS:%=$(D)/%/pics/kernelAttributeUtil.o): CPPFLAGS += -Icommon/crypto/aes -Icommon/crypto/blowfish -Icommon/crypto/arcfour -Icommon/crypto/des -Icommon/crypto/ecc -Icommon/crypto
+$(ARCHS:%=$(D)/%/pics/softDigestUtil.o) $(ARCHS:%=$(D)/%/pics/softMAC.o): CPPFLAGS += -Ilib/pkcs11/pkcs11_softtoken/common
+$(ARCHS:%=$(D)/%/pics/kernelSoftCommon.o): \
+    CPPFLAGS.first = -Ilib/pkcs11/pkcs11_softtoken/common

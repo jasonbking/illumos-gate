@@ -1,0 +1,32 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		ipmi
+VERS =		.1
+HDRS =		libipmi.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	ipmi_bmc.o ipmi_entity.o ipmi_event.o ipmi_fru.o ipmi_hash.o \
+		ipmi_lan.o ipmi_lancfg.o ipmi_list.o ipmi_misc.o ipmi_sdr.o \
+		ipmi_sel.o ipmi_sensor.o ipmi_sunoem.o ipmi_tables.o \
+		ipmi_user.o ipmi_util.o libipmi.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/common
+STD =		$(CSTD_GNU99)
+WARN =		$(CNOWARN_UNINIT)
+VERBOSE =	no
+LIBS =		c m nvpair socket nsl
+
+.include <lib.mk>
+
+$(D)/common/ipmi_tables.c: $(D)/common/mktables.sh $(D)/common/libipmi.h
+	sh $(@D)/mktables.sh $(@D)/libipmi.h > $@
+CLOBBER +=	$(D)/common/ipmi_tables.c

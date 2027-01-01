@@ -1,0 +1,31 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+FILES =		444 usr/lib/brand/solaris10 config.xml \
+		444 usr/lib/brand/solaris10 platform.xml \
+		444 usr/lib/brand/solaris10 smf_disable.lst \
+		444 usr/lib/brand/solaris10 pkgrm.lst \
+		444 usr/lib/brand/solaris10 common.ksh \
+		444 usr/lib/brand/solaris10 version \
+		444 etc/zones SUNWsolaris10.xml \
+		644 etc/brand/solaris10 smf_disable.conf \
+		644 etc/brand/solaris10 pkgrm.conf
+FILESAS =	755 usr/lib/brand/solaris10/attach attach.ksh \
+		755 usr/lib/brand/solaris10/clone clone.ksh \
+		755 usr/lib/brand/solaris10/detach detach.ksh \
+		755 usr/lib/brand/solaris10/image_install image_install.ksh \
+		755 usr/lib/brand/solaris10/p2v p2v.ksh \
+		755 usr/lib/brand/solaris10/postattach postattach.ksh \
+		755 usr/lib/brand/solaris10/poststate poststate.ksh \
+		755 usr/lib/brand/solaris10/prestate prestate.ksh \
+		755 usr/lib/brand/solaris10/preuninstall preuninstall.ksh \
+		755 usr/lib/brand/solaris10/s10_boot s10_boot.ksh \
+		755 usr/lib/brand/solaris10/uninstall uninstall.ksh

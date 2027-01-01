@@ -1,0 +1,67 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		sqlite-sys
+VERS =		.2.8.15
+ROOTFS =	yes
+COMPAT =	no
+BITS =		32
+HDRS =		sqlite.h sqlite-misc.h
+HDRDEST =	sqlite-sys
+MAPFILES =	$(D)/mapfile-sqlite
+OBJECTS =	attach.o auth.o btree.o btree_rb.o build.o copy.o date.o \
+		delete.o encode.o expr.o func.o hash.o insert.o main.o \
+		opcodes.o os.o pager.o parse.o pragma.o printf.o random.o \
+		select.o table.o tokenize.o trigger.o update.o util.o vacuum.o \
+		vdbe.o vdbeaux.o where.o
+GENHDRS =	$(D)/$(MACH)/opcodes.h $(D)/$(MACH)/parse.h
+SRCDIRS =	$(D)/src $(D)/$(MACH)
+CPPOPTS =	-DTHREADSAFE=1 -DHAVE_USLEEP=1 -I$(D)/$(MACH) \
+		-I$(D) -I$(D)/src
+WARN =		-_gcc=-Wno-implicit-function-declaration $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-function
+SMATCH =	off
+VERBOSE =	no
+LIBS =		c
+
+.include <lib.mk>
+
+$(D)/sqlite.h: $(D)/src/sqlite.h.in
+	$(SED) -e 's"--VERS--"2.8.15-repcached"' -e s/--ENCODING--/ISO8859/ \
+	    $< > $@
+CLOBBER +=	$(D)/sqlite.h
+
+.local G
+G :=		$(D)/$(MACH)
+$(G)/opcodes.h: $(D)/src/vdbe.c
+	echo '/* Automatically generated file.  Do not edit */' > $@
+	$(GREP) '^case OP_' $< | $(SED) -e 's/://' | \
+	    $(AWK) '{printf "#define %-30s %3d\n", $$2, ++cnt}' >> $@
+$(G)/opcodes.c: $(D)/src/vdbe.c
+	$(ECHO) '/* Automatically generated file.  Do not edit */' > $@
+	$(ECHO) 'char *sqliteOpcodeNames[] = { "???", ' >> $@
+	$(GREP) '^case OP_' $< | \
+	    $(SED) -e 's/^.*OP_/  "/' -e 's/:.*$$/", /' >> $@
+	$(ECHO) '};' >> $@
+
+# lemon writes next to the grammar, and reads lempar.c in the current directory
+$(G)/lemon: CERRWARN += -_gcc=-Wno-implicit-function-declaration \
+    $(CNOWARN_UNINIT) -_gcc=-Wno-unused-function
+$(G)/lemon: $(D)/tool/lemon.c
+	$(NATIVECC) $(NATIVE_CFLAGS) -o $@ $<
+$(G)/parse.h + $(G)/parse.c: $(D)/src/parse.y $(G)/lemon $(D)/tool/lempar.c
+	$(CP) $(@D)/../tool/lempar.c $(@D)/lempar.c
+	$(CP) $< $(@D)/parse_tmp.y
+	cd $(@D) && ./lemon parse_tmp.y
+	$(CP) $(@D)/parse_tmp.h $(@D)/parse.h
+	$(CP) $(@D)/parse_tmp.c $(@D)/parse.c
+CLOBBER +=	$(G)/opcodes.h $(G)/opcodes.c $(G)/lemon $(G)/lempar.c \
+		$(G)/parse.h $(G)/parse.c $(G)/parse_tmp.*

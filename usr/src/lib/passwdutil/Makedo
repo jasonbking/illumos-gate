@@ -1,0 +1,24 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	passwdutil.so.1
+HDRS =		passwdutil.h
+OBJECTS =	__check_history.o __set_authtoken_attr.o \
+		__get_authtoken_attr.o __user_to_authenticate.o \
+		__failed_count.o files_attr.o nis_attr.o ldap_attr.o \
+		nss_attr.o switch_utils.o utils.o debug.o
+CPPOPTS =	-DENABLE_SUNOS_AGING -Ilib/libsldap/common \
+		-Ilib/libnsl/include
+WARN =		-_gcc=-Wno-switch $(CNOWARN_UNINIT)
+SMATCH =	off
+LIBS =		sldap nsl c
+
+.include <lib.mk>

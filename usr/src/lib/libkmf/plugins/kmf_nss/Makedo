@@ -1,0 +1,27 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	kmf_nss.so.1
+PLUGINDIR =	lib/crypto
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	nss_spi.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-Ilib/libkmf/include -Ilib/libkmf/ber_der/inc \
+		-I$(ADJUNCT_PROTO)/usr/include/mps \
+		-Ilib/libkmf/plugins/include \
+		-I$(ADJUNCT_PROTO)/usr/include/libxml2
+WARN =		-_gcc=-Wno-unused-value $(CNOWARN_UNINIT)
+SMATCH =	off
+LDOPTS_32 =	-L$(ADJUNCT_PROTO)/usr/lib/mps -R/usr/lib/mps
+LDOPTS_64 =	-L$(ADJUNCT_PROTO)/usr/lib/mps/$(MACH64) -R/usr/lib/mps/$(MACH64)
+LIBS =		kmf kmfberder nss3 nspr4 smime3 c
+
+.include <lib.mk>

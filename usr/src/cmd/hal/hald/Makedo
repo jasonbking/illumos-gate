@@ -52,6 +52,8 @@ LDOPTS =	-Wl,-zassert-deflib=libdbus-1.so \
 		-Wl,-zassert-deflib=libexpat.so
 LIBS =		c m dbus-1 dbus-glib-1 glib-2.0 gobject-2.0 devinfo sysevent \
 		nvpair kstat cfgadm expat expat
+FILES =		444 lib/svc/manifest/system solaris/hal.xml \
+		555 lib/svc/method solaris/svc-hal
 
 .include <prog.mk>
 

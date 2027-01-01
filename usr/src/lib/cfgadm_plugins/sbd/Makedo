@@ -1,0 +1,33 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	sbd.so.1
+PLUGINDIR =	usr/platform/i86pc/lib/cfgadm
+DEVLINK =	sbd.so
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	ap.o ap_msg.o ap_rcm.o ap_sbd.o ap_seq.o cfga.o ap_err.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(ROOT)/usr/platform/i86pc/include -DSBD_DEBUG
+CPPOPTS_32 =	-D_POSIX_PTHREAD_SEMANTICS
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-char-subscripts \
+		$(CNOWARN_UNINIT)
+SMATCH =	off
+LIBS =		c kstat nvpair scf
+
+.include <lib.mk>
+
+$(D)/common/ap_err.c: $(D)/sbdgenerr.pl \
+    $(ROOT)/usr/platform/i86pc/include/sys/sbd_ioctl.h
+	$(PERL) $(ERRGEN) < $(ERRSRC) > $@
+$(D)/common/ap_err.c: ERRGEN := $(D)/sbdgenerr.pl
+$(D)/common/ap_err.c: \
+    ERRSRC := $(ROOT)/usr/platform/i86pc/include/sys/sbd_ioctl.h
+CLOBBER +=	$(D)/common/ap_err.c

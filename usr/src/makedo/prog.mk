@@ -357,7 +357,6 @@ ROOTDIRS +=	$(ROOT)/$(l|dir)
 $(D): $(ROOT)/$(l)
 .endfor
 
-install: $(D)
 
 # These are only for this one
 PROG :=

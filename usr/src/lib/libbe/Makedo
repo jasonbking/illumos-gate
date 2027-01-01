@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		be
+VERS =		.1
+HDRS =		libbe.h libbe_priv.h
+HDRDIR =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	be_activate.o be_create.o be_list.o be_mount.o be_rename.o \
+		be_snapshot.o be_utils.o be_zones.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/common -Icmd/boot/common -Icommon/ficl
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+LIBS =		ficl-sys zfs instzones uuid nvpair c gen devinfo efi \
+		zfsbootenv
+
+.include <lib.mk>

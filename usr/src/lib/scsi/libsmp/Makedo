@@ -1,0 +1,30 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		smp
+VERS =		.1
+PLUGINDIR =	usr/lib/scsi
+HDRS =		libsmp.h libsmp_plugin.h
+HDRDIR =	$(D)/common
+HDRDEST =	scsi
+OBJECTS =	smp_engine.o smp_errno.o smp_plugin.o smp_subr.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/common $(DEBUGDEF)
+STD =		$(CSTD_GNU99)
+WARN =		-_gcc=-Wno-type-limits $(CNOWARN_UNINIT)
+SMOFF =		all_func_returns
+LIBS =		umem c
+
+.include <lib.mk>
+
+$(D)/common/smp_errno.c: $(D)/common/mkerrno.sh $(D)/common/libsmp.h
+	sh $(@D)/mkerrno.sh < $(@D)/libsmp.h > $@
+CLOBBER +=	$(D)/common/smp_errno.c

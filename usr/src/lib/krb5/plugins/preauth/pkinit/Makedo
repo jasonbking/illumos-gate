@@ -1,0 +1,34 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	pkinit.so.1
+PLUGINDIR =	usr/lib/krb5/plugins/preauth
+DEVLINK =	pkinit.so
+BITS =		32
+OBJECTS =	pkinit_accessor.o pkinit_clnt.o pkinit_crypto_openssl.o \
+		pkinit_identity.o pkinit_lib.o pkinit_matching.o \
+		pkinit_profile.o pkinit_srv.o
+CPPFIRST =	-I$(D)
+CPPOPTS =	-DKRB5_DNS_LOOKUP -DKRB5_DNS_LOOKUP_KDC $(NDEBUGDEF) \
+		-Ilib/krb5 -Ilib/krb5/kdb -Ilib/gss_mechs/mech_krb5/include \
+		-Ilib/gss_mechs/mech_krb5/krb5/os \
+		-Ilib/gss_mechs/mech_krb5/include/krb5 \
+		-Iuts/common/gssapi/include \
+		-Iuts/common/gssapi/mechs/krb5/include -I. \
+		-DOPENSSL_API_COMPAT=10101
+WARN =		$(CNOWARN_UNINIT) -_gcc=-Wno-unused-function
+SMATCH =	off
+LDOPTS =	$(ZASSERTDEFLIB)=libcrypto.so -R/usr/lib/gss $(ZNODELETE) \
+		-L$(ROOT)/usr/lib/krb5/plugins/preauth
+ARCHIVES =	$(ROOT)/usr/lib/gss/mech_krb5.so
+LIBS =		crypto c
+
+.include <lib.mk>

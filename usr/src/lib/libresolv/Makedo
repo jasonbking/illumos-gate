@@ -1,0 +1,27 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		resolv
+VERS =		.1
+ROOTFS =	yes
+DEVLINK =	no
+COMPAT =	no
+BITS =		32
+OBJECTS =	res_gethost.o res_comp.o res_debug.o res_init.o res_mkquery.o \
+		res_query.o res_send.o res_sethost.o
+CPPFIRST =	-I$(D) -Ilib/common/inc
+CPPOPTS =	-DDEBUG -DSYSV
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
+SMATCH =	off
+LIBS =		socket nsl c
+SYMLINKS =	usr/lib/libresolv.so.1 ../../lib/libresolv.so.1
+
+.include <lib.mk>

@@ -1,0 +1,38 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		ficl-sys
+VERS =		.4.1.0
+HDRS =		ficllocal.h
+OBJECTS =	dictionary.o system.o fileaccess.o float.o double.o prefix.o \
+		search.o softcore.o stack.o tools.o vm.o primitives.o unix.o \
+		utility.o hash.o callback.o word.o loader.o pager.o extras.o \
+		loader_emu.o gfx_fb.o pnglite.o lz4.o
+SRCDIRS =	common/ficl $(D)/softcore common/ficl/ficlplatform \
+		common/ficl/emu common/pnglite common/lz4
+CPPFIRST =	-Icommon/pnglite -Icommon/lz4
+CPPOPTS =	-I$(D) -Icommon/ficl -Icommon/ficl/emu -D_LARGEFILE64_SOURCE=1
+BIGPIC =	yes
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+LDOPTS =	$(ZASSERTDEFLIB)=libz.so
+LIBS =		umem uuid z c m
+
+.include <lib.mk>
+
+.local F
+F :=		softcore.fr ifbrack.fr prefix.fr ficl.fr jhlocal.fr marker.fr \
+		freebsd.fr ficllocal.fr oo.fr classes.fr string.fr wordsets.fr
+# makesoftcore writes to the current directory
+$(D)/softcore/softcore.c: $(F:%=common/ficl/softcore/%)
+	cd $(@D) && $(ONBLD_TOOLS)/bin/$(MACH)/makesoftcore $(FRSRCS)
+$(D)/softcore/softcore.c: FRSRCS := $(F:%=$(SRC)/common/ficl/softcore/%)
+CLOBBER +=	$(D)/softcore/softcore.c

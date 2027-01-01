@@ -20,7 +20,9 @@
 #	KMDB		yes for one that both mdb and kmdb have, which is the
 #			default for kvm, and only if mdb doesn't have it
 #	MDB_OBJECTS	more objects for the mdb one
+#	MDBDIR		where mdb's one goes, if that isn't usr/lib/mdb/$(MDBTGT)
 #	KMDBDIR		where kmdb's one goes, if that isn't kernel/kmdb
+#	ASOBJECTS	objects from .S files
 #
 # There's a 64-bit one, and a 32-bit one too if MDBTGT isn't kvm.
 #
@@ -47,6 +49,9 @@ B :=		64
 .elif empty(BITS)
 B :=		32 64
 .endif
+.if empty(MDBDIR)
+MDBDIR =	usr/lib/mdb/$(MDBTGT)
+.endif
 .if empty(KMDBDIR)
 KMDBDIR =	kernel/kmdb
 .endif
@@ -61,7 +66,8 @@ STD =		$(CSTD_GNU99)
 A :=		$(D)/$(ARCH_$(b))
 .for k in dmod kmod
 .if $(k) == dmod && "$(K)" != "only" || $(k) == kmod && $(b) == 64 && !empty(K|match yes only)
-N :=		$(OBJECTS:%=$(A)/$(k)/%)
+S :=		$(ASOBJECTS:%=$(A)/$(k)/%)
+N :=		$(OBJECTS:%=$(A)/$(k)/%) $(S)
 .if $(k) == dmod
 N +=		$(MDB_OBJECTS:%=$(A)/dmod/%)
 .endif
@@ -71,14 +77,21 @@ $(A)/$(k):
 $(A)/$(k)/%.o: $(d)/%.c | $(A)/$(k) install_h
 	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) -c -o $@ $<
 	$(CTFCONVERT_O)
+.if !empty(ASOBJECTS)
+$(A)/$(k)/%.o: $(d)/%.S | $(A)/$(k) install_h
+	$(COMPILE_$(b).s) -o $@ $<
+.endif
 .endfor
+.if !empty(ASOBJECTS)
+$(S): AS_CPPFLAGS += -D_ASM
+.endif
 .if !empty(GENHDRS)
 $(N): | $(GENHDRS)
 .endif
 
 .if $(k) == dmod
 T :=		$(A)/dmod/$(M).so
-I :=		$(ROOT)/usr/lib/mdb/$(MDBTGT)$(SUBDIR_$(b))
+I :=		$(ROOT)/$(MDBDIR)$(SUBDIR_$(b))
 $(N): $(ARCH_$(b))_CFLAGS += $($(ARCH_$(b))_C_BIGPICFLAGS)
 $(T): $(N) $(MODS)/conf/mapfile-extern
 	$(CC_$(b)) $(CFLAGS_$(b)) -o $@ $(LDFLAGS.cmd) $(ZTEXT) $(LDCHECKS) \
@@ -134,4 +147,3 @@ $(D): $(I)/$(T|base)
 .endif
 .endfor
 .endfor
-install: $(D)

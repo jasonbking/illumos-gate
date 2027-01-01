@@ -1,0 +1,75 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		curses
+VERS =		.1
+PLUGINDIR =	usr/xpg4/lib
+DEVLINK =	no
+MAPFILES =	$(D)/src/mapfile-vers
+OBJECTS =	add_wch.o dupwin.o longname.o strname.o wbrdr.o addch.o \
+		echo_wch.o m_cc.o termattr.o wbrdr_st.o addchn.o echochar.o \
+		meta.o tgetent.o wchgat.o addnstr.o endwin.o move.o tgetflag.o \
+		wclear.o addnws.o flushinp.o mvcur.o tgetnum.o wclrbot.o \
+		addwchn.o get_wch.o mvwin.o tgetstr.o wclreol.o attr_on.o \
+		getcchar.o napms.o tgoto.o wdelch.o attron.o getch.o newpad.o \
+		tigetfla.o wget_wch.o baudrate.o getn_ws.o newterm.o \
+		tigetnum.o wgetch.o beep.o getnstr.o newwin.o tigetstr.o \
+		wgetn_ws.o bkgd.o getwin.o noecho.o timeout.o whln.o bkgdset.o \
+		has.o nonl.o touched.o whln_st.o bkgrnd.o hln.o numcode.o \
+		touchwin.o win_wch.o bkgrndst.o hln_st.o numfnam.o tparm.o \
+		win_wchn.o boolcode.o in_wch.o numname.o tputs.o winch.o \
+		boolfnam.o in_wchn.o overlay.o trace.o winchn.o boolname.o \
+		inch.o pecho_wc.o unctrl.o winnstr.o box.o inchn.o pechoch.o \
+		vid_attr.o winnwstr.o box_set.o initscr.o prefresh.o \
+		vid_puts.o wins_nws.o brdr.o innstr.o printw.o vidattr.o \
+		wins_wch.o brdr_st.o innwstr.o ptrmove.o vw_print.o winsch.o \
+		cbreak.o ins_nws.o qiflush.o vw_scanw.o winsdel.o chgat.o \
+		ins_wch.o redraw.o vwprintw.o winsnstr.o clear.o insch.o \
+		refresh.o vwscanw.o wmove.o clearok.o insnstr.o savetty.o \
+		wacs.o wredraw.o clrbot.o intrflsh.o scanw.o wadd_wch.o \
+		wrefresh.o clreol.o scr_dump.o waddch.o wscrl.o color.o \
+		isendwin.o scrl.o waddchn.o wscrreg.o copywin.o key_name.o \
+		scrreg.o waddnstr.o wsyncdn.o curs_set.o keyindex.o setcchar.o \
+		waddnws.o wsyncup.o delay.o keyname.o setup.o waddwchn.o \
+		wtimeout.o delch.o keypad.o slk.o wattr_on.o wtouchln.o \
+		deleteln.o killchar.o strcode.o wattron.o wunctrl.o doupdate.o \
+		killwch.o strfnam.o wbkgrnd.o base.o eprintf.o m_strmsg.o \
+		m_text.o m_cmdnam.o m_errorx.o m_ord.o m_strdup.o m_crcpos.o \
+		m_getenv.o m_pathca.o m_vsscan.o m_error.o m_malloc.o \
+		m_pathma.o vfscanf.o m_mbstow.o m_wcsdup.o wio_get.o wio_put.o
+GENHDRS =	$(D)/h/term.h
+SRCDIRS =	$(D)/src/libc/xcurses $(D)/src/libc/gen $(D)/src/libc/i18n \
+		$(D)/src/libc/mks $(D)/src/libc/stdio $(D)/src/libc/wide
+CPPFIRST =	-I$(D)/h -I$(D)/h/solaris2 -I$(D)/src/libc/xcurses
+WARN =		$(CNOWARN_UNINIT) -_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-unused-function
+SMATCH =	off
+VERBOSE =	no
+LIBS =		c
+
+.include <lib.mk>
+
+# mknames.awk makes all of the tables of names
+.local X
+X :=		$(D)/src/libc/xcurses
+$(X)/boolcode.c + $(X)/boolfnam.c + $(X)/boolname.c + $(X)/numcode.c + \
+    $(X)/numfnam.c + $(X)/numname.c + $(X)/strcode.c + $(X)/strfnam.c + \
+    $(X)/strname.c: $(X)/mknames.awk $(X)/caps
+	cd $(@D) && $(AWK) -f mknames.awk caps
+$(D)/h/term.h: $(X)/mkterm.awk $(X)/caps
+	$(AWK) -f $(@D)/../src/libc/xcurses/mkterm.awk \
+	    $(@D)/../src/libc/xcurses/caps > $@
+$(X)/keyindex.c: $(X)/mkkey.awk $(X)/caps
+	cd $(@D) && $(AWK) -f mkkey.awk caps > $(@F)
+CLOBBER +=	$(D)/h/term.h $(X)/keyindex.c
+.for n in bool num str
+CLOBBER +=	$(X)/$(n)code.c $(X)/$(n)fnam.c $(X)/$(n)name.c
+.endfor

@@ -1,0 +1,32 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	nss_nis.so.1
+ROOTFS =	yes
+COMPAT =	no
+SONAME_32 =	none
+SONAME_64 =	none
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	bootparams_getbyname.o ether_addr.o getauthattr.o getauuser.o \
+		getexecattr.o getgrent.o gethostent.o gethostent6.o \
+		getnetent.o getnetgrent.o getprinter.o getprofattr.o \
+		getprojent.o getprotoent.o getpwnam.o getrpcent.o getservent.o \
+		getspent.o getuserattr.o netmasks.o nis_common.o
+SRCDIRS =	$(D)/common
+WARN =		-_gcc=-Wno-switch $(CNOWARN_UNINIT) -_gcc=-Wno-parentheses \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-address
+SMATCH =	off
+VERBOSE =	no
+LIBS =		c nsl
+SYMLINKS =	usr/lib/nss_nis.so.1 ../../lib/nss_nis.so.1 \
+		usr/lib/$(MACH64)/nss_nis.so.1 ../../../lib/$(MACH64)/nss_nis.so.1
+
+.include <lib.mk>

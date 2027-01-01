@@ -1,0 +1,37 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	psm-lpd.so.1
+PLUGINDIR =	usr/lib/print
+DEVLINK =	psm-lpd.so
+BITS =		32
+MAPFILES =	$(D)/common/mapfile
+OBJECTS =	job.o library.o lpd-cancel.o lpd-job.o lpd-query.o printer.o \
+		service.o lpd-misc.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D)/common -Ilib/print/libpapi-common/common
+WARN =		-_gcc=-Wno-unused-variable
+SMATCH =	off
+LIBS =		c
+SYMLINKS =	usr/lib/print/psm-rfc-1179.so psm-lpd.so
+
+.include <lib.mk>
+
+MAPFILES =
+PROG =		lpd-port
+BINDIR =	usr/lib/print
+MODE =		4511
+TEXTDOMAIN =	SUNW_OST_OSLIB
+CTF =		no
+OBJECTS =	lpd-port.o lpd-misc.o
+LIBS =		c socket nsl sendfile
+
+.include <prog.mk>

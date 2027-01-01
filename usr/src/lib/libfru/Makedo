@@ -1,0 +1,49 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		fru
+VERS =		.1
+MAPFILES =	none
+OBJECTS =	Parser.o PayloadReader.o libfru.o Ancestor.o nameSyntaxYacc.o \
+		nameSyntaxLex.o Str.o
+SRCDIRS =	$(D)/libfru $(D)/libgenutil $(D)/gen
+GENHDRS =	$(D)/gen/y.tab.h
+CXX =		yes
+CPPOPTS =	-I$(D)/include -Ilib/libpicl -Ilib/libfruutils \
+		-Icmd/picl/plugins/inc
+COPTS =		-mt
+WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-switch \
+		-_gcc=-Wno-reorder -_gcc=-Wno-type-limits
+VERBOSE =	no
+LDOPTS =	-mt
+LIBS =		c fruutils frureg
+
+.include <lib.mk>
+
+$(ARCHS:%=$(D)/%/libfru.so.1): LDCHECKS =
+
+$(ARCHS:%=$(D)/%/pics/nameSyntaxYacc.o) \
+    $(ARCHS:%=$(D)/%/pics/nameSyntaxLex.o): \
+    CPPFLAGS += -D__EXTERN_C__ -I$(D)/libfru -I$(D)/gen
+
+# yacc writes to the current directory, always with the same names
+$(D)/gen/nameSyntaxYacc.cc + $(D)/gen/y.tab.h: $(D)/libfru/nameSyntaxYacc.y \
+    $(D)/libfru/yy-sed | $(D)/gen
+	cd $(@D) && $(YACC) -d ../libfru/nameSyntaxYacc.y && \
+	    $(SED) -f ../libfru/yy-sed y.tab.c > nameSyntaxYacc.cc && \
+	    $(SED) -f ../libfru/yy-sed y.tab.h > new.h && \
+	    $(MV) new.h y.tab.h && $(RM) y.tab.c
+$(D)/gen/nameSyntaxLex.cc: $(D)/libfru/nameSyntaxLex.l $(D)/libfru/yy-lsed \
+    | $(D)/gen
+	$(LEX) -t $< | $(SED) -f $(@D)/../libfru/yy-lsed > $@
+$(D)/gen:
+	$(MKDIR) -p $@
+CLOBBER +=	$(D)/gen

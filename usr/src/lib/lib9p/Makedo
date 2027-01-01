@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		9p
+VERS =		.1
+BITS =		64
+HDRS =		lib9p.h
+HDRDIR =	$(D)/common
+OBJECTS =	fs.o connection.o genacl.o hashtable.o log.o pack.o request.o \
+		rfuncs.o sbuf.o threadpool.o socket.o utils.o
+SRCDIRS =	$(D)/common/backend $(D)/common $(D)/common/sbuf \
+		$(D)/common/transport
+CPPOPTS =	-D__illumos__ -D_POSIX_PTHREAD_SEMANTICS -D__EXTENSIONS__ \
+		-I$(D)/common -I$(D)/common/backend
+$(NOT_RELEASE_BUILD)CPPOPTS += -DL9P_DEBUG=L9P_DEBUG
+STD =		$(CSTD_GNU99)
+SMOFF =		all_func_returns
+VERBOSE =	no
+LIBS =		c custr socket sec nvpair
+
+.include <lib.mk>

@@ -1,0 +1,32 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		sasl
+VERS =		.1
+HDRS =		sasl.h saslplug.h saslutil.h prop.h
+HDRDIR =	$(D)/include
+HDRDEST =	sasl
+MAPFILES =	$(D)/lib/mapfile-vers
+OBJECTS =	auxprop.o canonusr.o checkpw.o client.o common.o config.o \
+		dlopen.o external.o md5.o saslutil.o seterror.o server.o \
+		plugin_common.o
+SRCDIRS =	$(D)/lib $(D)/plugin
+CPPOPTS =	-I$(D)/include -I$(D)/plugin
+SMATCH =	off
+LIBS =		socket c md
+
+.include <lib.mk>
+
+$(D)/THIRDPARTYLICENSE: $(D)/LICENSE.txt
+	$(SED) -n '/Carnegie Mellon/,$$p' $< > $@
+all: $(D)/THIRDPARTYLICENSE
+$(D): $(D)/THIRDPARTYLICENSE
+CLOBBER +=	$(D)/THIRDPARTYLICENSE

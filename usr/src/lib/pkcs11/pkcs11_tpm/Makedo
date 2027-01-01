@@ -1,0 +1,33 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MODULE =	pkcs11_tpm.so.1
+PLUGINDIR =	usr/lib/security
+DEVLINK =	pkcs11_tpm.so
+MAPFILES =	$(D)/common/mapfile-vers
+OBJECTS =	api_interface.o apiutil.o asn1.o cert.o data_obj.o decr_mgr.o \
+		dig_mgr.o encr_mgr.o globals.o hwf_obj.o key.o key_mgr.o \
+		loadsave.o log.o mech_md5.o mech_rsa.o mech_sha.o new_host.o \
+		obj_mgr.o object.o sess_mgr.o sign_mgr.o template.o \
+		tpm_specific.o utility.o verify_mgr.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	-D_POSIX_PTHREAD_SEMANTICS -I$(ADJUNCT_PROTO)/usr/include \
+		-Icommon/crypto/rsa -Icommon/crypto/padding -Icommon/bignum
+STD =		$(CSTD_GNU99)
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
+SMATCH =	off
+VERBOSE =	no
+LDOPTS =	-L$(ADJUNCT_PROTO)/lib
+LDOPTS_32 =	-L$(ADJUNCT_PROTO)/usr/lib
+LDOPTS_64 =	-L$(ADJUNCT_PROTO)/usr/lib/$(MACH64)
+LIBS =		c uuid md tspi softcrypto
+
+.include <lib.mk>
