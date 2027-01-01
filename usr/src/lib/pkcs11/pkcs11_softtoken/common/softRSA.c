@@ -634,6 +634,7 @@ soft_rsa_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 	uchar_t modulus[MAX_KEY_ATTR_BUFLEN];
 	uint32_t modulus_len = sizeof (modulus);
 	CK_BYTE	plain_data[MAX_RSA_KEYLENGTH_IN_BYTES];
+	CK_ULONG i;
 
 	rv = soft_get_public_value(key, CKA_MODULUS, modulus, &modulus_len);
 	if (rv != CKR_OK) {
@@ -647,6 +648,11 @@ soft_rsa_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 
 	if (ulSignatureLen != (CK_ULONG)modulus_len) {
 		rv = CKR_SIGNATURE_LEN_RANGE;
+		goto clean_exit;
+	}
+
+	if (mechanism == CKM_RSA_X_509 && ulDataLen > (CK_ULONG)modulus_len) {
+		rv = CKR_DATA_LEN_RANGE;
 		goto clean_exit;
 	}
 
@@ -691,12 +697,19 @@ soft_rsa_verify_common(soft_session_t *session_p, CK_BYTE_PTR pData,
 
 		case CKM_RSA_X_509:
 			/*
-			 * Strip off the encoded padding bytes in front of the
-			 * recovered plain_data, then compare the input data
-			 * with the recovered data.
+			 * When signing, the data was padded with leading zeros
+			 * to the length of the modulus.  These have to match
+			 * as well, or else the signature of some data would
+			 * also be valid for just the end of it.
 			 */
-			if (memcmp(pData,
-			    plain_data + ulSignatureLen - ulDataLen,
+			for (i = 0; i < modulus_len - ulDataLen; i++) {
+				if (plain_data[i] != 0) {
+					rv = CKR_SIGNATURE_INVALID;
+					goto clean_exit;
+				}
+			}
+
+			if (memcmp(pData, &plain_data[modulus_len - ulDataLen],
 			    ulDataLen) != 0) {
 				rv = CKR_SIGNATURE_INVALID;
 				goto clean_exit;
