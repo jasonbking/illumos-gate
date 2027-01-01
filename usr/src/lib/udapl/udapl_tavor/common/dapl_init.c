@@ -52,8 +52,8 @@
 static void dapl_init(void);
 static void dapl_fini(void);
 
-#pragma init(dapl_init)
-#pragma fini(dapl_fini)
+__INITFN_STATIC(dapl_init);
+__FINIFN_STATIC(dapl_fini);
 
 /*
  * dapl_init

@@ -120,7 +120,7 @@ static void	envmon_evhandler(const char *ename, const void *earg,
 static int	get_serial_num(int envmon_fd, envmon_handle_t *id, int cmd,
     envmon_chassis_t *chassis);
 
-#pragma	init(piclenvmon_register)
+__INITFN_STATIC(piclenvmon_register);
 
 static picld_plugin_reg_t  my_reg_info = {
 	PICLD_PLUGIN_VERSION_1,

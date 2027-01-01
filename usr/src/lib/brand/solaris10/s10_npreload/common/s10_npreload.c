@@ -23,7 +23,9 @@
  * Copyright (c) 2009, 2010, Oracle and/or its affiliates. All rights reserved.
  */
 
-#pragma init(init)
+#include <sys/ccompile.h>
+
+__INITFN(init);
 
 #include <s10_brand.h>
 #include <stdlib.h>

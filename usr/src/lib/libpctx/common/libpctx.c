@@ -370,7 +370,7 @@ __libpctx_init(void)
 	(void) sigaddset(&termsig, SIGQUIT);
 }
 
-#pragma init(__libpctx_init)
+__INITFN_STATIC(__libpctx_init);
 
 static void
 pctx_begin_syscalls(pctx_t *pctx)

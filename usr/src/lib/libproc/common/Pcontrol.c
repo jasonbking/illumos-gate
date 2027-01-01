@@ -402,7 +402,7 @@ static const ps_ops_t P_live_ops = {
 /*
  * This is the library's .init handler.
  */
-#pragma init(_libproc_init)
+__INITFN(_libproc_init);
 void
 _libproc_init(void)
 {

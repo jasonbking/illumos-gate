@@ -41,7 +41,7 @@
  * This 32-bit only preloadable library enables extended fd FILE's.
  */
 
-#pragma	init(init_STDIO_bad_fd)
+__INITFN(init_STDIO_bad_fd);
 
 void
 init_STDIO_bad_fd(void)

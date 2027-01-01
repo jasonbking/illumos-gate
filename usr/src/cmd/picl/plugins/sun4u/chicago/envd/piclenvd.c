@@ -89,7 +89,7 @@ static boolean_t has_fan_failed(env_fan_t *fanp);
 static boolean_t has_psufan_failed(void);
 static int psufan_last_status = FAN_OK;
 
-#pragma init(piclenvd_register)
+__INITFN_STATIC(piclenvd_register);
 
 /*
  * Plugin registration information

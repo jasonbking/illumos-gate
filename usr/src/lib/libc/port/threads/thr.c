@@ -1529,7 +1529,7 @@ libc_init(void)
 	__threaded = 1;
 }
 
-#pragma fini(libc_fini)
+__FINIFN(libc_fini);
 void
 libc_fini()
 {

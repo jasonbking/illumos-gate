@@ -69,7 +69,7 @@ typedef struct ctf_zdata {
 	z_stream	czd_zstr;
 } ctf_zdata_t;
 
-#pragma init(_libctf_init)
+__INITFN(_libctf_init);
 void
 _libctf_init(void)
 {

@@ -71,7 +71,7 @@ static void	picldevtree_fini(void);
 static void	picldevtree_evhandler(const char *ename, const void *earg,
 		    size_t size, void *cookie);
 
-#pragma	init(picldevtree_register)
+__INITFN_STATIC(picldevtree_register);
 
 /*
  * Log message texts

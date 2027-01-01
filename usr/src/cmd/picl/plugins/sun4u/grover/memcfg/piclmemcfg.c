@@ -66,7 +66,7 @@ static	void	piclmemcfg_register(void);
 static	void	piclmemcfg_init(void);
 static	void	piclmemcfg_fini(void);
 
-#pragma	init(piclmemcfg_register)
+__INITFN_STATIC(piclmemcfg_register);
 
 static picld_plugin_reg_t  my_reg_info = {
 	PICLD_PLUGIN_VERSION_1,

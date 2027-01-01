@@ -30,8 +30,8 @@ int usec_per_tick = 1000;
 int nsec_per_tick = 1000000;
 time_t boot_time = 0;
 
-#pragma init(_boot_time_init)
-static int
+__INITFINI_CALL(".init", _boot_time_init, "");
+static int __used
 _boot_time_init(void)
 {
 	boot_time = time(NULL);

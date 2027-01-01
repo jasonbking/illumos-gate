@@ -56,8 +56,7 @@
 #include "ns_cache_door.h"
 #include "ns_connmgmt.h"
 
-#pragma fini(__s_api_shutdown_conn_mgmt, \
-	_free_config, __ns_ldap_doorfd_close)
+__FINIFN_STATIC(_free_config);
 
 static mutex_t		ns_parse_lock = DEFAULTMUTEX;
 static mutex_t		ns_loadrefresh_lock = DEFAULTMUTEX;

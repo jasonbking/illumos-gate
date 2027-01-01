@@ -80,7 +80,7 @@ static rsm_segops_t loopback_ops;
 
 #define	RSMFILE_BUFSIZE		256
 
-#pragma init(_rsm_librsm_init)
+__INITFN(_rsm_librsm_init);
 
 static mutex_t _rsm_lock;
 

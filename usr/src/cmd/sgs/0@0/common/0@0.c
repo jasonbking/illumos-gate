@@ -36,7 +36,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-#pragma	init(__zero_at_zero)
+__INITFN(__zero_at_zero);
 
 void
 __zero_at_zero()

@@ -71,7 +71,7 @@ int di_debug = DI_QUIET;
 void dprint(di_debug_t msglevel, const char *fmt, ...);
 
 
-#pragma init(_libdevinfo_init)
+__INITFN(_libdevinfo_init);
 
 void
 _libdevinfo_init()

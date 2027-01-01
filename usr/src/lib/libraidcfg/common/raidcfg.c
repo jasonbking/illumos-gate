@@ -151,8 +151,8 @@ typedef	struct {
 #define	OBJ_TAB_SLOT(tab, id)	\
 	((tab)->table + ((id)%(tab)->slots))
 
-#pragma init(raidcfg_init)
-#pragma fini(raidcfg_fini)
+__INITFN(raidcfg_init);
+__FINIFN(raidcfg_fini);
 
 /*
  * Function prototypes

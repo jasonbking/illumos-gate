@@ -115,7 +115,7 @@ typedef struct switchDatabase {
 
 static thread_key_t switchConfigKey;
 
-#pragma init(createStandaloneKey)
+__INITFN_STATIC(createStandaloneKey);
 
 #define	DONT_INCLUDE_ATTR_NAMES	0
 #define	INCLUDE_ATTR_NAMES	1

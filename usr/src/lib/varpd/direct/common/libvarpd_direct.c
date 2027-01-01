@@ -392,7 +392,7 @@ static const varpd_plugin_ops_t varpd_direct_ops = {
 	varpd_direct_restore
 };
 
-#pragma init(varpd_direct_init)
+__INITFN_STATIC(varpd_direct_init);
 static void
 varpd_direct_init(void)
 {

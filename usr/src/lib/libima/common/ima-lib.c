@@ -127,8 +127,8 @@ static IMA_STATUS getSolarisSharedNodeAlias(IMA_NODE_ALIAS alias);
 static IMA_STATUS setSolarisSharedNodeName(const IMA_NODE_NAME name);
 static IMA_STATUS setSolarisSharedNodeAlias(const IMA_NODE_ALIAS alias);
 
-#pragma init(so_init)
-#pragma fini(so_fini)
+__INITFN(so_init);
+__FINIFN(so_fini);
 
 void so_init() {
 	InitLibrary();

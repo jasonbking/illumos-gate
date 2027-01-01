@@ -63,7 +63,7 @@ static int dc_cmd(uint_t, uint_t, struct devctl_hdl *, nvlist_t *, void *);
 static devctl_hdl_t dc_mkhndl(dc_type_t, char *, uint_t, devctl_hdl_t);
 
 
-#pragma init(_libdevice_init)
+__INITFN(_libdevice_init);
 void
 _libdevice_init()
 {

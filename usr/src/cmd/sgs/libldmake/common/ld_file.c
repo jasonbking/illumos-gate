@@ -32,7 +32,7 @@
 #include <sys/param.h>
 #include <link.h>
 
-#pragma init(ld_support_init)
+__INITFN(ld_support_init);
 
 #define	SUNPRO_DEPENDENCIES	"SUNPRO_DEPENDENCIES"
 

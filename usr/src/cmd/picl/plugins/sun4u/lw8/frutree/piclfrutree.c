@@ -64,7 +64,7 @@
 static void	piclfrutree_register(void);
 static void	piclfrutree_init(void);
 static void	piclfrutree_fini(void);
-#pragma	init(piclfrutree_register)
+__INITFN_STATIC(piclfrutree_register);
 
 static picld_plugin_reg_t  my_reg_info = {
 	PICLD_PLUGIN_VERSION_1,

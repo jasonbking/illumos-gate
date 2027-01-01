@@ -237,7 +237,7 @@ uu_release_child(void)
 	uu_release();
 }
 
-#pragma init(uu_init)
+__INITFN_STATIC(uu_init);
 static void
 uu_init(void)
 {

@@ -52,7 +52,7 @@ static psvc_opaque_t hdlp;
 
 #define	PSVC_PLUGIN_VERSION	PICLD_PLUGIN_VERSION_1
 
-#pragma init(psvc_psr_plugin_register)	/* place in .init section */
+__INITFN(psvc_psr_plugin_register);
 
 typedef struct {
 	char	name[32];

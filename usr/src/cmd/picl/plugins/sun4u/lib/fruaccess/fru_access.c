@@ -27,7 +27,7 @@
 #include <alloca.h>
 #include "fru_access_impl.h"
 
-#pragma init(initialize_fruaccess)	/* .init section */
+__INITFN_STATIC(initialize_fruaccess);
 
 static	hash_obj_t	*hash_table[TABLE_SIZE];
 

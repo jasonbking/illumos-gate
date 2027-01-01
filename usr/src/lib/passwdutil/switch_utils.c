@@ -600,7 +600,7 @@ static DEFINE_NSS_DB_ROOT(db_root);
 #define	GETBUF()	\
 	NSS_XbyY_ALLOC(&buffer, sizeof (struct passwd), NSS_BUFLEN_PASSWD)
 
-#pragma fini(endutilpwent)
+__FINIFN_STATIC(endutilpwent);
 
 static void
 endutilpwent(void)
@@ -677,7 +677,7 @@ static DEFINE_NSS_DB_ROOT(spdb_root);
 #define	GETSPBUF()	\
 	NSS_XbyY_ALLOC(&spbuf, sizeof (struct spwd), NSS_BUFLEN_SHADOW)
 
-#pragma fini(endutilspent)
+__FINIFN_STATIC(endutilspent);
 
 static void
 endutilspent(void)

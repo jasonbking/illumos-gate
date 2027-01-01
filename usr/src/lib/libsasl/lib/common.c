@@ -2675,7 +2675,7 @@ _sasl_getconf(void *context __attribute__((unused)), const char **conf)
 }
 
 #ifdef _INTEGRATED_SOLARIS_
-#pragma fini(sasl_fini)
+__FINIFN(sasl_fini);
 int
 sasl_fini(void)
 {

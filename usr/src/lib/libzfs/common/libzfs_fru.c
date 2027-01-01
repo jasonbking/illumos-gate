@@ -192,7 +192,7 @@ libzfs_fru_gather(topo_hdl_t *thp, tnode_t *tn, void *arg)
 /*
  * Called during initialization to setup the dynamic libtopo connection.
  */
-#pragma init(libzfs_init_fru)
+__INITFN_STATIC(libzfs_init_fru);
 static void
 libzfs_init_fru(void)
 {

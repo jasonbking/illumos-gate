@@ -104,7 +104,7 @@ static struct {
 /*
  * executed as part of .init when the plugin is dlopen()ed
  */
-#pragma	init(fcal_leds_register)
+__INITFN_STATIC(fcal_leds_register);
 
 static void
 fcal_leds_register(void)

@@ -112,7 +112,7 @@ static void piclenvd_init(void);
 static void piclenvd_fini(void);
 extern void env_picl_setup();
 
-#pragma	init(piclenvd_register)
+__INITFN_STATIC(piclenvd_register);
 
 static picld_plugin_reg_t  my_reg_info = {
 	PICLD_PLUGIN_VERSION_1,

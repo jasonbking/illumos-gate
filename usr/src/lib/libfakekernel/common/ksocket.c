@@ -84,7 +84,7 @@ _ksocket_dtor(void *buf, void *arg)
 	cv_destroy(&sock->kso_closing_cv);
 }
 
-#pragma init(_ksocket_init)
+__INITFN(_ksocket_init);
 int
 _ksocket_init(void)
 {
@@ -95,7 +95,7 @@ _ksocket_init(void)
 	return (0);
 }
 
-#pragma fini(_ksocket_fini)
+__FINIFN(_ksocket_fini);
 int
 _ksocket_fini(void)
 {

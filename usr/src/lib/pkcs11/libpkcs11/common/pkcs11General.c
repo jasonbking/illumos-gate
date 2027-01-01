@@ -35,8 +35,8 @@
 #include "pkcs11Session.h"
 #include "metaGlobal.h"
 
-#pragma init(pkcs11_init)
-#pragma fini(pkcs11_fini)
+__INITFN_STATIC(pkcs11_init);
+__FINIFN_STATIC(pkcs11_fini);
 
 static struct CK_FUNCTION_LIST functionList = {
 	{ 2, 20 },	/* version */

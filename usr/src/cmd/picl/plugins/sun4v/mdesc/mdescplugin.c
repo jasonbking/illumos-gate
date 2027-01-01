@@ -39,7 +39,7 @@
 #include "mdescplugin.h"
 #include <libnvpair.h>
 
-#pragma init(mdescplugin_register)	/* place in .init section */
+__INITFN(mdescplugin_register);
 
 picl_nodehdl_t	root_node;
 md_t		*mdp;

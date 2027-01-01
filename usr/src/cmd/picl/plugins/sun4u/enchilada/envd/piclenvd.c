@@ -90,7 +90,7 @@ extern int env_picl_setup_tuneables(void);
 static int get_dimm_fan_speed(int, fanspeed_t *);
 static int is_dimm_fan_failed(void);
 
-#pragma	init(piclenvd_register)
+__INITFN_STATIC(piclenvd_register);
 
 /*
  * Plugin registration information

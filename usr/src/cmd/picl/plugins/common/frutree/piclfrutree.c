@@ -57,7 +57,7 @@ static	void	piclfrutree_fini(void);
 
 #define	FRUTREE_CONFFILE_NAME		"piclfrutree.conf"
 
-#pragma	init(piclfrutree_register)
+__INITFN_STATIC(piclfrutree_register);
 
 static picld_plugin_reg_t  my_reg_info = {
 	PICLD_PLUGIN_VERSION_1,

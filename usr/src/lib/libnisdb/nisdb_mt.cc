@@ -52,7 +52,7 @@ __nisdb_init_tsd_key(void)
 {
 	(void) pthread_key_create(&nisdb_tsd_key, __nisdb_tsd_destroy);
 }
-#pragma init(__nisdb_init_tsd_key)
+__INITFN_STATIC(__nisdb_init_tsd_key);
 }
 
 nisdb_tsd_t *

@@ -592,7 +592,7 @@ fw_cleanup(struct devicelist *flashdev)
 	ufmfw_flashdev_free(flashdev);
 }
 
-#pragma init(ufmfw_init)
+__INITFN_STATIC(ufmfw_init);
 static void
 ufmfw_init(void)
 {
@@ -612,7 +612,7 @@ ufmfw_init(void)
 	ufmfw_ready = B_TRUE;
 }
 
-#pragma fini(ufmfw_fini)
+__FINIFN_STATIC(ufmfw_fini);
 static void
 ufmfw_fini(void)
 {

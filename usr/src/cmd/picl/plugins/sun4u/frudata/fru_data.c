@@ -42,7 +42,7 @@
 #include "fru_data.h"
 #include "picld_pluginutil.h"
 
-#pragma	init(frudata_plugin_register) /* .init section */
+__INITFN_STATIC(frudata_plugin_register);
 
 static	void		frudata_plugin_init(void);
 static	void		frudata_plugin_fini(void);

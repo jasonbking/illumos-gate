@@ -60,7 +60,7 @@ static void	eventplugin_register(void);
 static void	eventplugin_init(void);
 static void	eventplugin_fini(void);
 
-#pragma	init(eventplugin_register)
+__INITFN_STATIC(eventplugin_register);
 
 static picld_plugin_reg_t  my_reg_info = {
 	PICLD_PLUGIN_VERSION_1,

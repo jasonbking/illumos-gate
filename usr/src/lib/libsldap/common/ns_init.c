@@ -28,7 +28,7 @@
 #include "ns_connmgmt.h"
 #include <syslog.h>
 
-#pragma init(ns_ldap_init)
+__INITFN_STATIC(ns_ldap_init);
 
 static void
 ns_ldap_init()

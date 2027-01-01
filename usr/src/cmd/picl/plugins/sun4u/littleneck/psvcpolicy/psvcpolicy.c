@@ -124,7 +124,7 @@ static i2c_noise_param_t i2cparams[] = {
 	NULL, NULL
 };
 
-#pragma init(i2cparams_load)
+__INITFN_STATIC(i2cparams_load);
 
 static void
 i2cparams_debug(i2c_noise_param_t *pi2cparams, char *platform,

@@ -2308,8 +2308,8 @@ C_WrapKey(CK_SESSION_HANDLE hSession,
 	return (rv);
 }
 
-#pragma init(api_init)
-#pragma fini(api_fini)
+__INITFN_STATIC(api_init);
+__FINIFN_STATIC(api_fini);
 
 static void
 api_init(void)

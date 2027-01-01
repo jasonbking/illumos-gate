@@ -180,7 +180,7 @@ static const struct keyval us3_keyvals[] = {
 };
 
 #if !defined(NDEBUG)
-#pragma	init(__tablecheck)
+__INITFN_STATIC(__tablecheck);
 
 static void
 __tablecheck(void)

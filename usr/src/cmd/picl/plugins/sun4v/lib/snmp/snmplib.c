@@ -49,7 +49,7 @@
 #include "asn1.h"
 #include "pdu.h"
 
-#pragma init(libpiclsnmp_init)		/* need this in .init */
+__INITFN_STATIC(libpiclsnmp_init);
 
 /*
  * Data from the MIB is fetched based on the hints about object

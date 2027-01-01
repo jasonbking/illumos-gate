@@ -46,7 +46,7 @@ static void	picl_frutree_fini(void);
 static void	picl_frutree_evhandler(const char *ename, const void *earg,
 		    size_t size, void *cookie);
 
-#pragma	init(picl_frutree_register)
+__INITFN_STATIC(picl_frutree_register);
 
 /*
  * Log message texts

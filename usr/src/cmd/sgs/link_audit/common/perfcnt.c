@@ -247,7 +247,7 @@ scanlist(d_entry *dep, void *food, char *name)
 	list_insert(dep);
 }
 
-#pragma fini(cleanup)
+__FINIFN_STATIC(cleanup);
 static void
 cleanup()
 {

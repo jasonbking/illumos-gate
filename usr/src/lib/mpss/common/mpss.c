@@ -44,7 +44,7 @@
 
 extern int	gmatch(const char *s, const char *p);
 
-#pragma init(__mpssmain)
+__INITFN(__mpssmain);
 
 static const char *mpssident = "mpss.so.1";
 

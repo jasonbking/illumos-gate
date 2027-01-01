@@ -34,7 +34,7 @@
 #include <cryptoutil.h>
 #include <pthread.h>
 
-#pragma init(pkcs11_random_init)
+__INITFN_STATIC(pkcs11_random_init);
 
 static pthread_mutex_t	random_mutex = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t	urandom_mutex = PTHREAD_MUTEX_INITIALIZER;

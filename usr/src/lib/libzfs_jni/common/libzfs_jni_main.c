@@ -60,7 +60,7 @@ handle_error(const char *fmt, va_list ap)
 /*
  * Initialize the library.  Sets the error handler.
  */
-#pragma init(init)
+__INITFN_STATIC(init);
 static void
 init()
 {

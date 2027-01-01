@@ -30,7 +30,7 @@
 #include "fru_access_impl.h"
 #include "fruraw.h"
 
-#pragma init(initialize_raw_access)
+__INITFN_STATIC(initialize_raw_access);
 
 static hash_obj_t	*hash_table[TABLE_SIZE];
 extern raw_list_t	*g_raw;

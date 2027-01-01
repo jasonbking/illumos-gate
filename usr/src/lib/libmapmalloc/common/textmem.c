@@ -286,7 +286,7 @@ malloc_release()
 	(void) mutex_unlock(&lock);
 }
 
-#pragma init(malloc_init)
+__INITFN_STATIC(malloc_init);
 static void
 malloc_init(void)
 {

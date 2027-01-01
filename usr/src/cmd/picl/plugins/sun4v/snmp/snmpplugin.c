@@ -51,7 +51,7 @@
 #include "libpiclsnmp.h"
 #include "snmpplugin.h"
 
-#pragma init(snmpplugin_register)	/* place in .init section */
+__INITFN_STATIC(snmpplugin_register);
 
 picld_plugin_reg_t snmpplugin_reg = {
 	PICLD_PLUGIN_VERSION_1,

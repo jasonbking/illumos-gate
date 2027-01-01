@@ -40,7 +40,7 @@
 
 static const char *pname;
 
-#pragma init(getpname)
+__INITFN(getpname);
 const char *
 getpname(void)
 {

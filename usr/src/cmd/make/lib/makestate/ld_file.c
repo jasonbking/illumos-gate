@@ -23,7 +23,9 @@
  * Use is subject to license terms.
  */
 
-#pragma init(ld_support_init)
+#include <sys/ccompile.h>
+
+__INITFN_STATIC(ld_support_init);
 
 #include <stdio.h>
 #include <unistd.h>

@@ -99,7 +99,7 @@ __initTsdKey(void)
 {
 	(void) pthread_key_create(&tsdKey, __destroyTsdKey);
 }
-#pragma init(__initTsdKey)
+__INITFN_STATIC(__initTsdKey);
 
 void
 reportError(int error, char *fmt, ...) {

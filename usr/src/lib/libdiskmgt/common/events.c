@@ -42,7 +42,7 @@
 #include "libdiskmgt.h"
 #include "disks_private.h"
 
-#pragma fini(libdiskmgt_fini)
+__FINIFN_STATIC(libdiskmgt_fini);
 
 struct event_list {
 	struct event_list	*next;

@@ -27,7 +27,7 @@
 #include <pri.h>
 #include "priplugin.h"
 
-#pragma init(priplugin_register)	/* place in .init section */
+__INITFN(priplugin_register);
 
 static md_t *mdp;
 

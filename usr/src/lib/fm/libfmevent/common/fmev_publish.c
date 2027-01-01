@@ -90,7 +90,7 @@ clear_bindings(void)
 		chaninfo[i].binding = NULL;
 }
 
-#pragma init(_fmev_publish_init)
+__INITFN_STATIC(_fmev_publish_init);
 
 static void
 _fmev_publish_init(void)

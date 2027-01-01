@@ -3260,8 +3260,8 @@ umem_cache_init(void)
 #ifdef UMEM_STANDALONE
 void
 #else
-#pragma init(umem_startup)
-static void
+__INITFINI_CALL(".init", umem_startup, "");
+static void __used
 #endif
 umem_startup(caddr_t start, size_t len, size_t pagesize, caddr_t minstack,
     caddr_t maxstack)

@@ -62,7 +62,7 @@ static void	seattle_setleds(void);
 static void	boston_set_frontleds(const char *, int);
 static void	boston_set_rearleds(const char *, int);
 
-#pragma	init(piclfrudr_register)
+__INITFN_STATIC(piclfrudr_register);
 
 static picld_plugin_reg_t  my_reg_info = {
 	PICLD_PLUGIN_VERSION_1,

@@ -56,7 +56,7 @@
 
 #include "errno.h"
 
-#pragma init(piclsbl_register)
+__INITFN_STATIC(piclsbl_register);
 
 static void *pcp_handle;
 

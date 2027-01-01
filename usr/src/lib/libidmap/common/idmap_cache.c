@@ -285,7 +285,7 @@ update_str(const char **item, const char *str)
 /*
  * The Cache is initialized on loading libidmap.so
  */
-#pragma	init(idmap_cache_create)
+__INITFN(idmap_cache_create);
 
 void
 idmap_cache_create(void)

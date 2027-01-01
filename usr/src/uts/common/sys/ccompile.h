@@ -173,6 +173,45 @@ extern "C" {
 #define	__maybe_unused		__sun_attr__((__unused__))
 #endif
 #define	__used			__attribute__((__used__))
+
+/*
+ * Call a void (void) function from an object's .init or .fini section. These
+ * are equivalent to #pragma init and #pragma fini, and can replace them where
+ * they appear, but also work with compilers that don't implement the pragmas.
+ * __attribute__((constructor)) is not equivalent, as it runs the function from
+ * .init_array instead.
+ *
+ * Use __INITFN and __FINIFN for a global function, and __INITFN_STATIC and
+ * __FINIFN_STATIC for a static one. The _STATIC variants declare the function.
+ * For a static function of another type, mark its definition __used and use
+ * __INITFINI_CALL directly, with plt as "".
+ */
+#if defined(__sparc)
+#define	__INITFINI_DELAY	"\n\tnop"
+#else
+#define	__INITFINI_DELAY	""
+#endif
+
+#if defined(__PIC__) && !defined(__sparc)
+#define	__INITFINI_PLT		"@PLT"
+#else
+#define	__INITFINI_PLT		""
+#endif
+
+#define	__INITFINI_CALL(sect, func, plt)				\
+	__asm__(".pushsection\t" sect "\n\tcall\t" #func plt		\
+	    __INITFINI_DELAY "\n\t.popsection")
+
+#define	__INITFN_STATIC(func)						\
+	static void func(void) __used;					\
+	__INITFINI_CALL(".init", func, "")
+#define	__FINIFN_STATIC(func)						\
+	static void func(void) __used;					\
+	__INITFINI_CALL(".fini", func, "")
+#define	__INITFN(func)							\
+	__INITFINI_CALL(".init", func, __INITFINI_PLT)
+#define	__FINIFN(func)							\
+	__INITFINI_CALL(".fini", func, __INITFINI_PLT)
 #define	__weak_symbol		__attribute__((__weak__))
 #define	__HIDDEN		__attribute__((visibility("hidden")))
 #define	__cacheline_aligned	__aligned(_CACHE_LINE_SIZE)

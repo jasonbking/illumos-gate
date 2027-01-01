@@ -327,7 +327,7 @@ libvarpd_postfork(void)
 	libvarpd_plugin_postfork();
 }
 
-#pragma init(libvarpd_init)
+__INITFN_STATIC(libvarpd_init);
 static void
 libvarpd_init(void)
 {
@@ -337,7 +337,7 @@ libvarpd_init(void)
 		libvarpd_panic("failed to create varpd atfork: %d", errno);
 }
 
-#pragma fini(libvarpd_fini)
+__FINIFN_STATIC(libvarpd_fini);
 static void
 libvarpd_fini(void)
 {

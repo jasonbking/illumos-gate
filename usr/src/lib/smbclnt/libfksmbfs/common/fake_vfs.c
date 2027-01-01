@@ -1917,7 +1917,7 @@ vf_to_stf(uint_t vf)
 // EIO_vfs
 // EIO_vfsops
 
-#pragma init(vfsinit)
+__INITFN(vfsinit);
 
 /*
  * Called from startup() to initialize all loaded vfs's

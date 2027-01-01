@@ -43,7 +43,7 @@
  * core dumps. Hence, we check if a libresolv is already loaded.
  */
 
-#pragma init(_nss_dns_init)
+__INITFN_STATIC(_nss_dns_init);
 static void	_nss_dns_init(void);
 
 extern struct hostent *res_gethostbyname(const char *);

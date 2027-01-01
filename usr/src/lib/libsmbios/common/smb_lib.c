@@ -41,7 +41,7 @@
 #include <fcntl.h>
 #include <libdevinfo.h>
 
-#pragma init(smb_init)
+__INITFN_STATIC(smb_init);
 static void
 smb_init(void)
 {

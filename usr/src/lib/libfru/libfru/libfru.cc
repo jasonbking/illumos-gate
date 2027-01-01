@@ -167,7 +167,7 @@ init_libfru(void)
 						FRU_ENCRYPT_FUNC_NAME);
 	}
 }
-#pragma init(init_libfru)
+__INITFN(init_libfru);
 }
 
 /* ========================================================================= */

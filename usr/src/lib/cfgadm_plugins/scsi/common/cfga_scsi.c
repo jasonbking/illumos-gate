@@ -40,7 +40,7 @@ int cfga_version = CFGA_HSL_V2;
  */
 int _scfga_debug = 0;
 
-#pragma init(_cfgadm_scsi_init)
+__INITFN_STATIC(_cfgadm_scsi_init);
 
 static void
 _cfgadm_scsi_init()

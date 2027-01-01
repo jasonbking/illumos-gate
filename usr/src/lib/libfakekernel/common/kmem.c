@@ -31,8 +31,8 @@ kmem_failed_cb(void)
 	return (UMEM_CALLBACK_RETRY);
 }
 
-#pragma init(_kmem_init)
-static int
+__INITFINI_CALL(".init", _kmem_init, "");
+static int __used
 _kmem_init(void)
 {
 	umem_nofail_callback(kmem_failed_cb);

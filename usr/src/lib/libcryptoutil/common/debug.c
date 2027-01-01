@@ -149,7 +149,7 @@ cryptodebug_init(const char *prefix)
 	openlog(_cryptodebug_prefix, LOG_PID, LOG_USER);
 }
 
-#pragma fini(_cryptodebug_fini)
+__FINIFN_STATIC(_cryptodebug_fini);
 
 static void
 _cryptodebug_fini(void)

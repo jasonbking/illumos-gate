@@ -73,8 +73,8 @@
 #include <rpcsvc/daemon_utils.h>
 #include "smfcfg.h"
 
-#pragma	init(_lib_init)
-#pragma	fini(_lib_fini)
+__INITFN(_lib_init);
+__FINIFN(_lib_fini);
 
 /*
  * DEBUG Only

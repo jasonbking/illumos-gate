@@ -79,7 +79,7 @@ __setMaxTimeT(void)
 	if (maxTimeT < 1)
 		maxTimeT = ~(1L<<((8*sizeof (maxTimeT))-1));
 }
-#pragma init(__setMaxTimeT)
+__INITFN_STATIC(__setMaxTimeT);
 }
 
 /* How much to grow table by */

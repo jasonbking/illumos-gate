@@ -48,7 +48,7 @@ typedef struct obj_list {
 
 static obj_list_t *list;
 
-#pragma init(dtrace_daudit_init)
+__INITFN_STATIC(dtrace_daudit_init);
 static void
 dtrace_daudit_init(void)
 {

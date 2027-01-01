@@ -41,8 +41,8 @@
 #include "softKeystore.h"
 #include "softKeystoreUtil.h"
 
-#pragma init(softtoken_init)
-#pragma fini(softtoken_fini)
+__INITFN_STATIC(softtoken_init);
+__FINIFN_STATIC(softtoken_fini);
 
 extern soft_session_t token_session; /* for fork handler */
 

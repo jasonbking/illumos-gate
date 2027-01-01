@@ -47,7 +47,7 @@
 
 extern int	gmatch(const char *s, const char *p);
 
-#pragma init(__madvmain)
+__INITFN_STATIC(__madvmain);
 
 static FILE *errfp = NULL;
 static const char *madvident = "madv.so.1";

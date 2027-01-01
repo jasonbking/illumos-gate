@@ -84,7 +84,7 @@ extern int env_picl_setup_tuneables(void);
  */
 static uint_t envd_sleep(uint_t);
 
-#pragma	init(piclenvd_register)
+__INITFN_STATIC(piclenvd_register);
 
 /*
  * Plugin registration information

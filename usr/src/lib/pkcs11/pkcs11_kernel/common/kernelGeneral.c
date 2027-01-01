@@ -33,8 +33,8 @@
 #include "kernelSession.h"
 #include "kernelSlot.h"
 
-#pragma init(kernel_init)
-#pragma fini(kernel_fini)
+__INITFN_STATIC(kernel_init);
+__FINIFN_STATIC(kernel_fini);
 
 static struct CK_FUNCTION_LIST functionList = {
 	{ 2, 20 },	/* version */

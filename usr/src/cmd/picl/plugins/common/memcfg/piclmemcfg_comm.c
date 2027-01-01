@@ -81,7 +81,7 @@ static	void	piclmemcfg_fini(void);
 static void  piclmemcfg_evhandler(const char *ename, const void *earg,
 		size_t size, void *cookie);
 
-#pragma	init(piclmemcfg_register)
+__INITFN_STATIC(piclmemcfg_register);
 
 static picld_plugin_reg_t  my_reg_info = {
 	PICLD_PLUGIN_VERSION_1,

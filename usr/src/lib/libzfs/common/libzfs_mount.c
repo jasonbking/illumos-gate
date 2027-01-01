@@ -637,7 +637,7 @@ static void (*_sa_update_sharetab_ts)(sa_handle_t);
  * Make sure the correct ISA version is loaded.
  */
 
-#pragma init(_zfs_init_libshare)
+__INITFN_STATIC(_zfs_init_libshare);
 static void
 _zfs_init_libshare(void)
 {

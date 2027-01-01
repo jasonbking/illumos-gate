@@ -43,7 +43,7 @@
 static int gen;			/* DOF helper generation */
 extern dof_hdr_t __SUNW_dof;	/* DOF defined in the .SUNW_dof section */
 
-#pragma init(dtrace_drti_init)
+__INITFN_STATIC(dtrace_drti_init);
 static void
 dtrace_drti_init(void)
 {
@@ -65,7 +65,7 @@ dtrace_drti_init(void)
 	dtrace_link_dof(&__SUNW_dof, lmid, lmp->l_name, lmp->l_addr);
 }
 
-#pragma fini(dtrace_drti_fini)
+__FINIFN_STATIC(dtrace_drti_fini);
 static void
 dtrace_drti_fini(void)
 {

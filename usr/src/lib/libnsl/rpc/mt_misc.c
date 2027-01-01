@@ -114,7 +114,7 @@ _libnsl_parent_atfork()
 	(void) mutex_unlock(&_ti_userlock);
 }
 
-#pragma init(_libnsl_lock_init)
+__INITFN(_libnsl_lock_init);
 
 void
 _libnsl_lock_init()
@@ -140,7 +140,7 @@ _libnsl_lock_init()
 		_libnsl_parent_atfork, _libnsl_child_atfork);
 }
 
-#pragma fini(_libnsl_fini)
+__FINIFN(_libnsl_fini);
 
 void _key_call_fini(void);
 

@@ -642,7 +642,7 @@ prldap_tsd_destroy( void *priv )
 #endif
 
 #ifdef	_SOLARIS_SDK
-#pragma	init(prldap_nspr_init)
+__INITFN(prldap_nspr_init);
 static mutex_t	nspr_init_lock = DEFAULTMUTEX;
 static int	nspr_initialized = 0;
 

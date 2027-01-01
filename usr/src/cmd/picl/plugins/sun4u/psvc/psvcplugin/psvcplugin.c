@@ -111,7 +111,7 @@ static char library[PATH_MAX];
 
 #define	PSVC_PLUGIN_VERSION	PICLD_PLUGIN_VERSION_1
 
-#pragma init(psvc_plugin_register)	/* place in .init section */
+__INITFN(psvc_plugin_register);
 
 typedef struct  {
 	char	parent_path[256];

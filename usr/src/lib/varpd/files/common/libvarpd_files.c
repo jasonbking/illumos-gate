@@ -586,7 +586,7 @@ static const varpd_plugin_ops_t varpd_files_ops = {
 	varpd_files_proxy_dhcp
 };
 
-#pragma init(varpd_files_init)
+__INITFN_STATIC(varpd_files_init);
 static void
 varpd_files_init(void)
 {
