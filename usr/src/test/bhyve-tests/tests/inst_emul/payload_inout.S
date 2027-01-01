@@ -36,6 +36,6 @@ ENTRY(start)
 
 	movw    $IOP_TEST_RESULT, %dx
 	movb    $TEST_RESULT_PASS, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 	hlt
 SET_SIZE(start)

@@ -578,7 +578,7 @@ str_valid:
 	/
 	movw	$0x64, %dx
 	movb	$0xfe, %al
-	outb	(%dx)
+	outb	%al, (%dx)
 
 	/ Wait up to 500 milliseconds here for the keyboard controller
 	/ to pull the reset line.  On some systems where the keyboard
@@ -597,16 +597,16 @@ str_valid:
 	/ Try port 0x92 fast reset
 	/
 	movw	$0x92, %dx
-	inb	(%dx)
+	inb	(%dx), %al
 	cmpb	$0xff, %al	/ If port's not there, we should get back 0xFF
 	je	1f
 	testb	$1, %al		/ If bit 0
 	jz	2f		/ is clear, jump to perform the reset
 	andb	$0xfe, %al	/ otherwise,
-	outb	(%dx)		/ clear bit 0 first, then
+	outb	%al, (%dx)		/ clear bit 0 first, then
 2:
 	orb	$1, %al		/ Set bit 0
-	outb	(%dx)		/ and reset the system
+	outb	%al, (%dx)		/ and reset the system
 1:
 
 	call	wait_500ms
@@ -625,9 +625,9 @@ str_valid:
 	/ 0->1.
 	movw	$0xcf9, %dx
 	movb	$0x2, %al	/ Reset mode = hard, no power cycle
-	outb	(%dx)
+	outb	%al, (%dx)
 	movb	$0x6, %al
-	outb	(%dx)
+	outb	%al, (%dx)
 
 	call	wait_500ms
 
@@ -656,35 +656,35 @@ str_valid:
 	ENTRY(outl)
 	movw	%di, %dx
 	movl	%esi, %eax
-	outl	(%dx)
+	outl	%eax, (%dx)
 	ret
 	SET_SIZE(outl)
 
 	ENTRY(outw)
 	movw	%di, %dx
 	movw	%si, %ax
-	D16 outl (%dx)		/* XX64 why not outw? */
+	D16 outl %eax, (%dx)		/* XX64 why not outw? */
 	ret
 	SET_SIZE(outw)
 
 	ENTRY(outb)
 	movw	%di, %dx
 	movb	%sil, %al
-	outb	(%dx)
+	outb	%al, (%dx)
 	ret
 	SET_SIZE(outb)
 
 	ENTRY(inl)
 	xorl	%eax, %eax
 	movw	%di, %dx
-	inl	(%dx)
+	inl	(%dx), %eax
 	ret
 	SET_SIZE(inl)
 
 	ENTRY(inw)
 	xorl	%eax, %eax
 	movw	%di, %dx
-	D16 inl	(%dx)
+	D16 inl	(%dx), %eax
 	ret
 	SET_SIZE(inw)
 
@@ -692,7 +692,7 @@ str_valid:
 	ENTRY(inb)
 	xorl	%eax, %eax
 	movw	%di, %dx
-	inb	(%dx)
+	inb	(%dx), %al
 	ret
 	SET_SIZE(inb)
 
@@ -1526,7 +1526,7 @@ vpanic_common:
 	movl	$0xffffffff, %ebx
 	movl	%edi, %ecx
 	movl	$VMWARE_HVPORT, %edx
-	inl	(%dx)
+	inl	(%dx), %eax
 	movl	%eax, (%rsi)
 	movl	%ebx, 4(%rsi)
 	movl	%ecx, 8(%rsi)

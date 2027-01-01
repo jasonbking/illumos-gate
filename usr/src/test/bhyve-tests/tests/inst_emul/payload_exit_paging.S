@@ -25,6 +25,6 @@ ENTRY(start)
 	/* This should not be reached */
 	movw    $IOP_TEST_RESULT, %dx
 	movb    $TEST_RESULT_FAIL, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 	hlt
 SET_SIZE(start)

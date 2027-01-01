@@ -50,7 +50,7 @@
 	ENTRY(outb)
 	movw	%di, %dx
 	movb	%sil, %al
-	outb	(%dx)
+	outb	%al, (%dx)
 	ret
 	SET_SIZE(outb)
 
@@ -60,7 +60,7 @@
 	ENTRY(inb)
 	xorl	%eax, %eax
 	movw	%di, %dx
-	inb	(%dx)
+	inb	(%dx), %al
 	ret
 	SET_SIZE(inb)
 
@@ -97,7 +97,7 @@
 	ENTRY_NP(outb)
 	movl	4(%esp), %edx
 	movl	8(%esp), %eax
-	outb	(%dx)
+	outb	%al, (%dx)
 	ret
 	SET_SIZE(outb)
 
@@ -106,7 +106,7 @@
 	 */
 	ENTRY_NP(inb)
 	movl	4(%esp), %edx
-	inb	(%dx)
+	inb	(%dx), %al
 	andl	$0xff, %eax
 	ret
 	SET_SIZE(inb)

@@ -20,7 +20,7 @@
 ENTRY(outb)
 	movw    %di, %dx
 	movb    %sil, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 	ret
 SET_SIZE(outb)
 
@@ -28,7 +28,7 @@ SET_SIZE(outb)
 ENTRY(outw)
 	movw    %di, %dx
 	movw    %si, %ax
-	outw    (%dx)
+	outw    %ax, (%dx)
 	ret
 SET_SIZE(outb)
 
@@ -36,28 +36,28 @@ SET_SIZE(outb)
 ENTRY(outl)
 	movw    %di, %dx
 	movl    %esi, %eax
-	outl    (%dx)
+	outl    %eax, (%dx)
 	ret
 SET_SIZE(outl)
 
 /* uint8_t inb(uint16_t port) */
 ENTRY(inb)
 	movw    %di, %dx
-	inb    (%dx)
+	inb    (%dx), %al
 	ret
 SET_SIZE(inb)
 
 /* uint16_t inw(uint16_t port) */
 ENTRY(inw)
 	movw    %di, %dx
-	inw    (%dx)
+	inw    (%dx), %ax
 	ret
 SET_SIZE(inw)
 
 /* uint32_t inl(uint16_t port) */
 ENTRY(inl)
 	movw    %di, %dx
-	inl    (%dx)
+	inl    (%dx), %eax
 	ret
 SET_SIZE(inl)
 
@@ -334,7 +334,7 @@ exc_common:
 	movb	%dl, exc_report+17(%rip)	/* per_resumable */
 	leaq	exc_report(%rip), %rax
 	movw	$IOP_TEST_EXC, %dx
-	outl	(%dx)
+	outl	%eax, (%dx)
 
 	/* Re-check if we should resume: the harness may have changed %rflags */
 	cmpb	$0, exc_report+17(%rip)

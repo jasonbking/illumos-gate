@@ -40,7 +40,7 @@
 	jne	1f
 	movq	%rsi, %rdx
 	xorq	%rax, %rax
-	inb	(%dx)
+	inb	(%dx), %al
 	ret
 1:
 	cmpl	$_CONST(DDI_ACCATTR_CPU_VADDR|DDI_ACCATTR_DIRECT), %edx
@@ -63,7 +63,7 @@
 	jne	3f
 	movq	%rsi, %rdx
 	xorq	%rax, %rax
-	inw	(%dx)
+	inw	(%dx), %ax
 	ret
 3:
 	cmpl	$_CONST(DDI_ACCATTR_CPU_VADDR|DDI_ACCATTR_DIRECT), %edx
@@ -85,7 +85,7 @@
 	cmpl	$_CONST(DDI_ACCATTR_IO_SPACE|DDI_ACCATTR_DIRECT), %edx
 	jne	5f
 	movq	%rsi, %rdx
-	inl	(%dx)
+	inl	(%dx), %eax
 	ret
 5:
 	cmpl	$_CONST(DDI_ACCATTR_CPU_VADDR|DDI_ACCATTR_DIRECT), %edx
@@ -116,7 +116,7 @@
 	jne	7f
 	movq	%rdx, %rax
 	movq	%rsi, %rdx
-	outb	(%dx)
+	outb	%al, (%dx)
 	ret
 7:
 	cmpl	$_CONST(DDI_ACCATTR_CPU_VADDR|DDI_ACCATTR_DIRECT), %ecx
@@ -139,7 +139,7 @@
 	jne	8f
 	movq	%rdx, %rax
 	movq	%rsi, %rdx
-	outw	(%dx)
+	outw	%ax, (%dx)
 	ret
 8:
 	cmpl	$_CONST(DDI_ACCATTR_CPU_VADDR|DDI_ACCATTR_DIRECT), %ecx
@@ -162,7 +162,7 @@
 	jne	8f
 	movq	%rdx, %rax
 	movq	%rsi, %rdx
-	outl	(%dx)
+	outl	%eax, (%dx)
 	ret
 8:
 	cmpl	$_CONST(DDI_ACCATTR_CPU_VADDR|DDI_ACCATTR_DIRECT), %ecx
@@ -273,7 +273,7 @@
 
 	ENTRY(i_ddi_io_get8)
 	movq	%rsi, %rdx
-	inb	(%dx)
+	inb	(%dx), %al
 	movzbq	%al, %rax
 	ret
 	SET_SIZE(i_ddi_io_get8)
@@ -281,7 +281,7 @@
 
 	ENTRY(i_ddi_io_get16)
 	movq	%rsi, %rdx
-	inw	(%dx)
+	inw	(%dx), %ax
 	movzwq	%ax, %rax
 	ret
 	SET_SIZE(i_ddi_io_get16)
@@ -289,7 +289,7 @@
 
 	ENTRY(i_ddi_io_get32)
 	movq	%rsi, %rdx
-	inl	(%dx)
+	inl	(%dx), %eax
 	ret
 	SET_SIZE(i_ddi_io_get32)
 
@@ -319,7 +319,7 @@
 	ENTRY(i_ddi_io_put8)
 	movq	%rdx, %rax
 	movq	%rsi, %rdx
-	outb	(%dx)
+	outb	%al, (%dx)
 	ret
 	SET_SIZE(i_ddi_io_put8)
 
@@ -327,7 +327,7 @@
 	ENTRY(i_ddi_io_put16)
 	movq	%rdx, %rax
 	movq	%rsi, %rdx
-	outw	(%dx)
+	outw	%ax, (%dx)
 	ret
 	SET_SIZE(i_ddi_io_put16)
 
@@ -335,7 +335,7 @@
 	ENTRY(i_ddi_io_put32)
 	movq	%rdx, %rax
 	movq	%rsi, %rdx
-	outl	(%dx)
+	outl	%eax, (%dx)
 	ret
 	SET_SIZE(i_ddi_io_put32)
 
@@ -363,7 +363,7 @@ gb_ioadv:
 	andq	%rcx, %rcx
 	jz	gb_ioadv_done
 gb_ioadv2:
-	inb	(%dx)
+	inb	(%dx), %al
 	movb	%al, (%rsi)
 	incq	%rdx
 	incq	%rsi
@@ -391,7 +391,7 @@ gw_ioadv:
 	andq	%rcx, %rcx
 	jz	gw_ioadv_done
 gw_ioadv2:
-	inw	(%dx)
+	inw	(%dx), %ax
 	movw	%ax,(%rsi)
 	addq	$2, %rsi
 	addq	$2, %rdx
@@ -418,7 +418,7 @@ gl_ioadv:
 	andq	%rcx, %rcx
 	jz	gl_ioadv_done
 gl_ioadv2:
-	inl	(%dx)
+	inl	(%dx), %eax
 	movl	%eax,(%rsi)
 	addq	$4, %rsi
 	addq	$4, %rdx
@@ -457,7 +457,7 @@ pb_ioadv:
 	jz	pb_ioadv_done
 pb_ioadv2:
 	movb	(%rsi), %al
-	outb	(%dx)
+	outb	%al, (%dx)
 	incq	%rsi
 	incq	%rdx
 	decq	%rcx
@@ -483,7 +483,7 @@ pw_ioadv:
 	jz	pw_ioadv_done
 pw_ioadv2:
 	movw	(%rsi), %ax
-	outw	(%dx)
+	outw	%ax, (%dx)
 	addq	$2, %rsi
 	addq	$2, %rdx
 	decq	%rcx
@@ -510,7 +510,7 @@ pl_ioadv:
 	jz	pl_ioadv_done
 pl_ioadv2:
 	movl	(%rsi), %eax
-	outl	(%dx)
+	outl	%eax, (%dx)
 	addq	$4, %rsi
 	addq	$4, %rdx
 	decq	%rcx

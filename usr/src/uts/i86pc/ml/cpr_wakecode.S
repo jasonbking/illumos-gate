@@ -205,13 +205,13 @@
 #if     LED
 	D16 movl        $WC_LED, %edx
 	D16 movb        $0xd1, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 #if     SERIAL
 	D16 movl        $WC_COM, %edx
 	D16 movb        $0x61, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 	D16 call	cominit
@@ -234,13 +234,13 @@ pestart:
 #if     LED
 	D16 movl        $WC_LED, %edx
 	D16 movb        $0xd2, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 #if     SERIAL
 	D16 movl        $WC_COM, %edx
 	D16 movb        $0x62, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 	/*
@@ -251,13 +251,13 @@ pestart:
 #if     LED
 	D16 movl        $WC_LED, %edx
 	D16 movb        $0xd3, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 #if     SERIAL
 	D16 movl        $WC_COM, %edx
 	D16 movb        $0x63, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 	/*
@@ -275,13 +275,13 @@ pestart:
 #if     LED
 	D16 movl        $WC_LED, %edx
 	D16 movb        $0xd4, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 #if     SERIAL
 	D16 movl        $WC_COM, %edx
 	D16 movb        $0x64, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 	/*
@@ -306,13 +306,13 @@ pestart:
 #if     LED
 	D16 movl        $WC_LED, %edx
 	D16 movb        $0xd5, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 #if     SERIAL
 	D16 movl        $WC_COM, %edx
 	D16 movb        $0x65, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 	/*
@@ -332,13 +332,13 @@ long_mode_active:
 #if     LED
 	D16 movl        $WC_LED, %edx
 	D16 movb        $0xd6, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 #if     SERIAL
 	D16 movl        $WC_COM, %edx
 	D16 movb        $0x66, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 	/*
@@ -366,13 +366,13 @@ long_mode_active:
 #if     LED
 	D16 movl        $WC_LED, %edx
 	D16 movb        $0xd7, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 #if     SERIAL
 	D16 movl        $WC_COM, %edx
 	D16 movb        $0x67, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 	D16	pushl	$TEMP_CS64_SEL
@@ -408,44 +408,44 @@ cominit:
 / select COM1
 	D16 movl	$_CONST(COM1+LCR), %edx
 	D16 movb	$DLAB, %al		/ divisor latch
-	outb	(%dx)
+	outb	%al, (%dx)
 
 	D16 movl	$_CONST(COM1+DLL), %edx	/ divisor latch lsb
 	D16 movb	$B9600L, %al		/ divisor latch
-	outb	(%dx)
+	outb	%al, (%dx)
 
 	D16 movl	$_CONST(COM1+DLH), %edx	/ divisor latch hsb
 	D16 movb	$B9600H, %al		/ divisor latch
-	outb	(%dx)
+	outb	%al, (%dx)
 
 	D16 movl	$_CONST(COM1+LCR), %edx	/ select COM1
 	D16 movb	$_CONST(STOP1|BITS8), %al	/ 1 stop bit, 8bit word len
-	outb	(%dx)
+	outb	%al, (%dx)
 
 	D16 movl	$_CONST(COM1+MCR), %edx	/ select COM1
 	D16 movb	$_CONST(RTS|DTR), %al		/ data term ready & req to send
-	outb	(%dx)
+	outb	%al, (%dx)
 
 / select COM2
 	D16 movl	$_CONST(COM2+LCR), %edx
 	D16 movb	$DLAB, %al		/ divisor latch
-	outb	(%dx)
+	outb	%al, (%dx)
 
 	D16 movl	$_CONST(COM2+DLL), %edx	/ divisor latch lsb
 	D16 movb	$B9600L, %al		/ divisor latch
-	outb	(%dx)
+	outb	%al, (%dx)
 
 	D16 movl	$_CONST(COM2+DLH), %edx	/ divisor latch hsb
 	D16 movb	$B9600H, %al		/ divisor latch
-	outb	(%dx)
+	outb	%al, (%dx)
 
 	D16 movl	$_CONST(COM2+LCR), %edx	/ select COM1
 	D16 movb	$_CONST(STOP1|BITS8), %al	/ 1 stop bit, 8bit word len
-	outb	(%dx)
+	outb	%al, (%dx)
 
 	D16 movl	$_CONST(COM2+MCR), %edx	/ select COM1
 	D16 movb	$_CONST(RTS|DTR), %al		/ data term ready & req to send
-	outb	(%dx)
+	outb	%al, (%dx)
 #endif	/*	DEBUG	*/
 
 	D16 ret
@@ -458,13 +458,13 @@ wc_long_mode_64:
 #if     LED
 	movw        $WC_LED, %dx
 	movb        $0xd8, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 #if     SERIAL
 	movw        $WC_COM, %dx
 	movb        $0x68, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 	/*
@@ -503,14 +503,14 @@ wc_long_mode_64:
 #if     LED
 	movw        $WC_LED, %dx
 	movb        $0xd9, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 / JAN this should produce 'i' but we get 'g' instead ???
 #if     SERIAL
 	movw        $WC_COM, %dx
 	movb        $0x69, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 	pushq	$KCS_SEL
@@ -523,14 +523,14 @@ kernel_wc_code:
 #if     LED
 	movw        $WC_LED, %dx
 	movb        $0xda, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 / JAN this should produce 'j' but we get 'g' instead ???
 #if     SERIAL
 	movw        $WC_COM, %dx
 	movb        $0x6a, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 	/*
@@ -544,13 +544,13 @@ kernel_wc_code:
 #if     LED
 	movw        $WC_LED, %dx
 	movb        $0xdb, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 #if     SERIAL
 	movw        $WC_COM, %dx
 	movw        $0x6b, %ax
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 	/*
@@ -562,13 +562,13 @@ kernel_wc_code:
 #if     LED
 	movw        $WC_LED, %dx
 	movb        $0xdc, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 #if     SERIAL
 	movw        $WC_COM, %dx
 	movw        $0x6c, %ax
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 	/*
@@ -605,13 +605,13 @@ kernel_wc_code:
 #if     LED
 	movw        $WC_LED, %dx
 	movb        $0xdd, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 #if     SERIAL
 	movw        $WC_COM, %dx
 	movw        $0x6d, %ax
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 / restore %fsbase %gsbase %kgbase registers using wrmsr instruction
@@ -647,13 +647,13 @@ kernel_wc_code:
 #if     LED
 	movw        $WC_LED, %dx
 	movb        $0xde, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 #if     SERIAL
 	movw        $WC_COM, %dx
 	movb        $0x6e, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 	/*
@@ -718,13 +718,13 @@ kernel_wc_code:
 #if     LED
 	movw        $WC_LED, %dx
 	movb        $0xdf, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 #if     SERIAL
 	movw        $WC_COM, %dx
 	movb        $0x6f, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 
@@ -734,13 +734,13 @@ kernel_wc_code:
 #if     LED
 	movw        $WC_LED, %dx
 	movb        $0xe0, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 #if     SERIAL
 	movw        $WC_COM, %dx
 	movb        $0x70, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 
@@ -752,13 +752,13 @@ kernel_wc_code:
 #if     LED
 	movw        $WC_LED, %dx
 	movb        $0xe1, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 #if     SERIAL
 	movw        $WC_COM, %dx
 	movb        $0x71, %al
-	outb    (%dx)
+	outb    %al, (%dx)
 #endif
 
 /*

@@ -132,15 +132,15 @@ kmt_out(void *buf, size_t nbytes, uintptr_t addr)
 	cmpq	$2, %rsi
 	je	2f
 
-1:	inb	(%dx)
+1:	inb	(%dx), %al
 	movb	%al, 0(%rdi)
 	ret
 
-2:	inw	(%dx)
+2:	inw	(%dx), %ax
 	movw	%ax, 0(%rdi)
 	ret
 
-4:	inl	(%dx)
+4:	inl	(%dx), %eax
 	movl	%eax, 0(%rdi)
 	ret
 	SET_SIZE(kmt_in)
@@ -152,15 +152,15 @@ kmt_out(void *buf, size_t nbytes, uintptr_t addr)
 	je	2f
 
 1:	movb	0(%rdi), %al
-	outb	(%dx)
+	outb	%al, (%dx)
 	ret
 
 2:	movw	0(%rdi), %ax
-	outw	(%dx)
+	outw	%ax, (%dx)
 	ret
 
 4:	movl	0(%rdi), %eax
-	outl	(%dx)
+	outl	%eax, (%dx)
 	ret
 	SET_SIZE(kmt_out)
 
