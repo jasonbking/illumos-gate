@@ -63,14 +63,18 @@ export CODEMGR_WS="${CODEMGR_WS:-`git rev-parse --show-toplevel`}"
 # Each entry has the form <name>,<path to binary>,<style> where name is a
 # free-form name (possibly used in the makefiles to guard options), path is
 # the path to the executable.  style is the 'style' of command line taken by
-# the compiler, currently either gnu (or gcc) or sun (or cc), which is also
-# used by Makefiles to guard options.
+# the compiler, currently either gnu (or gcc), clang, or sun (or cc), which is
+# also used by Makefiles to guard options.
 #
 # for example:
 # export PRIMARY_CC=gcc10,/opt/gcc-10/bin/gcc,gnu
 # export PRIMARY_CCC=gcc10,/opt/gcc-10/bin/g++,gnu
 # export SHADOW_CCS=studio12,/opt/SUNWspro/bin/cc,sun
 # export SHADOW_CCCS=studio12,/opt/SUNWspro/bin/CC,sun
+#
+# or, for clang:
+# export SHADOW_CCS=clang23,/opt/clang-23-illumos/bin/clang,clang
+# export SHADOW_CCCS=clang23,/opt/clang-23-illumos/bin/clang++,clang
 #
 # There can be several space-separated entries in SHADOW_* to run multiple
 # shadow compilers.

@@ -24,7 +24,7 @@
 .\" Copyright 2018 Joyent, Inc.
 .\" Copyright 2025 Edgecast Cloud LLC.
 .\"
-.Dd November 12, 2025
+.Dd January 1, 2027
 .Dt CW 1ONBLD
 .Os
 .Sh NAME
@@ -53,7 +53,7 @@ and errors may be obtained from all of them.
 See
 .Sx SHADOW COMPILATION
 for details.
-This version of cw supports compilers with both Sun Studio 12 and GCC-style
+This version of cw supports compilers with Sun Studio 12, GCC, and clang-style
 command lines.
 .Sh ARGUMENTS
 Both the
@@ -71,9 +71,10 @@ is a name for the compiler,
 is the full path to the compiler executable, and
 .Ar style
 is the style of command-line options the compiler expects, either
-.Em sun
+.Em sun ,
+.Em gnu ,
 or
-.Em gnu .
+.Em clang .
 .Bl -tag -width indent
 .It Fl -primary Ar compiler
 Specify the compiler to be used primarily (that which is used for link-editing
@@ -143,6 +144,15 @@ and the style of
 .Em gnu
 may use the flag
 .Fl _g++= .
+.Pp
+A style of
+.Em clang
+also accepts flags intended for the
+.Em gnu
+style, and translates or removes those that clang does not support.
+Use
+.Fl _clang=
+for flags intended only for clang.
 .El
 .Sh SHADOW COMPILATION
 If
@@ -202,6 +212,17 @@ counterparts given to
 See the comments at the head of
 .Pa usr/src/tools/cw/cw.c
 for a detailed list of translations.
+.Pp
+If the compiler to be invoked is clang, the same translation is done as for a
+GNU-style compiler.
+Any resulting flags that clang does not support are then replaced with their
+equivalents, or removed if there are none.
+Clang is made to use
+.Pa gas ,
+which must be in
+.Ev PATH ,
+for assembly source files, as its own assembler does not accept all of the
+syntax used in them.
 .Sh ENVIRONMENT
 .Bl -tag -width indent
 .It CW_SHADOW_SERIAL
@@ -240,6 +261,15 @@ exit status.
 .Sh BUGS
 The translations provided for gcc are not always exact and in some cases
 reflect local policy rather than actual equivalence.
+.Pp
+Clang does not record dependencies in the files named by the
+.Ev SUNPRO_DEPENDENCIES
+or
+.Ev DEPENDENCIES_OUTPUT
+environment variables, which
+.Xr make 1S
+relies on to rebuild objects when headers change.
+It should therefore only be used as a shadow compiler, or for full builds.
 .Pp
 Additional compiler types should be supported.
 .Pp

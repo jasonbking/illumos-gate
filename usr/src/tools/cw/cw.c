@@ -41,7 +41,7 @@
  * If you modify this file, you must increment CW_VERSION.  This is a semver,
  * incompatible changes should bump the major, anything else the minor.
  */
-#define	CW_VERSION	"10.0"
+#define	CW_VERSION	"10.1"
 
 /*
  * -#		Verbose mode
@@ -141,6 +141,12 @@
  * -YI,<dir>			-nostdinc -I<dir>
  */
 
+/*
+ * Clang accepts most of the flags gcc does, so the translation for clang is
+ * that for gcc, followed by replacing or removing the flags that clang doesn't
+ * implement or that mean something else to it. See clang_xlate_tbl below.
+ */
+
 #include <ctype.h>
 #include <err.h>
 #include <errno.h>
@@ -185,7 +191,8 @@ struct aelist {
 typedef enum {
 	GNU,
 	SUN,
-	SMATCH
+	SMATCH,
+	CLANG
 } compiler_style_t;
 
 typedef enum {
@@ -273,6 +280,61 @@ static const char *xtarget_tbl[] = {
 	NULL,		NULL
 };
 
+/*
+ * Translation table from gcc flags to clang flags. This covers both the flags
+ * that do_gcc() adds itself, and those that Makefiles pass with -_gcc=. Flags
+ * that aren't listed are passed through unchanged. Flags with no replacement
+ * are removed.
+ */
+typedef struct clang_xlate {
+	const char	*cx_flag;
+	bool		cx_prefix;	/* match any flag starting cx_flag */
+	const char	*cx_trans[2];
+} clang_xlate_t;
+
+static const clang_xlate_t clang_xlate_tbl[] = {
+	/*
+	 * To gcc, -fno-inline-functions means "only inline functions declared
+	 * inline". To clang, it means "only inline functions declared
+	 * always_inline", which leaves calls to trivial helpers such as
+	 * threadp(). -finline-hint-functions has gcc's meaning, and so also
+	 * covers the flags that restrict gcc's other kinds of automatic
+	 * inlining. Clang ignores -finline-hint-functions if it's also given
+	 * -finline, which isn't needed when optimizing.
+	 */
+	{ "-finline", false, { NULL } },
+	{ "-fno-inline-functions", false, { "-finline-hint-functions" } },
+	{ "-fno-inline-small-functions", false, { NULL } },
+	{ "-fno-inline-functions-called-once", false, { NULL } },
+
+	/* These are spelled differently. */
+	{ "-fno-shrink-wrap", false,
+	    { "-mllvm", "-enable-shrink-wrap=false" } },
+	{ "-mindirect-branch=thunk-extern", false,
+	    { "-mretpoline-external-thunk" } },
+	/* Clang's thunks always take the target in a register. */
+	{ "-mindirect-branch-register", false, { NULL } },
+
+	/*
+	 * Clang doesn't do these things, or not by default. Changes to
+	 * functions' arguments, which -fno-ipa-cp helps prevent with gcc, are
+	 * prevented by -fno-clone-functions with clang.
+	 */
+	{ "-fno-aggressive-loop-optimizations", false, { NULL } },
+	{ "-fno-ipa-cp", false, { NULL } },
+	{ "-fno-ipa-icf", false, { NULL } },
+	{ "-fno-reorder-blocks-and-partition", false, { NULL } },
+	{ "-fno-reorder-functions", false, { NULL } },
+	{ "-fno-unit-at-a-time", false, { NULL } },
+
+	/* Clang has no equivalent to these. */
+	{ "-ffloat-store", false, { NULL } },
+	{ "-fno-eliminate-unused-debug-symbols", false, { NULL } },
+	{ "-fno-eliminate-unused-debug-types", false, { NULL } },
+	{ "-massume-32bit-callers", false, { NULL } },
+	{ "--param=", true, { NULL } },
+};
+
 static void
 nomem(void)
 {
@@ -293,6 +355,53 @@ newae(struct aelist *ael, const char *arg)
 		ael->ael_tail->ae_next = ae;
 	ael->ael_tail = ae;
 	ael->ael_argc++;
+}
+
+/*
+ * Apply clang_xlate_tbl to a set of arguments for gcc. The first argument is
+ * the path to the compiler, and is left alone.
+ */
+static void
+clang_xlate(struct aelist *ael)
+{
+	struct aelist old = *ael;
+	struct ae *ae = old.ael_head, *next;
+
+	(void) memset(ael, 0, sizeof (*ael));
+	newae(ael, ae->ae_arg);
+
+	for (ae = ae->ae_next; ae != NULL; ae = ae->ae_next) {
+		const clang_xlate_t *cx = NULL;
+
+		for (size_t i = 0; i < sizeof (clang_xlate_tbl) /
+		    sizeof (clang_xlate_tbl[0]); i++) {
+			const clang_xlate_t *t = &clang_xlate_tbl[i];
+
+			if (strcmp(ae->ae_arg, t->cx_flag) == 0 ||
+			    (t->cx_prefix && strncmp(ae->ae_arg, t->cx_flag,
+			    strlen(t->cx_flag)) == 0)) {
+				cx = t;
+				break;
+			}
+		}
+
+		if (cx == NULL) {
+			newae(ael, ae->ae_arg);
+			continue;
+		}
+
+		for (size_t i = 0; i < sizeof (cx->cx_trans) /
+		    sizeof (cx->cx_trans[0]); i++) {
+			if (cx->cx_trans[i] != NULL)
+				newae(ael, cx->cx_trans[i]);
+		}
+	}
+
+	for (ae = old.ael_head; ae != NULL; ae = next) {
+		next = ae->ae_next;
+		free(ae->ae_arg);
+		free(ae);
+	}
 }
 
 static cw_ictx_t *
@@ -366,7 +475,7 @@ usage(void)
 	(void) fprintf(stderr, "compilers take the form: name,path,style\n"
 	    " - name: a unique name usable in flag specifiers\n"
 	    " - path: path to the compiler binary\n"
-	    " - style: the style of flags expected: either sun or gnu\n");
+	    " - style: the style of flags expected: sun, gnu or clang\n");
 	exit(2);
 }
 
@@ -579,7 +688,9 @@ do_gcc(cw_ictx_t *ctx)
 		case '_':
 			if ((strncmp(arg, nameflag, strlen(nameflag)) == 0) ||
 			    (strncmp(arg, "-_gcc=", 6) == 0) ||
-			    (strncmp(arg, "-_gnu=", 6) == 0)) {
+			    (strncmp(arg, "-_gnu=", 6) == 0) ||
+			    (ctx->i_compiler->c_style == CLANG &&
+			    strncmp(arg, "-_clang=", 8) == 0)) {
 				newae(ctx->i_ae, strchr(arg, '=') + 1);
 			}
 			break;
@@ -994,6 +1105,42 @@ do_smatch(cw_ictx_t *ctx)
 }
 
 static void
+do_clang(cw_ictx_t *ctx)
+{
+	bool is_asm = false;
+
+	if (ctx->i_flags & CW_F_PROG) {
+		newae(ctx->i_ae, "--version");
+		return;
+	}
+
+	for (int i = 1; i < ctx->i_oldargc; i++) {
+		if (ctx->i_oldargv[i][0] != '-' &&
+		    strcmp(ctx->i_oldargv[i - 1], "-o") != 0 &&
+		    is_asm_file(ctx->i_oldargv[i]))
+			is_asm = true;
+	}
+
+	do_gcc(ctx);
+	clang_xlate(ctx->i_ae);
+
+	/*
+	 * Unlike gcc, clang warns about flags that don't apply to what it has
+	 * been asked to do, such as -nodefaultlibs when it isn't linking. It
+	 * also warns about attempts to disable warnings that it doesn't have.
+	 */
+	newae(ctx->i_ae, "-Qunused-arguments");
+	newae(ctx->i_ae, "-Wno-unknown-warning-option");
+
+	/*
+	 * Clang's own assembler doesn't accept '/' as starting a comment. This
+	 * makes it run gas, which it finds using $PATH.
+	 */
+	if (is_asm)
+		newae(ctx->i_ae, "-fno-integrated-as");
+}
+
+static void
 do_cc(cw_ictx_t *ctx)
 {
 	int in_output = 0, seen_o = 0, c_files = 0;
@@ -1122,6 +1269,9 @@ prepctx(cw_ictx_t *ctx)
 		break;
 	case SMATCH:
 		do_smatch(ctx);
+		break;
+	case CLANG:
+		do_clang(ctx);
 		break;
 	}
 }
@@ -1328,6 +1478,8 @@ parse_compiler(const char *spec, cw_compiler_t *compiler)
 		compiler->c_style = SUN;
 	} else if ((strcasecmp(token, "smatch") == 0)) {
 		compiler->c_style = SMATCH;
+	} else if ((strcasecmp(token, "clang") == 0)) {
+		compiler->c_style = CLANG;
 	} else {
 		errx(1, "unknown compiler style: %s", token);
 	}
