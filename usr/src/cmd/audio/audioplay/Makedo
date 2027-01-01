@@ -13,7 +13,7 @@ PROG =		audioplay
 CPPOPTS =	-Icmd/audio/include
 WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
 SMOFF =		indenting
-LDOPTS =	-Lcmd/audio/utilities
-LIBS =		audio m
+ARCHIVES =	cmd/audio/utilities/libaudio.a
+LIBS =		m
 
 .include <prog.mk>

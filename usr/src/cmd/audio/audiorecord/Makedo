@@ -12,7 +12,7 @@
 PROG =		audiorecord
 CPPOPTS =	-Icmd/audio/include
 WARN =		-_gcc=-Wno-parentheses
-LDOPTS =	-Lcmd/audio/utilities
-LIBS =		audio m
+ARCHIVES =	cmd/audio/utilities/libaudio.a
+LIBS =		m
 
 .include <prog.mk>

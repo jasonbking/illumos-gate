@@ -1,0 +1,33 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+.local COBJECTS CCOBJECTS
+COBJECTS =	device_ctl.o filehdr.o hdr_misc.o g711.o g721.o g723.o \
+		g72x_tables.o zmalloc.o
+CCOBJECTS =	Audio.o AudioBuffer.o AudioCopy.o AudioDebug.o AudioError.o \
+		AudioExtent.o AudioFile.o AudioGain.o AudioHdr.o \
+		AudioHdrParse.o AudioLib.o AudioList.o AudioPipe.o \
+		AudioRawPipe.o AudioStream.o AudioTypeChannel.o \
+		AudioTypeG72X.o AudioTypeMux.o AudioTypePcm.o \
+		AudioTypeSampleRate.o AudioUnixfile.o Fir.o Resample.o
+
+ARCHIVE =	audio
+OBJECTS =	$(COBJECTS) $(CCOBJECTS)
+CXX =		yes
+CPPOPTS =	-Icmd/audio/include
+VERBOSE =	no
+SMATCH =	off
+CTF =		no
+
+.include <prog.mk>
+
+$(COBJECTS:%=$(D)/%): CERRWARN += $(CNOWARN_UNINIT)
+$(CCOBJECTS:%=$(D)/%): CCERRWARN += -_gcc=-Wno-switch

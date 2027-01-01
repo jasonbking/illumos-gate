@@ -51,25 +51,26 @@ COMMANDS =	abi/appcert/scripts abi/appcert/static_prof abi/apptracecmd \
 		ast/ksh/builtins ast/libast ast/libcmd ast/libdll ast/libpp \
 		ast/libshell ast/libsum ast/msgcc ast/shcomp ast/tools \
 		audio/audioctl audio/audioplay audio/audiorecord \
-		audio/audiotest audio/samples/au audit audit_warn auditconfig \
-		auditd auditreduce auditset auths autopush availdevs banner \
-		bart basename bdiff beadm bhyve/test/tests/mevent biosdev bnu \
-		boot/bootadm boot/filelist boot/fiocompress boot/installboot \
-		boot/installgrub boot/symdef busstat cal captoinfo cat cdrw \
-		cfgadm checkeq checknr chgrp chmod chown chroot clear clinfo \
-		cmd-crypto/cryptoadm cmd-crypto/decrypt cmd-crypto/digest \
-		cmd-crypto/elfsign cmd-crypto/etc cmd-crypto/kmfcfg \
-		cmd-crypto/pktool cmd-crypto/scripts cmd-crypto/tpmadm col \
-		compress connstat coreadm cpc/cputrack cpio crypt csplit \
-		ctfconvert ctfdiff ctfdump ctfmerge ctrun ctwatch cxgbetool \
-		datadm dd demangle deroff devctl devinfo devmgmt/cmds \
-		devmgmt/data devprop dfs.cmds/dfshares dfs.cmds/shareall \
-		dfs.cmds/sharectl dfs.cmds/sharemgr dfs.cmds/unshareall diff \
-		diff3 diffmk dircmp dirname diskinfo diskscan dispadmin dladm \
-		dlmgmtd dlstat dmesg dumpadm dumpcs echo eeprom efibootmgr \
-		eject emul64ioctl enhance eqn/eqnchar.d etdump expand exstr \
-		factor false fcinfo fcoesvc fdetach fdformat fdisk filesync \
-		flowadm flowstat fm/eversholt/files fm/eversholt/native fm/fmd \
+		audio/audiotest audio/samples/au audio/utilities audit \
+		audit_warn auditconfig auditd auditreduce auditset auths \
+		autopush availdevs banner bart basename bdiff beadm \
+		bhyve/test/tests/mevent biosdev bnu boot/bootadm boot/filelist \
+		boot/fiocompress boot/installboot boot/installgrub boot/symdef \
+		busstat cal captoinfo cat cdrw cfgadm checkeq checknr chgrp \
+		chmod chown chroot clear clinfo cmd-crypto/cryptoadm \
+		cmd-crypto/decrypt cmd-crypto/digest cmd-crypto/elfsign \
+		cmd-crypto/etc cmd-crypto/kmfcfg cmd-crypto/pktool \
+		cmd-crypto/scripts cmd-crypto/tpmadm col compress connstat \
+		coreadm cpc/cputrack cpio crypt csplit ctfconvert ctfdiff \
+		ctfdump ctfmerge ctrun ctwatch cxgbetool datadm dd demangle \
+		deroff devctl devinfo devmgmt/cmds devmgmt/data devprop \
+		dfs.cmds/dfshares dfs.cmds/shareall dfs.cmds/sharectl \
+		dfs.cmds/sharemgr dfs.cmds/unshareall diff diff3 diffmk dircmp \
+		dirname diskinfo diskscan dispadmin dladm dlmgmtd dlstat dmesg \
+		dumpadm dumpcs echo eeprom efibootmgr eject emul64ioctl \
+		enhance eqn/eqnchar.d etdump expand exstr factor false fcinfo \
+		fcoesvc fdetach fdformat fdisk filesync flowadm flowstat \
+		fm/eversholt/files fm/eversholt/native fm/fmd \
 		fm/modules/common/cpumem-retire fm/modules/common/disk-lights \
 		fm/modules/common/disk-monitor \
 		fm/modules/common/disk-transport fm/modules/common/eversholt \
