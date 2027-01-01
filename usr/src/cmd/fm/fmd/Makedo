@@ -9,7 +9,68 @@
 # http://www.illumos.org/license/CDDL.
 #
 
-# Only what modules need: the headers of the interfaces that fmd has for them. The
-# daemon itself isn't converted.
+.local UNUSED
+
+$(RELEASE_BUILD)UNUSED = -_gcc=-Wno-unused-but-set-variable
+
+PROG =		fmd
+BINDIR =	usr/lib/fm/fmd
+OBJECTS =	fmd.o fmd_api.o fmd_alloc.o fmd_asru.o fmd_buf.o fmd_builtin.o \
+		fmd_case.o fmd_ckpt.o fmd_conf.o fmd_ctl.o fmd_dispq.o \
+		fmd_dr.o fmd_error.o fmd_event.o fmd_eventq.o fmd_fmri.o \
+		fmd_idspace.o fmd_list.o fmd_log.o fmd_main.o fmd_module.o \
+		fmd_nv.o fmd_proc.o fmd_protocol.o fmd_rpc.o fmd_rpc_adm.o \
+		fmd_rpc_api.o fmd_rtld.o fmd_scheme.o fmd_self.o fmd_serd.o \
+		fmd_string.o fmd_subr.o fmd_svc_adm.o fmd_svc_api.o \
+		fmd_sysevent.o fmd_thread.o fmd_time.o fmd_timerq.o fmd_topo.o \
+		fmd_trace.o fmd_ustat.o fmd_xdr_adm.o fmd_xdr_api.o fmd_xprt.o
+SRCDIRS =	$(D)/common $(D)
+GENHDRS =	$(D)/common/fmd_rpc_adm.h $(D)/common/fmd_rpc_api.h
+CPPOPTS =	$(DEBUGDEF) -I$(D) -I$(D)/common -D_POSIX_PTHREAD_SEMANTICS \
+		-D_REENTRANT
+WARN =		-_gcc=-Wno-switch -_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-clobbered $(UNUSED) -_gcc=-Wno-unused-variable
+SMATCH =	off
+CTF =		objs
+LDOPTS =	-R/usr/lib/fm -L$(ROOT)/usr/lib/fm
+LIBS =		topo diagcode sysevent smbios uuid nvpair exacct nsl umem \
+		devinfo fmd_msg
 FILES =		0644 usr/include/fm common/fmd_api.h \
-		0644 usr/include/fm common/fmd_fmri.h
+		0644 usr/include/fm common/fmd_fmri.h \
+		0444 etc/logadm.d common/fmd.logadm.conf \
+		0444 lib/svc/manifest/system common/fmd.xml
+DIRS =		etc/fm/fmd var/fm/fmd/ckpt var/fm/fmd/rsrc var/fm/fmd/xprt
+
+.include <prog.mk>
+
+.for a in adm api
+$(D)/fmd_svc_$(a).o $(D)/fmd_xdr_$(a).o: CPPFLAGS += -UDEBUG -URPC_SVC_FG
+.endfor
+
+# The module for mdb
+PROG =		fmd.so
+BINDIR =	usr/lib/mdb/proc
+OBJECTS =	fmd_mdb.o
+COPTS =		$(CC_PICFLAGS) $(GSHARED)
+MAPFILES =	cmd/mdb/common/modules/conf/mapfile-extern
+LDOPTS =	$(ZTEXT) $(ZDEFS)
+LIBS =		c
+
+.include <prog.mk>
+
+$(D)/common/fmd_error.c: $(D)/common/mkerror.sh $(D)/common/fmd_error.h
+	sh $(@|dir)/mkerror.sh < $(@|dir)/fmd_error.h > $@
+CLOBBER +=	$(D)/common/fmd_error.c
+
+# rpcgen puts the name that it's given in an #include
+.for a in adm api
+$(D)/common/fmd_rpc_$(a).h: $(D)/common/fmd_rpc_$(a).x
+	cd $(@|dir) && $(RPCGEN) -CMN -h $(<|base) > $(@|base)
+$(D)/fmd_svc_$(a).c: $(D)/common/fmd_rpc_$(a).x
+	cd $(@|dir) && $(RPCGEN) -CMN -m common/$(<|base) > $(@|base)
+$(D)/fmd_xdr_$(a).c: $(D)/common/fmd_rpc_$(a).x
+	cd $(@|dir) && $(RPCGEN) -CMN -c common/$(<|base) > $(@|base)
+CLOBBER +=	$(D)/common/fmd_rpc_$(a).h $(D)/fmd_svc_$(a).c \
+		$(D)/fmd_xdr_$(a).c
+.endfor
+

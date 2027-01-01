@@ -1,0 +1,38 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		mdnsd
+BINDIR =	usr/lib/inet
+OBJECTS =	DNSCommon.o DNSDigest.o GenLinkedList.o PlatformCommon.o \
+		PosixDaemon.o mDNS.o mDNSDebug.o mDNSPosix.o mDNSUNP.o uDNS.o \
+		uds_daemon.o dnssd_ipc.o posix_utilities.o ClientRequests.o
+SRCDIRS =	contrib/mDNSResponder/mDNSCore \
+		contrib/mDNSResponder/mDNSShared \
+		contrib/mDNSResponder/mDNSPosix
+CPPOPTS =	-D_REENTRANT -DNOT_HAVE_SA_LEN -DLOG_PERROR=0 -DHAVE_SOLARIS \
+		-DTARGET_OS_SOLARIS -D_XPG4_2 -D__EXTENSIONS__ \
+		-DHAVE_BROKEN_RECVIF_NAME -DHAVE_IPV6=1 -Dasm=__asm \
+		-DMDNSD_NOROOT -DPID_FILE=\"\" -DMDNSD_USER=\"noaccess\" \
+		-DmDNSResponderVersion=1310.80.1 \
+		-Icontrib/mDNSResponder/mDNSShared \
+		-Icontrib/mDNSResponder/mDNSPosix \
+		-Icontrib/mDNSResponder/mDNSCore
+WARN =		-_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-expansion-to-defined $(CNOWARN_UNINIT)
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		no
+LIBS =		socket nsl
+FILES =		444 lib/svc/manifest/network/dns multicast.xml
+
+.include <prog.mk>

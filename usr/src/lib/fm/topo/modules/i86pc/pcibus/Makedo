@@ -1,0 +1,24 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+OBJECTS =	did.o did_hash.o did_props.o util.o pcibus.o pcibus_labels.o \
+		pcibus_hba.o pci_sensor.o pci_i86pc.o topo_sensor.o
+SRCDIRS =	lib/fm/topo/modules/common/pcibus \
+		lib/fm/topo/modules/common/shared
+CPPOPTS =	-Ilib/fm/topo/modules/common/pcibus \
+		-Ilib/fm/topo/modules/common/hostbridge \
+		-Ilib/fm/topo/modules/common/nic \
+		-Ilib/fm/topo/modules/common/usb \
+		-Ilib/fm/topo/modules/common/shared \
+		-Ilib/fm/topo/modules/common/ufm
+LIBS =		devinfo smbios pcidb
+
+.include <topo.mk>

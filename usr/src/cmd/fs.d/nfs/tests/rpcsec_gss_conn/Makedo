@@ -1,0 +1,23 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		rpcsec_gss_conn
+BINDIR =	usr/lib/fs/nfs
+OBJECTS =	rpcsec_gss_conn.o nfs4_xdr.o
+SRCDIRS =	$(D) cmd/cmd-inet/usr.sbin/snoop
+WARN =		-_gcc=-Wno-switch
+STD =		$(CSTD_GNU99)
+CTF =		no
+LIBS =		nsl gss
+
+.include <prog.mk>
+
+$(D)/nfs4_xdr.o: CPPFLAGS += -Icmd/cmd-inet/usr.sbin/snoop

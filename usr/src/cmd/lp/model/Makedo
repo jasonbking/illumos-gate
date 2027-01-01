@@ -1,0 +1,55 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+BINDIR =	usr/lib/lp/bin
+CPPFIRST =	-Icmd/lp/include
+WARN =		-_gcc=-Wno-sequence-point \
+		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-value \
+		-_gcc=-Wno-unused-function -_gcc=-Wno-clobbered \
+		-_gcc=-Wno-empty-body -_gcc=-Wno-extra -_gcc=-Wno-address
+SMATCH =	off
+VERBOSE =	no
+
+PROG =		drain.output
+ARCHIVES =	cmd/lp/lib/lp/liblp.a
+LIBS =		curses
+FILES =		0555 usr/lib/lp/model standard \
+		0555 usr/lib/lp/model netstandard \
+		0555 usr/lib/lp/model tsol_standard \
+		0555 usr/lib/lp/model tsol_netstandard \
+		0555 usr/lib/lp/model tsol_standard_foomatic \
+		0555 usr/lib/lp/model tsol_netstandard_foomatic \
+		0555 usr/lib/lp/model uri \
+		0444 usr/lib/lp/bin alert.proto
+
+.include <prog.mk>
+
+PROG =		lp.cat
+
+.include <prog.mk>
+
+PROG =		lp.set
+
+.include <prog.mk>
+
+PROG =		lp.tell
+ARCHIVES =	cmd/lp/lib/msgs/liblpmsg.a cmd/lp/lib/lp/liblp.a
+LIBS =
+
+.include <prog.mk>
+
+PROG =		lp.tsol_separator
+ARCHIVES =
+LIBS =		tsol
+
+.include <prog.mk>

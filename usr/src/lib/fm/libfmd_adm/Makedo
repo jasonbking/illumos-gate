@@ -1,0 +1,40 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		fmd_adm
+VERS =		.1
+PLUGINDIR =	usr/lib/fm
+DEVLINK =	yes
+HDRS =		fmd_adm.h
+HDRDIR =	$(D)/common
+HDRDEST =	fm
+GENHDRS =	$(D)/fmd_rpc_adm.h
+OBJECTS =	fmd_adm.o fmd_rpc.o fmd_xdr.o
+SRCDIRS =	$(D)/common $(D)
+MAPFILES =	$(D)/common/mapfile-vers
+CPPOPTS =	-I$(D)/common -I$(D)
+WARN =		-_gcc=-Wno-unused-variable
+BIGPIC =	yes
+VERBOSE =	both
+LIBS =		nvpair nsl c
+
+.include <lib.mk>
+
+# rpcgen puts the name that it's given in an #include
+$(D)/fmd_rpc_adm.x: cmd/fm/fmd/common/fmd_rpc_adm.x
+	$(RM) $@; $(CP) $< $@
+$(D)/fmd_rpc_adm.h: $(D)/fmd_rpc_adm.x
+	cd $(@|dir) && $(RPCGEN) -CMN -h fmd_rpc_adm.x > fmd_rpc_adm.h
+$(D)/fmd_rpc.c: $(D)/fmd_rpc_adm.x
+	cd $(@|dir) && $(RPCGEN) -CMN -l fmd_rpc_adm.x > fmd_rpc.c
+$(D)/fmd_xdr.c: $(D)/fmd_rpc_adm.x
+	cd $(@|dir) && $(RPCGEN) -CMN -c fmd_rpc_adm.x > fmd_xdr.c
+CLOBBER +=	$(D)/fmd_rpc_adm.x $(D)/fmd_rpc_adm.h $(D)/fmd_rpc.c $(D)/fmd_xdr.c

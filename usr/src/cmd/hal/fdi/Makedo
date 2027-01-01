@@ -1,0 +1,32 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+FILES =		444 usr/share/lib/xml/dtd fdi.dtd.1 \
+		444 etc/hal/fdi/information/10freedesktop information/10freedesktop/10-camera-ptp.fdi \
+		444 etc/hal/fdi/information/10freedesktop information/10freedesktop/10-cd-dvd-burner.fdi \
+		444 etc/hal/fdi/information/10freedesktop information/10freedesktop/10-usb-card-readers.fdi \
+		444 etc/hal/fdi/information/10freedesktop information/10freedesktop/10-usb-music-players.fdi \
+		444 etc/hal/fdi/information/10freedesktop information/10freedesktop/10-usb-pda.fdi \
+		444 etc/hal/fdi/information/10freedesktop information/10freedesktop/10-usb-zip-drives.fdi \
+		444 etc/hal/fdi/information/10freedesktop information/10freedesktop/10-wireless-mice.fdi \
+		444 etc/hal/fdi/policy/10osvendor policy/10osvendor/10-laptop-panel-mgmt-policy.fdi \
+		444 etc/hal/fdi/policy/10osvendor policy/10osvendor/10-network-attached.fdi \
+		444 etc/hal/fdi/policy/10osvendor policy/10osvendor/10-power-mgmt-policy.fdi \
+		444 etc/hal/fdi/policy/10osvendor policy/10osvendor/10-cpufreq.fdi \
+		444 etc/hal/fdi/policy/10osvendor policy/10osvendor/10-toshiba-buttons.fdi \
+		444 etc/hal/fdi/policy/10osvendor policy/10osvendor/20-storage-methods.fdi \
+		444 etc/hal/fdi/policy/10osvendor policy/10osvendor/20-zfs-methods.fdi \
+		444 etc/hal/fdi/preprobe/10osvendor preprobe/10osvendor/10-ide-drives.fdi \
+		444 etc/hal/fdi/preprobe/10osvendor preprobe/10osvendor/20-ignore-fixed-storage.fdi \
+		444 etc/hal/fdi/preprobe/10osvendor preprobe/10osvendor/20-ignore-lofi.fdi \
+		444 etc/hal/fdi/preprobe/10osvendor preprobe/10osvendor/20-printers.fdi
+
+.include <prog.mk>

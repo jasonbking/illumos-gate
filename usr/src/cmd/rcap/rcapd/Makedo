@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		rcapd
+BINDIR =	usr/lib/rcap
+BITS =		64
+OBJECTS =	rcapd_main.o rcapd_collection.o rcapd_collection_project.o \
+		rcapd_collection_zone.o rcapd_mapping.o rcapd_rfd.o \
+		rcapd_scanner.o rcapd_stat.o utils.o rcapd_conf.o
+SRCDIRS =	$(D) cmd/rcap/common
+MAPFILES =	$(MAPFILE.NGB)
+CPPOPTS =	$(DEBUGDEF) -DDEBUG_MSG -Icmd/rcap/common
+WARN =		-_gcc=-Wno-unused-function $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-parentheses
+SMOFF =		strcpy_overflow
+VERBOSE =	no
+CTF =		objs
+LIBS =		kstat proc project zonecfg umem scf
+FILES =		444 lib/svc/manifest/system rcap.xml
+
+.include <prog.mk>

@@ -1,0 +1,57 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MAPFILES =	$(MAPFILE.NGB)
+CPPOPTS =	-DUSG -DSTDIO -DVMUNIX -DTABS=8 -DSINGLE -DTAG_STACK
+WARN =		-_gcc=-Wno-implicit-function-declaration -_gcc=-Wno-clobbered \
+		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-unused-value $(CNOWARN_UNINIT) -_gcc=-Wno-address
+SMATCH =	off
+VERBOSE =	no
+
+PROG =		ex
+BINDIR =	usr/has/bin
+LINKS =		usr/bin/edit edit usr/bin/vedit vedit vi view
+VARIANTS =	xpg4 xpg6
+OBJECTS =	bcopy.o ex.o ex_addr.o ex_cmds.o ex_cmds2.o ex_cmdsub.o \
+		ex_data.o ex_extern.o ex_get.o ex_io.o ex_put.o ex_re.o \
+		ex_set.o ex_subr.o ex_temp.o ex_tty.o ex_unix.o ex_v.o \
+		ex_vadj.o ex_vget.o ex_vmain.o ex_voper.o ex_vops.o ex_vops2.o \
+		ex_vops3.o ex_vput.o ex_vwind.o printf.o
+OBJECTS_xpg4 =	compile.o values-xpg4.o
+OBJECTS_xpg6 =	compile.o values-xpg6.o
+SRCDIRS =	$(D) cmd/expr lib/crt/common
+CPPFIRST_xpg6 =	-Ilib/libc/inc
+CPPOPTS_xpg4 =	-DXPG4ONLY
+CTF =		no
+LIBS =		mapmalloc curses gen crypt_i
+
+.include <prog.mk>
+
+PROG =		expreserve
+BINDIR =	usr/lib
+VARIANTS =
+OBJECTS_xpg4 =
+OBJECTS_xpg6 =
+SRCDIRS =
+CPPFIRST_xpg6 =
+CPPOPTS_xpg4 =
+CTF =
+LIBS =
+
+.include <prog.mk>
+
+PROG =		exrecover
+OBJECTS =	exrecover.o ex_extern.o
+CTF =		no
+LIBS =		mapmalloc crypt_i
+
+.include <prog.mk>

@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		pcidr_plugin.so
+BINDIR =	usr/lib/pci
+MODE =		755
+OBJECTS =	pcidr_plugin.o pcidr_cfga.o pcidr_common.o
+SRCDIRS =	$(D) cmd/pcidr
+CPPOPTS =	-D_REENTRANT -Icmd/pcidr -I$(D) -DPIC -D_REENTRANT
+COPTS =		$(C_PICFLAGS)
+TEXTDOMAIN =	SUNW_OST_OSLIB
+WARN =		-_gcc=-Wno-type-limits
+VERBOSE =	no
+CTF =		objs
+LDOPTS =	$(GSHARED) -Wl,-hpcidr_plugin.so $(ZTEXT) $(ZDEFS)
+LIBS =		c cfgadm nvpair
+
+.include <prog.mk>
+
+$(D)/pcidr_plugin.so: MAPFILE.NES =
+$(D)/pcidr_plugin.so: CTFMRGFLAGS = -t -f

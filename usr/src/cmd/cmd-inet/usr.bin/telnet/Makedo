@@ -1,0 +1,28 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		telnet
+OBJECTS =	telnet.o commands.o main.o network.o ring.o sys_bsd.o \
+		terminal.o utilities.o genget.o auth.o authenc.o kerberos5.o \
+		enc_des.o encrypt.o
+CPPOPTS =	-DKLUDGELINEMODE -DUSE_TERMIO -DENV_HACK -DOLD_ENVIRON \
+		-Iuts/common/gssapi/mechs/krb5/include \
+		-Ilib/gss_mechs/mech_krb5/include -Ilib/gss_mechs/mech_krb5
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-unused-function -_gcc=-Wno-extra \
+		-_gcc=-Wno-implicit-function-declaration
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LDOPTS =	-R/usr/lib/gss -L$(ROOT) -L$(ROOT)
+LIBS =		socket nsl termlib mech_krb5
+
+.include <prog.mk>

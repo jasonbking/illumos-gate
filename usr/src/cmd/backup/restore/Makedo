@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		ufsrestore
+BINDIR =	usr/lib/fs/ufs
+MODE =		04555
+ROOTFS =	yes
+OBJECTS =	dirs.o interactive.o main.o restore.o symtab.o tape.o \
+		utilities.o
+CPPFIRST =	-I$(D) -Icmd/backup/include -Ihead
+CPPOPTS =	-D_LARGEFILE64_SOURCE=1
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) -_gcc=-Wno-clobbered
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LDOPTS =	-Wl,-Bstatic -Lcmd/backup/lib -Wl,-Bdynamic
+LIBS =		dump socket nsl sec
+SYMLINKS =	usr/sbin/ufsrestore ../lib/fs/ufs/ufsrestore
+
+.include <prog.mk>

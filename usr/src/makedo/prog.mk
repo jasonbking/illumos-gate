@@ -20,10 +20,13 @@
 .local A B M O T I N S LIBS.my LAZYLIBS.my CPPOPTS.my CPPFIRST.my WARN.my STD.my \
     LDOPTS.my COPTS.my LIBS_32.my LIBS_64.my CPPOPTS_32.my \
     CPPOPTS_64.my LDOPTS_32.my LDOPTS_64.my ARCHIVES.my CPPFIRST_32.my \
-    CPPFIRST_64.my
+    CPPFIRST_64.my CPPOPTS_xpg4.my CPPOPTS_xpg6.my CPPFIRST_xpg4.my \
+    CPPFIRST_xpg6.my LIBS_xpg4.my LIBS_xpg6.my LIBS_std.my
 
 .for v in LIBS LIBS_32 LIBS_64 LAZYLIBS CPPOPTS CPPOPTS_32 CPPOPTS_64 CPPFIRST \
-    CPPFIRST_32 CPPFIRST_64 WARN STD LDOPTS LDOPTS_32 LDOPTS_64 COPTS ARCHIVES
+    CPPFIRST_32 CPPFIRST_64 WARN STD LDOPTS LDOPTS_32 LDOPTS_64 COPTS ARCHIVES \
+    CPPOPTS_xpg4 CPPOPTS_xpg6 CPPFIRST_xpg4 CPPFIRST_xpg6 LIBS_std \
+    LIBS_xpg4 LIBS_xpg6
 $(v).my :=	$($(v))
 .endfor
 
@@ -98,9 +101,10 @@ BUILT +=	$(A)
 .endif
 .endif
 
-# The standards that a command can follow only have a 32-bit one
+# The standards that a command can follow only have one, the 32-bit one if there
+# is one
 .for v in std $(VARIANTS)
-.if $(b) == 32 || $(v) == std
+.if $(b) == 32 || $(v) == std || $(B|count) == 1
 
 .if $(v) == std
 T :=		$(A)/$(PROG)
@@ -128,7 +132,8 @@ BUILT +=	$(A)/%.o:$(d)
 .endfor
 .else
 T :=		$(A)/$(PROG).$(v)
-O :=		$(OBJECTS:%=$(A)/$(v)_%) $(XPG4_OBJECTS:%=$(A)/$(v)_%)
+O :=		$(OBJECTS:%=$(A)/$(v)_%) $(XPG4_OBJECTS:%=$(A)/$(v)_%) \
+    $(OBJECTS_$(v):%=$(A)/$(v)_%)
 I :=		$(ROOT)/usr/$(v)/bin
 .for d in $(SRCDIRS_$(b)) $(SRCDIRS)
 .if empty(BUILT|match $(A)/$(v)_%.o:$(d))
@@ -154,9 +159,15 @@ N +=		$(o)
 BUILT +=	$(N)
 
 .if $(v) == xpg6
-$(N) $(T): CFLAGS += -DXPG4 -DXPG6
+.if empty(XPG6FLAGS)
+XPG6FLAGS =	-DXPG4 -DXPG6
+.endif
+$(N) $(T): CFLAGS_$(b) += $(XPG6FLAGS:none=)
 .elif $(v) != std
-$(N) $(T): CFLAGS += -DXPG4
+.if empty(XPG4FLAGS)
+XPG4FLAGS =	-DXPG4
+.endif
+$(N) $(T): CFLAGS_$(b) += $(XPG4FLAGS:none=)
 .endif
 
 .if empty(TEXTDOMAIN)
@@ -191,6 +202,15 @@ $(N) $(T): CPPFLAGS += $(CPPOPTS.my) $(CPPOPTS_$(b).my)
 .if !empty(CPPFIRST) || !empty(CPPFIRST_$(b))
 $(N) $(T): CPPFLAGS.first = $(CPPFIRST_$(b).my) $(CPPFIRST.my)
 .endif
+.if $(v) != std
+$(N) $(T): CPPFLAGS += $(CPPOPTS_$(v).my)
+.if !empty(CPPFIRST_$(v))
+$(N) $(T): CPPFLAGS.first = $(CPPFIRST_$(v).my) $(CPPFIRST.my)
+.endif
+.endif
+.if !empty(LIBS_$(v))
+$(T): LDLIBS.v = $(LIBS_$(v).my:%=-l%)
+.endif
 .if "$(CXX)" == "yes"
 $(T): LINKCMD = $(CCC_$(b)) $(CCFLAGS_$(b)) $(CPPFLAGS) $(NORUNPATH)
 $(T): LDFLAGS.cmd += $(CCNEEDED_$(b))
@@ -208,10 +228,10 @@ $(N) $(T): CSTD = $(STD.my)
 .endif
 
 .if empty(O)
-$(T): $(D)/$(PROG).c $(ARCHIVES) | install_h
+$(T): $(SRCDIRS|word 1)/$(PROG).c $(ARCHIVES) | install_h
 	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) $(LDFLAGS.cmd) $(LDCHECKS) \
 	    -o $@ $< $(ARCHIVES.my) $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LIBS.my:%=-l%) \
-	    $(LIBS_$(b).my:%=-l%) \
+	    $(LIBS_$(b).my:%=-l%) $(LDLIBS.v) \
 	    $(LDLAZY)
 	$(POST_PROCESS)
 .else
@@ -234,7 +254,7 @@ $(T): $(O)
 $(T): $(O) $(ARCHIVES)
 	$(LINKCMD) $(LDFLAGS.cmd) $(LDCHECKS) \
 	    -o $@ $(OBJS) $(ARCHIVES.my) $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LIBS.my:%=-l%) \
-	    $(LIBS_$(b).my:%=-l%) \
+	    $(LIBS_$(b).my:%=-l%) $(LDLIBS.v) \
 	    $(LDLAZY)
 	$(POST_PROCESS)
 .endif
@@ -258,6 +278,7 @@ $(I)/$(PROG): $(T) | $(I)
 .endif
 .for l in $(LINKS)
 N :=		$(l)
+.if empty(N|match */*) || $(v) == std
 .if empty(N|match */*)
 N :=		$(I)/$(l)
 .else
@@ -268,6 +289,7 @@ $(N): $(I)/$(PROG) | $(N:%/$(l|base)=%)
 	$(RM) $@
 	$(LN) $< $@
 $(D): $(N)
+.endif
 .endfor
 
 $(D): $(I)/$(PROG)
@@ -278,7 +300,7 @@ CLOBBER +=	$(O) $(T)
 .if empty(ARCHIVE)
 LINKED_$(b) +=	$(T)
 .endif
-LIBS_$(T) :=	$(LIBS) $(LIBS_$(b)) $(LAZYLIBS) c
+LIBS_$(T) :=	$(LIBS) $(LIBS_$(b)) $(LIBS_$(v)) $(LAZYLIBS) c
 .endif
 .endfor
 .endfor
@@ -295,9 +317,11 @@ ROOTDIRS +=	$(ROOT)/$(BINDIR)
 .endfor
 
 # These can only be made once what they link to is there
+.if "$(BINDIR)" != "none"
+S +=		$(PROG:%=$(ROOT)/$(BINDIR)/%)
+.endif
 .for l t in $(SYMLINKS)
-$(ROOT)/$(l): | $(PROG:%=$(ROOT)/$(BINDIR)/%) \
-    $(S) $(ROOT)/$(l|dir)
+$(ROOT)/$(l): | $(S) $(ROOT)/$(l|dir)
 	$(RM) $@
 	$(SYMLINK) $(t) $@
 ROOTDIRS +=	$(ROOT)/$(l|dir)
@@ -313,6 +337,7 @@ OBJECTS :=
 LINKS :=
 ISAEXEC :=
 SCRIPTS :=
+LINKSTO +=	$(SYMLINKS)
 SYMLINKS :=
 SCRIPTSED :=
 MODE :=

@@ -1,0 +1,27 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		fstyp.so.1
+BINDIR =	usr/lib/fs/udfs
+OBJECTS =	fstyp.o ud_lib.o
+SRCDIRS =	$(D) cmd/fs.d/udfs/common
+CPPOPTS =	-Icmd/fs.d/udfs/common -DFSTYP_VERS=1 -D_LARGEFILE_SOURCE \
+		-D_FILE_OFFSET_BITS=64
+COPTS =		$(C_PICFLAGS)
+WARN =		-_gcc=-Wno-unused-function
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		no
+LDOPTS =	-Wl,-hfstyp.so.1 $(ZTEXT) $(ZDEFS) $(GSHARED)
+LIBS =		nvpair adm c
+HARDLINKS =	usr/lib/fs/udfs/fstyp usr/sbin/fstyp
+
+.include <prog.mk>

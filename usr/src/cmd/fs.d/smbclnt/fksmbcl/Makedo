@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		fksmbcl
+BINDIR =	usr/lib/smbfs
+OBJECTS =	fksmbcl_main.o fkdev.o fknewvc.o fkiod_cl.o shares.o
+CPPFIRST =	-Ilib/smbclnt/libfknsmb/common -Iuts/common/fs/smbclnt \
+		-Iuts/common -Icommon/smbclnt -Icommon -Ilib/smbclnt \
+		-Ilib/libsmbfs -Ilib/libsmbfs/netsmb
+CPPOPTS =	-D_REENTRANT -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE=1 \
+		-DFKSMBCL -DDEBUG
+SMOFF =		all_func_returns
+STD =		$(CSTD_GNU99)
+CTF =		objs
+LDOPTS =	$(ZNOLAZYLOAD) -R/usr/lib/smbfs -L$(ROOT)/usr/lib/smbfs
+LIBS =		smbfs fksmbfs fknsmb socket
+
+.include <prog.mk>

@@ -1,0 +1,68 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+FILES =		444 usr/share/lib/keytables/type_101 canadian_french2 \
+		444 usr/share/lib/keytables/type_101 czech \
+		444 usr/share/lib/keytables/type_101 denmark \
+		444 usr/share/lib/keytables/type_101 france \
+		444 usr/share/lib/keytables/type_101 germany \
+		444 usr/share/lib/keytables/type_101 greece \
+		444 usr/share/lib/keytables/type_101 hungary \
+		444 usr/share/lib/keytables/type_101 italy \
+		444 usr/share/lib/keytables/type_101 j3100 \
+		444 usr/share/lib/keytables/type_101 japan \
+		444 usr/share/lib/keytables/type_101 korea \
+		444 usr/share/lib/keytables/type_101 latvia \
+		444 usr/share/lib/keytables/type_101 lithuania \
+		444 usr/share/lib/keytables/type_101 netherlands \
+		444 usr/share/lib/keytables/type_101 norway \
+		444 usr/share/lib/keytables/type_101 poland \
+		444 usr/share/lib/keytables/type_101 portugal \
+		444 usr/share/lib/keytables/type_101 reset \
+		444 usr/share/lib/keytables/type_101 russia \
+		444 usr/share/lib/keytables/type_101 spain \
+		444 usr/share/lib/keytables/type_101 sweden \
+		444 usr/share/lib/keytables/type_101 swiss_french \
+		444 usr/share/lib/keytables/type_101 swiss_german \
+		444 usr/share/lib/keytables/type_101 traditional_chinese \
+		444 usr/share/lib/keytables/type_101 turkey \
+		444 usr/share/lib/keytables/type_101 uk \
+		444 usr/share/lib/keytables/type_101 us
+HARDLINKS =	usr/share/lib/keytables/type_101/layout_00 usr/share/lib/keytables/type_101/us \
+		usr/share/lib/keytables/type_101/layout_01 usr/share/lib/keytables/type_101/us \
+		usr/share/lib/keytables/type_101/layout_3e9 usr/share/lib/keytables/type_101/us \
+		usr/share/lib/keytables/type_101/layout_22 usr/share/lib/keytables/type_101/j3100 \
+		usr/share/lib/keytables/type_101/layout_23 usr/share/lib/keytables/type_101/france \
+		usr/share/lib/keytables/type_101/layout_24 usr/share/lib/keytables/type_101/denmark \
+		usr/share/lib/keytables/type_101/layout_25 usr/share/lib/keytables/type_101/germany \
+		usr/share/lib/keytables/type_101/layout_26 usr/share/lib/keytables/type_101/italy \
+		usr/share/lib/keytables/type_101/layout_27 usr/share/lib/keytables/type_101/netherlands \
+		usr/share/lib/keytables/type_101/layout_28 usr/share/lib/keytables/type_101/norway \
+		usr/share/lib/keytables/type_101/layout_29 usr/share/lib/keytables/type_101/portugal \
+		usr/share/lib/keytables/type_101/layout_2a usr/share/lib/keytables/type_101/spain \
+		usr/share/lib/keytables/type_101/layout_2b usr/share/lib/keytables/type_101/sweden \
+		usr/share/lib/keytables/type_101/layout_2c usr/share/lib/keytables/type_101/swiss_french \
+		usr/share/lib/keytables/type_101/layout_2d usr/share/lib/keytables/type_101/swiss_german \
+		usr/share/lib/keytables/type_101/layout_2e usr/share/lib/keytables/type_101/uk \
+		usr/share/lib/keytables/type_101/layout_2f usr/share/lib/keytables/type_101/korea \
+		usr/share/lib/keytables/type_101/layout_30 usr/share/lib/keytables/type_101/traditional_chinese \
+		usr/share/lib/keytables/type_101/layout_31 usr/share/lib/keytables/type_101/japan \
+		usr/share/lib/keytables/type_101/layout_32 usr/share/lib/keytables/type_101/canadian_french2 \
+		usr/share/lib/keytables/type_101/layout_33 usr/share/lib/keytables/type_101/hungary \
+		usr/share/lib/keytables/type_101/layout_34 usr/share/lib/keytables/type_101/poland \
+		usr/share/lib/keytables/type_101/layout_35 usr/share/lib/keytables/type_101/czech \
+		usr/share/lib/keytables/type_101/layout_36 usr/share/lib/keytables/type_101/russia \
+		usr/share/lib/keytables/type_101/layout_37 usr/share/lib/keytables/type_101/latvia \
+		usr/share/lib/keytables/type_101/layout_38 usr/share/lib/keytables/type_101/turkey \
+		usr/share/lib/keytables/type_101/layout_39 usr/share/lib/keytables/type_101/greece \
+		usr/share/lib/keytables/type_101/layout_3b usr/share/lib/keytables/type_101/lithuania
+
+.include <prog.mk>

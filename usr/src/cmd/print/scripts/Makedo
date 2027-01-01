@@ -25,5 +25,6 @@ FILES =		0555 usr/lib/print conv_lp \
 		444 usr/share/gnome/autostart desktop-print-management-applet.desktop
 SYMLINKS =	usr/lib/lpadmin ../sbin/lpadmin \
 		usr/lib/lpsystem ../sbin/lpsystem
+DIRS =		var/spool/print
 
 .include <prog.mk>

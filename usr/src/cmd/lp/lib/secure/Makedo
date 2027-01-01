@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+ARCHIVE =	lpsec
+OBJECTS =	secure.o
+CPPFIRST =	-Icmd/lp/include
+COPTS =		$(C_PICFLAGS)
+WARN =		-_gcc=-Wno-sequence-point \
+		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-value \
+		-_gcc=-Wno-unused-function -_gcc=-Wno-clobbered \
+		-_gcc=-Wno-empty-body -_gcc=-Wno-extra -_gcc=-Wno-address
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+
+.include <prog.mk>

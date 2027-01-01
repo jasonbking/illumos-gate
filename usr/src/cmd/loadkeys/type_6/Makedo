@@ -1,0 +1,109 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+FILES =		444 usr/share/lib/keytables/type_6 us \
+		444 usr/share/lib/keytables/type_6 belgium \
+		444 usr/share/lib/keytables/type_6 czech \
+		444 usr/share/lib/keytables/type_6 denmark \
+		444 usr/share/lib/keytables/type_6 finnish \
+		444 usr/share/lib/keytables/type_6 france \
+		444 usr/share/lib/keytables/type_6 canadian_french \
+		444 usr/share/lib/keytables/type_6 germany \
+		444 usr/share/lib/keytables/type_6 greece \
+		444 usr/share/lib/keytables/type_6 hungary \
+		444 usr/share/lib/keytables/type_6 italy \
+		444 usr/share/lib/keytables/type_6 japan \
+		444 usr/share/lib/keytables/type_6 korea \
+		444 usr/share/lib/keytables/type_6 netherlands \
+		444 usr/share/lib/keytables/type_6 norway \
+		444 usr/share/lib/keytables/type_6 portugal \
+		444 usr/share/lib/keytables/type_6 poland \
+		444 usr/share/lib/keytables/type_6 reset \
+		444 usr/share/lib/keytables/type_6 spain \
+		444 usr/share/lib/keytables/type_6 sweden \
+		444 usr/share/lib/keytables/type_6 swiss_french \
+		444 usr/share/lib/keytables/type_6 swiss_german \
+		444 usr/share/lib/keytables/type_6 traditional_chinese \
+		444 usr/share/lib/keytables/type_6 uk \
+		444 usr/share/lib/keytables/type_6 slovakia \
+		444 usr/share/lib/keytables/type_6 slovenia \
+		444 usr/share/lib/keytables/type_6 serbiaandmontenegro \
+		444 usr/share/lib/keytables/type_6 iceland \
+		444 usr/share/lib/keytables/type_6 croatia \
+		444 usr/share/lib/keytables/type_6 bulgaria \
+		444 usr/share/lib/keytables/type_6 belarus \
+		444 usr/share/lib/keytables/type_6 maltaus \
+		444 usr/share/lib/keytables/type_6 maltauk \
+		444 usr/share/lib/keytables/type_6 albania \
+		444 usr/share/lib/keytables/type_6 turkeyq \
+		444 usr/share/lib/keytables/type_6 turkeyf \
+		444 usr/share/lib/keytables/type_6 latvia \
+		444 usr/share/lib/keytables/type_6 lithuania \
+		444 usr/share/lib/keytables/type_6 macedonia \
+		444 usr/share/lib/keytables/type_6 russia \
+		444 usr/share/lib/keytables/type_6 latinamerica \
+		444 usr/share/lib/keytables/type_6 canadian_bilingual \
+		444 usr/share/lib/keytables/type_6 brazil \
+		444 usr/share/lib/keytables/type_6 dvorak \
+		444 usr/share/lib/keytables/type_6 estonia \
+		444 usr/share/lib/keytables/type_6 romania \
+		444 usr/share/lib/keytables/type_6 arabia \
+		444 usr/share/lib/keytables/type_6 kbd_layouts
+HARDLINKS =	usr/share/lib/keytables/type_6/layout_00 usr/share/lib/keytables/type_6/us \
+		usr/share/lib/keytables/type_6/layout_21 usr/share/lib/keytables/type_6/us \
+		usr/share/lib/keytables/type_6/layout_02 usr/share/lib/keytables/type_6/belgium \
+		usr/share/lib/keytables/type_6/layout_04 usr/share/lib/keytables/type_6/canadian_french \
+		usr/share/lib/keytables/type_6/layout_06 usr/share/lib/keytables/type_6/denmark \
+		usr/share/lib/keytables/type_6/layout_07 usr/share/lib/keytables/type_6/finnish \
+		usr/share/lib/keytables/type_6/layout_08 usr/share/lib/keytables/type_6/france \
+		usr/share/lib/keytables/type_6/layout_09 usr/share/lib/keytables/type_6/germany \
+		usr/share/lib/keytables/type_6/layout_0e usr/share/lib/keytables/type_6/italy \
+		usr/share/lib/keytables/type_6/layout_0f usr/share/lib/keytables/type_6/japan \
+		usr/share/lib/keytables/type_6/layout_10f usr/share/lib/keytables/type_6/japan \
+		usr/share/lib/keytables/type_6/layout_10 usr/share/lib/keytables/type_6/korea \
+		usr/share/lib/keytables/type_6/layout_12 usr/share/lib/keytables/type_6/netherlands \
+		usr/share/lib/keytables/type_6/layout_13 usr/share/lib/keytables/type_6/norway \
+		usr/share/lib/keytables/type_6/layout_16 usr/share/lib/keytables/type_6/portugal \
+		usr/share/lib/keytables/type_6/layout_17 usr/share/lib/keytables/type_6/russia \
+		usr/share/lib/keytables/type_6/layout_19 usr/share/lib/keytables/type_6/spain \
+		usr/share/lib/keytables/type_6/layout_0a usr/share/lib/keytables/type_6/greece \
+		usr/share/lib/keytables/type_6/layout_0c usr/share/lib/keytables/type_6/hungary \
+		usr/share/lib/keytables/type_6/layout_109 usr/share/lib/keytables/type_6/lithuania \
+		usr/share/lib/keytables/type_6/layout_10a usr/share/lib/keytables/type_6/latvia \
+		usr/share/lib/keytables/type_6/layout_10b usr/share/lib/keytables/type_6/macedonia \
+		usr/share/lib/keytables/type_6/layout_1a usr/share/lib/keytables/type_6/sweden \
+		usr/share/lib/keytables/type_6/layout_1b usr/share/lib/keytables/type_6/swiss_french \
+		usr/share/lib/keytables/type_6/layout_1c usr/share/lib/keytables/type_6/swiss_german \
+		usr/share/lib/keytables/type_6/layout_1e usr/share/lib/keytables/type_6/traditional_chinese \
+		usr/share/lib/keytables/type_6/layout_20 usr/share/lib/keytables/type_6/uk \
+		usr/share/lib/keytables/type_6/layout_100 usr/share/lib/keytables/type_6/slovenia \
+		usr/share/lib/keytables/type_6/layout_18 usr/share/lib/keytables/type_6/slovakia \
+		usr/share/lib/keytables/type_6/layout_101 usr/share/lib/keytables/type_6/serbiaandmontenegro \
+		usr/share/lib/keytables/type_6/layout_102 usr/share/lib/keytables/type_6/iceland \
+		usr/share/lib/keytables/type_6/layout_103 usr/share/lib/keytables/type_6/croatia \
+		usr/share/lib/keytables/type_6/layout_104 usr/share/lib/keytables/type_6/bulgaria \
+		usr/share/lib/keytables/type_6/layout_105 usr/share/lib/keytables/type_6/belarus \
+		usr/share/lib/keytables/type_6/layout_106 usr/share/lib/keytables/type_6/maltaus \
+		usr/share/lib/keytables/type_6/layout_107 usr/share/lib/keytables/type_6/maltauk \
+		usr/share/lib/keytables/type_6/layout_108 usr/share/lib/keytables/type_6/albania \
+		usr/share/lib/keytables/type_6/layout_1f usr/share/lib/keytables/type_6/turkeyq \
+		usr/share/lib/keytables/type_6/layout_23 usr/share/lib/keytables/type_6/turkeyf \
+		usr/share/lib/keytables/type_6/layout_15 usr/share/lib/keytables/type_6/poland \
+		usr/share/lib/keytables/type_6/layout_05 usr/share/lib/keytables/type_6/czech \
+		usr/share/lib/keytables/type_6/layout_11 usr/share/lib/keytables/type_6/latinamerica \
+		usr/share/lib/keytables/type_6/layout_03 usr/share/lib/keytables/type_6/canadian_bilingual \
+		usr/share/lib/keytables/type_6/layout_110 usr/share/lib/keytables/type_6/brazil \
+		usr/share/lib/keytables/type_6/layout_111 usr/share/lib/keytables/type_6/dvorak \
+		usr/share/lib/keytables/type_6/layout_112 usr/share/lib/keytables/type_6/estonia \
+		usr/share/lib/keytables/type_6/layout_113 usr/share/lib/keytables/type_6/romania \
+		usr/share/lib/keytables/type_6/layout_01 usr/share/lib/keytables/type_6/arabia
+
+.include <prog.mk>

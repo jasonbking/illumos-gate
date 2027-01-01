@@ -1,0 +1,41 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+BINDIR =	usr/lib/inet/ppp
+CPPOPTS =	-Icmd/cmd-inet/usr.bin/pppd -Iuts/common -DPIC -D_REENTRANT
+COPTS =		$(C_PICFLAGS)
+TEXTDOMAIN =	SUNW_OST_OSLIB
+VERBOSE =	no
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS)
+
+PROG =		minconn.so
+MODE =		0544
+OBJECTS =	minconn.o
+MAPFILES =	$(D)/mapfile-minconn
+
+.include <prog.mk>
+
+PROG =		passprompt.so
+MODE =		0544
+OBJECTS =	passprompt.o
+MAPFILES =	$(D)/mapfile-passprompt
+LIBS =		c
+
+.include <prog.mk>
+
+PROG =		pppoe.so
+MODE =		0544
+OBJECTS =	pppoe.o
+MAPFILES =	$(D)/mapfile-pppoe
+
+.include <prog.mk>
+
+$(D)/minconn.so $(D)/passprompt.so $(D)/pppoe.so: MAPFILE.NES =

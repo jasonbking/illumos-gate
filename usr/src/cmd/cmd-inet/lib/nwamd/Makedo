@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		nwamd
+BINDIR =	lib/inet
+OBJECTS =	conditions.o dlpi_events.o door_if.o enm.o events.o \
+		known_wlans.o llp.o loc.o logging.o main.o ncp.o ncu.o \
+		ncu_phys.o ncu_ip.o objects.o routing_events.o \
+		sysevent_events.o util.o
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-switch
+SMATCH =	off
+VERBOSE =	no
+CTF =		objs
+LIBS =		dhcpagent dhcputil dladm dlpi gen inetutil ipadm kstat nsl \
+		nvpair nwam secdb scf socket sysevent umem uutil
+FILES =		644 etc/nwam/loc create_loc_auto \
+		644 etc/nwam/loc create_loc_nonet \
+		644 etc/nwam/loc/NoNet ipf.conf.dfl \
+		644 etc/nwam/loc/NoNet ipf6.conf.dfl
+
+.include <prog.mk>

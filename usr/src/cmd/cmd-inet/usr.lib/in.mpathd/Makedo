@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		in.mpathd
+BINDIR =	lib/inet
+ROOTFS =	yes
+OBJECTS =	mpd_tables.o mpd_main.o mpd_probe.o
+CPPOPTS =	-D_XOPEN_SOURCE=600 -D__EXTENSIONS__
+WARN =		$(CNOWARN_UNINIT)
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		objs
+LIBS =		socket nsl sysevent nvpair ipmp inetutil dlpi
+FILES =		444 lib/svc/manifest/network network-ipmp.xml \
+		0555 lib/svc/method net-ipmp
+FILESAS =	0644 etc/default/mpathd mpathd.dfl
+
+.include <prog.mk>

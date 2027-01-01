@@ -1,0 +1,30 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		inetd
+BINDIR =	usr/lib/inet
+SCRIPTS =	inetd-upgrade
+SCRIPTDIR =	lib/svc/method
+OBJECTS =	inetd.o tlx.o config.o util.o contracts.o repval.o wait.o \
+		env.o
+CPPOPTS =	$(NDEBUGDEF) -D_FILE_OFFSET_BITS=64 -Icmd/cmd-inet/common \
+		-D_REENTRANT
+WARN =		-_gcc=-Wno-switch
+SMOFF =		kmalloc_wrong_size
+VERBOSE =	no
+CTF =		objs
+LIBS =		socket nsl restart scf contract inetutil wrap inetsvc uutil \
+		umem bsm
+FILES =		444 lib/svc/manifest/network inetd.xml \
+		444 lib/svc/manifest/network inetd-upgrade.xml
+SYMLINKS =	usr/sbin/inetd ../lib/inet/inetd
+
+.include <prog.mk>

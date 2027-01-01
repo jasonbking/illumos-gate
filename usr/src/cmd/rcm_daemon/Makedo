@@ -1,0 +1,127 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+SRCDIRS =	$(D)/common
+CPPOPTS =	-I$(D) -D_POSIX_PTHREAD_SEMANTICS -D_REENTRANT
+COPTS =		$(C_PICFLAGS)
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-function
+SMATCH =	off
+CTF =		no
+
+PROG =		SUNW_aggr_rcm.so
+BINDIR =	usr/lib/rcm/modules
+OBJECTS =	aggr_rcm.o
+LDOPTS =	$(GSHARED) -Wl,-hSUNW_aggr_rcm.so
+LIBS =		rcm c dladm nvpair
+FILES =		644 usr/include common/rcm_module.h \
+		555 usr/lib/rcm/scripts common/SUNW,ibsdpu.sh \
+		555 usr/lib/rcm/scripts common/SUNW,rdsv3u.sh
+DIRS =		etc/rcm/scripts
+
+.include <prog.mk>
+
+PROG =		SUNW_bridge_rcm.so
+OBJECTS =	bridge_rcm.o
+LDOPTS =	$(GSHARED) -Wl,-hSUNW_bridge_rcm.so
+
+.include <prog.mk>
+
+PROG =		SUNW_cluster_rcm.so
+OBJECTS =	cluster_rcm.o
+LDOPTS =	$(GSHARED) -Wl,-hSUNW_cluster_rcm.so
+LIBS =		rcm c
+
+.include <prog.mk>
+
+PROG =		SUNW_dump_rcm.so
+OBJECTS =	dump_rcm.o
+LDOPTS =	$(GSHARED) -Wl,-hSUNW_dump_rcm.so
+
+.include <prog.mk>
+
+PROG =		SUNW_filesys_rcm.so
+OBJECTS =	filesys_rcm.o
+LDOPTS =	$(GSHARED) -Wl,-hSUNW_filesys_rcm.so
+
+.include <prog.mk>
+
+PROG =		SUNW_ibpart_rcm.so
+OBJECTS =	ibpart_rcm.o
+LDOPTS =	$(GSHARED) -Wl,-hSUNW_ibpart_rcm.so
+LIBS =		rcm c dladm nvpair
+
+.include <prog.mk>
+
+PROG =		SUNW_ip_anon_rcm.so
+OBJECTS =	ip_anon_rcm.o
+LDOPTS =	$(GSHARED) -Wl,-hSUNW_ip_anon_rcm.so
+LIBS =		rcm c inetutil
+
+.include <prog.mk>
+
+PROG =		SUNW_ip_rcm.so
+OBJECTS =	ip_rcm.o
+LDOPTS =	$(GSHARED) -Wl,-hSUNW_ip_rcm.so
+LIBS =		rcm c inetutil dladm ipmp ipadm nvpair socket gen
+
+.include <prog.mk>
+
+PROG =		SUNW_mpxio_rcm.so
+OBJECTS =	mpxio_rcm.o
+LDOPTS =	$(GSHARED) -Wl,-hSUNW_mpxio_rcm.so
+LIBS =		rcm c devinfo
+
+.include <prog.mk>
+
+PROG =		SUNW_network_rcm.so
+OBJECTS =	network_rcm.o
+LDOPTS =	$(GSHARED) -Wl,-hSUNW_network_rcm.so
+LIBS =		rcm c dladm nvpair devinfo
+
+.include <prog.mk>
+
+PROG =		SUNW_pool_rcm.so
+OBJECTS =	pool_rcm.o
+LDOPTS =	$(GSHARED) -Wl,-hSUNW_pool_rcm.so
+LIBS =		rcm c pool nvpair
+
+.include <prog.mk>
+
+PROG =		SUNW_swap_rcm.so
+OBJECTS =	swap_rcm.o
+LDOPTS =	$(GSHARED) -Wl,-hSUNW_swap_rcm.so
+LIBS =		rcm c
+
+.include <prog.mk>
+
+PROG =		SUNW_vlan_rcm.so
+OBJECTS =	vlan_rcm.o
+LDOPTS =	$(GSHARED) -Wl,-hSUNW_vlan_rcm.so
+LIBS =		rcm c dladm nvpair
+
+.include <prog.mk>
+
+PROG =		SUNW_vnic_rcm.so
+OBJECTS =	vnic_rcm.o
+LDOPTS =	$(GSHARED) -Wl,-hSUNW_vnic_rcm.so
+
+.include <prog.mk>
+
+PROG =		rcm_daemon
+BINDIR =	usr/lib/rcm
+OBJECTS =	rcm_event.o rcm_main.o rcm_impl.o rcm_subr.o rcm_lock.o \
+		rcm_script.o
+MAPFILES =	$(D)/common/mapfile-intf $(MAPFILE.NGB)
+LDOPTS =
+LIBS =		rcm nvpair
+
+.include <prog.mk>

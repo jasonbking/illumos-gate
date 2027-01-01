@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		fmd_msg
+VERS =		.1
+PLUGINDIR =	usr/lib/fm
+DEVLINK =	yes
+HDRS =		fmd_msg.h
+HDRDIR =	$(D)/common
+HDRDEST =	fm
+OBJECTS =	fmd_msg.o
+SRCDIRS =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+CPPOPTS =	-I$(D)/common -I$(D)
+WARN =		-_gcc=-Wno-switch $(CNOWARN_UNINIT)
+BIGPIC =	yes
+VERBOSE =	both
+SMOFF =		all_func_returns
+LIBS =		nvpair c
+
+.include <lib.mk>

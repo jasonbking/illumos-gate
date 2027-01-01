@@ -1,0 +1,51 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+BINDIR =	usr/lib/fwflash/verify
+SRCDIRS =	$(D)/vendor
+MAPFILES =	$(D)/vendor/mapfile-vers
+COPTS =		$(C_PICFLAGS)
+TEXTDOMAIN =	SUNW_OST_OSLIB
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-address
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+
+PROG =		hermon-MELLANOX.so
+MODE =		755
+OBJECTS =	hermon-MELLANOX.o
+LDOPTS =	$(GSHARED) -Wl,-hhermon-MELLANOX.so $(ZTEXT) $(ZDEFS) -R/usr/lib/fwflash/identify -L$(D)
+ARCHIVES =	$(ROOT)/usr/lib/fwflash/identify/hermon.so
+LIBS =		c
+
+.include <prog.mk>
+
+PROG =		sd-GENERIC.so
+MODE =		0755
+OBJECTS =	sd-GENERIC.o
+LDOPTS =	$(GSHARED) -Wl,-hsd-GENERIC.so $(ZTEXT) $(ZDEFS) -R/usr/lib/scsi \
+		-L$(ROOT)/usr/lib/scsi
+ARCHIVES =
+LIBS =		c scsi
+
+.include <prog.mk>
+
+PROG =		tavor-MELLANOX.so
+MODE =		0755
+OBJECTS =	tavor-MELLANOX.o
+LDOPTS =	$(GSHARED) -Wl,-htavor-MELLANOX.so $(ZTEXT) $(ZDEFS)
+LIBS =		c
+
+.include <prog.mk>
+
+$(D)/hermon-MELLANOX.so $(D)/sd-GENERIC.so $(D)/tavor-MELLANOX.so: MAPFILE.NES =
+$(D)/hermon-MELLANOX.so $(D)/sd-GENERIC.so $(D)/tavor-MELLANOX.so: \
+    ZGUIDANCE = -Wl,-zguidance=noasserts

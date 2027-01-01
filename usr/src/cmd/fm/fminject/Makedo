@@ -1,0 +1,34 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		fminject
+BINDIR =	usr/lib/fm/fmd
+OBJECTS =	inj_cmds.o inj_decl.o inj_defn.o inj_err.o inj_hash.o \
+		inj_list.o inj_log.o inj_main.o inj_string.o inj_umem.o \
+		inj_util.o inj_grammar.o inj_lex.o
+SRCDIRS =	$(D) $(D)/common
+GENHDRS =	$(D)/inj_grammar.h
+CPPOPTS =	-I$(D) -I$(D)/common
+WARN =		-_gcc=-Wno-switch $(CNOWARN_UNINIT) -_gcc=-Wno-type-limits \
+		-_gcc=-Wno-unused-variable
+CTF =		objs
+LDOPTS =	-R/usr/lib/fm -L$(ROOT)/usr/lib/fm
+LIBS =		fmd_log sysevent nvpair umem
+
+.include <prog.mk>
+
+$(D)/inj_grammar.c + $(D)/inj_grammar.h: $(D)/common/inj_grammar.y
+	cd $(@D); $(YACC) -d common/inj_grammar.y; $(MV) y.tab.c inj_grammar.c; \
+	    $(MV) y.tab.h inj_grammar.h
+$(D)/inj_lex.c: $(D)/common/inj_lex.l
+	$(LEX) -t -v $< > $@
+$(D)/inj_grammar.o $(D)/inj_lex.o: CERRWARN += -_gcc=-Wno-unused-label
+CLOBBER +=	$(D)/inj_grammar.c $(D)/inj_grammar.h $(D)/inj_lex.c

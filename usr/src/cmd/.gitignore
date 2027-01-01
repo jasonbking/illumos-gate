@@ -42,6 +42,7 @@ abi/appcert/static_prof/i386/static_prof
 abi/appcert/static_prof/static_prof
 abi/apptracecmd/apptrace
 abi/spectrans/spec2map/i386/spec2map
+abi/spectrans/spec2map/spec2map
 abi/spectrans/spec2trace/i386/spec2trace
 
 acct/acct
@@ -224,6 +225,7 @@ bdiff/bdiff
 beadm/beadm
 
 bhyve/amd64/bhyve
+bhyve/bhyve
 bhyve/test/tests/mevent/lists_delete
 bhyve/test/tests/mevent/mevent_test
 bhyve/test/tests/mevent/read_disable
@@ -408,6 +410,7 @@ col/col
 compress/compress
 
 connstat/connstat
+consadm/consadm
 
 consadm/i386/consadm
 
@@ -673,11 +676,17 @@ find/find.xpg4
 flowadm/flowadm
 
 flowstat/flowstat
+fm/eversholt/eftinfo/eftinfo
+fm/eversholt/eftinfo/escparse.c
 
 fm/eversholt/eftinfo/i386/eftinfo
 fm/eversholt/eftinfo/i386/y.output
+fm/eversholt/eftinfo/y.output
+fm/eversholt/esc/esc
+fm/eversholt/esc/escparse.c
 fm/eversholt/esc/i386/esc
 fm/eversholt/esc/i386/y.output
+fm/eversholt/esc/y.output
 fm/eversholt/files/i386/disk.eft
 fm/eversholt/files/i386/i86pc/amd64.eft
 fm/eversholt/files/i386/i86pc/gcpu.eft
@@ -695,28 +704,45 @@ fm/eversholt/files/i386/sensor.eft
 fm/eversholt/files/i386/storage.eft
 fm/eversholt/native/i386/esc
 fm/eversholt/native/i386/y.output
+fm/fmadm/fmadm
 fm/fmadm/i386/fmadm
 fm/fmd/common/fmd_error.c
 fm/fmd/common/fmd_rpc_adm.h
 fm/fmd/common/fmd_rpc_api.h
+fm/fmd/fmd
+fm/fmd/fmd_svc_adm.c
+fm/fmd/fmd_svc_api.c
+fm/fmd/fmd_xdr_adm.c
+fm/fmd/fmd_xdr_api.c
 fm/fmd/i386/fmd
 fm/fmd/i386/fmd_svc_adm.c
 fm/fmd/i386/fmd_svc_api.c
 fm/fmd/i386/fmd_xdr_adm.c
 fm/fmd/i386/fmd_xdr_api.c
+fm/fmdump/fmdump
 fm/fmdump/i386/fmdump
+fm/fminject/fminject
 fm/fminject/i386/fminject
 fm/fminject/i386/inj_grammar.c
 fm/fminject/i386/inj_grammar.h
 fm/fminject/i386/inj_lex.c
+fm/fminject/inj_grammar.c
+fm/fminject/inj_grammar.h
+fm/fminject/inj_lex.c
+fm/fmstat/fmstat
 fm/fmstat/i386/fmstat
 fm/fmstat/i386/timestamp.c
+fm/fmtopo/fmtopo
 fm/fmtopo/i386/fmtopo
 fm/ipmitopo/i386/ipmitopo
+fm/ipmitopo/ipmitopo
 fm/mcdecode/mcdecode
+fm/modules/common/eversholt/escparse.c
 fm/notify/smtp-notify/i386/process_msg_template.sh
 fm/notify/smtp-notify/i386/smtp-notify
+fm/notify/smtp-notify/smtp-notify
 fm/notify/snmp-notify/i386/snmp-notify
+fm/notify/snmp-notify/snmp-notify
 fm/scripts/buildcode
 fm/scripts/bustcode
 fm/scripts/dictck
@@ -1256,6 +1282,16 @@ mdb/intel/ia32/mdb/mdb_grammar.c
 mdb/intel/ia32/mdb/mdb_grammar.h
 mdb/intel/ia32/mdb/mdb_lex.c
 mdb/intel/ia32/mdb/y.output
+mdb/intel/kmdb/amd64/kmdb_context_off.h
+mdb/intel/kmdb/amd64/kmdb_modlinktest.c
+mdb/intel/kmdb/amd64/mapfile
+mdb/intel/mdb/amd64/mdb
+mdb/intel/mdb/i386/mdb
+mdb/intel/mdb/mdb_grammar.c
+mdb/intel/mdb/mdb_grammar.h
+mdb/intel/mdb/mdb_lex.c
+mdb/intel/mdb/y.output
+mdb/intel/mdb_ks/amd64/mdb_ks
 mdb/tools/scripts/hdr2map
 mdb/tools/scripts/map2linktest
 mdb/tools/scripts/mdb
@@ -1279,6 +1315,7 @@ mknod/mknod
 mkpwdict/mkpwdict
 
 mktemp/mktemp
+modload/add_drv
 
 modload/amd64/add_drv
 modload/amd64/modinfo
@@ -1286,6 +1323,11 @@ modload/amd64/modload
 modload/amd64/modunload
 modload/amd64/rem_drv
 modload/amd64/update_drv
+modload/modinfo
+modload/modload
+modload/modunload
+modload/rem_drv
+modload/update_drv
 
 more/more
 
@@ -1537,6 +1579,7 @@ rcap/rcapstat/timestamp.c
 rcap/rcapstat/utils.c
 
 rcm_daemon/i386/rcm_daemon
+rcm_daemon/rcm_daemon
 
 rctladm/rctladm
 
@@ -1625,7 +1668,9 @@ sbdadm/sbdadm
 script/script
 
 scsi/sestopo/i386/sestopo
+scsi/sestopo/sestopo
 scsi/smp/i386/smp
+scsi/smp/smp
 
 sdiff/sdiff
 
@@ -1939,6 +1984,8 @@ sgs/m4/common/m4y.c
 sgs/m4/common/m4y_xpg4.c
 sgs/m4/i386/m4
 sgs/m4/i386/m4.xpg4
+sgs/m4/m4
+sgs/m4/m4.xpg4
 sgs/mcs/amd64/mcs
 sgs/mcs/i386/mcs
 sgs/messages/i386/ar
@@ -2146,6 +2193,7 @@ svc/svcprop/svcprop
 svc/svcs/svcs
 
 svr4pkg/installf/installf
+svr4pkg/libinst/scriptvfy.c
 svr4pkg/pkgadd/pkgadd
 svr4pkg/pkgadm/pkgadm
 svr4pkg/pkgchk/pkgchk

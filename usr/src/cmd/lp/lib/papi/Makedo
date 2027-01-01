@@ -1,0 +1,41 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		psm-lpsched.so.1
+BINDIR =	usr/lib/print
+MODE =		755
+OBJECTS =	lpsched-msgs.o lpsched-service.o lpsched-printers.o \
+		lpsched-jobs.o lpsched-misc.o service.o printer.o job.o ppd.o \
+		library.o
+MAPFILES =	$(D)/mapfile
+CPPFIRST =	-I$(D) -Icmd/lp/include -Ilib/print/libpapi-common/common
+CPPOPTS =	-D_REENTRANT -DPIC
+COPTS =		$(C_PICFLAGS) $(CTF_FLAGS_32)
+WARN =		-_gcc=-Wno-sequence-point \
+		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-value \
+		-_gcc=-Wno-unused-function -_gcc=-Wno-clobbered \
+		-_gcc=-Wno-empty-body -_gcc=-Wno-extra -_gcc=-Wno-address
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+SYMLINKS =	usr/lib/print/psm-lpsched.so psm-lpsched.so.1
+LDOPTS =	$(GSHARED) -Wl,-hpsm-lpsched.so.1 $(ZTEXT) $(ZDEFS)
+ARCHIVES =	cmd/lp/lib/msgs/liblpmsg.a cmd/lp/lib/printers/liblpprt.a \
+		cmd/lp/lib/class/liblpcls.a cmd/lp/lib/requests/liblpreq.a \
+		cmd/lp/lib/secure/liblpsec.a cmd/lp/lib/forms/liblpfrm.a \
+		cmd/lp/lib/access/liblpacc.a cmd/lp/lib/lp/liblp.a
+LIBS =		curses c
+
+.include <prog.mk>
+
+$(D)/psm-lpsched.so.1: MAPFILE.NES =

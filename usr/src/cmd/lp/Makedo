@@ -1,0 +1,21 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+SYMLINKS =	var/spool/lp/admins/lp ../../../../etc/lp \
+		var/spool/lp/bin ../../../usr/lib/lp/bin \
+		var/spool/lp/logs ../../lp/logs \
+		etc/lp/logs ../../var/lp/logs \
+		var/spool/lp/model ../../../usr/lib/lp/model
+DIRS =		usr/lib/lp/model etc/lp/classes etc/lp/forms etc/lp/interfaces \
+		etc/lp/printers etc/lp/pwheels etc/lp/ppd var/lp/logs \
+		var/spool/lp/requests var/spool/lp/system
+
+.include <prog.mk>

@@ -11,5 +11,6 @@
 
 FILES =		444 lib/svc/manifest/application/print ppd-cache-update.xml \
 		0555 lib/svc/method ppd-cache-update
+DIRS =		var/lp/ppd/caches
 
 .include <prog.mk>

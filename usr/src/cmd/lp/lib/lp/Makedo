@@ -1,0 +1,33 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+ARCHIVE =	lp
+OBJECTS =	Syscalls.o Sys_malloc.o addlist.o addstring.o appendlist.o \
+		alerts.o charset.o cs_strcmp.o cs_strncmp.o dellist.o dashos.o \
+		dirs.o duplist.o files.o freelist.o getlist.o getname.o \
+		getpaths.o getspooldir.o isterminfo.o joinlist.o lenlist.o \
+		lp_errno.o makepath.o makestr.o mergelist.o next.o printlist.o \
+		sdn.o sprintlist.o searchlist.o set_charset.o set_pitch.o \
+		set_size.o sop.o strip.o syntax.o tidbit.o tx.o wherelist.o \
+		which.o
+CPPFIRST =	-Icmd/lp/include
+COPTS =		$(C_PICFLAGS)
+WARN =		-_gcc=-Wno-sequence-point \
+		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-value \
+		-_gcc=-Wno-unused-function -_gcc=-Wno-clobbered \
+		-_gcc=-Wno-empty-body -_gcc=-Wno-extra -_gcc=-Wno-address
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+
+.include <prog.mk>

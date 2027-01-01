@@ -94,6 +94,12 @@ include $(SRC)/Makefile.master
 #			one for the kind of processor
 #	VARIANTS	xpg4 and/or xpg6, to build the command for those as well
 #	XPG4_OBJECTS	more objects for the VARIANTS
+#	XPG4FLAGS	what to define for xpg4, default: -DXPG4, none for nothing
+#	XPG6FLAGS	the same for xpg6, default: -DXPG4 -DXPG6
+#	OBJECTS_xpg4, OBJECTS_xpg6, CPPOPTS_xpg4, CPPOPTS_xpg6, CPPFIRST_xpg4,
+#	CPPFIRST_xpg6, LIBS_xpg4, LIBS_xpg6, LIBS_std
+#			what to add to OBJECTS, CPPOPTS and so on for just that one,
+#			std is the one in BINDIR
 #	LINKS		other names of the command, with a / for ones in another
 #			directory
 #	ARCHIVE		name of a static library, without lib, to build in place of
@@ -116,7 +122,13 @@ include $(SRC)/Makefile.master
 #	FILES		other files to install, three words for each: the mode, the
 #			directory to install it in, and where it is in the
 #			component's directory
+#	FILESAS		the same with another name, three words for each: the mode,
+#			the path to install it as, and where it is
+#	DIRS		directories to make that nothing is installed in, such as ones
+#			that a daemon writes to
 #	SYMLINKS	pairs of a symbolic link to install and where it goes
+#	HARDLINKS	pairs of a hard link to install and the installed file that
+#			it's for, if that isn't the command, see LINKS
 #	BITS		32 and/or 64
 #	OBJECTS		objects; a command without them is built from PROG.c
 #	SRCDIRS		where their sources are, default: the component's directory
@@ -146,7 +158,10 @@ COMPONENT =	LIB VERS ROOTFS DEVLINK COMPAT HDRS HDRDIR HDRDEST GENHDRS \
 		JAVASRCS CLASSPATH JAVAOPTS MANIFEST SRCS CPPFIRST_32 \
 		CPPFIRST_64 ASTLICENSE ASTHDRS PLUGINDIR_64 RUNPATH_64 \
 		ARCHIVES_64 FMDTYPE FMLIBS ASTSRC ASTDIRS ASTCOPIES ASTMORE \
-		BINDIR_32 BINDIR_64 ISAEXEC ASTSED ASTNOTE
+		BINDIR_32 BINDIR_64 ISAEXEC ASTSED ASTNOTE FILESAS DIRS \
+		HARDLINKS XPG4FLAGS XPG6FLAGS LIBS_std OBJECTS_xpg4 \
+		OBJECTS_xpg6 CPPOPTS_xpg4 CPPOPTS_xpg6 CPPFIRST_xpg4 \
+		CPPFIRST_xpg6 LIBS_xpg4 LIBS_xpg6
 
 # For CPPOPTS: one of these is empty, depending on whether it's a DEBUG build
 DEBUGDEF =
@@ -203,6 +218,7 @@ LDFLAGS.cmd =	$(BDIRECT) $(ENVLDFLAGS1) $(ENVLDFLAGS2) $(ENVLDFLAGS3) \
 #
 CLOBBER :=
 LINKED_32 :=
+LINKSTO :=
 LINKED_64 :=
 
 # More directories in the proto area; prog.mk and component.mk add those that they

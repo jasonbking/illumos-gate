@@ -9,6 +9,8 @@
 # http://www.illumos.org/license/CDDL.
 #
 
+.local N P
+
 #
 # Let everything that is linked depend on the libraries that it's linked with.
 # This comes after all components, since those can be in any order. Libraries
@@ -20,4 +22,24 @@
 $(t): $(INSTALLED_$(l)_$(b))
 .endfor
 .endfor
+.endfor
+
+#
+# A symbolic link to something that isn't there yet would be made again the next
+# time, so make what it points to first, if that's from here. N is what's left of
+# the path in the link without the ../ in front of it, and P the directory that
+# it starts from.
+#
+.for l t in $(LINKSTO)
+P :=		$(ROOT)/$(l|dir)
+N :=		$(t:./%=%)
+.for i in 1 2 3 4 5 6 7 8
+.if !empty(N|match ../*)
+N :=		$(N:../%=%)
+P :=		$(P|dir)
+.endif
+.endfor
+.if target($(P)/$(N))
+$(ROOT)/$(l): | $(P)/$(N)
+.endif
 .endfor

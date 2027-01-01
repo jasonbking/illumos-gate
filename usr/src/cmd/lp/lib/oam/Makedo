@@ -1,0 +1,31 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+ARCHIVE =	lpoam
+OBJECTS =	agettxt.o buffers.o fmtmsg.o e_adm__msgs.o e_can__msgs.o \
+		e_cmb__msgs.o e_fl__msgs.o e_for__msgs.o e_lp__msgs.o \
+		e_lpp__msgs.o e_lpu__msgs.o e_mov__msgs.o e_sht__msgs.o \
+		e_stat__msgs.o e_sys__msgs.o
+GENHDRS =	cmd/lp/include/oam_def.h
+CPPFIRST =	-Icmd/lp/include
+TEXTDOMAIN =	SUNW_OST_OSLIB
+SMATCH =	off
+VERBOSE =	no
+
+.include <prog.mk>
+
+.local TEXTSRCS
+TEXTSRCS =	adm can cmb fl for lp lpp lpu mov sht stat sys
+# Both scripts make the same temporary files
+cmd/lp/include/oam_def.h $(TEXTSRCS:%=+ $(D)/e_%__msgs.c): \
+    $(D)/msg.source $(D)/gen-defs $(D)/gen-text
+	cd $(D); sh gen-defs > ../../include/oam_def.h; sh gen-text
+CLOBBER +=	cmd/lp/include/oam_def.h $(TEXTSRCS:%=$(D)/e_%__msgs.c)

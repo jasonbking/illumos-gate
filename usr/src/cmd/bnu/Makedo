@@ -50,6 +50,11 @@ SYMLINKS =	var/spool/uucp/.Admin ../../uucp/.Admin \
 		var/spool/uucp/.Sequence ../../uucp/.Sequence \
 		var/spool/uucp/.Status ../../uucp/.Status \
 		etc/uucp/remote.unknown ../../usr/lib/uucp/remote.unknown
+DIRS =		var/spool/locks var/uucp/.Admin var/uucp/.Log var/uucp/.Old \
+		var/uucp/.Sequence var/uucp/.Status var/spool/uucp/.Corrupt \
+		var/spool/uucp/.Workspace var/spool/uucp/.Xqtdir \
+		var/uucp/.Log/uucico var/uucp/.Log/uucp var/uucp/.Log/uux \
+		var/uucp/.Log/uuxqt
 
 .include <prog.mk>
 

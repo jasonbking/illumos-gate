@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		pppd
+MODE =		04555
+OBJECTS =	auth.o ccp.o chap.o demand.o fsm.o ipcp.o ipv6cp.o lcp.o \
+		magic.o main.o options.o sys-solaris.o upap.o utils.o \
+		multilink.o cbcp.o chap_ms.o
+CPPOPTS =	-DPLUGIN -DSVR4 -DSOL2 -DINET6 -D_PATH_VARRUN='"/var/run/"' \
+		-DNEGOTIATE_FCS -DCBCP_SUPPORT -DALLOW_PAM -DHAS_SHADOW \
+		-DHAVE_MMAP -DCOMP_TUNE -DMUX_FRAME $(DEBUGDEF) -DHAVE_CRYPT_H \
+		-DUSE_CRYPT -DHAVE_LIBMD -DCHAPMS -DMSLANMAN -DCHAPMSV2
+WARN =		$(CNOWARN_UNINIT)
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LDOPTS =	-R/etc/ppp/plugins -R/usr/lib/inet/ppp
+LIBS =		pam md socket nsl dlpi
+FILES =		0550 usr/sbin asppp2pppd
+
+.include <prog.mk>

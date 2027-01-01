@@ -1,0 +1,23 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+OBJECTS =	x86pi.o x86pi_bay.o x86pi_bboard.o x86pi_chassis.o \
+		x86pi_generic.o x86pi_hostbridge.o x86pi_subr.o did.o \
+		did_hash.o did_props.o
+SRCDIRS =	lib/fm/topo/modules/common/pcibus
+CPPOPTS =	-I$(D) -I$(ROOT)/usr/platform/i86pc/include \
+		-Ilib/fm/topo/libtopo/common \
+		-Ilib/fm/topo/modules/common/pcibus \
+		-Ilib/fm/topo/modules/common/hostbridge \
+		-Ilib/fm/topo/modules/common/usb
+LIBS =		smbios devinfo uutil pcidb
+
+.include <topo.mk>

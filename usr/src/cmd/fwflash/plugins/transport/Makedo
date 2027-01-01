@@ -1,0 +1,72 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+BINDIR =	usr/lib/fwflash/identify
+SRCDIRS =	$(D)/common
+COPTS =		$(C_PICFLAGS)
+TEXTDOMAIN =	SUNW_OST_OSLIB
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-address
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+
+PROG =		hermon.so
+MODE =		0755
+OBJECTS =	hermon.o
+MAPFILES =	$(D)/common/mapfile-vers $(D)/common/mapfile-vers-hermon
+LDOPTS =	$(GSHARED) -Wl,-hhermon.so $(ZTEXT) $(ZDEFS)
+LIBS =		devinfo c
+
+.include <prog.mk>
+
+PROG =		sd.so
+MODE =		0755
+OBJECTS =	sd.o
+MAPFILES =	$(D)/common/mapfile-vers $(D)/common/mapfile-vers-plus
+LDOPTS =	$(GSHARED) -Wl,-hsd.so $(ZTEXT) $(ZDEFS) -R/usr/lib/scsi \
+		-L$(ROOT)/usr/lib/scsi
+LIBS =		devinfo scsi umem c
+
+.include <prog.mk>
+
+PROG =		ses.so
+MODE =		755
+OBJECTS =	ses.o
+MAPFILES =	$(D)/common/mapfile-vers
+LDOPTS =	$(GSHARED) -Wl,-hses.so $(ZTEXT) $(ZDEFS) -R/usr/lib/scsi \
+		-L$(ROOT)/usr/lib/scsi
+LIBS =		devinfo scsi ses nvpair c
+SYMLINKS =	usr/lib/fwflash/identify/sgen.so ses.so
+
+.include <prog.mk>
+
+PROG =		tavor.so
+MODE =		0755
+OBJECTS =	tavor.o
+LDOPTS =	$(GSHARED) -Wl,-htavor.so $(ZTEXT) $(ZDEFS)
+LIBS =		devinfo c
+
+.include <prog.mk>
+
+PROG =		ufm.so
+MODE =		0755
+OBJECTS =	ufm.o
+MAPFILES =	$(D)/common/mapfile-vers $(D)/common/mapfile-vers-plus
+LDOPTS =	$(GSHARED) -Wl,-hufm.so $(ZTEXT) $(ZDEFS)
+LIBS =		devinfo pcidb nvpair c
+
+.include <prog.mk>
+
+$(D)/hermon.so $(D)/sd.so $(D)/ses.so $(D)/tavor.so $(D)/ufm.so: MAPFILE.NES =
+
+.for p in hermon.so sd.so ses.so tavor.so ufm.so
+$(D)/$(p): ZGUIDANCE = -Wl,-zguidance=noasserts
+.endfor

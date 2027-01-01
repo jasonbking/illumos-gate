@@ -1,0 +1,42 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		fmevent
+VERS =		.1
+PLUGINDIR =	lib/fm
+DEVLINK =	yes
+HDRS =		libfmevent.h libfmevent_ruleset.h
+HDRDIR =	$(D)/common
+HDRDEST =	fm
+OBJECTS =	fmev_subscribe.o fmev_evaccess.o fmev_errstring.o fmev_util.o \
+		fmev_publish.o
+SRCDIRS =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+CPPOPTS =	-I$(D)/common -I$(D) $(DEBUGDEF)
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-function \
+		$(CNOWARN_UNINIT)
+STD =		$(CSTD_GNU99)
+BIGPIC =	yes
+VERBOSE =	both
+RUNPATH =	usr/lib/fm
+LIBS =		umem nvpair uutil sysevent topo c
+SYMLINKS =	usr/lib/fm/libfmevent.so.1 ../../../lib/fm/libfmevent.so.1 \
+		usr/lib/fm/libfmevent.so ../../../lib/fm/libfmevent.so.1 \
+		usr/lib/fm/$(MACH64)/libfmevent.so.1 \
+		../../../../lib/fm/$(MACH64)/libfmevent.so.1 \
+		usr/lib/fm/$(MACH64)/libfmevent.so \
+		../../../../lib/fm/$(MACH64)/libfmevent.so.1
+
+.include <lib.mk>
+
+$(D)/common/fmev_errstring.c: $(D)/common/mkerror.sh $(D)/common/libfmevent.h
+	sh $(@|dir)/mkerror.sh $(@|dir)/libfmevent.h > $@
+CLOBBER +=	$(D)/common/fmev_errstring.c

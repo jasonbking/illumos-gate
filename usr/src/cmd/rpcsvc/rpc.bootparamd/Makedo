@@ -1,0 +1,24 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		rpc.bootparamd
+BINDIR =	usr/sbin
+OBJECTS =	bootparam_ip_route.o bootparam_prot_svc.o bootparam_prot_xdr.o \
+		bootparam_subr.o
+CPPFIRST =	-I$(D)
+CPPOPTS =	-DSYSV
+WARN =		-_gcc=-Wno-parentheses
+VERBOSE =	no
+CTF =		no
+LIBS =		socket nsl
+FILES =		444 lib/svc/manifest/network/rpc bootparams.xml
+
+.include <prog.mk>

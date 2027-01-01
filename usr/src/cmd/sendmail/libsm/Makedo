@@ -1,0 +1,35 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+ARCHIVE =	sm
+OBJECTS =	assert.o cf.o clock.o clrerr.o config.o debug.o errstring.o \
+		exc.o fclose.o feof.o ferror.o fflush.o fget.o findfp.o \
+		flags.o fopen.o fpos.o fprintf.o fpurge.o fput.o fread.o \
+		fscanf.o fseek.o fvwrite.o fwalk.o fwrite.o get.o heap.o \
+		ldap.o makebuf.o match.o mbdb.o memstat.o niprop.o path.o \
+		put.o refill.o rewind.o rpool.o setvbuf.o sem.o shm.o signal.o \
+		smstdio.o snprintf.o sscanf.o stdio.o strcasecmp.o strdup.o \
+		strerror.o strexit.o string.o stringf.o strio.o strl.o \
+		strrevcmp.o strto.o test.o ungetc.o util.o vasprintf.o \
+		vfprintf.o vfscanf.o vprintf.o vsnprintf.o wbuf.o wsetup.o \
+		xtrap.o
+CPPFIRST =	-I$(D) -Icmd/sendmail/src -Icmd/sendmail/include
+CPPOPTS =	-DNDBM -DNEWDB -DNIS -DUSERDB -DMAP_REGEX -DLDAPMAP \
+		-DSOLARIS=21100 -D_FILE_OFFSET_BITS=64
+WARN =		-_gcc=-Wno-clobbered -_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-implicit-function-declaration -_gcc=-Wno-empty-body \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-but-set-parameter \
+		-_gcc=-Wno-unused-but-set-variable -_gcc=-Wno-type-limits
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+
+.include <prog.mk>

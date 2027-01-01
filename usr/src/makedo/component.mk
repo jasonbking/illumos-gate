@@ -32,3 +32,24 @@ ROOTDIRS +=	$(ROOT)/$(d)
 install_h: $(F)
 .endif
 .endfor
+
+.for d in $(DIRS)
+$(D): | $(ROOT)/$(d)
+ROOTDIRS +=	$(ROOT)/$(d)
+.endfor
+
+.for m t f in $(FILESAS)
+$(ROOT)/$(t): FILEMODE = $(m)
+$(ROOT)/$(t): $(D)/$(f) | $(ROOT)/$(t|dir)
+	$(INS.rename)
+$(D): $(ROOT)/$(t)
+ROOTDIRS +=	$(ROOT)/$(t|dir)
+.endfor
+
+.for l t in $(HARDLINKS)
+$(ROOT)/$(l): $(ROOT)/$(t) | $(ROOT)/$(l|dir)
+	$(RM) $@
+	$(LN) $< $@
+$(D): $(ROOT)/$(l)
+ROOTDIRS +=	$(ROOT)/$(l|dir)
+.endfor

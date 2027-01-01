@@ -1,0 +1,68 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		bhyve
+BINDIR =	usr/sbin
+BITS =		64
+OBJECTS =	acpi.o acpi_device.o basl.o bhyvegc.o bhyverun.o block_if.o \
+		bootrom.o config.o console.o crc16.o gdb.o hexdump.o ilstr.o \
+		iov.o mem.o mevent.o net_backend_dlpi.o net_backends.o \
+		net_utils.o pci_ahci.o pci_e82545.o pci_emul.o \
+		pci_hostbridge.o pci_irq.o pci_nvme.o pci_uart.o \
+		pci_virtio_9p.o pci_virtio_block.o pci_virtio_console.o \
+		pci_virtio_net.o pci_virtio_rnd.o pci_virtio_scsi.o \
+		pci_virtio_scsi_uscsi.o pci_virtio_viona.o pci_xhci.o \
+		privileges.o qemu_fwcfg.o qemu_loader.o smbiostbl.o \
+		sockstream.o tpm_device.o tpm_emul_passthru.o tpm_emul_swtpm.o \
+		tpm_intf_crb.o tpm_ppi_qemu.o uart_backend.o uart_emul.o \
+		usb_emul.o usb_mouse.o virtio.o vmgenc.o bhyve_sol_glue.o \
+		atkbdc.o bhyverun_machdep.o e820.o inout.o ioapic.o fwctl.o \
+		mptbl.o pci_fbuf.o pci_lpc.o pci_passthru.o pctestdev.o post.o \
+		pm.o ps2kbd.o ps2mouse.o rfb.o rtc.o spinup_ap.o task_switch.o \
+		vga.o vmexit.o xmsr.o
+SRCDIRS =	$(D)/common common/hexdump common/ilstr $(D)/amd64
+CPPFIRST =	-I$(D)/common -Icompat/bhyve -Icontrib/bhyve \
+		-Icompat/bhyve/amd64 -Icontrib/bhyve/amd64 \
+		-Icontrib/bhyve/dev/usb/controller -Icontrib/bhyve/dev/mii \
+		-Ilib/lib9p/common -Iuts/common/io/e1000api
+CPPOPTS =	-Iuts/intel/io/vmm -Iuts/common -Iuts/intel -DWITHOUT_CAPSICUM \
+		-DOPENSSL_API_COMPAT=10101 -I$(D)/amd64
+WARN =		-_gcc=-Wimplicit-function-declaration
+STD =		$(CSTD_GNU99)
+CTF =		objs
+LDOPTS =	-Wl,-zaslr $(ZASSERTDEFLIB)=libz.so $(ZASSERTDEFLIB)=libcrypto.so \
+		-L$(ROOT)/usr/lib/scsi/$(MACH64) -R/usr/lib/scsi/$(MACH64)
+LIBS =		9p cmdutils crypto dladm dlpi idspace md nsl nvpair scsi \
+		socket umem uuid vmmapi z
+
+.include <prog.mk>
+
+$(D)/pci_virtio_scsi_uscsi.o: CERRWARN += -_gcc=-Wswitch-default
+$(D)/acpi.o $(D)/acpi_device.o $(D)/basl.o $(D)/bhyvegc.o \
+    $(D)/bhyverun.o $(D)/block_if.o $(D)/bootrom.o $(D)/config.o \
+    $(D)/console.o $(D)/crc16.o $(D)/gdb.o $(D)/hexdump.o $(D)/ilstr.o \
+    $(D)/iov.o $(D)/mem.o $(D)/mevent.o $(D)/net_backend_dlpi.o \
+    $(D)/net_backends.o $(D)/net_utils.o $(D)/pci_ahci.o $(D)/pci_e82545.o \
+    $(D)/pci_emul.o $(D)/pci_hostbridge.o $(D)/pci_irq.o $(D)/pci_nvme.o \
+    $(D)/pci_uart.o $(D)/pci_virtio_9p.o $(D)/pci_virtio_block.o \
+    $(D)/pci_virtio_console.o $(D)/pci_virtio_net.o $(D)/pci_virtio_rnd.o \
+    $(D)/pci_virtio_scsi.o $(D)/pci_virtio_viona.o $(D)/pci_xhci.o \
+    $(D)/privileges.o $(D)/qemu_fwcfg.o $(D)/qemu_loader.o \
+    $(D)/smbiostbl.o $(D)/sockstream.o $(D)/tpm_device.o \
+    $(D)/tpm_emul_passthru.o $(D)/tpm_emul_swtpm.o $(D)/tpm_intf_crb.o \
+    $(D)/tpm_ppi_qemu.o $(D)/uart_backend.o $(D)/uart_emul.o \
+    $(D)/usb_emul.o $(D)/usb_mouse.o $(D)/virtio.o $(D)/vmgenc.o \
+    $(D)/bhyve_sol_glue.o $(D)/atkbdc.o $(D)/bhyverun_machdep.o \
+    $(D)/e820.o $(D)/inout.o $(D)/ioapic.o $(D)/fwctl.o $(D)/mptbl.o \
+    $(D)/pci_fbuf.o $(D)/pci_lpc.o $(D)/pci_passthru.o $(D)/pctestdev.o \
+    $(D)/post.o $(D)/pm.o $(D)/ps2kbd.o $(D)/ps2mouse.o $(D)/rtc.o \
+    $(D)/spinup_ap.o $(D)/task_switch.o $(D)/vga.o $(D)/vmexit.o \
+    $(D)/xmsr.o: CERRWARN += -_smatch=--disable=all_func_returns

@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		snmp-notify
+BINDIR =	usr/lib/fm/notify
+OBJECTS =	snmp-notify.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	$(DEBUGDEF) -I$(D) -I$(D)/common -Ilib/fm/libfmnotify/common
+WARN =		-_gcc=-Wno-parentheses
+STD =		$(CSTD_GNU99)
+CTF =		objs
+LDOPTS =	-R/usr/lib/fm -L$(ROOT)/usr/lib/fm \
+		$(ZASSERTDEFLIB)=libnetsnmp.so \
+		$(ZASSERTDEFLIB)=libnetsnmpagent.so
+LIBS =		nvpair fmevent fmd_msg fmnotify umem netsnmp netsnmpagent
+FILES =		0444 lib/svc/manifest/system/fm common/snmp-notify.xml
+
+.include <prog.mk>

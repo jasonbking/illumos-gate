@@ -1,0 +1,50 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		topo
+VERS =		.1
+PLUGINDIR =	usr/lib/fm
+DEVLINK =	yes
+HDRS =		libtopo.h topo_mod.h topo_hc.h topo_list.h topo_method.h
+HDRDIR =	$(D)/common
+HDRDEST =	fm
+OBJECTS =	cpu.o dev.o fmd.o hc.o legacy_hc.o mem.o mod.o pcie.o pkg.o \
+		svc.o sw.o zfs.o topo_2xml.o topo_alloc.o topo_builtin.o \
+		topo_digraph.o topo_digraph_xml.o topo_error.o topo_file.o \
+		topo_fmri.o topo_list.o topo_method.o topo_mod.o topo_module.o \
+		topo_node.o topo_nvl.o topo_parse.o topo_prop.o \
+		topo_protocol.o topo_rtld.o topo_snap.o topo_string.o \
+		topo_subr.o topo_tables.o topo_tree.o topo_xml.o
+SRCDIRS =	$(D)/common
+MAPFILES =	$(D)/common/mapfile-vers
+CPPOPTS =	-I$(D)/common -I$(ADJUNCT_PROTO)/usr/include/libxml2 -I$(D)
+STD =		$(CSTD_GNU99)
+BIGPIC =	yes
+VERBOSE =	both
+COPTS_32 =	-D_POSIX_PTHREAD_SEMANTICS
+LDOPTS =	$(ZASSERTDEFLIB)=libxml2.so
+LIBS =		zfs nvpair elf umem xml2 kstat uuid devinfo smbios c devid \
+		ipmi scf pcidb
+
+.include <lib.mk>
+
+$(D)/common/topo_error.c: $(D)/common/mkerror.sh $(D)/common/topo_error.h \
+    $(D)/common/libtopo.h $(D)/common/topo_mod.h
+	$(MKERROR) liberrors < $(@|dir)/topo_error.h > $@
+	$(MKERROR) properrors < $(@|dir)/libtopo.h >> $@
+	$(MKERROR) methoderrors < $(@|dir)/libtopo.h >> $@
+	$(MKERROR) fmrierrors < $(@|dir)/libtopo.h >> $@
+	$(MKERROR) hdlerrors < $(@|dir)/libtopo.h >> $@
+	$(MKERROR) moderrors < $(@|dir)/topo_mod.h >> $@
+$(D)/common/topo_error.c: MKERROR = sh $(@|dir)/mkerror.sh
+$(D)/common/topo_tables.c: $(D)/common/mktables.sh $(D)/common/libtopo.h
+	sh $(@|dir)/mktables.sh $(@|dir)/libtopo.h > $@
+CLOBBER +=	$(D)/common/topo_error.c $(D)/common/topo_tables.c

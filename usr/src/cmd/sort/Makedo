@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		sort
+BITS =		64
+VARIANTS =	xpg4
+XPG4FLAGS =	none
+OBJECTS =	main.o check.o fields.o initialize.o internal.o merge.o \
+		options.o streams.o streams_array.o streams_mmap.o \
+		streams_stdio.o streams_wide.o utility.o
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-function
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+SYMLINKS =	usr/bin/amd64/sort ../../bin/sort
+
+.include <prog.mk>

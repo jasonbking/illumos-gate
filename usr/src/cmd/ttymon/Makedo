@@ -1,0 +1,50 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MAPFILES =	$(MAPFILE.NGB)
+CTF =		no
+
+PROG =		stty
+VARIANTS =	xpg4
+OBJECTS =	stty.o sttytable.o sttyparse.o
+CPPOPTS =	-DSYS_NAME -DEUC
+SYMLINKS =	usr/xpg6/bin/stty ../../bin/stty
+
+.include <prog.mk>
+
+PROG =		sttydefs
+BINDIR =	usr/sbin
+MODE =		0755
+VARIANTS =
+OBJECTS =	sttydefs.o admutil.o tmttydefs.o tmparse.o sttytable.o \
+		sttyparse.o tmglobal.o
+CPPOPTS =	-DSYS_NAME
+LIBS =		nsl
+
+.include <prog.mk>
+
+PROG =		ttyadm
+MODE =		0755
+OBJECTS =	ttyadm.o tmutil.o admutil.o
+LIBS =
+
+.include <prog.mk>
+
+PROG =		ttymon
+BINDIR =	usr/lib/saf
+OBJECTS =	ttymon.o tmglobal.o tmhandler.o tmpmtab.o tmttydefs.o \
+		tmparse.o tmsig.o tmsac.o tmchild.o tmautobaud.o tmterm.o \
+		tmutmp.o tmpeek.o tmlog.o tmlock.o tmutil.o tmexpress.o \
+		sttytable.o sttyparse.o ulockf.o
+LIBS =		nsl sec devinfo pam
+SYMLINKS =	etc/getty ../usr/lib/saf/ttymon
+
+.include <prog.mk>

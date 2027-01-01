@@ -1,0 +1,58 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+CPPOPTS =	-I$(D) -Ilib/libnsl/include -Ilib/libsldap/common -D_REENTRANT
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-address \
+		-_gcc=-Wno-unused-function
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+
+PROG =		chkey
+MODE =		4555
+OBJECTS =	update.o chkey_common.o chkey.o
+LIBS =		nsl sldap
+FILES =		444 lib/svc/manifest/network/rpc keyserv.xml
+FILESAS =	0644 etc/default/keyserv keyserv.dfl
+
+.include <prog.mk>
+
+PROG =		domainname
+OBJECTS =	domainname.o
+LIBS =		nsl
+
+.include <prog.mk>
+
+PROG =		keylogin
+OBJECTS =	keylogin.o
+
+.include <prog.mk>
+
+PROG =		keylogout
+OBJECTS =	keylogout.o
+
+.include <prog.mk>
+
+PROG =		keyserv
+BINDIR =	usr/sbin
+OBJECTS =	setkey.o detach.o key_generic.o keyserv_cache.o keyserv.o
+LIBS =		nsl mp
+
+.include <prog.mk>
+
+PROG =		newkey
+OBJECTS =	update.o chkey_common.o newkey.o selfcheck.o
+SRCDIRS =	$(D) cmd/fs.d/nfs/lib
+LIBS =		nsl sldap socket
+
+.include <prog.mk>

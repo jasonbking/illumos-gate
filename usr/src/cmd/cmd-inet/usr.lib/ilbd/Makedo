@@ -1,0 +1,26 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		ilbd
+BINDIR =	usr/lib/inet
+OBJECTS =	ilbd_main.o ilbd_support.o ilbd_sg.o ilbd_rules.o ilbd_hc.o \
+		ilbd_nat.o ilbd_scf.o
+CPPOPTS =	-D_FILE_OFFSET_BITS=64 -Icmd/cmd-inet/common -D_REENTRANT \
+		-Ilib/libilb/common -Iuts/common
+WARN =		-_gcc=-Wno-switch $(CNOWARN_UNINIT)
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		objs
+LIBS =		cmdutils socket secdb nsl ilb scf inetutil bsm
+FILES =		444 lib/svc/manifest/network/loadbalancer ilbd.xml
+
+.include <prog.mk>

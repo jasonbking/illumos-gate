@@ -1,0 +1,41 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		snoop
+BINDIR =	usr/sbin
+OBJECTS =	nfs4_xdr.o snoop.o snoop_aarp.o snoop_adsp.o snoop_aecho.o \
+		snoop_apple.o snoop_arp.o snoop_atp.o snoop_bparam.o \
+		snoop_bpdu.o snoop_capture.o snoop_dhcp.o snoop_dhcpv6.o \
+		snoop_display.o snoop_dns.o snoop_ether.o snoop_filter.o \
+		snoop_http.o snoop_icmp.o snoop_igmp.o snoop_ip.o \
+		snoop_ipaddr.o snoop_ipsec.o snoop_isis.o snoop_ldap.o \
+		snoop_mip.o snoop_mount.o snoop_nbp.o snoop_netbios.o \
+		snoop_nfs.o snoop_nfs3.o snoop_nfs4.o snoop_nfs_acl.o \
+		snoop_nis.o snoop_nlm.o snoop_ntp.o snoop_pf.o snoop_ospf.o \
+		snoop_ospf6.o snoop_pmap.o snoop_ppp.o snoop_pppoe.o \
+		snoop_rip.o snoop_rip6.o snoop_rpc.o snoop_rpcprint.o \
+		snoop_rpcsec.o snoop_rport.o snoop_rquota.o snoop_rstat.o \
+		snoop_rtmp.o snoop_sctp.o snoop_slp.o snoop_smb.o \
+		snoop_socks.o snoop_solarnet.o snoop_tcp.o snoop_tftp.o \
+		snoop_trill.o snoop_udp.o snoop_vxlan.o snoop_zip.o
+MAPFILES =	$(MAPFILE.NGB)
+CPPOPTS =	-I$(D) -Icommon/net/dhcp -D_LARGEFILE_SOURCE \
+		-D_FILE_OFFSET_BITS=64
+WARN =		-_gcc=-Wno-switch -_gcc=-Wno-implicit-function-declaration \
+		$(CNOWARN_UNINIT) -_gcc=-Wno-clobbered -_gcc=-Wno-unused-value \
+		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-unused-function
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LIBS =		dhcputil dlpi resolv socket nsl tsol
+
+.include <prog.mk>

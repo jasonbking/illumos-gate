@@ -1,0 +1,33 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		esc
+BINDIR =	usr/lib/fm
+OBJECTS =	escmain.o escparse.o alloc.o check.o eftread.o esclex.o io.o \
+		literals.o lut.o out.o ptree.o stable.o stats.o tree.o \
+		eftwrite.o
+SRCDIRS =	$(D) $(D)/common cmd/fm/eversholt/common
+GENHDRS =	$(D)/y.tab.h
+CPPOPTS =	-DESC -Icmd/fm/eversholt/common -I$(D) $(DEBUGDEF) \
+		-I$(D)/common
+WARN =		$(CNOWARN_UNINIT) -_gcc=-Wno-parentheses -_gcc=-Wno-switch
+SMOFF =		all_func_returns
+CTF =		objs
+LIBS =		umem
+
+.include <prog.mk>
+
+# The others include y.tab.h
+$(D)/escparse.c + $(D)/y.tab.h: cmd/fm/eversholt/common/escparse.y
+	cd $(@D); $(YACC) -dtv $(SRC)/$<; $(MV) y.tab.c escparse.c
+$(D)/escparse.o: CPPFLAGS += -DYYDEBUG
+$(D)/escparse.o: CERRWARN += -_gcc=-Wno-unused-label
+CLOBBER +=	$(D)/escparse.c $(D)/y.tab.h $(D)/y.output

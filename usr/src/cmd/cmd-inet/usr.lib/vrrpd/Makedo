@@ -1,0 +1,25 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		vrrpd
+BINDIR =	usr/lib/inet
+OBJECTS =	vrrpd.o
+CPPOPTS =	-D_XOPEN_SOURCE=600 -D__EXTENSIONS__
+WARN =		$(CNOWARN_UNINIT)
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		objs
+LIBS =		vrrpadm socket nsl dladm inetutil ipadm sysevent nvpair secdb
+FILES =		444 lib/svc/manifest/network vrrp.xml \
+		0555 lib/svc/method svc-vrrp \
+		644 etc/inet vrrp.conf
+
+.include <prog.mk>

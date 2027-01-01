@@ -1,0 +1,53 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+BINDIR =	usr/sbin
+BITS =		64
+VERBOSE =	no
+CTF =		no
+
+PROG =		add_drv
+OBJECTS =	add_drv.o drvsubr.o plcysubr.o
+LIBS =		devinfo elf
+FILES =		644 etc/security extra_privs
+
+.include <prog.mk>
+
+PROG =		modinfo
+OBJECTS =	modinfo.o modsubr.o
+LIBS =
+
+.include <prog.mk>
+
+PROG =		modload
+OBJECTS =	modload.o modsubr.o
+
+.include <prog.mk>
+
+PROG =		modunload
+OBJECTS =	modunload.o
+STD =		$(CSTD_GNU17)
+
+.include <prog.mk>
+
+PROG =		rem_drv
+OBJECTS =	rem_drv.o drvsubr.o plcysubr.o
+STD =
+LIBS =		devinfo
+
+.include <prog.mk>
+
+PROG =		update_drv
+OBJECTS =	update_drv.o drvsubr.o plcysubr.o
+
+.include <prog.mk>
+
+$(D)/plcysubr.o $(D)/plcysubr.o $(D)/plcysubr.o: CPPFLAGS += -D_REENTRANT

@@ -356,4 +356,5 @@ install: $(D)
 HDRS :=
 NDL :=
 PROBES :=
+LINKSTO +=	$(SYMLINKS)
 SYMLINKS :=

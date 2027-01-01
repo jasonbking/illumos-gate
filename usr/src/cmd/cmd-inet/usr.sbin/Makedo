@@ -1,0 +1,192 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+WARN =		-_gcc=-Wno-implicit-function-declaration $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-function \
+		-_gcc=-Wno-parentheses -_gcc=-Wno-char-subscripts \
+		-_gcc=-Wno-extra -_gcc=-Wno-address
+SMATCH =	off
+
+PROG =		6to4relay
+BINDIR =	usr/sbin
+CPPOPTS =	$(NDEBUGDEF) -DSYSV -DBSD_COMP -Icmd/cmd-inet/common \
+		-DKRB5_DNS_LOOKUP_KDC
+LIBS =		socket nsl dladm
+FILES =		444 lib/svc/manifest/network rarp.xml \
+		444 lib/svc/manifest/network telnet.xml \
+		444 lib/svc/manifest/network comsat.xml \
+		444 lib/svc/manifest/network finger.xml \
+		444 lib/svc/manifest/network login.xml \
+		444 lib/svc/manifest/network shell.xml \
+		444 lib/svc/manifest/network rexec.xml \
+		0555 lib/svc/method svc-sockfilter
+FILESAS =	0644 etc/default/telnetd telnetd.dfl
+
+.include <prog.mk>
+
+PROG =		arp
+LIBS =		socket nsl
+
+.include <prog.mk>
+
+PROG =		hostconfig
+BINDIR =	sbin
+ROOTFS =	yes
+VERBOSE =	no
+LIBS =		socket nsl rpcsvc
+SYMLINKS =	usr/sbin/hostconfig ../../sbin/hostconfig
+
+.include <prog.mk>
+
+PROG =		if_mpadm
+BINDIR =	usr/sbin
+ROOTFS =
+VERBOSE =
+LIBS =		socket inetutil ipmp
+
+.include <prog.mk>
+
+PROG =		in.comsat
+MAPFILES =	$(MAPFILE.NGB)
+VERBOSE =	no
+LIBS =		socket nsl
+
+.include <prog.mk>
+
+PROG =		in.fingerd
+MAPFILES =
+LIBS =		socket
+
+.include <prog.mk>
+
+PROG =		in.rarpd
+VERBOSE =
+LIBS =		socket nsl inetutil dlpi
+
+.include <prog.mk>
+
+PROG =		in.rexecd
+VERBOSE =	no
+LIBS =		socket nsl bsm pam
+
+.include <prog.mk>
+
+PROG =		in.rlogind
+OBJECTS =	in.rlogind.o addr_match.o kcmd.o store_forw_creds.o
+SRCDIRS =	$(D) cmd/cmd-inet/common
+CPPOPTS =	$(NDEBUGDEF) -DSYSV -DBSD_COMP -Icmd/cmd-inet/common \
+		-DKRB5_DNS_LOOKUP_KDC -Ihead \
+		-Iuts/common -Iuts/common/gssapi/mechs/krb5/include \
+		-Ilib/gss_mechs/mech_krb5/include -Ilib/pam_modules/krb5
+VERBOSE =
+CTF =		no
+LDOPTS =	-R/usr/lib/gss -L$(ROOT) -L$(ROOT)
+LIBS =		mech_krb5 socket nsl bsm pam
+
+.include <prog.mk>
+
+PROG =		in.rshd
+OBJECTS =	in.rshd.o addr_match.o kcmd.o store_forw_creds.o
+
+.include <prog.mk>
+
+PROG =		in.rwhod
+SRCDIRS =
+CPPOPTS =	$(NDEBUGDEF) -DSYSV -DBSD_COMP -Icmd/cmd-inet/common \
+		-DKRB5_DNS_LOOKUP_KDC
+VERBOSE =	no
+CTF =
+LDOPTS =
+LIBS =		socket nsl
+
+.include <prog.mk>
+
+PROG =		in.telnetd
+OBJECTS =	in.telnetd.o
+CPPOPTS =	$(NDEBUGDEF) -DSYSV -DBSD_COMP -Icmd/cmd-inet/common \
+		-DKRB5_DNS_LOOKUP_KDC -Ihead \
+		-Iuts/common -Iuts/common/gssapi/mechs/krb5/include \
+		-Ilib/gss_mechs/mech_krb5/include -Ilib/pam_modules/krb5
+VERBOSE =
+CTF =		no
+LDOPTS =	-R/usr/lib/gss -L$(ROOT) -L$(ROOT)
+LIBS =		mech_krb5 socket nsl bsm pam
+
+.include <prog.mk>
+
+PROG =		in.tftpd
+OBJECTS =	in.tftpd.o tftpsubs.o
+SRCDIRS =	$(D) cmd/cmd-inet/usr.bin/tftp
+CPPOPTS =	$(NDEBUGDEF) -DSYSV -DBSD_COMP -Icmd/cmd-inet/common \
+		-DKRB5_DNS_LOOKUP_KDC
+LDOPTS =
+LIBS =		socket nsl
+
+.include <prog.mk>
+
+PROG =		ipaddrsel
+SRCDIRS =
+CTF =
+
+.include <prog.mk>
+
+PROG =		ndd
+VERBOSE =	no
+LIBS =		dladm ipadm
+
+.include <prog.mk>
+
+PROG =		ndp
+VERBOSE =
+LIBS =		socket nsl
+
+.include <prog.mk>
+
+PROG =		route
+BINDIR =	sbin
+ROOTFS =	yes
+CPPOPTS =	-DSYSV -DBSD_COMP -Icmd/cmd-inet/common \
+		-DKRB5_DNS_LOOKUP_KDC -DNDEBUG
+LIBS =		socket nsl tsnet
+SYMLINKS =	usr/sbin/route ../../sbin/route
+
+.include <prog.mk>
+
+PROG =		soconfig
+CPPOPTS =	$(NDEBUGDEF) -DSYSV -DBSD_COMP -Icmd/cmd-inet/common \
+		-DKRB5_DNS_LOOKUP_KDC
+VERBOSE =	no
+LIBS =
+
+.include <prog.mk>
+
+PROG =		syncinit
+BINDIR =	usr/sbin
+ROOTFS =
+VERBOSE =
+LIBS =		dlpi
+
+.include <prog.mk>
+
+PROG =		syncloop
+
+.include <prog.mk>
+
+PROG =		syncstat
+
+.include <prog.mk>
+
+$(D)/THIRDPARTYLICENSE.arp: $(D)/arp.c
+	$(SED) -n '/University of California/,/SUCH DAMAGE/p' $< > $@
+$(D): $(D)/THIRDPARTYLICENSE.arp
+CLOBBER +=	$(D)/THIRDPARTYLICENSE.arp
+
+$(RELEASE_BUILD)$(D)/ndd: CERRWARN += -_gcc=-Wno-unused

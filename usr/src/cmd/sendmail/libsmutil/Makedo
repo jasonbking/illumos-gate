@@ -1,0 +1,24 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+ARCHIVE =	smutil
+OBJECTS =	cf.o debug.o err.o lockfile.o safefile.o snprintf.o
+CPPFIRST =	-I$(D) -Icmd/sendmail/src -Icmd/sendmail/include
+CPPOPTS =	-DSOLARIS=21100 -D_FILE_OFFSET_BITS=64
+WARN =		-_gcc=-Wno-clobbered -_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-implicit-function-declaration -_gcc=-Wno-empty-body \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-but-set-parameter \
+		-_gcc=-Wno-unused-but-set-variable
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+
+.include <prog.mk>

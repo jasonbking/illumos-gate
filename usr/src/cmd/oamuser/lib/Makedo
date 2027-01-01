@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+ARCHIVE =	oamuser
+OBJECTS =	putgrent.o errmsg.o file.o vgid.o vgname.o vgroup.o vuid.o \
+		vlogin.o vproj.o dates.o vexpire.o putprojent.o vprojid.o \
+		vprojname.o
+CPPFIRST =	-I$(D) -Icmd/oamuser/inc
+TEXTDOMAIN =	SUNW_OST_OSLIB
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-type-limits \
+		-_gcc=-Wno-unused-variable
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+FILES =		0444 usr/sadm ugdates
+
+.include <prog.mk>
+
+$(D)/ugdates: $(D)/ugdates.dat
+	$(GREP) -v "^#ident" $< > $@
+CLOBBER +=	$(D)/ugdates

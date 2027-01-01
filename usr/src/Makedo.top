@@ -23,15 +23,15 @@
 # directory of a component (such as lib/libavl) for just that one.
 #
 
-LIBRARIES =	adm ads adt_jni aio avl brand bsm c cmdutils contract crypt \
-		cryptoutil ctf curses custr device devid devinfo disasm \
-		diskmgt dladm dlpi door dwarf efi exacct fakekernel fdisk \
-		fsmgt fstyp gen gss idmap idspace inetutil intl krb5 kstat m \
-		m1 mapid md md5 mlrpc mp nsl nvpair ofmt picl picltree pool \
-		proc project pthread rcm rename reparse rstp rt saveargs scf \
-		sched sec secdb share smbfs smbios socket sysevent tecla \
-		termcap thread tsnet tsol umem uuid uutil w xnet zfs zfs_core \
-		zfsbootenv zonecfg zpool zutil
+LIBRARIES =	adm ads adt_jni aio avl brand bsm cmdutils contract cryptoutil \
+		crypt ctf curses custr c device devid devinfo disasm diskmgt \
+		dladm dlpi door dwarf efi exacct fakekernel fdisk fsmgt fstyp \
+		gen gss idmap idspace inetutil intl krb5 kstat m1 mapid md5 md \
+		mlrpc mp m nsl nvpair ofmt picltree picl pool proc project \
+		pthread rcm rename reparse rstp rt saveargs scf sched secdb \
+		sec share smbfs smbios socket sysevent tecla termcap thread \
+		tsnet tsol umem uuid uutil w xnet zfs_core zfsbootenv zfs \
+		zonecfg zpool zutil
 
 PKCS11 =	libpkcs11
 
@@ -42,37 +42,91 @@ SMBSRV =	libfksmbsrv libmlsvc libsmb libsmbns libsmbrp
 VARPD =		libvarpd direct files
 
 # Those in cmd/sgs
-OTHERLIBS =	gss_mechs/mech_dummy gss_mechs/mech_krb5 gss_mechs/mech_spnego krb5/ss
+OTHERLIBS =	fm/libdiagcode fm/libdiskstatus fm/libfmd_adm fm/libfmd_agent \
+		fm/libfmd_log fm/libfmd_msg fm/libfmd_snmp fm/libfmevent \
+		fm/libfmnotify fm/libseslog fm/topo/libtopo fm/topo/maps \
+		fm/topo/modules/common/dimm fm/topo/modules/common/disk \
+		fm/topo/modules/common/fac_prov_ahci \
+		fm/topo/modules/common/fac_prov_ipmi \
+		fm/topo/modules/common/fac_prov_libhp \
+		fm/topo/modules/common/fac_prov_mptsas \
+		fm/topo/modules/common/ipmi fm/topo/modules/common/nic \
+		fm/topo/modules/common/pciebus fm/topo/modules/common/ses \
+		fm/topo/modules/common/smbios fm/topo/modules/common/ufm \
+		fm/topo/modules/common/usb fm/topo/modules/common/xfp \
+		fm/topo/modules/i86pc/chipset fm/topo/modules/i86pc/chip \
+		fm/topo/modules/i86pc/hostbridge fm/topo/modules/i86pc/pcibus \
+		fm/topo/modules/i86pc/pciebus fm/topo/modules/i86pc/x86pi \
+		fm/topo/modules/i86pc/zen gss_mechs/mech_dummy \
+		gss_mechs/mech_krb5 gss_mechs/mech_spnego krb5/ss
 
 SGSLIBRARIES =	conv elf rtld_db
 
+# A component in a directory of another one comes before it, since the first %
+# rule that fits an object is used, and the other one's also fits these: that of
+# cmd/cmd-inet/usr.bin/%.o does for cmd/cmd-inet/usr.bin/netstat/netstat.o
 COMMANDS =	abi/appcert/scripts abi/appcert/static_prof abi/apptracecmd \
-		acctadm addbadsec ahciem amdzen arch asa ast/ksh \
-		ast/ksh/builtins ast/libast ast/libcmd ast/libdll ast/libpp \
-		ast/libshell ast/libsum ast/msgcc ast/shcomp ast/tools \
-		audio/audioctl audio/audioplay audio/audiorecord \
-		audio/audiotest audio/samples/au audio/utilities audit \
-		audit_warn auditconfig auditd auditreduce auditset auths \
-		autopush availdevs banner bart basename bdiff beadm \
-		bhyve/test/tests/mevent biosdev bnu boot/bootadm boot/filelist \
-		boot/fiocompress boot/installboot boot/installgrub boot/symdef \
-		busstat cal captoinfo cat cdrw cfgadm checkeq checknr chgrp \
-		chmod chown chroot clear clinfo cmd-crypto/cryptoadm \
-		cmd-crypto/decrypt cmd-crypto/digest cmd-crypto/elfsign \
-		cmd-crypto/etc cmd-crypto/kmfcfg cmd-crypto/pktool \
-		cmd-crypto/scripts cmd-crypto/tpmadm col compress connstat \
-		coreadm cpc/cputrack cpio crypt csplit ctfconvert ctfdiff \
-		ctfdump ctfmerge ctrun ctwatch cxgbetool datadm dd demangle \
-		deroff devctl devinfo devmgmt/cmds devmgmt/data devprop \
-		dfs.cmds/dfshares dfs.cmds/shareall dfs.cmds/sharectl \
-		dfs.cmds/sharemgr dfs.cmds/unshareall diff diff3 diffmk dircmp \
-		dirname diskinfo diskscan dispadmin dladm dlmgmtd dlstat dmesg \
-		dumpadm dumpcs echo eeprom efibootmgr eject emul64ioctl \
-		enhance eqn/eqnchar.d etdump expand exstr factor false fcinfo \
-		fcoesvc fdetach fdformat fdisk filesync flowadm flowstat \
-		fm/eversholt/files fm/eversholt/native fm/fmd \
-		fm/modules/common/cpumem-retire fm/modules/common/disk-lights \
-		fm/modules/common/disk-monitor \
+		abi/spectrans/parser abi/spectrans/spec2map acctadm addbadsec \
+		ahciem amdzen arch asa ast/ksh/builtins ast/ksh ast/libast \
+		ast/libcmd ast/libdll ast/libpp ast/libshell ast/libsum \
+		ast/msgcc ast/shcomp ast/tools audio/audioctl audio/audioplay \
+		audio/audiorecord audio/audiotest audio/samples/au \
+		audio/utilities audit_warn auditconfig auditd auditreduce \
+		auditset auditstat audit auths autopush availdevs \
+		backup/restore banner bart basename bdiff beadm \
+		bhyve/test/tests/mevent bhyvectl bhyve biosdev bnu \
+		boot/bootadm boot/filelist boot/fiocompress boot/installboot \
+		boot/installgrub boot/symdef busstat cal captoinfo cat ccidadm \
+		cdrw cfgadm checkeq checknr chgrp chmod chown chroot clear \
+		clinfo cmd-crypto/cryptoadm cmd-crypto/decrypt \
+		cmd-crypto/digest cmd-crypto/elfsign cmd-crypto/etc \
+		cmd-crypto/kmfcfg cmd-crypto/pktool cmd-crypto/scripts \
+		cmd-crypto/tpmadm cmd-inet/etc/default cmd-inet/etc/dhcp \
+		cmd-inet/etc/ike cmd-inet/etc/init.d cmd-inet/etc/ppp \
+		cmd-inet/etc/secret cmd-inet/lib/ipmgmtd cmd-inet/lib/netcfgd \
+		cmd-inet/lib/nwamd cmd-inet/sbin/dhcpagent \
+		cmd-inet/sbin/dhcpinfo cmd-inet/sbin/ifparse \
+		cmd-inet/sbin/netstrategy cmd-inet/usr.bin/chat \
+		cmd-inet/usr.bin/dns-sd cmd-inet/usr.bin/ftp \
+		cmd-inet/usr.bin/nc cmd-inet/usr.bin/netstat \
+		cmd-inet/usr.bin/pppd/plugins cmd-inet/usr.bin/pppdump \
+		cmd-inet/usr.bin/pppd cmd-inet/usr.bin/pppstats \
+		cmd-inet/usr.bin/talk cmd-inet/usr.bin/telnet \
+		cmd-inet/usr.bin/tftp cmd-inet/usr.bin \
+		cmd-inet/usr.lib/bridged cmd-inet/usr.lib/ilbd/ilb \
+		cmd-inet/usr.lib/ilbd cmd-inet/usr.lib/in.chargend \
+		cmd-inet/usr.lib/in.daytimed cmd-inet/usr.lib/in.discardd \
+		cmd-inet/usr.lib/in.echod cmd-inet/usr.lib/in.mpathd \
+		cmd-inet/usr.lib/in.ndpd cmd-inet/usr.lib/in.ripngd \
+		cmd-inet/usr.lib/in.timed cmd-inet/usr.lib/inetd \
+		cmd-inet/usr.lib/mdnsd cmd-inet/usr.lib/pppoe \
+		cmd-inet/usr.lib/slpd cmd-inet/usr.lib/vrrpd \
+		cmd-inet/usr.lib/wpad cmd-inet/usr.lib \
+		cmd-inet/usr.sadm/scripts cmd-inet/usr.sbin/ifconfig \
+		cmd-inet/usr.sbin/ilbadm cmd-inet/usr.sbin/in.rdisc \
+		cmd-inet/usr.sbin/in.routed cmd-inet/usr.sbin/in.talkd \
+		cmd-inet/usr.sbin/inetadm cmd-inet/usr.sbin/inetconv \
+		cmd-inet/usr.sbin/ipadm cmd-inet/usr.sbin/ipmpstat \
+		cmd-inet/usr.sbin/ipqosconf cmd-inet/usr.sbin/ipsecutils \
+		cmd-inet/usr.sbin/nwamadm cmd-inet/usr.sbin/ping \
+		cmd-inet/usr.sbin/routeadm cmd-inet/usr.sbin/snoop \
+		cmd-inet/usr.sbin/sppptun cmd-inet/usr.sbin/traceroute \
+		cmd-inet/usr.sbin/wificonfig cmd-inet/usr.sbin col compress \
+		connstat consadm coreadm cpc/cpustat cpc/cputrack cpio crypt \
+		csplit ctfconvert ctfdiff ctfdump ctfmerge ctrun ctstat \
+		ctwatch cxgbetool datadm date dc dd demangle deroff devctl \
+		devinfo devmgmt/cmds devmgmt/data devprop dfs.cmds/dfshares \
+		dfs.cmds/shareall dfs.cmds/sharectl dfs.cmds/sharemgr \
+		dfs.cmds/unshareall diff3 diffmk diff dircmp dirname diskinfo \
+		diskscan dispadmin dis dladm dlmgmtd dlstat dlutil dmesg \
+		dodatadm dumpadm dumpcs du echo ed eeprom efibootmgr eject \
+		emul64ioctl enhance env eqn/eqnchar.d etdump expand expr exstr \
+		factor false fcinfo fcoesvc fdetach fdformat fdisk filesync \
+		find flowadm flowstat fm/dicts fm/eversholt/eftinfo \
+		fm/eversholt/esc fm/eversholt/files fm/eversholt/native \
+		fm/fmadm fm/fmdump fm/fmd fm/fminject fm/fmstat fm/fmtopo \
+		fm/ipmitopo fm/mcdecode fm/modules/common/cpumem-retire \
+		fm/modules/common/disk-lights fm/modules/common/disk-monitor \
 		fm/modules/common/disk-transport fm/modules/common/eversholt \
 		fm/modules/common/ext-event-transport \
 		fm/modules/common/fabric-xlate fm/modules/common/fdd-msg \
@@ -83,30 +137,65 @@ COMMANDS =	abi/appcert/scripts abi/appcert/static_prof abi/apptracecmd \
 		fm/modules/common/sw-diag-response/software-diagnosis \
 		fm/modules/common/sw-diag-response/software-response \
 		fm/modules/common/syslog-msgs fm/modules/common/zfs-diagnosis \
-		fm/modules/common/zfs-retire fm/schemes/cpu fm/schemes/dev \
+		fm/modules/common/zfs-retire fm/notify/smtp-notify \
+		fm/notify/snmp-notify fm/notify fm/schemes/cpu fm/schemes/dev \
 		fm/schemes/fmd fm/schemes/hc fm/schemes/legacy-hc \
 		fm/schemes/mem fm/schemes/mod fm/schemes/pcie fm/schemes/pkg \
-		fm/schemes/svc fm/schemes/sw fm/schemes/zfs fmthard fmtmsg \
-		fold format fstyp fuser fwflash gcore gencat getdevpolicy \
-		getent getfacl getmajor getopt gettext gettxt gpioadm grep \
-		groups growfs grpck gss/gsscred gss/gsscred_clean halt \
-		halt/smf.i386 head hostid hostid/smf hostname hotplug hotplugd \
-		ibd_upgrade id idmap/idmap idmap/nltest idmap/test-getdc \
-		infocmp intrd ipcrm ipdadm ipf/etc ipf/examples isaexec \
-		isainfo isalist iscsiadm iscsid iscsitsvc isns/isnsadm itadm \
-		kbd killall krb5/kdestroy krb5/klist krb5/krb5-config ktest \
-		kvmstat lastcomm ldapcachemgr lgrpinfo line listen locale \
-		locator lockstat logadm logger logins logname look ls luxadm \
-		mach mail mailwrapper make/bin make/lib/bsd make/lib/makestate \
-		make/lib/mksh make/lib/vroot makekey man mandoc mdb \
-		mdb/common/modules/arp mdb/common/modules/cpc \
+		fm/schemes/svc fm/schemes/sw fm/schemes/zfs fm/scripts fmthard \
+		fmtmsg fold format fs.d/bootfs fs.d/ctfs fs.d/dev fs.d/fd \
+		fs.d/hsfs/labelit fs.d/hsfs/mount fs.d/lofs/mount fs.d/mntfs \
+		fs.d/nfs/clear_locks fs.d/nfs/dfmounts fs.d/nfs/dfshares \
+		fs.d/nfs/dtrace fs.d/nfs/etc fs.d/nfs/exportfs fs.d/nfs/lockd \
+		fs.d/nfs/nfs4cbd fs.d/nfs/nfsd fs.d/nfs/nfsfind \
+		fs.d/nfs/nfslog fs.d/nfs/nfsref fs.d/nfs/nfsstat \
+		fs.d/nfs/showmount fs.d/nfs/statd fs.d/nfs/svc \
+		fs.d/nfs/tests/rpcsec_gss_conn \
+		fs.d/nfs/tests/test_svc_tp_create fs.d/nfs/umount fs.d/objfs \
+		fs.d/pcfs/fsck fs.d/pcfs/mkfs fs.d/pcfs/mount fs.d/proc \
+		fs.d/reparsed fs.d/sharefs fs.d/smbclnt/chacl \
+		fs.d/smbclnt/fksmbcl fs.d/smbclnt/lsacl fs.d/smbclnt/mount \
+		fs.d/smbclnt/share fs.d/smbclnt/smbiod-svc fs.d/smbclnt/smbiod \
+		fs.d/smbclnt/svc fs.d/smbclnt/umount fs.d/tmpfs fs.d/udfs/fsck \
+		fs.d/udfs/fstyp fs.d/udfs/labelit fs.d/udfs/mkfs \
+		fs.d/udfs/mount fs.d/ufs/df fs.d/ufs/edquota fs.d/ufs/fsckall \
+		fs.d/ufs/fsdb fs.d/ufs/fsirand fs.d/ufs/fssnap \
+		fs.d/ufs/labelit fs.d/ufs/lockfs fs.d/ufs/mount fs.d/ufs/newfs \
+		fs.d/ufs/quotacheck fs.d/ufs/quotaon fs.d/ufs/quot \
+		fs.d/ufs/repquota fs.d/ufs/tunefs fs.d/ufs/volcopy \
+		fs.d/zfs/bootinstall/etc fs.d/zfs/bootinstall fstyp fuser \
+		fwflash/plugins/transport fwflash/plugins fwflash gcore gencat \
+		getconf getdevpolicy getent getfacl getmajor getopt gettext \
+		gettxt gpioadm grep groups growfs grpck gss/gsscred_clean \
+		gss/gsscred hal/fdi halt/smf.i386 halt head hostid/smf hostid \
+		hostname hotplugd hotplug i2cadm ibd_upgrade idmap/idmap \
+		idmap/nltest idmap/test-getdc id infocmp initpkg/init.d intrd \
+		intrstat ipcrm ipcs ipdadm ipf/etc ipf/examples ipf/lib \
+		isaexec isainfo isalist iscsiadm iscsid iscsitsvc isns/isnsadm \
+		itadm kbd keyserv killall krb5/kadmin/kclient \
+		krb5/kadmin/kdcmgr krb5/kadmin/kpasswd krb5/kadmin/ktutil \
+		krb5/kdestroy krb5/kinit krb5/klist krb5/krb5-config \
+		krb5/krb5kdc ktest kvmstat lastcomm ldapcachemgr lgrpinfo line \
+		link listen loadkeys/type_101 loadkeys/type_6 locale locator \
+		lockstat logadm logger logins logname look lp/cmd/lpadmin \
+		lp/cmd/lpsched lp/cmd/lptest lp/cmd/scripts lp/cmd lp/crontab \
+		lp/filter/postscript/filtdesc \
+		lp/filter/postscript/font/devpost/fontmaps \
+		lp/filter/postscript/font lp/filter/postscript/postcomm \
+		lp/filter/postscript/postio lp/filter/postscript/postreverse \
+		lp/filter/postscript/postscript lp/filter lp/lib/access \
+		lp/lib/class lp/lib/filters lp/lib/forms lp/lib/lp lp/lib/msgs \
+		lp/lib/oam lp/lib/papi lp/lib/printers lp/lib/requests \
+		lp/lib/secure lp/lib/users lp/model/netpr lp/model lp ls \
+		luxadm mach mailwrapper mail make/bin make/lib/bsd \
+		make/lib/makestate make/lib/mksh make/lib/vroot makekey mandoc \
+		man mdb/common/modules/arp mdb/common/modules/cpc \
 		mdb/common/modules/crypto mdb/common/modules/disk_label \
 		mdb/common/modules/dof mdb/common/modules/dtrace \
 		mdb/common/modules/emlxs mdb/common/modules/fcip \
 		mdb/common/modules/fcp mdb/common/modules/fctl \
 		mdb/common/modules/genunix mdb/common/modules/hook \
-		mdb/common/modules/idm mdb/common/modules/ip \
-		mdb/common/modules/ipc mdb/common/modules/ipp \
+		mdb/common/modules/idm mdb/common/modules/ipc \
+		mdb/common/modules/ipp mdb/common/modules/ip \
 		mdb/common/modules/klmmod mdb/common/modules/krtld \
 		mdb/common/modules/libavl mdb/common/modules/libc \
 		mdb/common/modules/libfknsmb mdb/common/modules/libfksmbfs \
@@ -128,55 +217,83 @@ COMMANDS =	abi/appcert/scripts abi/appcert/static_prof abi/apptracecmd \
 		mdb/common/modules/smbfs mdb/common/modules/smbsrv \
 		mdb/common/modules/sockfs mdb/common/modules/specfs \
 		mdb/common/modules/sppp mdb/common/modules/srpt \
-		mdb/common/modules/stmf mdb/common/modules/stmf_sbd \
-		mdb/common/modules/svc.startd mdb/common/modules/ufs \
-		mdb/common/modules/uhci mdb/common/modules/usba \
-		mdb/common/modules/zfs mdb/intel/kmdb mdb/intel/libstand \
-		mdb/intel/libstandctf mdb/intel/mdb mdb/intel/mdb_ks \
-		mdb/intel/modules/smbios mdb/tools/setdynflag mesg mkdir \
-		mkfifo mkfile mkmsgs mknod mkpwdict mktemp more mpathadm msgid \
-		mt mv mvdir ndmpadm ndmpstat newform newgrp news newtask \
-		nlsadmin nscd od pack pagesize pathchk pbind pcidb pcieadm \
-		pcitool pfexec pfexecd pg pginfo pgstat picl/picld \
-		picl/plugins/common/devtree picl/plugins/common/frutree \
-		picl/plugins/common/memcfg picl/plugins/common/piclevent \
+		mdb/common/modules/stmf_sbd mdb/common/modules/stmf \
+		mdb/common/modules/svc.configd mdb/common/modules/svc.startd \
+		mdb/common/modules/ufs mdb/common/modules/uhci \
+		mdb/common/modules/usba mdb/common/modules/zfs mdb/intel/kmdb \
+		mdb/intel/libstandctf mdb/intel/libstand mdb/intel/mdb_ks \
+		mdb/intel/mdb mdb/intel/modules/amd_opteron \
+		mdb/intel/modules/generic_cpu mdb/intel/modules/i40e \
+		mdb/intel/modules/libsmbios mdb/intel/modules/sata \
+		mdb/intel/modules/smbios mdb/intel/modules/vmm \
+		mdb/intel/modules/xhci mdb/tools/setdynflag mdb mesg mkdir \
+		mkfifo mkfile mkmsgs mknod mkpwdict mktemp modload more \
+		mpathadm msgid mt mvdir mv ndmpadm ndmpstat netadm/etc \
+		netfiles newform newgrp news newtask nice nlsadmin nl nohup \
+		nscd nvmeadm oamuser/group oamuser/lib oamuser/user od pack \
+		pagesize passwd pathchk pbind pcidb pcidr/etc \
+		pcidr/plugins/default pcidr pcieadm pcitool pfexecd pfexec \
+		pginfo pgrep pgstat pg picl/picld picl/plugins/common/devtree \
+		picl/plugins/common/frutree picl/plugins/common/memcfg \
+		picl/plugins/common/piclevent \
 		picl/plugins/lib/picld_pluginutil picl/prtpicl platexec plimit \
-		plockstat policykit pools/pooladm pools/poolbind pools/poold \
+		plockstat policykit pools/pooladm pools/poolbind \
 		pools/poold/libjkstat pools/poold/libjlgrp \
-		pools/poold/libjpool pools/poold/libjsyslog powertop ppgsz \
-		prctl print/conv_fix print/lpget print/lpset print/ppdmgr \
-		print/scripts print/selector printf priocntl profiles projadd \
-		projects prstat prtconf prtdiag prtvtoc ps psradm psrinfo \
-		psrset pwck pwconv pwd raidctl raidz_test ramdiskadm rctladm \
-		rdmsr refer refer/papers regcmp renice rmdir rmformat rmmount \
-		rmt rmvolmgr roles rpcbind rpcgen rpcinfo rsrvrctl rtc runat \
-		sasinfo sbdadm script sdiff sdpadm sed sendmail/lib setfacl \
-		setmnt setpgrp sgs/0@0 sgs/ar sgs/crle sgs/dump sgs/elfdump \
-		sgs/elfedit sgs/elfedit/modules sgs/elfwrap sgs/error \
-		sgs/gprof sgs/lari sgs/ld sgs/ldd sgs/lddstub sgs/ldprof \
-		sgs/lex sgs/libcrle sgs/libdl sgs/libld sgs/liblddbg \
-		sgs/libldmake sgs/libldstab sgs/librtld sgs/link_audit \
-		sgs/lorder sgs/m4 sgs/mcs sgs/moe sgs/nm sgs/pvs sgs/ranlib \
-		sgs/rtld sgs/rtld/mdbmod sgs/size sgs/symorder sgs/tsort \
-		sgs/unifdef sgs/yacc sh sleep smbsrv/bind-helper smbsrv/dtrace \
-		smbsrv/nvlprint smbsrv/smbadm smbsrv/smbd smbsrv/smbstat \
-		smbsrv/test-crypt soelim spd split srchtxt srptadm srptsvc \
-		stat/arcstat stmfadm stmfproxy/aluaadm stmfproxy/stmfproxy \
-		stmfsvc stmsboot streams/log streams/strcmd strings sulogin \
-		sunpc/other svc svc/lsvcrun svc/mfstscan svc/rootisramdisk \
+		pools/poold/libjpool pools/poold/libjsyslog pools/poold \
+		pools/poolstat powertop power ppgsz prctl \
+		print/bsd-sysv-commands print/conv_fix print/lpget print/lpset \
+		print/ppdmgr print/scripts print/selector printf priocntl \
+		profiles projadd projects prstat prtconf prtdiag prtvtoc pr \
+		psradm psrinfo psrset ps pwck pwconv pwd raidctl raidz_test \
+		ramdiskadm rcap/rcapadm rcap/rcapd rcap/rcapstat rcm_daemon \
+		rctladm rdmsr refer/papers refer regcmp renice rmdir rmformat \
+		rmmount rmt rmvolmgr rm roles rpcbind rpcgen rpcinfo \
+		rpcsvc/rpc.bootparamd rsrvrctl rtc runat sasinfo sbdadm script \
+		scsi/sestopo scsi/smp sdiff sdpadm sed sendmail/db \
+		sendmail/libsmdb sendmail/libsmutil sendmail/libsm \
+		sendmail/lib sendmail/src sendmail/util setfacl setmnt setpgrp \
+		sgs/0@0 sgs/ar sgs/crle sgs/dump sgs/elfdump \
+		sgs/elfedit/modules sgs/elfedit sgs/elfwrap sgs/error \
+		sgs/gprof sgs/lari sgs/lddstub sgs/ldd sgs/ldprof sgs/ld \
+		sgs/lex sgs/libcrle sgs/libdl sgs/liblddbg sgs/libldmake \
+		sgs/libldstab sgs/libld sgs/librtld sgs/link_audit sgs/lorder \
+		sgs/m4 sgs/mcs sgs/moe sgs/nm sgs/pvs sgs/ranlib \
+		sgs/rtld/mdbmod sgs/rtld sgs/size sgs/symorder sgs/tsort \
+		sgs/unifdef sgs/yacc sh sleep smbios smbsrv/bind-helper \
+		smbsrv/dtrace smbsrv/nvlprint smbsrv/smbadm smbsrv/smbd \
+		smbsrv/smbstat smbsrv/test-crypt soelim sort spd split sqlite \
+		srchtxt srptadm srptsvc ssh/etc stat/arcstat stat/fsstat \
+		stat/iostat stat/kstat stat/mpstat stat/vmstat stmfadm \
+		stmfproxy/aluaadm stmfproxy/stmfproxy stmfsvc stmsboot \
+		streams/log streams/strcmd strings sulogin sunpc/other \
+		svc/configd svc/lsvcrun svc/mfstscan svc/rootisramdisk \
 		svc/servinfo svc/shell svc/startd svc/svcadm svc/svcprop \
-		svc/svcs swap sync sysdef syseventadm \
+		svc/svcs svc svr4pkg/installf svr4pkg/libinst svr4pkg/pkgadd \
+		svr4pkg/pkgadm svr4pkg/pkgchk svr4pkg/pkgcond svr4pkg/pkginfo \
+		svr4pkg/pkginstall svr4pkg/pkgmk svr4pkg/pkgname \
+		svr4pkg/pkgparam svr4pkg/pkgproto svr4pkg/pkgremove \
+		svr4pkg/pkgrm svr4pkg/pkgscripts svr4pkg/pkgserv \
+		svr4pkg/pkgtrans swap sync sysdef syseventadm \
 		syseventd/daemons/syseventconfd syseventd/daemons/syseventd \
-		syseventd/etc tabs tail tbl tcopy tcpd th_tools tic time touch \
-		tput tr troff/nroff.d troff/troff.d troff/troff.d/tmac.d true \
-		truss tty tzreload uadmin ul uname units unlink unpack \
-		userattr users utmp_update uuidgen valtools varpd volcheck \
-		volrmmount vrrpadm vscan/vscanadm vscan/vscand vt vtfontcvt w \
-		wall which whodo wracct write xargs xhci xstr yes \
-		ypcmd/mknetid ypcmd/revnetgroup ypcmd/ypupdated yppasswd zdb \
-		zdump zfs zhack zic zinject zlogin zlook zoneadm zoneadmd \
-		zonecfg zonename zonestat/zonestat zonestat/zonestatd zpool \
-		zstreamdump ztest
+		syseventd/etc syseventd/modules/datalink_mod \
+		syseventd/modules/devfsadmd_mod \
+		syseventd/modules/sysevent_conf_mod \
+		syseventd/modules/sysevent_reg_mod syseventd/modules/zfs_mod \
+		syseventd tabs tail tar tbl tcopy tcpd th_tools tic time \
+		tip/aculib touch tput trapstat troff/nroff.d \
+		troff/troff.d/tmac.d troff/troff.d true truss tr \
+		tsol/atohexlabel tsol/demo tsol/getlabel tsol/getzonepath \
+		tsol/hextoalabel tsol/labeld tsol/lslabels tsol/misc \
+		tsol/plabel tsol/setlabel tsol/tnchkdb tsol/tnctl tsol/tnd \
+		tsol/tninfo tsol/tsol-zones tsol/updatehome tsol/zones ttymon \
+		tty tzreload uadmin ul uname units unlink unpack userattr \
+		users utmp_update utmpd uuidgen valtools varpd vi/misc vi/port \
+		volcheck volrmmount vrrpadm vscan/vscanadm vscan/vscand \
+		vtfontcvt vt wall which whodo wracct write w xargs xhci xstr \
+		yes ypcmd/mknetid ypcmd/revnetgroup ypcmd/yp2lscripts \
+		ypcmd/ypupdated yppasswd zdb zdump zfs zhack zic zinject \
+		zlogin zlook zoneadmd zoneadm zonecfg zonename \
+		zonestat/zonestatd zonestat/zonestat zpool zstreamdump ztest
 
 COMPONENTS =	$(LIBRARIES:%=lib/lib%) $(PKCS11:%=lib/pkcs11/%) \
 		$(SHARE:%=lib/libshare/%) $(SMBSRV:%=lib/smbsrv/%) \

@@ -70,6 +70,10 @@ fm/libfmd_adm/amd64/fmd_rpc.c
 fm/libfmd_adm/amd64/fmd_rpc_adm.h
 fm/libfmd_adm/amd64/fmd_rpc_adm.x
 fm/libfmd_adm/amd64/fmd_xdr.c
+fm/libfmd_adm/fmd_rpc.c
+fm/libfmd_adm/fmd_rpc_adm.h
+fm/libfmd_adm/fmd_rpc_adm.x
+fm/libfmd_adm/fmd_xdr.c
 fm/libfmd_adm/i386/fmd_rpc.c
 fm/libfmd_adm/i386/fmd_rpc_adm.h
 fm/libfmd_adm/i386/fmd_rpc_adm.x

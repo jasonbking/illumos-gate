@@ -1,0 +1,42 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+BINDIR =	usr/sbin
+CPPFIRST =	-I$(D) -Icmd/oamuser/inc
+WARN =		-_gcc=-Wno-implicit-function-declaration
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+ARCHIVES =	cmd/oamuser/lib/liboamuser.a
+
+PROG =		useradd
+LINKS =		roleadd
+OBJECTS =	useradd.o homedir.o groups.o call_pass.o userdefs.o messages.o \
+		val_lgrp.o funcs.o val_lprj.o proj.o
+LIBS =		bsm nsl secdb project zfs tsol cmdutils
+FILESAS =	0644 etc/default/useradd useradd.dfl
+
+.include <prog.mk>
+
+PROG =		userdel
+LINKS =		roledel
+OBJECTS =	userdel.o call_pass.o homedir.o isbusy.o groups.o messages.o \
+		funcs.o proj.o
+LIBS =		bsm nsl secdb project zfs tsol
+
+.include <prog.mk>
+
+PROG =		usermod
+LINKS =		rolemod
+OBJECTS =	usermod.o movedir.o groups.o homedir.o call_pass.o isbusy.o \
+		userdefs.o messages.o val_lgrp.o funcs.o val_lprj.o proj.o
+
+.include <prog.mk>

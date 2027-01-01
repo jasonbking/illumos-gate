@@ -1,0 +1,21 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		fmadm
+BINDIR =	usr/sbin
+OBJECTS =	fmadm.o config.o faulty.o gc.o load.o reset.o
+SRCDIRS =	$(D)/common
+CPPOPTS =	$(DEBUGDEF) -I$(D) -I$(D)/common
+CTF =		objs
+LDOPTS =	-R/usr/lib/fm -L$(ROOT)/usr/lib/fm
+LIBS =		fmd_adm fmd_msg nvpair topo
+
+.include <prog.mk>

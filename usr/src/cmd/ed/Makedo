@@ -1,0 +1,27 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		ed
+LINKS =		red
+VARIANTS =	xpg4 xpg6
+XPG6FLAGS =	-DXPG6
+OBJECTS =	ed.o compile.o
+OBJECTS_xpg4 =	values-xpg4.o
+OBJECTS_xpg6 =	values-xpg6.o
+SRCDIRS =	$(D) cmd/expr lib/crt/common
+MAPFILES =	cmd/expr/mapfile-intf
+CPPFIRST_xpg6 =	-Ilib/libc/inc
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-unused-function $(CNOWARN_UNINIT)
+SMATCH =	off
+LIBS =		mapmalloc gen crypt_i
+
+.include <prog.mk>

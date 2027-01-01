@@ -1,0 +1,22 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		netstat
+BITS =		64
+OBJECTS =	netstat.o compat.o timestamp.o
+SRCDIRS =	$(D) cmd/cmd-inet/common cmd/stat/common
+CPPOPTS =	-Icmd/stat/common -DNDEBUG -Icmd/cmd-inet/common
+STD =		$(CSTD_GNU99)
+VERBOSE =	no
+CTF =		objs
+LIBS =		dhcpagent socket nsl kstat tsnet tsol proc
+
+.include <prog.mk>

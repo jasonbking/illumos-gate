@@ -1,0 +1,25 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		ftp
+OBJECTS =	cmds.o cmdtab.o ftp.o getpass.o glob.o main.o pclose.o \
+		ruserpass.o domacro.o auth.o cmds_gss.o secure.o
+MAPFILES =	$(MAPFILE.NGB)
+CPPOPTS =	-D_FILE_OFFSET_BITS=64 -Ilib/gss_mechs/mech_krb5/include \
+		-Iuts/common/gssapi/mechs/krb5/include
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-clobbered $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-address
+SMATCH =	off
+CTF =		no
+LIBS =		socket nsl gss
+FILESAS =	0644 etc/default/ftp ftp.dfl
+
+.include <prog.mk>

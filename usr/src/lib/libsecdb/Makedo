@@ -36,8 +36,7 @@ $(D)/$(f): $(D)/$(f).txt $(D)/common/i.rbac
 
 $(d)/$(f): $(D)/$(f) | $(d)
 	$(INS.file)
-$(d)/$(f).d:
-	$(MKDIR) -p $@
+ROOTDIRS +=	$(d)/$(f).d
 $(d)/$(f).d/SUNWcs: $(D)/$(f) | $(d)/$(f).d
 	$(INS.rename)
 

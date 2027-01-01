@@ -1,0 +1,95 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		finger
+CPPOPTS =	$(NDEBUGDEF) -DSYSV -DSTRNET -DBSD_COMP -Icmd/cmd-inet/common \
+		-DKRB5_DNS_LOOKUP -DKRB5_DNS_LOOKUP_KDC -D_FILE_OFFSET_BITS=64
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-function
+LIBS =		nsl curses socket
+
+.include <prog.mk>
+
+PROG =		rcp
+MODE =		04555
+OBJECTS =	rcp.o kcmd.o
+SRCDIRS =	$(D) cmd/cmd-inet/common
+CPPOPTS =	$(NDEBUGDEF) -DSYSV -DSTRNET -DBSD_COMP -Icmd/cmd-inet/common \
+		-DKRB5_DNS_LOOKUP -DKRB5_DNS_LOOKUP_KDC -DKERBEROS \
+		-Icmd/cmd-inet/common -Ilib/gss_mechs/mech_krb5 \
+		-Iuts/common/gssapi/mechs/krb5/include \
+		-Ilib/gss_mechs/mech_krb5/include \
+		-Ilib/gss_mechs/mech_krb5/include/krb5
+VERBOSE =	no
+CTF =		no
+LDOPTS =	$(ZIGNORE) -R/usr/lib/gss -L$(ROOT) -L$(ROOT)
+LIBS =		socket sec sendfile nsl mech_krb5
+SYMLINKS =	usr/lib/sunw,rcp ../bin/rcp
+
+.include <prog.mk>
+
+PROG =		rdate
+SRCDIRS =
+CPPOPTS =	$(NDEBUGDEF) -DSYSV -DSTRNET -DBSD_COMP -Icmd/cmd-inet/common \
+		-DKRB5_DNS_LOOKUP -DKRB5_DNS_LOOKUP_KDC
+CTF =
+LDOPTS =
+LIBS =		socket
+
+.include <prog.mk>
+
+PROG =		rlogin
+MODE =		04555
+OBJECTS =	rlogin.o kcmd.o
+SRCDIRS =	$(D) cmd/cmd-inet/common
+CPPOPTS =	$(NDEBUGDEF) -DSYSV -DSTRNET -DBSD_COMP -Icmd/cmd-inet/common \
+		-DKRB5_DNS_LOOKUP -DKRB5_DNS_LOOKUP_KDC -DKERBEROS \
+		-Icmd/cmd-inet/common -Ilib/gss_mechs/mech_krb5 \
+		-Iuts/common/gssapi/mechs/krb5/include \
+		-Ilib/gss_mechs/mech_krb5/include \
+		-Ilib/gss_mechs/mech_krb5/include/krb5
+CTF =		no
+LDOPTS =	$(ZIGNORE) -R/usr/lib/gss -L$(ROOT) -L$(ROOT)
+LIBS =		nsl socket nsl mech_krb5
+
+.include <prog.mk>
+
+PROG =		rsh
+MODE =		04555
+OBJECTS =	rsh.o kcmd.o
+LIBS =		socket nsl mech_krb5
+SYMLINKS =	usr/ucb/rsh ../bin/rsh \
+		usr/bin/remsh rsh
+
+.include <prog.mk>
+
+PROG =		ruptime
+SRCDIRS =
+CPPOPTS =	$(NDEBUGDEF) -DSYSV -DSTRNET -DBSD_COMP -Icmd/cmd-inet/common \
+		-DKRB5_DNS_LOOKUP -DKRB5_DNS_LOOKUP_KDC
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-function -_smatch=--disable=leaks
+CTF =
+LDOPTS =
+LIBS =
+
+.include <prog.mk>
+
+PROG =		rwho
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-function
+
+.include <prog.mk>
+
+PROG =		whois
+LIBS =		socket
+
+.include <prog.mk>

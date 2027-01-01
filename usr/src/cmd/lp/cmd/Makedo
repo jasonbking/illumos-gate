@@ -1,0 +1,58 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MAPFILES =	$(MAPFILE.NGB)
+CPPFIRST =	-Icmd/lp/include
+WARN =		-_gcc=-Wno-sequence-point \
+		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-value \
+		-_gcc=-Wno-unused-function -_gcc=-Wno-clobbered \
+		-_gcc=-Wno-empty-body -_gcc=-Wno-extra -_gcc=-Wno-address
+GENHDRS =	cmd/lp/include/oam_def.h
+SMATCH =	off
+VERBOSE =	no
+
+PROG =		lpfilter
+BINDIR =	usr/sbin
+ARCHIVES =	cmd/lp/lib/filters/liblpflt.a cmd/lp/lib/msgs/liblpmsg.a \
+		cmd/lp/lib/access/liblpacc.a cmd/lp/lib/oam/liblpoam.a \
+		cmd/lp/lib/lp/liblp.a
+LIBS =		gen secdb
+SYMLINKS =	usr/lib/lpfilter ../sbin/lpfilter
+
+.include <prog.mk>
+
+PROG =		lpforms
+ARCHIVES =	cmd/lp/lib/forms/liblpfrm.a cmd/lp/lib/msgs/liblpmsg.a \
+		cmd/lp/lib/requests/liblpreq.a cmd/lp/lib/oam/liblpoam.a \
+		cmd/lp/lib/access/liblpacc.a cmd/lp/lib/lp/liblp.a
+LIBS =		secdb
+SYMLINKS =	usr/lib/lpforms ../sbin/lpforms
+
+.include <prog.mk>
+
+PROG =		lpshut
+BINDIR =	usr/lib/lp/local
+ARCHIVES =	cmd/lp/lib/msgs/liblpmsg.a cmd/lp/lib/oam/liblpoam.a \
+		cmd/lp/lib/lp/liblp.a
+LIBS =
+
+.include <prog.mk>
+
+PROG =		lpusers
+BINDIR =	usr/sbin
+ARCHIVES =	cmd/lp/lib/msgs/liblpmsg.a cmd/lp/lib/access/liblpacc.a \
+		cmd/lp/lib/oam/liblpoam.a cmd/lp/lib/users/liblpusr.a \
+		cmd/lp/lib/lp/liblp.a
+SYMLINKS =	usr/lib/lpusers ../sbin/lpusers
+
+.include <prog.mk>

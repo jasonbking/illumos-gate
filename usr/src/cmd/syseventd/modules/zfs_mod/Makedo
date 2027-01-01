@@ -1,0 +1,29 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		zfs_mod.so
+BINDIR =	usr/lib/sysevent/modules
+MODE =		755
+OBJECTS =	zfs_mod.o
+MAPFILES =	cmd/syseventd/modules/mapfile-extern
+CPPOPTS =	-D_POSIX_PTHREAD_SEMANTICS -D_REENTRANT \
+		-Icmd/syseventd/daemons/syseventd -Ilib/libc/inc -DPIC \
+		-D_REENTRANT
+COPTS =		$(C_PICFLAGS)
+TEXTDOMAIN =	SUNW_OST_OSLIB
+WARN =		$(CNOWARN_UNINIT)
+STD =		$(CSTD_GNU99)
+LDOPTS =	$(GSHARED) $(ZTEXT) $(ZDEFS)
+LIBS =		sysevent c zfs devid cmdutils nvpair
+
+.include <prog.mk>
+
+$(D)/zfs_mod.so: MAPFILE.NES =

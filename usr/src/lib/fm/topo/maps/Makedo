@@ -1,0 +1,99 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+# The maps of the hardware in each platform that libtopo reads. Those that are
+# made by a script are installed from here as well.
+.local MAPS PERLMAPS KSHMAPS P
+
+P =		usr/platform/i86pc/lib/fm/topo/maps
+MAPS =		Joyent,Joyent-Compute-Platform-330x/Joyent-Compute-Platform-3301-hc-topology.xml \
+		Joyent,Joyent-Compute-Platform-330x/Joyent-Compute-Platform-330x-chassis-hc-topology.xml \
+		Joyent,Joyent-Compute-Platform-330x/Joyent-Compute-Platform-330x-fan-hc-topology.xml \
+		Joyent,Joyent-Storage-Platform-7001/Joyent-Storage-Platform-7001-hc-topology.xml \
+		Joyent,Joyent-Storage-Platform-7001/Joyent-Storage-Platform-7001-chassis-hc-topology.xml \
+		Joyent,Joyent-Storage-Platform-7001/Joyent-Storage-Platform-7001-slot-hc-topology.xml \
+		SMCI,SSG-2028R-ACR24L/SSG-2028R-ACR24L-hc-topology.xml \
+		SMCI,SSG-2028R-ACR24L/SSG-2028R-ACR24L-chassis-hc-topology.xml \
+		SMCI,SSG-2028R-ACR24L/SSG-2028R-ACR24L-slot-hc-topology.xml \
+		SMCI,SSG-2028R-ACR24L/SSG-2028R-ACR24L-usb.usbtopo \
+		SMCI,SSG-2029P-ACR24L/SSG-2029P-ACR24L-hc-topology.xml \
+		SMCI,SSG-2029P-ACR24L/SSG-2029P-ACR24L-chassis-hc-topology.xml \
+		SMCI,SSG-2029P-ACR24L/SSG-2029P-ACR24L-slot-hc-topology.xml \
+		SMCI,SSG-2029P-ACR24L/SSG-2029P-ACR24L-usb.usbtopo \
+		SMCI,SSG-6049P-E1CR36L/SSG-6049P-E1CR36L-hc-topology.xml \
+		SMCI,SSG-6049P-E1CR36L/SSG-6049P-E1CR36L-chassis-hc-topology.xml \
+		SMCI,SSG-6049P-E1CR36L/SSG-6049P-E1CR36L-slot-hc-topology.xml \
+		SMCI,SSG-6049P-E1CR36L/SSG-6049P-E1CR36L-usb.usbtopo \
+		SMCI,SYS-2028U-E1CNRT+/SYS-2028U-E1CNRT+-hc-topology.xml \
+		SMCI,SYS-2028U-E1CNRT+/SYS-2028U-E1CNRT+-chassis-hc-topology.xml \
+		SMCI,SYS-2028U-E1CNRT+/SYS-2028U-E1CNRT+-usb.usbtopo \
+		i86pc/chassis-hc-topology.xml \
+		i86pc/chip-hc-topology.xml \
+		i86pc/i86pc-hc-topology.xml \
+		i86pc/i86pc-legacy-hc-topology.xml \
+		i86pc/i86pc-pcie-topology.xml \
+		i86pc/psu-hc-topology.xml
+PERLMAPS =	SUNW,Netra-X4200-M2/Netra-X4200-M2-disk-hc-topology \
+		SUNW,Sun-Fire-X4200-M2/Sun-Fire-X4200-M2-disk-hc-topology \
+		SUNW,Sun-Fire-X4200-Server/Sun-Fire-X4200-Server-disk-hc-topology \
+		SUNW,Sun-Fire-X4500/Sun-Fire-X4500-disk-hc-topology \
+		SUNW,Sun-Fire-X4540/Sun-Fire-X4540-disk-hc-topology \
+		SUNW,Sun-Fire-X4600-M2/Sun-Fire-X4600-M2-disk-hc-topology \
+		i86pc/fan-hc-topology
+KSHMAPS =	Joyent,Joyent-Compute-Platform-1101/Joyent-Compute-Platform-1101-disk-hc-topology \
+		SMCI,SSG-2028R-ACR24L/SSG-2028R-ACR24L-disk-hc-topology \
+		SMCI,SSG-2029P-ACR24L/SSG-2029P-ACR24L-disk-hc-topology
+
+FILES :=	0444 usr/share/lib/xml/dtd common/topology.dtd.1 \
+		0444 usr/share/lib/xml/dtd common/digraph-topology.dtd.1 \
+		0444 usr/lib/fm/topo/maps common/xfp-hc-topology.xml
+.for m in $(MAPS) $(PERLMAPS:%=%.xml) $(KSHMAPS:%=%.xml)
+FILES +=	0444 $(P) $(m)
+.endfor
+
+# Other names for some of them
+.for l m in Joyent-Compute-Platform-3302-hc-topology.xml \
+    Joyent-Compute-Platform-3301-hc-topology.xml \
+    Joyent-Compute-Platform-3101-hc-topology.xml \
+    SSG-2028R-ACR24L-hc-topology.xml \
+    Joyent-Compute-Platform-3102-hc-topology.xml \
+    SSG-2028R-ACR24L-hc-topology.xml \
+    Joyent-Compute-Platform-3101-usb.usbtopo \
+    SSG-2028R-ACR24L-usb.usbtopo \
+    Joyent-Compute-Platform-3102-usb.usbtopo \
+    SSG-2028R-ACR24L-usb.usbtopo \
+    Joyent-M12G5-hc-topology.xml \
+    SSG-2029P-ACR24L-hc-topology.xml \
+    Joyent-M12G5-usb.usbtopo \
+    SSG-2029P-ACR24L-usb.usbtopo \
+    Joyent-S10G5-hc-topology.xml \
+    SSG-6049P-E1CR36L-hc-topology.xml \
+    Joyent-S10G5-usb.usbtopo \
+    SSG-6049P-E1CR36L-usb.usbtopo
+$(ROOT)/$(P)/$(l): | $(ROOT)/$(P)/$(m)
+	$(RM) $@; $(SYMLINK) ./$(m) $@
+$(D): $(ROOT)/$(P)/$(l)
+.endfor
+
+.for m in $(PERLMAPS)
+$(D)/$(m).xml: $(D)/$(m).xmlgen $(D)/common/xmlgen-header.xml
+	$(CAT) $(HEADER) > $@
+	$(PERL) $< >> $@
+$(D)/$(m).xml: HEADER := $(D)/common/xmlgen-header.xml
+CLOBBER +=	$(D)/$(m).xml
+.endfor
+.for m in $(KSHMAPS)
+$(D)/$(m).xml: $(D)/$(m).xmlgenksh $(D)/common/xmlgen-header-new.xml
+	$(CAT) $(HEADER) > $@
+	$(KSH93) $< >> $@
+$(D)/$(m).xml: HEADER := $(D)/common/xmlgen-header-new.xml
+CLOBBER +=	$(D)/$(m).xml
+.endfor

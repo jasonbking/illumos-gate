@@ -1,0 +1,27 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		getconf
+VARIANTS =	xpg4 xpg6
+XPG4FLAGS =	none
+XPG6FLAGS =	none
+OBJECTS =	getconf.o
+OBJECTS_xpg4 =	values-xpg4.o
+SRCDIRS =	$(D) lib/crt/common
+CPPFIRST_xpg4 =	-Ilib/libc/inc
+CPPFIRST_xpg6 =	-Ilib/libc/inc
+CPPOPTS_xpg4 =	-D_XOPEN_SOURCE
+CPPOPTS_xpg6 =	-D_XOPEN_SOURCE=600
+CTF =		no
+
+.include <prog.mk>
+
+$(D)/getconf.xpg6 $(D)/xpg6_getconf.o: CSTD = $(CSTD_GNU99)

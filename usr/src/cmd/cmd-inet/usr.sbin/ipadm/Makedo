@@ -1,0 +1,22 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		ipadm
+BINDIR =	sbin
+ROOTFS =	yes
+OBJECTS =	ipadm.o
+CPPOPTS =	-Icmd/cmd-inet/common -D_XOPEN_SOURCE=500 -D__EXTENSIONS__
+VERBOSE =	no
+CTF =		objs
+LIBS =		ofmt inetutil ipadm nvpair ipmp cmdutils xnet
+SYMLINKS =	usr/sbin/ipadm ../../sbin/ipadm
+
+.include <prog.mk>

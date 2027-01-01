@@ -1,0 +1,111 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+MAPFILES =	$(MAPFILE.NGB)
+CPPFIRST =	-Icmd/sendmail/src -Icmd/sendmail/db -Icmd/sendmail/include
+CPPOPTS =	-DNOT_SENDMAIL -DSUN_EXTENSIONS -DUSE_VENDOR_CF_PATH -DNDBM \
+		-DNEWDB -DSOLARIS=21100 -D_FILE_OFFSET_BITS=64
+WARN =		-_gcc=-Wno-clobbered -_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-implicit-function-declaration -_gcc=-Wno-empty-body \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-but-set-parameter \
+		-_gcc=-Wno-unused-but-set-variable
+SMATCH =	off
+VERBOSE =	no
+
+PROG =		editmap
+BINDIR =	usr/sbin
+OBJECTS =	editmap.o
+CTF =		no
+ARCHIVES =	cmd/sendmail/libsmdb/libsmdb.a \
+		cmd/sendmail/libsmutil/libsmutil.a cmd/sendmail/db/libdb.a \
+		cmd/sendmail/libsm/libsm.a
+LIBS =		ldap
+
+.include <prog.mk>
+
+PROG =		mail.local
+BINDIR =	usr/lib
+OBJECTS =	mail.local.o
+ARCHIVES =	cmd/sendmail/libsmutil/libsmutil.a cmd/sendmail/libsm/libsm.a
+LIBS =		socket nsl mail ldap
+
+.include <prog.mk>
+
+PROG =		mailcompat
+BINDIR =	usr/bin
+CTF =
+ARCHIVES =
+LIBS =
+
+.include <prog.mk>
+
+PROG =		mailq
+BINDIR =	usr/lib/smtp/sendmail
+MODE =		4555
+LIBS =		secdb
+
+.include <prog.mk>
+
+PROG =		mailstats
+BINDIR =	usr/bin
+OBJECTS =	mailstats.o
+CTF =		no
+ARCHIVES =	cmd/sendmail/libsmutil/libsmutil.a cmd/sendmail/libsm/libsm.a
+LIBS =		ldap
+
+.include <prog.mk>
+
+PROG =		makemap
+BINDIR =	usr/sbin
+OBJECTS =	makemap.o
+ARCHIVES =	cmd/sendmail/libsmdb/libsmdb.a \
+		cmd/sendmail/libsmutil/libsmutil.a cmd/sendmail/db/libdb.a \
+		cmd/sendmail/libsm/libsm.a
+
+.include <prog.mk>
+
+PROG =		mconnect
+BINDIR =	usr/bin
+CTF =
+ARCHIVES =
+LIBS =		socket nsl
+
+.include <prog.mk>
+
+PROG =		praliases
+OBJECTS =	praliases.o
+CTF =		no
+ARCHIVES =	cmd/sendmail/libsmdb/libsmdb.a \
+		cmd/sendmail/libsmutil/libsmutil.a cmd/sendmail/db/libdb.a \
+		cmd/sendmail/libsm/libsm.a
+LIBS =		ldap
+
+.include <prog.mk>
+
+PROG =		smrsh
+BINDIR =	usr/lib
+OBJECTS =	smrsh.o
+ARCHIVES =	cmd/sendmail/libsm/libsm.a
+
+.include <prog.mk>
+
+PROG =		vacation
+BINDIR =	usr/bin
+OBJECTS =	vacation.o convtime.o rfc2047.o
+SRCDIRS =	$(D) cmd/sendmail/src
+
+.include <prog.mk>
+
+SCRIPTS =	etrn.pl
+SCRIPTDIR =	usr/sbin
+SCRIPTSED =	-e "s@TEXT_DOMAIN@\"SUNW_OST_OSCMD\"@"
+
+.include <prog.mk>

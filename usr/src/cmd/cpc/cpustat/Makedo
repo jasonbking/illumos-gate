@@ -1,0 +1,22 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		cpustat
+BINDIR =	usr/sbin
+OBJECTS =	cpustat.o caps.o time.o setgrp.o strtoset.o timestamp.o
+SRCDIRS =	cmd/cpc/common cmd/stat/common
+CPPOPTS =	-Icmd/stat/common -D_REENTRANT -Ilib/libcpc/common
+WARN =		$(CNOWARN_UNINIT)
+SMATCH =	off
+CTF =		objs
+LIBS =		cpc kstat
+
+.include <prog.mk>

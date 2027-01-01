@@ -1,0 +1,44 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+SMOFF =		signed
+CTF =		no
+
+PROG =		pmconfig
+BINDIR =	usr/sbin
+MODE =		4555
+OBJECTS =	conf.o parse.o handlers.o
+LIBS =		smbios kstat
+FILES =		444 lib/svc/manifest/system power.xml \
+		0555 lib/svc/method svc-power
+FILESAS =	0644 etc/default/power power.dfl \
+		644 etc/power.conf power.conf.i386
+
+.include <prog.mk>
+
+PROG =		powerd
+BINDIR =	usr/lib/power
+OBJECTS =	powerd.o sysstat.o
+CPPOPTS =	-D_REENTRANT
+LIBS =		kstat devinfo
+
+.include <prog.mk>
+
+PROG =		sys-suspend
+BINDIR =	usr/bin
+MODE =		4555
+OBJECTS =	sys-suspend.o pm_pam_conv.o
+CPPOPTS =
+LIBS =		bsm pam secdb
+
+.include <prog.mk>
+
+$(D)/pmconfig $(D)/powerd $(D)/sys-suspend: LDSTACKPROTECT =

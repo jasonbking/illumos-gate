@@ -1,0 +1,27 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		svc.configd
+BINDIR =	lib/svc/bin
+OBJECTS =	backend.o configd.o client.o file_object.o maindoor.o object.o \
+		rc_node.o snapshot.o
+CPPOPTS =	-I$(D) -Icmd/svc/common -Icommon/svc \
+		-I$(ROOT)/usr/include/sqlite-sys -D_REENTRANT
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-type-limits \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-function \
+		$(CNOWARN_UNINIT)
+SMOFF =		free
+VERBOSE =	no
+CTF =		objs
+LIBS =		secdb bsm umem uutil sqlite-sys
+FILESAS =	0555 lib/svc/bin/restore_repository restore_repository.sh
+
+.include <prog.mk>

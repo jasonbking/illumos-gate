@@ -1,0 +1,24 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		wpad
+BINDIR =	usr/lib/inet
+OBJECTS =	wpa_supplicant.o wpa.o wpa_enc.o eloop.o driver_wifi.o \
+		l2_packet.o
+CPPOPTS =	-DOPENSSL_API_COMPAT=10101
+SMOFF =		all_func_returns
+VERBOSE =	no
+CTF =		no
+LDOPTS =	-Wl,-zassert-deflib=libcrypto.so
+LIBS =		dladm dlpi crypto
+FILES =		444 lib/svc/manifest/network wpa.xml
+
+.include <prog.mk>

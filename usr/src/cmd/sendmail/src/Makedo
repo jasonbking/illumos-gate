@@ -1,0 +1,42 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		sendmail
+BINDIR =	usr/lib/smtp/sendmail
+MODE =		2555
+OBJECTS =	alias.o arpadate.o bf.o collect.o conf.o control.o convtime.o \
+		daemon.o deliver.o domain.o envelope.o err.o headers.o macro.o \
+		main.o map.o mci.o milter.o mime.o parseaddr.o queue.o \
+		ratectrl.o readcf.o recipient.o sasl.o savemail.o sfsasl.o \
+		sm_resolve.o srvrsmtp.o stab.o stats.o sysexits.o tls.o \
+		trace.o udb.o usersmtp.o util.o version.o
+MAPFILES =	$(D)/mapfile-intf $(MAPFILE.NGB)
+CPPFIRST =	-I$(D) -Icmd/sendmail/include -Icmd/sendmail/db
+CPPOPTS =	-DNETINET6 -DTCPWRAPPERS -DSTARTTLS -DSASL=20115 \
+		-DSUN_EXTENSIONS -DVENDOR_DEFAULT=VENDOR_SUN -DSUN_INIT_DOMAIN \
+		-DSUN_SIMPLIFIED_LDAP -D_FFR_LOCAL_DAEMON -D_FFR_MAIL_MACRO \
+		-DNDBM -DNEWDB -DNIS -DUSERDB -DMAP_REGEX -DLDAPMAP \
+		-DSOLARIS=21100 -D_FILE_OFFSET_BITS=64 \
+		-DOPENSSL_API_COMPAT=10101
+WARN =		-_gcc=-Wno-clobbered -_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-implicit-function-declaration -_gcc=-Wno-empty-body \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-but-set-parameter \
+		-_gcc=-Wno-unused-but-set-variable
+SMATCH =	off
+VERBOSE =	no
+CTF =		no
+LDOPTS =	-Wl,-zassert-deflib=libssl.so -Wl,-zassert-deflib=libcrypto.so
+ARCHIVES =	cmd/sendmail/libsmutil/libsmutil.a cmd/sendmail/libsm/libsm.a \
+		cmd/sendmail/db/libdb.a
+LIBS =		resolv socket nsl ldap sldap wrap umem ssl crypto sasl
+SYMLINKS =	usr/lib/smtp/sendmail/newaliases sendmail
+
+.include <prog.mk>

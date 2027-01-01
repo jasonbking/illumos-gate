@@ -81,8 +81,8 @@ T :=		$(A)/dmod/$(M).so
 I :=		$(ROOT)/usr/lib/mdb/$(MDBTGT)$(SUBDIR_$(b))
 $(N): $(ARCH_$(b))_CFLAGS += $($(ARCH_$(b))_C_BIGPICFLAGS)
 $(T): $(N) $(MODS)/conf/mapfile-extern
-	$(CC_$(b)) $(CFLAGS_$(b)) -o $@ $(LDFLAGS.cmd) $(ZTEXT) $(ZDEFS) \
-	    $(ZIGNORE) -Wl,-M$(MODS)/conf/mapfile-extern $(GSHARED) $(OBJS) \
+	$(CC_$(b)) $(CFLAGS_$(b)) -o $@ $(LDFLAGS.cmd) $(ZTEXT) $(LDCHECKS) \
+	    $(ZDEFS) $(ZIGNORE) -Wl,-M$(MODS)/conf/mapfile-extern $(GSHARED) $(OBJS) \
 	    $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LDLIST)
 	$(CTFMERGE) $(CTFMRGFLAGS) -L VERSION -o $@ $(OBJS)
 	$(POST_PROCESS_SO)

@@ -1,0 +1,27 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		nfslogd
+BINDIR =	usr/lib/nfs
+OBJECTS =	process_buffer.o fhtab.o nfslogd.o nfslog_elf.o nfslog_trans.o \
+		nfslog_ipaddr.o readbuf.o dbtab.o nfs_log_xdr.o buffer_list.o \
+		nfslog_config.o nfslogtab.o
+SRCDIRS =	$(D) cmd/fs.d/nfs/lib
+CPPOPTS =	-D_FILE_OFFSET_BITS=64
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) -_gcc=-Wno-switch \
+		-_gcc=-Wno-type-limits
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+CTF =		no
+LIBS =		socket nsl
+FILESAS =	0644 etc/default/nfslogd nfslogd.dfl
+
+.include <prog.mk>

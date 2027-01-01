@@ -1,0 +1,96 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+CPPOPTS =	-DSOLARIS_PRIVATE_POST_0_9 -I$(D) \
+		-Ilib/print/libpapi-common/common -Icmd/lp/include
+WARN =		-_gcc=-Wno-unused-variable $(CNOWARN_UNINIT)
+SMATCH =	off
+CTF =		no
+ARCHIVES =	cmd/lp/lib/lp/liblp.a
+
+PROG =		accept
+BINDIR =	usr/lib/lp/bin
+OBJECTS =	common.o
+LIBS =		papi c
+FILES =		444 lib/svc/manifest/application/print rfc1179.xml
+SYMLINKS =	usr/ucb/lpr ../bin/lpr \
+		usr/ucb/lpq ../bin/lpq \
+		usr/ucb/lprm ../bin/lprm \
+		usr/ucb/lpc ../bin/lpc \
+		usr/lib/accept ../sbin/accept \
+		usr/lib/reject ../sbin/reject \
+		usr/lib/lpmove ../sbin/lpmove
+
+.include <prog.mk>
+
+PROG =		cancel
+OBJECTS =	common.o
+
+.include <prog.mk>
+
+PROG =		disable
+OBJECTS =	common.o
+
+.include <prog.mk>
+
+PROG =		enable
+OBJECTS =	common.o
+
+.include <prog.mk>
+
+PROG =		in.lpd
+BINDIR =	usr/lib/print
+OBJECTS =	common.o
+LIBS =		papi c nsl socket
+
+.include <prog.mk>
+
+PROG =		lp
+BINDIR =	usr/lib/lp/bin
+OBJECTS =	common.o
+LIBS =		papi c
+
+.include <prog.mk>
+
+PROG =		lpc
+OBJECTS =	common.o
+
+.include <prog.mk>
+
+PROG =		lpmove
+OBJECTS =	common.o
+
+.include <prog.mk>
+
+PROG =		lpq
+OBJECTS =	common.o
+
+.include <prog.mk>
+
+PROG =		lpr
+OBJECTS =	common.o
+
+.include <prog.mk>
+
+PROG =		lprm
+OBJECTS =	common.o
+
+.include <prog.mk>
+
+PROG =		lpstat
+OBJECTS =	common.o
+
+.include <prog.mk>
+
+PROG =		reject
+OBJECTS =	common.o
+
+.include <prog.mk>
