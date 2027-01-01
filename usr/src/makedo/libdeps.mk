@@ -9,7 +9,24 @@
 # http://www.illumos.org/license/CDDL.
 #
 
-.local N P
+.local B N P
+
+#
+# A library can also be found through a symbolic link in another directory, so
+# what's linked with it has to wait for that as well. The link may be there
+# already, and is gone for a moment while it's replaced.
+#
+.for l t in $(LINKSTO)
+N :=		$(l|base)
+.if !empty(N|match lib*.so)
+N :=		$(N:lib%.so=%)
+B :=		32
+.if "$(l|dir|base)" == "$(MACH64)"
+B :=		64
+.endif
+INSTALLED_$(N)_$(B) :=	$(INSTALLED_$(N)_$(B)) $(ROOT)/$(l)
+.endif
+.endfor
 
 #
 # Let everything that is linked depend on the libraries that it's linked with.

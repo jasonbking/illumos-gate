@@ -18,7 +18,7 @@ ARCHIVES =	cmd/lp/lib/lp/liblp.a
 
 PROG =		accept
 BINDIR =	usr/lib/lp/bin
-OBJECTS =	common.o
+OBJECTS =	accept.o common.o
 LIBS =		papi c
 FILES =		444 lib/svc/manifest/application/print rfc1179.xml
 SYMLINKS =	usr/ucb/lpr ../bin/lpr \
@@ -32,65 +32,65 @@ SYMLINKS =	usr/ucb/lpr ../bin/lpr \
 .include <prog.mk>
 
 PROG =		cancel
-OBJECTS =	common.o
+OBJECTS =	cancel.o common.o
 
 .include <prog.mk>
 
 PROG =		disable
-OBJECTS =	common.o
+OBJECTS =	disable.o common.o
 
 .include <prog.mk>
 
 PROG =		enable
-OBJECTS =	common.o
+OBJECTS =	enable.o common.o
 
 .include <prog.mk>
 
 PROG =		in.lpd
 BINDIR =	usr/lib/print
-OBJECTS =	common.o
+OBJECTS =	in.lpd.o common.o
 LIBS =		papi c nsl socket
 
 .include <prog.mk>
 
 PROG =		lp
 BINDIR =	usr/lib/lp/bin
-OBJECTS =	common.o
+OBJECTS =	lp.o common.o
 LIBS =		papi c
 
 .include <prog.mk>
 
 PROG =		lpc
-OBJECTS =	common.o
+OBJECTS =	lpc.o common.o
 
 .include <prog.mk>
 
 PROG =		lpmove
-OBJECTS =	common.o
+OBJECTS =	lpmove.o common.o
 
 .include <prog.mk>
 
 PROG =		lpq
-OBJECTS =	common.o
+OBJECTS =	lpq.o common.o
 
 .include <prog.mk>
 
 PROG =		lpr
-OBJECTS =	common.o
+OBJECTS =	lpr.o common.o
 
 .include <prog.mk>
 
 PROG =		lprm
-OBJECTS =	common.o
+OBJECTS =	lprm.o common.o
 
 .include <prog.mk>
 
 PROG =		lpstat
-OBJECTS =	common.o
+OBJECTS =	lpstat.o common.o
 
 .include <prog.mk>
 
 PROG =		reject
-OBJECTS =	common.o
+OBJECTS =	reject.o common.o
 
 .include <prog.mk>
