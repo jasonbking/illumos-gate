@@ -19,7 +19,8 @@ OBJECTS =	printf.o sh.char.o sh.dir.o sh.dol.o sh.err.o sh.exec.o \
 SRCDIRS =	$(D) $(D)/i386
 MAPFILES =	$(D)/mapfile-intf $(MAPFILE.NGB)
 GENHDRS =	$(D)/sh.tconst.h
-CPPFIRST =	-I$(D)
+# $(D) has a wait.h that isn't the one for <wait.h>
+CPPFIRST =	-I$(D)/i386
 CPPOPTS =	-DVFORK -DFILEC -DBSD_COMP -DFIVE -DMBCHAR -Icmd/sh \
 		-D_FILE_OFFSET_BITS=64
 WARN =		-_gcc=-Wno-implicit-function-declaration $(CNOWARN_UNINIT) \

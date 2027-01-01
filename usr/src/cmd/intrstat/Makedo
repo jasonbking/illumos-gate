@@ -13,7 +13,8 @@ PROG =		intrstat
 BINDIR =	usr/sbin
 BITS =		64
 OBJECTS =	intrstat.o timestamp.o
-SRCDIRS =	$(D) cmd/stat/common
+# The old makefiles copy sources into $(D), so look there last
+SRCDIRS =	cmd/stat/common $(D)
 CPPOPTS =	-Icmd/stat/common
 WARN =		$(CNOWARN_UNINIT)
 VERBOSE =	no

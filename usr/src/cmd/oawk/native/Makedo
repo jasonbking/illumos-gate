@@ -13,6 +13,9 @@
 PROG =		makeprctab
 SRCS =		cmd/oawk/makeprctab.c cmd/oawk/tmptoken.c
 CPPOPTS =	-Icmd/oawk -D_FILE_OFFSET_BITS=64
+WARN =		-_gcc=-Wno-implicit-function-declaration \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-extra \
+		-_gcc=-Wno-parentheses
 SMATCH =	off
 VERBOSE =	no
 

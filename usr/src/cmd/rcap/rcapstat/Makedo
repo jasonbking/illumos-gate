@@ -11,7 +11,8 @@
 
 PROG =		rcapstat
 OBJECTS =	rcapstat.o utils.o rcapd_conf.o timestamp.o
-SRCDIRS =	$(D) cmd/rcap/common cmd/stat/common
+# The old makefiles copy sources into $(D), so look there last
+SRCDIRS =	cmd/rcap/common cmd/stat/common $(D)
 MAPFILES =	$(MAPFILE.NGB)
 CPPOPTS =	-Icmd/stat/common $(DEBUGDEF) -Icmd/rcap/common
 WARN =		-_gcc=-Wno-unused-function $(CNOWARN_UNINIT) \

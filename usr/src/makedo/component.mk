@@ -40,8 +40,13 @@ ROOTDIRS +=	$(ROOT)/$(d)
 
 .for m t f in $(FILESAS)
 $(ROOT)/$(t): FILEMODE = $(m)
+.if "$(t|base)" == "$(f|base)"
+$(ROOT)/$(t): $(D)/$(f) | $(ROOT)/$(t|dir)
+	$(INS.file)
+.else
 $(ROOT)/$(t): $(D)/$(f) | $(ROOT)/$(t|dir)
 	$(INS.rename)
+.endif
 $(D): $(ROOT)/$(t)
 ROOTDIRS +=	$(ROOT)/$(t|dir)
 .endfor

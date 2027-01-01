@@ -12,7 +12,8 @@
 PROG =		rcapadm
 BINDIR =	usr/sbin
 OBJECTS =	rcapadm.o rcapd_stat.o utils.o rcapd_conf.o
-SRCDIRS =	$(D) cmd/rcap/common
+# The old makefiles copy sources into $(D), so look there last
+SRCDIRS =	cmd/rcap/common $(D)
 MAPFILES =	$(MAPFILE.NGB)
 CPPOPTS =	$(DEBUGDEF) -Icmd/rcap/common
 WARN =		-_gcc=-Wno-unused-function $(CNOWARN_UNINIT) \

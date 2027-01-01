@@ -11,7 +11,8 @@
 
 PROG =		ctstat
 OBJECTS =	ctstat.o timestamp.o
-SRCDIRS =	$(D) cmd/stat/common
+# The old makefiles copy sources into $(D), so look there last
+SRCDIRS =	cmd/stat/common $(D)
 CPPOPTS =	-Icmd/stat/common
 WARN =		-_gcc=-Wno-parentheses
 CTF =		objs

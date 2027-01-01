@@ -12,7 +12,8 @@
 PROG =		auditstat
 BINDIR =	usr/sbin
 OBJECTS =	auditstat.o timestamp.o
-SRCDIRS =	$(D) cmd/stat/common
+# The old makefiles copy sources into $(D), so look there last
+SRCDIRS =	cmd/stat/common $(D)
 CPPOPTS =	-Icmd/stat/common
 WARN =		-_gcc=-Wno-extra
 VERBOSE =	no

@@ -11,7 +11,8 @@
 
 PROG =		fsstat
 OBJECTS =	fsstat.o timestamp.o common.o
-SRCDIRS =	$(D) cmd/stat/common
+# The old makefiles copy sources into $(D), so look there last
+SRCDIRS =	cmd/stat/common $(D)
 CPPOPTS =	-Icmd/stat/common
 WARN =		-_gcc=-Wno-parentheses
 SMOFF =		signed

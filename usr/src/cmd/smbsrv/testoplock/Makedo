@@ -13,10 +13,11 @@ PROG =		testoplock
 BINDIR =	usr/lib/smbsrv
 OBJECTS =	tol_main.o tol_misc.o smb_cmn_oplock.o smb_status_tbl.o
 SRCDIRS =	$(D) uts/common/fs/smbsrv lib/smbsrv/libsmb/common
-CPPOPTS =	-I$(D) -Ilib/libfakekernel/common \
-		-Ilib/smbsrv/libfksmbsrv/common -D_REENTRANT -DTESTJIG \
-		-Dsyslog=smb_syslog -D_LARGEFILE64_SOURCE=1 -DDEBUG \
-		-Iuts/common
+# These have to come before the headers in the proto area
+CPPFIRST =	-I$(D) -Ilib/libfakekernel/common \
+		-Ilib/smbsrv/libfksmbsrv/common -Iuts/common
+CPPOPTS =	-D_REENTRANT -DTESTJIG -Dsyslog=smb_syslog \
+		-D_LARGEFILE64_SOURCE=1 -DDEBUG
 STD =		$(CSTD_GNU99)
 CTF =		objs
 LDOPTS =	$(ZNOLAZYLOAD) -R$$ORIGIN/..

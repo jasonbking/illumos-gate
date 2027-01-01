@@ -12,7 +12,8 @@
 PROG =		poolstat
 OBJECTS =	poolstat.o poolstat_utils.o sa_libpool.o sa_kstat.o \
 		timestamp.o utils.o
-SRCDIRS =	$(D) cmd/stat/common cmd/pools/common
+# The old makefiles copy sources into $(D), so look there last
+SRCDIRS =	cmd/stat/common cmd/pools/common $(D)
 CPPFIRST =	-Icmd/pools/common
 CPPOPTS =	-Icmd/stat/common
 WARN =		$(CNOWARN_UNINIT) -_gcc=-Wno-unused-variable \

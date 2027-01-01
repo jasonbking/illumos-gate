@@ -12,7 +12,8 @@
 PROG =		iostat
 OBJECTS =	iostat.o timestamp.o acquire.o walkers.o acquire_iodevs.o \
 		dsr.o mnt.o common.o
-SRCDIRS =	$(D) cmd/stat/common
+# The old makefiles copy sources into $(D), so look there last
+SRCDIRS =	cmd/stat/common $(D)
 CPPOPTS =	-Icmd/stat/common
 WARN =		-_gcc=-Wno-switch -_gcc=-Wno-parentheses
 CTF =		objs

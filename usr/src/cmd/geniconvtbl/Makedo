@@ -39,8 +39,6 @@ LIBS =		c
 
 .include <prog.mk>
 
-$(ARCHS:%=$(D)/%/geniconvtbl.so): MAPFILE.NES =
-$(ARCHS:%=$(D)/%/geniconvtbl.so): LDSTACKPROTECT =
 $(D)/itm_comp.o $(D)/itm_lex.o: CERRWARN += -_gcc=-Wno-unused-label
 
 $(D)/itm_comp.c + $(D)/y.tab.h: $(D)/itm_comp.y $(D)/yacc.sed

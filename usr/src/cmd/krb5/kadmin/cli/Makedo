@@ -34,8 +34,9 @@ LIBS =		mech_krb5 ss kadm5clnt
 .include <prog.mk>
 
 PROG =		kadmin.local
-OBJECTS =	kadmin.o kadmin_ct.o ss_wrapper.o getdate.o keytab.o \
-		kadmin_loc.o
+OBJECTS =	kadmin.o kadmin_ct.o ss_wrapper.o getdate.o \
+		keytab_loc.o kadmin_loc.o
+OBJSRCS =	keytab_loc.o $(D)/keytab.c
 CPPOPTS =	$(NDEBUGDEF) -DKRB5_DNS_LOOKUP -DKRB5_DNS_LOOKUP_KDC \
 		-Iuts/common/gssapi/include \
 		-Iuts/common/gssapi/mechs/krb5/include \
@@ -52,7 +53,7 @@ SCRIPTDIR =	usr/sbin
 
 .include <prog.mk>
 
-$(D)/kadmin.local $(D)/kadmin_loc.o: CPPFLAGS += -D_KADMIN_LOCAL_
+$(D)/kadmin.local $(D)/kadmin_loc.o $(D)/keytab_loc.o: CPPFLAGS += -D_KADMIN_LOCAL_
 $(D)/getdate.o: CERRWARN += -_gcc=-Wno-unused-label
 
 $(D)/getdate.c: $(D)/getdate.y

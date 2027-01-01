@@ -11,7 +11,8 @@
 
 PROG =		nfsstat
 OBJECTS =	nfsstat.o nfs_sec.o timestamp.o
-SRCDIRS =	$(D) cmd/fs.d/nfs/lib cmd/stat/common
+# The old makefiles copy sources into $(D), so look there last
+SRCDIRS =	cmd/fs.d/nfs/lib cmd/stat/common $(D)
 CPPOPTS =	-Icmd/stat/common
 WARN =		-_gcc=-Wno-parentheses
 SMATCH =	off
