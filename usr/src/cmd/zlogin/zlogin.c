@@ -25,6 +25,7 @@
  * Copyright 2015 Nexenta Systems, Inc. All rights reserved.
  * Copyright 2019 Joyent, Inc.
  * Copyright 2020 OmniOS Community Edition (OmniOSce) Association.
+ * Copyright 2027 Jason King
  */
 
 /*
@@ -66,6 +67,7 @@
 #include <ctype.h>
 #include <paths.h>
 #include <door.h>
+#include <err.h>
 #include <errno.h>
 #include <nss_dbdefs.h>
 #include <poll.h>
@@ -112,7 +114,6 @@ static int quiet = 0;
 
 static int pollerr = 0;
 
-static const char *pname;
 static char *username;
 
 /*
@@ -156,22 +157,8 @@ static void
 usage(void)
 {
 	(void) fprintf(stderr, gettext("usage: %s [ -dnQCES ] [ -e cmdchar ] "
-	    "[-l user] zonename [command [args ...] ]\n"), pname);
+	    "[-l user] zonename [command [args ...] ]\n"), getprogname());
 	exit(2);
-}
-
-static const char *
-getpname(const char *arg0)
-{
-	const char *p = strrchr(arg0, '/');
-
-	if (p == NULL)
-		p = arg0;
-	else
-		p++;
-
-	pname = p;
-	return (p);
 }
 
 static void
@@ -179,7 +166,7 @@ zerror(const char *fmt, ...)
 {
 	va_list alist;
 
-	(void) fprintf(stderr, "%s: ", pname);
+	(void) fprintf(stderr, "%s: ", getprogname());
 	va_start(alist, fmt);
 	(void) vfprintf(stderr, fmt, alist);
 	va_end(alist);
@@ -191,10 +178,13 @@ zperror(const char *str)
 {
 	const char *estr;
 
-	if ((estr = strerror(errno)) != NULL)
-		(void) fprintf(stderr, "%s: %s: %s\n", pname, str, estr);
-	else
-		(void) fprintf(stderr, "%s: %s: errno %d\n", pname, str, errno);
+	if ((estr = strerror(errno)) != NULL) {
+		(void) fprintf(stderr, "%s: %s: %s\n", getprogname(), str,
+		    estr);
+	} else {
+		(void) fprintf(stderr, "%s: %s: errno %d\n", getprogname(), str,
+		    errno);
+	}
 }
 
 /*
@@ -1752,7 +1742,6 @@ main(int argc, char **argv)
 	(void) setlocale(LC_ALL, "");
 	(void) textdomain(TEXT_DOMAIN);
 
-	(void) getpname(argv[0]);
 	username = get_username();
 
 	while ((arg = getopt(argc, argv, "dnECR:Se:l:Q")) != EOF) {
@@ -1867,13 +1856,13 @@ main(int argc, char **argv)
 
 	if (getzoneid() != GLOBAL_ZONEID) {
 		zerror(gettext("'%s' may only be used from the global zone"),
-		    pname);
+		    getprogname());
 		return (1);
 	}
 
 	if (strcmp(zonename, GLOBAL_ZONENAME) == 0) {
 		zerror(gettext("'%s' not applicable to the global zone"),
-		    pname);
+		    getprogname());
 		return (1);
 	}
 

@@ -22,13 +22,14 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ *
+ * Copyright 2027 Jason King
  */
 
 #include <string.h>
 #include <sys/types.h>
 
 #include <inj.h>
-#include <inj_err.h>
 
 #define	INJ_HASHSZ	211
 

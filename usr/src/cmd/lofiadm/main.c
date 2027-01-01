@@ -26,6 +26,7 @@
  * Copyright 2013 Nexenta Systems, Inc. All rights reserved.
  * Copyright (c) 2014 Gary Mills
  * Copyright (c) 2016 Andrey Sokolov
+ * Copyright 2027 Jason King
  */
 
 /*
@@ -139,14 +140,14 @@ static int lzma_compress(void *src, size_t srclen, void *dst,
 	size_t *destlen, int level);
 
 lofi_compress_info_t lofi_compress_table[LOFI_COMPRESS_FUNCTIONS] = {
-	{NULL,  		gzip_compress,  6,	"gzip"}, /* default */
+	{NULL,			gzip_compress,	6,	"gzip"}, /* default */
 	{NULL,			gzip_compress,	6,	"gzip-6"},
-	{NULL,			gzip_compress,	9, 	"gzip-9"},
-	{NULL,  		lzma_compress, 	0, 	"lzma"}
+	{NULL,			gzip_compress,	9,	"gzip-9"},
+	{NULL,			lzma_compress,	0,	"lzma"}
 };
 
 /* For displaying lofi mappings */
-#define	FORMAT 			"%-20s     %-30s	%s\n"
+#define	FORMAT			"%-20s     %-30s	%s\n"
 
 #define	COMPRESS_ALGORITHM	"gzip"
 #define	COMPRESS_THRESHOLD	2048
@@ -179,15 +180,16 @@ gzip_compress(void *src, size_t srclen, void *dst, size_t *dstlen, int level)
 	 */
 	if (compress2p == NULL) {
 		if ((libz_hdl = openlib(LIBZ)) == NULL)
-			die(gettext("could not find %s. "
-			    "gzip compression unavailable\n"), LIBZ);
+			errx(EXIT_FAILURE, gettext("could not find %s. "
+			    "gzip compression unavailable"), LIBZ);
 
 		if ((compress2p =
 		    (int (*)(void *, ulong_t *, void *, size_t, int))
 		    dlsym(libz_hdl, "compress2")) == NULL) {
 			closelib();
-			die(gettext("could not find the correct %s. "
-			    "gzip compression unavailable\n"), LIBZ);
+			errx(EXIT_FAILURE,
+			    gettext("could not find the correct %s. "
+			    "gzip compression unavailable"), LIBZ);
 		}
 	}
 
@@ -400,10 +402,10 @@ wait_until_dev_complete(struct lofi_ioctl *li)
 	/* one last try */
 out:
 	if (stat64(blkpath, &buf) == -1) {
-		die(gettext("%s was not created"), blkpath);
+		err(EXIT_FAILURE, gettext("%s was not created"), blkpath);
 	}
 	if (stat64(charpath, &buf) == -1) {
-		die(gettext("%s was not created"), charpath);
+		err(EXIT_FAILURE, gettext("%s was not created"), charpath);
 	}
 }
 
@@ -423,7 +425,7 @@ lofi_map_file(int lfd, struct lofi_ioctl *li, const char *filename)
 		if (errno == ENOTSUP)
 			warn(gettext("encrypting compressed files is "
 			    "unsupported"));
-		die(gettext("could not map file %s"), filename);
+		err(EXIT_FAILURE, gettext("could not map file %s"), filename);
 	}
 	wait_until_dev_complete(li);
 	return (minor);
@@ -451,7 +453,7 @@ add_mapping(int lfd, const char *devicename, const char *filename,
 		(void) strlcpy(li.li_cipher, cipher->name,
 		    sizeof (li.li_cipher));
 		if (rksz > sizeof (li.li_key)) {
-			die(gettext("key too large"));
+			err(EXIT_FAILURE, gettext("key too large"));
 		}
 		bcopy(rkey, li.li_key, rksz);
 		li.li_key_len = rksz << 3;	/* convert to bits */
@@ -488,7 +490,8 @@ add_mapping(int lfd, const char *devicename, const char *filename,
 	/* use device we were given */
 	li.li_id = name_to_minor(devicename);
 	if (li.li_id == 0) {
-		die(gettext("malformed device name %s\n"), devicename);
+		errx(EXIT_FAILURE,
+		    gettext("malformed device name %s"), devicename);
 	}
 	(void) strlcpy(li.li_filename, filename, sizeof (li.li_filename));
 
@@ -497,7 +500,8 @@ add_mapping(int lfd, const char *devicename, const char *filename,
 		if (errno == ENOTSUP)
 			warn(gettext("encrypting compressed files is "
 			    "unsupported"));
-		die(gettext("could not map file %s to %s"), filename,
+		err(EXIT_FAILURE,
+		    gettext("could not map file %s to %s"), filename,
 		    devicename);
 	}
 	wait_until_dev_complete(&li);
@@ -522,7 +526,8 @@ delete_mapping(int lfd, const char *devicename, const char *filename,
 		    sizeof (li.li_filename));
 		li.li_id = 0;
 		if (ioctl(lfd, LOFI_UNMAP_FILE, &li) == -1) {
-			die(gettext("could not unmap file %s"), filename);
+			err(EXIT_FAILURE,
+			    gettext("could not unmap file %s"), filename);
 		}
 		return;
 	}
@@ -530,10 +535,12 @@ delete_mapping(int lfd, const char *devicename, const char *filename,
 	/* delete by device */
 	li.li_id = name_to_minor(devicename);
 	if (li.li_id == 0) {
-		die(gettext("malformed device name %s\n"), devicename);
+		errx(EXIT_FAILURE,
+		    gettext("malformed device name %s"), devicename);
 	}
 	if (ioctl(lfd, LOFI_UNMAP_FILE_MINOR, &li) == -1) {
-		die(gettext("could not unmap device %s"), devicename);
+		err(EXIT_FAILURE,
+		    gettext("could not unmap device %s"), devicename);
 	}
 }
 
@@ -552,7 +559,8 @@ print_one_mapping(int lfd, const char *devicename, const char *filename)
 		(void) strlcpy(li.li_filename, filename,
 		    sizeof (li.li_filename));
 		if (ioctl(lfd, LOFI_GET_MINOR, &li) == -1) {
-			die(gettext("could not find device for %s"), filename);
+			err(EXIT_FAILURE,
+			    gettext("could not find device for %s"), filename);
 		}
 		make_blkdevname(&li, blkpath, sizeof (blkpath));
 		(void) printf("%s\n", blkpath);
@@ -562,10 +570,12 @@ print_one_mapping(int lfd, const char *devicename, const char *filename)
 	/* given devicename, print filename */
 	li.li_id = name_to_minor(devicename);
 	if (li.li_id == 0) {
-		die(gettext("malformed device name %s\n"), devicename);
+		errx(EXIT_FAILURE,
+		    gettext("malformed device name %s"), devicename);
 	}
 	if (ioctl(lfd, LOFI_GET_FILENAME, &li) == -1) {
-		die(gettext("could not find filename for %s"), devicename);
+		err(EXIT_FAILURE,
+		    gettext("could not find filename for %s"), devicename);
 	}
 	(void) printf("%s\n", li.li_filename);
 }
@@ -584,7 +594,7 @@ print_mappings(int fd)
 
 	li.li_id = 0;
 	if (ioctl(fd, LOFI_GET_MAXMINOR, &li) == -1) {
-		die("ioctl");
+		err(EXIT_FAILURE, "ioctl");
 	}
 	maxminor = li.li_id;
 
@@ -680,7 +690,8 @@ kernel_cipher_check(mech_alias_t *cipher)
 	kciphers = malloc(sizeof (crypto_get_mechanism_list_t) +
 	    sizeof (crypto_mech_name_t) * (count - 1));
 	if (kciphers == NULL)
-		die(gettext("failed to allocate memory for list of "
+		err(EXIT_FAILURE,
+		    gettext("failed to allocate memory for list of "
 		    "kernel mechanisms"));
 	kciphers->ml_count = count;
 
@@ -714,8 +725,8 @@ kernel_cipher_check(mech_alias_t *cipher)
 	}
 
 	if (kciphers->ml_return_value != CRYPTO_SUCCESS) {
-		warn(gettext(
-		    "CRYPTO_GET_MECHANISM_LIST ioctl return value = %d\n"),
+		warnx(gettext(
+		    "CRYPTO_GET_MECHANISM_LIST ioctl return value = %d"),
 		    kciphers->ml_return_value);
 		goto kcc_out;
 	}
@@ -738,10 +749,10 @@ kernel_cipher_check(mech_alias_t *cipher)
 	kciphers = NULL;
 
 	if (!ciph_ok)
-		warn(gettext("%s mechanism not supported in kernel\n"),
+		warnx(gettext("%s mechanism not supported in kernel"),
 		    cipher->name);
 	if (!iv_ok)
-		warn(gettext("%s mechanism not supported in kernel\n"),
+		warnx(gettext("%s mechanism not supported in kernel"),
 		    cipher->iv_name);
 
 	if (ciph_ok) {
@@ -788,8 +799,8 @@ kernel_cipher_check(mech_alias_t *cipher)
 		}
 
 		if (kinfo->mi_return_value != CRYPTO_SUCCESS) {
-			warn(gettext("CRYPTO_GET_ALL_MECHANISM_INFO ioctl "
-			    "return value = %d\n"), kinfo->mi_return_value);
+			warnx(gettext("CRYPTO_GET_ALL_MECHANISM_INFO ioctl "
+			    "return value = %d"), kinfo->mi_return_value);
 			goto kcc_out;
 		}
 
@@ -813,10 +824,10 @@ kernel_cipher_check(mech_alias_t *cipher)
 
 		if (i == count) {
 			(void) close(fd);
-			die(gettext(
+			errx(EXIT_FAILURE, gettext(
 			    "failed to find usable %s kernel mechanism, "
 			    "use \"cryptoadm list -m\" to find available "
-			    "mechanisms\n"),
+			    "mechanisms"),
 			    cipher->name);
 		}
 	}
@@ -949,7 +960,7 @@ getkeyfromuser(mech_alias_t *cipher, char **raw_key, size_t *raw_key_sz,
 	/* get user passphrase with 8 byte minimum */
 	if (pkcs11_get_pass(NULL, &pass, &passlen, MIN_PASSLEN,
 	    with_confirmation) < 0) {
-		die(gettext("passphrases do not match\n"));
+		errx(EXIT_FAILURE, gettext("passphrases do not match"));
 	}
 
 	/*
@@ -976,7 +987,8 @@ getkeyfromuser(mech_alias_t *cipher, char **raw_key, size_t *raw_key_sz,
 	return;
 
 cleanup:
-	die(gettext("failed to generate %s key from passphrase: %s"),
+	err(EXIT_FAILURE,
+	    gettext("failed to generate %s key from passphrase: %s"),
 	    cipher->alias, pkcs11_strerror(rv));
 }
 
@@ -998,11 +1010,13 @@ getkeyfromfile(const char *pathname, mech_alias_t *cipher, char **key,
 		*ksz = cipher->max_keysize;
 		*key = malloc(*ksz);
 		if (*key == NULL)
-			die(gettext("failed to allocate memory for"
+			err(EXIT_FAILURE,
+			    gettext("failed to allocate memory for"
 			    " ephemeral key"));
 		if (pkcs11_get_urandom(*key, *ksz) < 0) {
 			free(*key);
-			die(gettext("failed to get enough random data"));
+			err(EXIT_FAILURE,
+			    gettext("failed to get enough random data"));
 		}
 		return;
 	}
@@ -1016,21 +1030,24 @@ getkeyfromfile(const char *pathname, mech_alias_t *cipher, char **key,
 	 */
 
 	if ((fd = open(pathname, O_RDONLY, 0)) == -1)
-		die(gettext("open of keyfile (%s) failed"), pathname);
+		err(EXIT_FAILURE,
+		    gettext("open of keyfile (%s) failed"), pathname);
 
 	if (fstat(fd, &sbuf) == -1)
-		die(gettext("fstat of keyfile (%s) failed"), pathname);
+		err(EXIT_FAILURE,
+		    gettext("fstat of keyfile (%s) failed"), pathname);
 
 	if (S_ISREG(sbuf.st_mode)) {
 		if ((sbuf.st_mode & (S_IWGRP | S_IWOTH)) != 0)
-			die(gettext("insecure permissions on keyfile %s\n"),
+			errx(EXIT_FAILURE,
+			    gettext("insecure permissions on keyfile %s"),
 			    pathname);
 
 		*ksz = sbuf.st_size;
 		if (*ksz < cipher->min_keysize || cipher->max_keysize < *ksz) {
-			warn(gettext("%s: invalid keysize: %d\n"),
+			warnx(gettext("%s: invalid keysize: %d"),
 			    pathname, (int)*ksz);
-			die(gettext("\t%d <= keysize <= %d\n"),
+			errx(EXIT_FAILURE, gettext("\t%d <= keysize <= %d"),
 			    cipher->min_keysize, cipher->max_keysize);
 		}
 	} else {
@@ -1040,7 +1057,8 @@ getkeyfromfile(const char *pathname, mech_alias_t *cipher, char **key,
 
 	*key = malloc(*ksz);
 	if (*key == NULL)
-		die(gettext("failed to allocate memory for key from file"));
+		err(EXIT_FAILURE,
+		    gettext("failed to allocate memory for key from file"));
 
 	for (cursz = 0, nread = 0; cursz < *ksz; cursz += nread) {
 		nread = read(fd, *key, *ksz);
@@ -1059,7 +1077,8 @@ getkeyfromfile(const char *pathname, mech_alias_t *cipher, char **key,
 			    cipher->min_keysize;
 			break;
 		}
-		die(gettext("%s: can't read all keybytes"), pathname);
+		err(EXIT_FAILURE,
+		    gettext("%s: can't read all keybytes"), pathname);
 	}
 	(void) close(fd);
 }
@@ -1100,26 +1119,29 @@ getkeyfromtoken(CK_SESSION_HANDLE sess,
 
 	/* did init_crypto find a slot that supports this cipher? */
 	if (cipher->slot == (CK_SLOT_ID)-1 || cipher->max_keysize == 0) {
-		die(gettext("failed to find any cryptographic provider, "
-		    "use \"cryptoadm list -p\" to find providers: %s\n"),
+		errx(EXIT_FAILURE,
+		    gettext("failed to find any cryptographic provider, "
+		    "use \"cryptoadm list -p\" to find providers: %s"),
 		    pkcs11_strerror(CKR_MECHANISM_INVALID));
 	}
 
 	if (pkcs11_get_pass(token->name, &pass, &passlen, 0, B_FALSE) < 0)
-		die(gettext("unable to get passphrase"));
+		err(EXIT_FAILURE, gettext("unable to get passphrase"));
 
 	/* use passphrase to login to token */
 	if (pass != NULL && passlen > 0) {
 		rv = C_Login(sess, CKU_USER, (CK_UTF8CHAR_PTR)pass, passlen);
 		if (rv != CKR_OK) {
-			die(gettext("cannot login to the token %s: %s\n"),
+			errx(EXIT_FAILURE,
+			    gettext("cannot login to the token %s: %s"),
 			    token->name, pkcs11_strerror(rv));
 		}
 	}
 
 	rv = pkcs11_mech2keytype(cipher->type, &raw_ktype);
 	if (rv != CKR_OK) {
-		die(gettext("failed to get key type for cipher %s: %s\n"),
+		errx(EXIT_FAILURE,
+		    gettext("failed to get key type for cipher %s: %s"),
 		    cipher->name, pkcs11_strerror(rv));
 	}
 
@@ -1166,15 +1188,17 @@ getkeyfromtoken(CK_SESSION_HANDLE sess,
 	}
 	rv = C_FindObjectsInit(sess, key_tmpl, attrs);
 	if (rv != CKR_OK)
-		die(gettext("cannot find key %s: %s\n"), token->key,
+		errx(EXIT_FAILURE,
+		    gettext("cannot find key %s: %s"), token->key,
 		    pkcs11_strerror(rv));
 	rv = C_FindObjects(sess, &obj, 1, &num_objs);
 	(void) C_FindObjectsFinal(sess);
 
 	if (num_objs == 0) {
-		die(gettext("cannot find key %s\n"), token->key);
+		errx(EXIT_FAILURE, gettext("cannot find key %s"), token->key);
 	} else if (rv != CKR_OK) {
-		die(gettext("cannot find key %s: %s\n"), token->key,
+		errx(EXIT_FAILURE,
+		    gettext("cannot find key %s: %s"), token->key,
 		    pkcs11_strerror(rv));
 	}
 
@@ -1188,8 +1212,9 @@ getkeyfromtoken(CK_SESSION_HANDLE sess,
 		rv = pkcs11_ObjectToKey(sess, obj, (void **)&rkey, &rksz,
 		    B_FALSE);
 		if (rv != CKR_OK) {
-			die(gettext("failed to get key value for %s"
-			    " from token %s, %s\n"), token->key,
+			errx(EXIT_FAILURE,
+			    gettext("failed to get key value for %s"
+			    " from token %s, %s"), token->key,
 			    token->name, pkcs11_strerror(rv));
 		}
 	} else {
@@ -1207,23 +1232,26 @@ getkeyfromtoken(CK_SESSION_HANDLE sess,
 		rv = C_UnwrapKey(sess, &unwrap, obj, (CK_BYTE_PTR)rkey,
 		    rksz, key_tmpl, 2, &rawobj);
 		if (rv != CKR_OK) {
-			die(gettext("failed to unwrap key in keyfile %s,"
-			    " %s\n"), keyfile, pkcs11_strerror(rv));
+			errx(EXIT_FAILURE,
+			    gettext("failed to unwrap key in keyfile %s,"
+			    " %s"), keyfile, pkcs11_strerror(rv));
 		}
 		/* rawobj contains raw key, extract it */
 		rv = pkcs11_ObjectToKey(sess, rawobj, (void **)&rkey, &rksz,
 		    B_TRUE);
 		if (rv != CKR_OK) {
-			die(gettext("failed to get unwrapped key value for"
-			    " key in keyfile %s, %s\n"), keyfile,
+			errx(EXIT_FAILURE,
+			    gettext("failed to get unwrapped key value for"
+			    " key in keyfile %s, %s"), keyfile,
 			    pkcs11_strerror(rv));
 		}
 	}
 
 	/* validate raw key size */
 	if (rksz < cipher->min_keysize || cipher->max_keysize < rksz) {
-		warn(gettext("%s: invalid keysize: %d\n"), keyfile, (int)rksz);
-		die(gettext("\t%d <= keysize <= %d\n"), cipher->min_keysize,
+		warnx(gettext("%s: invalid keysize: %d"), keyfile, (int)rksz);
+		errx(EXIT_FAILURE,
+		    gettext("\t%d <= keysize <= %d"), cipher->min_keysize,
 		    cipher->max_keysize);
 	}
 
@@ -1332,7 +1360,7 @@ init_crypto(token_spec_t *token, mech_alias_t *cipher,
 
 	/* Turn off Metaslot so that we can see actual tokens */
 	if (setenv("METASLOT_ENABLED", "false", 1) < 0) {
-		die(gettext("could not disable Metaslot"));
+		err(EXIT_FAILURE, gettext("could not disable Metaslot"));
 	}
 
 	rv = pkcs11_GetCriteriaSession(match_token_cipher, (void *)cipher,
@@ -1340,10 +1368,11 @@ init_crypto(token_spec_t *token, mech_alias_t *cipher,
 	if (rv != CKR_OK) {
 		end_crypto(*sess);
 		if (rv == CKR_HOST_MEMORY) {
-			die("malloc");
+			err(EXIT_FAILURE, "malloc");
 		}
-		die(gettext("failed to find any cryptographic provider, "
-		    "use \"cryptoadm list -p\" to find providers: %s\n"),
+		errx(EXIT_FAILURE,
+		    gettext("failed to find any cryptographic provider, "
+		    "use \"cryptoadm list -p\" to find providers: %s"),
 		    pkcs11_strerror(rv));
 	}
 }
@@ -1384,12 +1413,13 @@ lofi_uncompress(int lfd, const char *filename)
 	li.li_id = 0;
 	(void) strlcpy(li.li_filename, filename, sizeof (li.li_filename));
 	if (ioctl(lfd, LOFI_GET_MINOR, &li) != -1)
-		die(gettext("%s must be unmapped before uncompressing"),
+		err(EXIT_FAILURE,
+		    gettext("%s must be unmapped before uncompressing"),
 		    filename);
 
 	/* Zero length files don't need to be uncompressed */
 	if (stat64(filename, &statbuf) == -1)
-		die(gettext("stat: %s"), filename);
+		err(EXIT_FAILURE, gettext("stat: %s"), filename);
 	if (statbuf.st_size == 0)
 		return;
 
@@ -1401,12 +1431,12 @@ lofi_uncompress(int lfd, const char *filename)
 	if ((ioctl(lfd, LOFI_CHECK_COMPRESSED, &li) == -1) ||
 	    (li.li_algorithm[0] == '\0')) {
 		delete_mapping(lfd, devicename, filename, B_TRUE);
-		die("%s is not compressed\n", filename);
+		errx(EXIT_FAILURE, "%s is not compressed", filename);
 	}
 
 	if ((compfd = open64(devicename, O_RDONLY | O_NONBLOCK)) == -1) {
 		delete_mapping(lfd, devicename, filename, B_TRUE);
-		die(gettext("open: %s"), filename);
+		err(EXIT_FAILURE, gettext("open: %s"), filename);
 	}
 	/* Create a temp file in the same directory */
 	x = strdup(filename);
@@ -1423,7 +1453,7 @@ lofi_uncompress(int lfd, const char *filename)
 	if ((uncompfd = mkstemp64(tmpfilename)) == -1) {
 		(void) close(compfd);
 		delete_mapping(lfd, devicename, filename, B_TRUE);
-		die("%s could not be uncompressed\n", filename);
+		errx(EXIT_FAILURE, "%s could not be uncompressed", filename);
 	}
 
 	/*
@@ -1436,7 +1466,7 @@ lofi_uncompress(int lfd, const char *filename)
 		(void) close(compfd);
 		(void) close(uncompfd);
 		delete_mapping(lfd, devicename, filename, B_TRUE);
-		die("%s could not be uncompressed\n", filename);
+		errx(EXIT_FAILURE, "%s could not be uncompressed", filename);
 	}
 
 	/* Now read from the device in MAXBSIZE-sized chunks */
@@ -1464,7 +1494,7 @@ lofi_uncompress(int lfd, const char *filename)
 	 */
 	if (rbytes < 0) {
 		(void) unlink(tmpfilename);
-		die(gettext("could not read from %s"), filename);
+		err(EXIT_FAILURE, gettext("could not read from %s"), filename);
 	}
 
 	/* Rename the temp file to the actual file */
@@ -1508,7 +1538,8 @@ lofi_compress(int *lfd, const char *filename, int compress_index,
 	lic.li_id = 0;
 	(void) strlcpy(lic.li_filename, filename, sizeof (lic.li_filename));
 	if (ioctl(*lfd, LOFI_GET_MINOR, &lic) != -1)
-		die(gettext("%s must be unmapped before compressing"),
+		err(EXIT_FAILURE,
+		    gettext("%s must be unmapped before compressing"),
 		    filename);
 
 	/*
@@ -1533,10 +1564,10 @@ lofi_compress(int *lfd, const char *filename, int compress_index,
 	uncompressed_seg = (uchar_t *)malloc(segsize);
 
 	if (compressed_seg == NULL || uncompressed_seg == NULL)
-		die(gettext("No memory"));
+		err(EXIT_FAILURE, gettext("No memory"));
 
 	if ((uncompfd = open64(filename, O_RDWR|O_LARGEFILE, 0)) == -1)
-		die(gettext("open: %s"), filename);
+		err(EXIT_FAILURE, gettext("open: %s"), filename);
 
 	lock.l_type = F_WRLCK;
 	lock.l_whence = SEEK_SET;
@@ -1552,11 +1583,11 @@ lofi_compress(int *lfd, const char *filename, int compress_index,
 	 * closes all lock state on the file
 	 */
 	if (fcntl(uncompfd, F_SETLKW, &lock) == -1)
-		die(gettext("fcntl: %s"), filename);
+		err(EXIT_FAILURE, gettext("fcntl: %s"), filename);
 
 	if (fstat64(uncompfd, &statbuf) == -1) {
 		(void) close(uncompfd);
-		die(gettext("fstat: %s"), filename);
+		err(EXIT_FAILURE, gettext("fstat: %s"), filename);
 	}
 
 	/* Zero length files don't need to be compressed */
@@ -1770,12 +1801,14 @@ cleanup:
 			(void) unlink(tmpfilename);
 		if (compfd != -1)
 			(void) unlink(comp_filename);
-		die(gettext("error compressing file %s"), filename);
+		err(EXIT_FAILURE,
+		    gettext("error compressing file %s"), filename);
 	} else {
 		/* Rename the compressed file to the actual file */
 		if (rename(comp_filename, filename) == -1) {
 			(void) unlink(comp_filename);
-			die(gettext("error compressing file %s"), filename);
+			err(EXIT_FAILURE,
+			    gettext("error compressing file %s"), filename);
 		}
 	}
 	if (compressed_seg != NULL)
@@ -1809,35 +1842,38 @@ check_algorithm_validity(const char *algname, int *compress_index)
 {
 	*compress_index = lofi_compress_select(algname);
 	if (*compress_index < 0)
-		die(gettext("invalid algorithm name: %s\n"), algname);
+		errx(EXIT_FAILURE,
+		    gettext("invalid algorithm name: %s"), algname);
 }
 
 static void
 check_file_validity(const char *filename)
 {
 	struct stat64 buf;
-	int 	error;
+	int	error;
 	int	fd;
 
 	fd = open64(filename, O_RDONLY);
 	if (fd == -1) {
-		die(gettext("open: %s"), filename);
+		err(EXIT_FAILURE, gettext("open: %s"), filename);
 	}
 	error = fstat64(fd, &buf);
 	if (error == -1) {
-		die(gettext("fstat: %s"), filename);
+		err(EXIT_FAILURE, gettext("fstat: %s"), filename);
 	} else if (!S_ISLOFIABLE(buf.st_mode)) {
-		die(gettext("%s is not a regular file, "
-		    "block, or character device\n"),
+		errx(EXIT_FAILURE, gettext("%s is not a regular file, "
+		    "block, or character device"),
 		    filename);
 	} else if ((buf.st_size % DEV_BSIZE) != 0) {
-		die(gettext("size of %s is not a multiple of %d\n"),
+		errx(EXIT_FAILURE,
+		    gettext("size of %s is not a multiple of %d"),
 		    filename, DEV_BSIZE);
 	}
 	(void) close(fd);
 
 	if (name_to_minor(filename) != 0) {
-		die(gettext("cannot use %s on itself\n"), LOFI_DRIVER_NAME);
+		errx(EXIT_FAILURE,
+		    gettext("cannot use %s on itself"), LOFI_DRIVER_NAME);
 	}
 }
 
@@ -1851,16 +1887,17 @@ check_file_is_encrypted(const char *filename)
 
 	fd = open64(filename, O_RDONLY);
 	if (fd == -1)
-		die(gettext("failed to open: %s"), filename);
+		err(EXIT_FAILURE, gettext("failed to open: %s"), filename);
 
 	if (lseek(fd, CRYOFF, SEEK_SET) != CRYOFF)
-		die(gettext("failed to seek to offset 0x%lx in file %s"),
+		err(EXIT_FAILURE,
+		    gettext("failed to seek to offset 0x%lx in file %s"),
 		    CRYOFF, filename);
 
 	do {
 		got = read(fd, buf + sizeof (lofi_crypto_magic) - rest, rest);
 		if ((got == 0) || ((got == -1) && (errno != EINTR)))
-			die(gettext("failed to read crypto header"
+			err(EXIT_FAILURE, gettext("failed to read crypto header"
 			    " at offset 0x%lx in file %s"), CRYOFF, filename);
 
 		if (got > 0)
@@ -1869,7 +1906,8 @@ check_file_is_encrypted(const char *filename)
 
 	while (close(fd) == -1) {
 		if (errno != EINTR)
-			die(gettext("failed to close file %s"), filename);
+			err(EXIT_FAILURE,
+			    gettext("failed to close file %s"), filename);
 	}
 
 	return (strncmp(buf, lofi_crypto_magic,
@@ -1902,7 +1940,8 @@ convert_to_num(const char *str)
 			mult = GIGABYTE;
 			break;
 		default:
-			die(gettext("invalid segment size %s\n"), str);
+			errx(EXIT_FAILURE,
+			    gettext("invalid segment size %s"), str);
 		}
 	}
 
@@ -1926,7 +1965,6 @@ main(int argc, char *argv[])
 	uint32_t segsize = SEGSIZE;
 	static char *lofictl = "/dev/" LOFI_CTL_NAME;
 	boolean_t force = B_FALSE;
-	const char *pname;
 	boolean_t errflag = B_FALSE;
 	boolean_t addflag = B_FALSE;
 	boolean_t labelflag = B_FALSE;
@@ -1945,8 +1983,6 @@ main(int argc, char *argv[])
 	size_t	rksz = 0;
 	char realfilename[MAXPATHLEN];
 
-	pname = getpname(argv[0]);
-
 	(void) setlocale(LC_ALL, "");
 	(void) textdomain(TEXT_DOMAIN);
 
@@ -1955,7 +1991,7 @@ main(int argc, char *argv[])
 		case 'a':
 			addflag = B_TRUE;
 			if ((filename = realpath(optarg, realfilename)) == NULL)
-				die("%s", optarg);
+				err(EXIT_FAILURE, "%s", optarg);
 			if (((argc - optind) > 0) && (*argv[optind] != '-')) {
 				/* optional device */
 				devicename = argv[optind];
@@ -1975,7 +2011,7 @@ main(int argc, char *argv[])
 			/* is the chosen cipher allowed? */
 			if ((cipher = ciph2mech(optarg)) == NULL) {
 				errflag = B_TRUE;
-				warn(gettext("cipher %s not allowed\n"),
+				warnx(gettext("cipher %s not allowed"),
 				    optarg);
 			}
 			need_crypto = B_TRUE;
@@ -1989,7 +2025,7 @@ main(int argc, char *argv[])
 			else {
 				if ((filename = realpath(optarg,
 				    realfilename)) == NULL)
-					die("%s", optarg);
+					err(EXIT_FAILURE, "%s", optarg);
 			}
 			break;
 		case 'e':
@@ -2014,15 +2050,16 @@ main(int argc, char *argv[])
 		case 's':
 			segsize = convert_to_num(optarg);
 			if (segsize < DEV_BSIZE || !ISP2(segsize))
-				die(gettext("segment size %s is invalid "
+				errx(EXIT_FAILURE,
+				    gettext("segment size %s is invalid "
 				    "or not a multiple of minimum block "
-				    "size %ld\n"), optarg, DEV_BSIZE);
+				    "size %d"), optarg, DEV_BSIZE);
 			break;
 		case 'T':
 			if ((token = parsetoken(optarg)) == NULL) {
 				errflag = B_TRUE;
-				warn(
-				    gettext("invalid token key specifier %s\n"),
+				warnx(
+				    gettext("invalid token key specifier %s"),
 				    optarg);
 			}
 			need_crypto = B_TRUE;
@@ -2047,12 +2084,13 @@ main(int argc, char *argv[])
 	    (need_crypto && labelflag) ||
 	    ((compressflag || uncompressflag) &&
 	    (labelflag || addflag || deleteflag)))
-		usage(pname);
+		usage(getprogname());
 
 	/* ephemeral key, and key from either file or token are incompatible */
 	if (ephflag && (keyfile != NULL || token != NULL)) {
-		die(gettext("ephemeral key cannot be used with keyfile"
-		    " or token key\n"));
+		errx(EXIT_FAILURE,
+		    gettext("ephemeral key cannot be used with keyfile"
+		    " or token key"));
 	}
 
 	/*
@@ -2063,16 +2101,16 @@ main(int argc, char *argv[])
 	switch (argc - optind) {
 	case 0: /* no more args */
 		if (compressflag || uncompressflag)	/* needs filename */
-			usage(pname);
+			usage(getprogname());
 		break;
 	case 1:
 		if (addflag || deleteflag)
-			usage(pname);
+			usage(getprogname());
 		/* one arg means compress/uncompress the file ... */
 		if (compressflag || uncompressflag) {
 			if ((filename = realpath(argv[optind],
 			    realfilename)) == NULL)
-				die("%s", argv[optind]);
+				err(EXIT_FAILURE, "%s", argv[optind]);
 		/* ... or without options means print the association */
 		} else {
 			minor = name_to_minor(argv[optind]);
@@ -2081,12 +2119,12 @@ main(int argc, char *argv[])
 			else {
 				if ((filename = realpath(argv[optind],
 				    realfilename)) == NULL)
-					die("%s", argv[optind]);
+					err(EXIT_FAILURE, "%s", argv[optind]);
 			}
 		}
 		break;
 	default:
-		usage(pname);
+		usage(getprogname());
 		break;
 	}
 
@@ -2094,7 +2132,7 @@ main(int argc, char *argv[])
 		check_file_validity(filename);
 
 	if (filename && !valid_abspath(filename))
-		exit(E_ERROR);
+		exit(EXIT_FAILURE);
 
 	/*
 	 * Here, we know the arguments are correct, the filename is an
@@ -2110,10 +2148,11 @@ main(int argc, char *argv[])
 	lfd = open(lofictl, openflag);
 	if (lfd == -1) {
 		if ((errno == EPERM) || (errno == EACCES)) {
-			die(gettext("you do not have permission to perform "
-			    "that operation.\n"));
+			errx(EXIT_FAILURE,
+			    gettext("you do not have permission to perform "
+			    "that operation."));
 		} else {
-			die(gettext("open: %s"), lofictl);
+			err(EXIT_FAILURE, gettext("open: %s"), lofictl);
 		}
 		/*NOTREACHED*/
 	}
@@ -2138,9 +2177,9 @@ main(int argc, char *argv[])
 			cipher = DEFAULT_CIPHER;
 
 		if (!kernel_cipher_check(cipher))
-			die(gettext(
+			errx(EXIT_FAILURE, gettext(
 			    "use \"cryptoadm list -m\" to find available "
-			    "mechanisms\n"));
+			    "mechanisms"));
 
 		init_crypto(token, cipher, &sess);
 
@@ -2178,5 +2217,5 @@ main(int argc, char *argv[])
 	if (lfd != -1)
 		(void) close(lfd);
 	closelib();
-	return (E_SUCCESS);
+	return (EXIT_SUCCESS);
 }

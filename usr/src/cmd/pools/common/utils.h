@@ -22,6 +22,8 @@
 /*
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ *
+ * Copyright 2027 Jason King
  */
 
 #ifndef	_UTILS_H
@@ -34,50 +36,50 @@ extern "C" {
 #endif
 
 /* Error messages for pool commands */
-#define	ERR_SET_TERM		"cleanup installation failed: %s\n"
-#define	ERR_CONF_LOAD		"cannot load configuration from %s: %s\n"
-#define	ERR_CMD_FILE_INIT	"cannot initialise command sequence: %s\n"
-#define	ERR_PROP_TO_LIST	"cannot add property %s to property list\n"
-#define	ERR_UNKNOWN_ENTITY	"unrecognised entity %lld\n"
+#define	ERR_SET_TERM		"cleanup installation failed: %s"
+#define	ERR_CONF_LOAD		"cannot load configuration from %s: %s"
+#define	ERR_CMD_FILE_INIT	"cannot initialise command sequence: %s"
+#define	ERR_PROP_TO_LIST	"cannot add property %s to property list"
+#define	ERR_UNKNOWN_ENTITY	"unrecognised entity %lld"
 #define	ERR_ASSOC_TO_LIST	"cannot add association %s to association " \
-	"list\n"
-#define	ERR_GET_ELEMENT_DETAILS	"cannot get the %s details for %s: %s\n"
-#define	ERR_LOCATE_ELEMENT	"cannot locate the %s, %s: %s\n"
-#define	ERR_CREATE_ELEMENT	"cannot create the %s, %s: %s\n"
-#define	ERR_DESTROY_ELEMENT	"cannot destroy the %s, %s: %s\n"
-#define	ERR_ALLOC_ELEMENT	"cannot allocate %s: %s\n"
-#define	ERR_PUT_PROPERTY	"put property %s failed: %s\n"
-#define	ERR_REMOVE_PROPERTY	"remove property %s failed: %s\n"
-#define	ERR_GET_PROPERTY	"get property %s failed: %s\n"
-#define	ERR_UNKNOWN_RESOURCE	"unrecognized resource type: %d\n"
-#define	ERR_ASSOC_RESOURCE	"cannot associate resource %s to pool: %s\n"
-#define	ERR_VALIDATION_FAILED	"configuration failed strict validation: %s\n"
-#define	ERR_CONFIG_OPEN_FAILED	"cannot open the configuration: %s\n"
-#define	ERR_CONFIG_SAVE_FAILED	"cannot save the configuration: %s\n"
-#define	ERR_WRONG_SYSTEM_NAME	"incorrect system name supplied: %s\n"
-#define	ERR_CMD_LINE_ALLOC	"cannot create command, not enough memory\n"
-#define	ERR_PROP_ALLOC		"cannot create property, not enough memory\n"
-#define	ERR_ASSOC_ALLOC		"cannot create association, not enough memory\n"
+	"list"
+#define	ERR_GET_ELEMENT_DETAILS	"cannot get the %s details for %s: %s"
+#define	ERR_LOCATE_ELEMENT	"cannot locate the %s, %s: %s"
+#define	ERR_CREATE_ELEMENT	"cannot create the %s, %s: %s"
+#define	ERR_DESTROY_ELEMENT	"cannot destroy the %s, %s: %s"
+#define	ERR_ALLOC_ELEMENT	"cannot allocate %s: %s"
+#define	ERR_PUT_PROPERTY	"put property %s failed: %s"
+#define	ERR_REMOVE_PROPERTY	"remove property %s failed: %s"
+#define	ERR_GET_PROPERTY	"get property %s failed: %s"
+#define	ERR_UNKNOWN_RESOURCE	"unrecognized resource type: %d"
+#define	ERR_ASSOC_RESOURCE	"cannot associate resource %s to pool: %s"
+#define	ERR_VALIDATION_FAILED	"configuration failed strict validation: %s"
+#define	ERR_CONFIG_OPEN_FAILED	"cannot open the configuration: %s"
+#define	ERR_CONFIG_SAVE_FAILED	"cannot save the configuration: %s"
+#define	ERR_WRONG_SYSTEM_NAME	"incorrect system name supplied: %s"
+#define	ERR_CMD_LINE_ALLOC	"cannot create command, not enough memory"
+#define	ERR_PROP_ALLOC		"cannot create property, not enough memory"
+#define	ERR_ASSOC_ALLOC		"cannot create association, not enough memory"
 
 #define	ERR_DISABLE		"cannot disable pools"
 #define	ERR_ENABLE		"cannot enable pools"
-#define	ERR_NOMEM		"not enough memory\n"
-#define	ERR_PERMISSIONS		"insufficient privileges\n"
+#define	ERR_NOMEM		"not enough memory"
+#define	ERR_PERMISSIONS		"insufficient privileges"
 #define	ERR_PRIVILEGE		"cannot access %s privileges"
-#define	ERR_OPEN_DYNAMIC	"couldn't open pools state file: %s\n"
-#define	ERR_OPEN_STATIC		"couldn't open configuration at '%s': %s\n"
+#define	ERR_OPEN_DYNAMIC	"couldn't open pools state file: %s"
+#define	ERR_OPEN_STATIC		"couldn't open configuration at '%s': %s"
 #define	ERR_VALIDATE_RUNTIME	"configuration at '%s' cannot be instantiated "\
-	"on current system\n"
+	"on current system"
 #define	ERR_COMMIT_DYNAMIC	"couldn't commit configuration changes at '%s'"\
-	": %s\n"
-#define	ERR_REMOVE_DYNAMIC	"couldn't remove dynamic configuration: %s\n"
+	": %s"
+#define	ERR_REMOVE_DYNAMIC	"couldn't remove dynamic configuration: %s"
 #define	ERR_COMMIT_STATIC	"couldn't commit configuration changes at '%s'"\
-	": %s\n"
-#define	ERR_EXPORT_DYNAMIC	"couldn't export pools state file to '%s': %s\n"
-#define	ERR_NO_POOLS		"no pools defined\n"
-#define	ERR_XFER_COMPONENT	"cannot transfer %s %s to %s: %s\n"
-#define	ERR_XFER_QUANTITY	"cannot transfer %llu from %s to %s: %s\n"
-#define	ERR_CMDPARSE_FAILED	"command parsing failed, terminating...\n"
+	": %s"
+#define	ERR_EXPORT_DYNAMIC	"couldn't export pools state file to '%s': %s"
+#define	ERR_NO_POOLS		"no pools defined"
+#define	ERR_XFER_COMPONENT	"cannot transfer %s %s to %s: %s"
+#define	ERR_XFER_QUANTITY	"cannot transfer %llu from %s to %s: %s"
+#define	ERR_CMDPARSE_FAILED	"command parsing failed, terminating..."
 
 #define	CONFIGURATION		"configuration"
 #define	RESOURCE		"resource"
@@ -90,15 +92,10 @@ extern "C" {
 #define	PSET_NAME		"pset.name"
 #define	CPU_SYSID		"cpu.sys_id"
 
-#define	E_PO_SUCCESS	0		/* Exit status for success */
-#define	E_ERROR		1		/* Exit status for error */
 #define	E_USAGE		2		/* Exit status for usage error */
 
 extern const char *get_errstr(void);
 extern const char *get_errstr_err(int, int);
-extern void warn(const char *, ...);
-extern void die(const char *, ...) __NORETURN;
-extern const char *getpname(const char *);
 
 #ifdef	__cplusplus
 }

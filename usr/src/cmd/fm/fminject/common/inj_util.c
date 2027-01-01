@@ -22,11 +22,13 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ *
+ * Copyright 2027 Jason King
  */
 
 #include <inj.h>
-#include <inj_err.h>
 #include <assert.h>
+#include <errno.h>
 
 const char *
 inj_item2str(inj_itemtype_t item)
@@ -81,4 +83,11 @@ inj_mem2str(inj_memtype_t mem)
 
 	return (mem >= 0 &&
 	    mem < sizeof (names) / sizeof (char *) ? names[mem] : "???");
+}
+
+int
+inj_set_errno(int err)
+{
+	errno = err;
+	return (-1);
 }

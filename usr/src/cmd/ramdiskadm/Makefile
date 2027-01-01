@@ -23,9 +23,11 @@
 # Copyright 2002-2003 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
+# Copyright 2027 Jason King
+#
 
 PROG= ramdiskadm
-OBJS= main.o utils.o
+OBJS= main.o
 SRCS= $(OBJS:%.o=%.c)
 POFILES= $(OBJS:%.o=%.po)
 

@@ -32,6 +32,8 @@
 #include <locale.h>
 #include <string.h>
 #include <assert.h>
+#include <err.h>
+#include <stdlib.h>
 #include <kstat.h>
 #include <pool.h>
 #include "utils.h"
@@ -49,7 +51,7 @@
 typedef struct sdata {
 	kstat_t		sd_oks;		/* old kstat	*/
 	kstat_t		sd_nks;		/* new kstat	*/
-	void		*sd_udata; 	/* user data	*/
+	void		*sd_udata;	/* user data	*/
 	uint_t		sd_state;	/* state of this data (UPDATED)	*/
 	struct sdata	*sd_next;
 } sdata_t;
@@ -77,7 +79,7 @@ void
 sa_kstat_init(void *unused)
 {
 	if ((ks_ctl = kstat_open()) == NULL)
-		die(gettext(ERR_KSTAT_OPEN), get_errstr());
+		errx(EXIT_FAILURE, gettext(ERR_KSTAT_OPEN), get_errstr());
 }
 
 void
@@ -88,11 +90,14 @@ sa_kstat_update(statistic_bag_t *sbag, int flags)
 		int	ks_error = 0;
 
 		if (kstat_chain_update(ks_ctl) == -1)
-			die(gettext(ERR_KSTAT_DATA), get_errstr());
+			errx(EXIT_FAILURE,
+			    gettext(ERR_KSTAT_DATA), get_errstr());
 		cpu_list = update_sdata_list(cpu_list, ks_ctl, "cpu",
-							-1, "sys", &ks_error);
-		if (ks_error)
-			die(gettext(ERR_KSTAT_DATA), get_errstr());
+		    -1, "sys", &ks_error);
+		if (ks_error) {
+			errx(EXIT_FAILURE,
+			    gettext(ERR_KSTAT_DATA), get_errstr());
+		}
 
 		/* update info about cpu binding to processor sets	*/
 		update_cpu_list(cpu_list);
@@ -103,7 +108,7 @@ sa_kstat_update(statistic_bag_t *sbag, int flags)
 	} else if (strcmp(sbag->sb_type, POOL_TYPE_NAME) == 0) {
 		return;
 	} else {
-		die(gettext(ERR_UNSUPP_STYPE), sbag->sb_type);
+		errx(EXIT_FAILURE, gettext(ERR_UNSUPP_STYPE), sbag->sb_type);
 	}
 
 }
@@ -113,9 +118,10 @@ safe_kstat_data_lookup(kstat_t *ksp, char *name)
 {
 	void *dp;
 
-	if ((dp = kstat_data_lookup(ksp, name)) == NULL)
-		die(gettext(ERR_KSTAT_DLOOKUP),
-			ksp->ks_name, name, get_errstr());
+	if ((dp = kstat_data_lookup(ksp, name)) == NULL) {
+		errx(EXIT_FAILURE, gettext(ERR_KSTAT_DLOOKUP),
+		    ksp->ks_name, name, get_errstr());
+	}
 
 	return (dp);
 }
@@ -201,15 +207,15 @@ sdata_free(sdata_t *sdp)
  */
 static sdata_t *
 update_sdata_list(sdata_t *list, kstat_ctl_t *kc, char *module,
-		int instance, char *name, int *errp)
+    int instance, char *name, int *errp)
 {
 	kstat_t *ksp;
 	sdata_t	*sdp, *sdpp; /* kstat instance pointer/previous-pointer */
 
 	for (ksp = kc->kc_chain; ksp; ksp = ksp->ks_next) {
 		if (strcmp(ksp->ks_module, module) == 0 &&
-			(name == NULL || strcmp(ksp->ks_name, name) == 0) &&
-			(instance == -1 || ksp->ks_instance == instance)) {
+		    (name == NULL || strcmp(ksp->ks_name, name) == 0) &&
+		    (instance == -1 || ksp->ks_instance == instance)) {
 			if (kstat_read(kc, ksp, NULL) == -1) {
 				*errp = -1;
 				return (list);
@@ -223,10 +229,10 @@ update_sdata_list(sdata_t *list, kstat_ctl_t *kc, char *module,
 			 */
 			for (sdpp = sdp = list; sdp; sdp = sdp->sd_next) {
 				if (ksp->ks_instance ==
-						sdp->sd_nks.ks_instance) {
+				    sdp->sd_nks.ks_instance) {
 					if (ksp->ks_kid == sdp->sd_nks.ks_kid) {
 						kstat_clone(&sdp->sd_nks,
-							&sdp->sd_oks, 1);
+						    &sdp->sd_oks, 1);
 					} else {
 						kstat_erase(&sdp->sd_oks);
 					}
@@ -299,8 +305,9 @@ update_cpu_list(sdata_t *list)
 		SD_OPSET(sdp) = SD_NPSET(sdp);
 		/* set the current assignment	*/
 		if (pset_assign(PS_QUERY, sdp->sd_nks.ks_instance,
-			&(SD_NPSET(sdp))) == -1)
+		    &(SD_NPSET(sdp))) == -1) {
 			SD_NPSET(sdp) = INVALID_SET;
+		}
 	}
 }
 
@@ -323,21 +330,21 @@ update_pset_stats(statistic_bag_t *sbag, sdata_t *list)
 		 * the sampling interval are not charged to any set.
 		 */
 		if ((SD_OPSET(sdp) == SD_NPSET(sdp)) &&
-			(SD_NPSET(sdp) == bag->pset_sb_sysid)) {
+		    (SD_NPSET(sdp) == bag->pset_sb_sysid)) {
 			ust += delta(&sdp->sd_nks, &sdp->sd_oks,
-				"cpu_ticks_user", 0);
+			    "cpu_ticks_user", 0);
 			kst += delta(&sdp->sd_nks, &sdp->sd_oks,
-				"cpu_ticks_kernel", 0);
+			    "cpu_ticks_kernel", 0);
 			ist += delta(&sdp->sd_nks, &sdp->sd_oks,
-				"cpu_ticks_idle", 0);
+			    "cpu_ticks_idle", 0);
 			wst += delta(&sdp->sd_nks, &sdp->sd_oks,
-				"cpu_ticks_wait", 0);
+			    "cpu_ticks_wait", 0);
 		}
 	}
 
 	if ((allticks = ust + kst + wst + ist) != 0) {
 		bag->pset_sb_used =
-			(double)(ust + kst) / allticks * bag->pset_sb_size;
+		    (double)(ust + kst) / allticks * bag->pset_sb_size;
 	} else {
 		bag->pset_sb_used = 0.0;
 	}

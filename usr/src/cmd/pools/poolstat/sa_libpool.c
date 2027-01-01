@@ -32,6 +32,8 @@
 #include <string.h>
 #include <locale.h>
 #include <assert.h>
+#include <err.h>
+#include <stdlib.h>
 
 #include <pool.h>
 
@@ -64,10 +66,12 @@ sa_libpool_init(void *configuration)
 	} else {
 		conf_loc = pool_dynamic_location();
 		if ((conf = pool_conf_alloc()) == NULL)
-			die(gettext(ERR_NOMEM));
+			errx(EXIT_FAILURE, gettext(ERR_NOMEM));
 		if (pool_conf_open(conf, conf_loc, PO_RDONLY | PO_UPDATE)
-			!= PO_SUCCESS)
-			die(gettext(ERR_OPEN_STATIC), conf_loc, get_errstr());
+		    != PO_SUCCESS) {
+			errx(EXIT_FAILURE,
+			    gettext(ERR_OPEN_STATIC), conf_loc, get_errstr());
+		}
 	}
 }
 
@@ -81,21 +85,25 @@ sa_libpool_update(statistic_bag_t *sbag, int flags)
 	if (flags & SA_REFRESH) {
 		changed = 0;
 		if (pool_conf_update(conf, &changed) != PO_SUCCESS)
-			die(gettext(ERR_CONF_UPDATE), get_errstr());
+			errx(EXIT_FAILURE,
+			    gettext(ERR_CONF_UPDATE), get_errstr());
 		sbag->sb_changed = changed;
 	}
 	if (strcmp(sbag->sb_type, PSET_TYPE_NAME) == 0) {
-		if (changed & POU_PSET || changed & POU_CPU)
-			((pset_statistic_bag_t *)sbag->bag)->pset_sb_changed =
-				changed;
-		else
-			((pset_statistic_bag_t *)sbag->bag)->pset_sb_changed =
-				0;
+		pset_statistic_bag_t *pbag;
+
+		pbag = (pset_statistic_bag_t *)sbag->bag;
+
+		if (changed & POU_PSET || changed & POU_CPU) {
+			pbag->pset_sb_changed = changed;
+		} else {
+			pbag->pset_sb_changed = 0;
+		}
 		update_pset(sbag);
 	} else if (strcmp(sbag->sb_type, POOL_TYPE_NAME) == 0) {
 		return;
 	} else {
-		die(gettext(ERR_UNSUPP_STYPE), sbag->sb_type);
+		errx(EXIT_FAILURE, gettext(ERR_UNSUPP_STYPE), sbag->sb_type);
 	}
 }
 
@@ -106,7 +114,7 @@ sa_libpool_update(statistic_bag_t *sbag, int flags)
 /*ARGSUSED*/
 static int
 populate_userdata_cb(pool_conf_t *unused1, pool_elem_t *unused2,
-	const char *name, pool_value_t *pval, userdata_cb_t *ud)
+    const char *name, pool_value_t *pval, userdata_cb_t *ud)
 {
 	pset_statistic_bag_t *bag = (pset_statistic_bag_t *)ud->ud_bag;
 
@@ -142,13 +150,19 @@ update_pset(statistic_bag_t *sbag)
 
 	ud.ud_bag = (void *) sbag->bag;
 	if ((pset_reso = pool_get_resource(conf, PSET_TYPE_NAME, sbag->sb_name))
-		== NULL)
-		die(gettext(ERR_STATS_RES_N), sbag->sb_name, get_errstr());
-	if ((pset_elem = pool_resource_to_elem(conf, pset_reso)) == NULL)
-		die(gettext(ERR_STATS_RES_N), sbag->sb_name, get_errstr());
+	    == NULL) {
+		errx(EXIT_FAILURE,
+		    gettext(ERR_STATS_RES_N), sbag->sb_name, get_errstr());
+	}
+	if ((pset_elem = pool_resource_to_elem(conf, pset_reso)) == NULL) {
+		errx(EXIT_FAILURE,
+		    gettext(ERR_STATS_RES_N), sbag->sb_name, get_errstr());
+	}
 
 	/* use the property walker to collect the resource properties	*/
 	if (pool_walk_properties(conf, pset_elem, &ud,
-		(prop_walk_cb_t)populate_userdata_cb) == -1)
-		die(gettext(ERR_STATS_RES_N), sbag->sb_name, get_errstr());
+	    (prop_walk_cb_t)populate_userdata_cb) == -1) {
+		errx(EXIT_FAILURE,
+		    gettext(ERR_STATS_RES_N), sbag->sb_name, get_errstr());
+	}
 }

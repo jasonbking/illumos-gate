@@ -48,8 +48,6 @@ static const char PATH_CONFIG[] = "/etc/dumpadm.conf";
 int
 main(int argc, char *argv[])
 {
-	const char *pname = getpname(argv[0]);
-
 	u_longlong_t minf;
 	struct stat st;
 	int c;
@@ -73,24 +71,27 @@ main(int argc, char *argv[])
 	while (optind < argc) {
 		while ((c = getopt(argc, argv, OPTS)) != (int)EOF) {
 			if (c == 'r' && ++chrooted && chroot(optarg) == -1)
-				die(gettext("failed to chroot to %s"), optarg);
+				err(EXIT_FAILURE,
+				    gettext("failed to chroot to %s"), optarg);
 			else if (c == 'u')
 				dcmode = DC_OVERRIDE;
 			else if (c == '?') {
-				(void) fprintf(stderr, gettext(USAGE), pname);
+				(void) fprintf(stderr, gettext(USAGE),
+				    getprogname());
 				return (E_USAGE);
 			}
 		}
 
 		if (optind < argc) {
-			warn(gettext("illegal argument -- %s\n"), argv[optind]);
-			(void) fprintf(stderr, gettext(USAGE), pname);
+			warnx(gettext("illegal argument -- %s"), argv[optind]);
+			(void) fprintf(stderr, gettext(USAGE), getprogname());
 			return (E_USAGE);
 		}
 	}
 
 	if (geteuid() != 0)
-		die(gettext("you must be root to use %s\n"), pname);
+		errx(EXIT_FAILURE,
+		    gettext("you must be root to use %s"), getprogname());
 
 	/*
 	 * If no config file exists yet, we're going to create an empty one,
@@ -105,7 +106,7 @@ main(int argc, char *argv[])
 	 * initialized with the default values.
 	 */
 	if (dconf_open(&dc, PATH_DEVICE, PATH_CONFIG, dcmode) == -1)
-		return (E_ERROR);
+		return (EXIT_FAILURE);
 
 	/*
 	 * Take another lap through argv, processing options and
@@ -135,8 +136,8 @@ main(int argc, char *argv[])
 			case 'i':
 				/* undocumented option */
 				if (chrooted) {
-					warn(gettext("-i and -r cannot be "
-					    "used together\n"));
+					warnx(gettext("-i and -r cannot be "
+					    "used together"));
 					return (E_USAGE);
 				}
 				douuid++;
@@ -158,8 +159,8 @@ main(int argc, char *argv[])
 			case 's':
 				if (stat(optarg, &st) == -1 ||
 				    !S_ISDIR(st.st_mode)) {
-					warn(gettext("%s is missing or not a "
-					    "directory\n"), optarg);
+					warnx(gettext("%s is missing or not a "
+					    "directory"), optarg);
 					return (E_USAGE);
 				}
 
@@ -184,28 +185,31 @@ main(int argc, char *argv[])
 
 	if (eflag) {
 		if (modified < 2 && douuid == 0 && chrooted == 0 &&
-		    dcmode == DC_CURRENT && minfstr == NULL)
-			return (dconf_get_dumpsize(&dc) ? E_SUCCESS : E_ERROR);
-		else
-			die(gettext("-e cannot be used with other options\n"));
+		    dcmode == DC_CURRENT && minfstr == NULL) {
+			return (dconf_get_dumpsize(&dc) ?
+			    EXIT_SUCCESS : EXIT_FAILURE);
+		} else {
+			errx(EXIT_FAILURE,
+			    gettext("-e cannot be used with other options"));
+		}
 	}
 
 	if (dc.dc_parsable) {
-		die(gettext("-p can only be used with -e\n"));
+		errx(EXIT_FAILURE, gettext("-p can only be used with -e"));
 	}
 
 	if (!dc.dc_headers) {
-		die(gettext("-H can only be used with -e\n"));
+		errx(EXIT_FAILURE, gettext("-H can only be used with -e"));
 	}
 
 	if (douuid)
-		return (dconf_write_uuid(&dc) ? E_SUCCESS : E_ERROR);
+		return (dconf_write_uuid(&dc) ? EXIT_SUCCESS : EXIT_FAILURE);
 
 	if (minfstr != NULL) {
 		if (minfree_compute(dc.dc_savdir, minfstr, &minf) == -1)
 			return (E_USAGE);
 		if (minfree_write(dc.dc_savdir, minf) == -1)
-			return (E_ERROR);
+			return (EXIT_FAILURE);
 	}
 
 	if (dcmode == DC_OVERRIDE) {
@@ -220,10 +224,10 @@ main(int argc, char *argv[])
 		if (dconf_update(&dc, 0) == -1)
 			(void) dconf_getdev(&dc);
 		if (dc.dc_readonly)
-			warn(gettext("kernel settings updated, but "
-			    "%s is read-only\n"), PATH_CONFIG);
+			warnx(gettext("kernel settings updated, but "
+			    "%s is read-only"), PATH_CONFIG);
 		else if (dconf_write(&dc) == -1)
-			return (E_ERROR);
+			return (EXIT_FAILURE);
 
 	} else if (modified) {
 		/*
@@ -231,14 +235,14 @@ main(int argc, char *argv[])
 		 * to update it, and write out the file if successful.
 		 */
 		if (dc.dc_readonly) {
-			warn(gettext("failed to update settings: %s is "
-			    "read-only\n"), PATH_CONFIG);
-			return (E_ERROR);
+			warnx(gettext("failed to update settings: %s is "
+			    "read-only"), PATH_CONFIG);
+			return (EXIT_FAILURE);
 		}
 
 		if (dconf_update(&dc, dflag) == -1 ||
 		    dconf_write(&dc) == -1)
-			return (E_ERROR);
+			return (EXIT_FAILURE);
 	}
 
 	if (dcmode == DC_CURRENT)
@@ -247,5 +251,5 @@ main(int argc, char *argv[])
 	if (dconf_close(&dc) == -1)
 		warn(gettext("failed to close configuration file"));
 
-	return (E_SUCCESS);
+	return (EXIT_SUCCESS);
 }

@@ -22,6 +22,8 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ *
+ * Copyright 2027 Jason King
  */
 
 /*
@@ -34,7 +36,6 @@
 #include <string.h>
 
 #include <inj_event.h>
-#include <inj_err.h>
 #include <inj_lex.h>
 #include <inj_list.h>
 #include <inj.h>

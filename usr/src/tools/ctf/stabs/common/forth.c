@@ -22,6 +22,8 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ *
+ * Copyright 2027 Jason King
  */
 
 /*
@@ -104,7 +106,6 @@
 #include "ctf_headers.h"
 #include "ctfstabs.h"
 #include "forth.h"
-#include "utils.h"
 #include "memory.h"
 
 char *fth_curtype;			/* name of the type being processed */
@@ -318,7 +319,8 @@ fth_process_line(char *line)
 
 	word = "model_start ";
 	if (strncmp(line, word, strlen(word)) == 0) {
-		for (c = line + strlen(word); isspace(*c); c++);
+		for (c = line + strlen(word); isspace(*c); c++)
+			;
 		if (strlen(c) == strlen(fth_model) &&
 		    strncmp(c, fth_model, strlen(fth_model)) == 0)
 			/* EMPTY - match */;

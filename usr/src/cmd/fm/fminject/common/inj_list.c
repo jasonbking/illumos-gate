@@ -22,9 +22,10 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ *
+ * Copyright 2027 Jason King
  */
 
-#include <inj_err.h>
 #include <inj_list.h>
 
 #include <assert.h>

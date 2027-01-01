@@ -22,12 +22,15 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ *
+ * Copyright 2027 Jason King
  */
 
+#include <err.h>
+#include <errno.h>
 #include <strings.h>
 
 #include <inj_event.h>
-#include <inj_err.h>
 
 #include <fm/fmd_log.h>
 
@@ -60,8 +63,8 @@ inj_logfile_event(fmd_log_t *lp, const fmd_log_record_t *rp, void *data)
 	 */
 	if (rec_sec < ilf->ilf_sec ||
 	    (rec_sec == ilf->ilf_sec && rec_nsec < ilf->ilf_nsec)) {
-		warn("record [%d] (%s) timestamp is out of order: "
-		    "advancing event time to %llx.%llx\n",
+		warnx("record [%d] (%s) timestamp is out of order: "
+		    "advancing event time to %llx.%llx",
 		    ilf->ilf_index, rp->rec_class, ilf->ilf_sec, ilf->ilf_nsec);
 		rec_sec = ilf->ilf_sec;
 		rec_nsec = ilf->ilf_nsec;
@@ -76,8 +79,10 @@ inj_logfile_event(fmd_log_t *lp, const fmd_log_record_t *rp, void *data)
 	delta = (rec_sec - ilf->ilf_sec) * NANOSEC;
 	delta += (hrtime_t)rec_nsec - (hrtime_t)ilf->ilf_nsec;
 
-	if (delta < 0)
-		die("record [%d] timestamp delta too large\n", ilf->ilf_index);
+	if (delta < 0) {
+		errx(EXIT_FAILURE, "record [%d] timestamp delta too large",
+		    ilf->ilf_index);
+	}
 
 	if (delta > 0)
 		inj_cmds_add(inj_cmd_addhrt(delta));
@@ -86,8 +91,10 @@ add_event:
 	ev->defn_name = inj_strdup(rp->rec_class);
 	ev->defn_lineno = ilf->ilf_index++;
 
-	if ((errno = nvlist_dup(rp->rec_nvl, &ev->defn_nvl, 0)) != 0)
-		die("failed to allocate nvl for %s event", rp->rec_class);
+	if ((errno = nvlist_dup(rp->rec_nvl, &ev->defn_nvl, 0)) != 0) {
+		err(EXIT_FAILURE, "failed to allocate nvl for %s event",
+		    rp->rec_class);
+	}
 
 	cmd->cmd_type = CMD_SEND_EVENT;
 	cmd->cmd_event = ev;
@@ -106,14 +113,16 @@ inj_logfile_read(fmd_log_t *lp)
 	const char *label = fmd_log_label(lp);
 	inj_logfile_t ilf;
 
-	if (strcmp(label, "error") != 0)
-		die("cannot use '%s' log as injector input\n", label);
+	if (strcmp(label, "error") != 0) {
+		errx(EXIT_FAILURE, "cannot use '%s' log as injector input",
+		    label);
+	}
 
 	bzero(&ilf, sizeof (ilf));
 	ilf.ilf_index = 1;
 
 	if (fmd_log_iter(lp, inj_logfile_event, &ilf) != 0) {
-		die("failed to process log: %s\n",
+		errx(EXIT_FAILURE, "failed to process log: %s",
 		    fmd_log_errmsg(lp, fmd_log_errno(lp)));
 	}
 

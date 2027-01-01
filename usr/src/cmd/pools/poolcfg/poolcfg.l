@@ -22,6 +22,8 @@
  *
  * Copyright 2003 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ *
+ * Copyright 2027 Jason King
  */
 
 /*
@@ -64,6 +66,7 @@
 #include <sys/types.h>
 #include <assert.h>
 #include <string.h>
+#include <err.h>
 #include <errno.h>
 #include <libintl.h>
 
@@ -170,7 +173,7 @@ system			{ return PCE_SYSTEM; }
 				if (errno == EINVAL || errno == ERANGE) {
 					(void) yyerror(gettext(
 					    "Invalid value"));
-					exit(E_ERROR);
+					exit(EXIT_FAILURE);
 				}
 				BEGIN INITIAL;
 				return PCV_VAL_INT;
@@ -181,7 +184,7 @@ system			{ return PCE_SYSTEM; }
 				if (errno == EINVAL || errno == ERANGE) {
 					(void) yyerror(gettext(
 					    "Invalid value"));
-					exit(E_ERROR);
+					exit(EXIT_FAILURE);
 				}
 				BEGIN INITIAL;
 				return PCV_VAL_UINT;
@@ -201,7 +204,7 @@ system			{ return PCE_SYSTEM; }
 				if((yylval.sval = strdup(yytext+1)) == NULL) {
 					(void) yyerror(gettext(
 					    "Out of memory"));
-					exit(E_ERROR);
+					exit(EXIT_FAILURE);
 				}
 				if (yylval.sval[yyleng-2] =='"')
 					yylval.sval[yyleng-2] = 0;
@@ -214,7 +217,7 @@ system			{ return PCE_SYSTEM; }
 				if (errno == EINVAL || errno == ERANGE) {
 					(void) yyerror(gettext(
 					    "Invalid value"));
-					exit(E_ERROR);
+					exit(EXIT_FAILURE);
 				}
 				BEGIN INITIAL;
 				return PCV_VAL_FLOAT;
@@ -224,7 +227,7 @@ system			{ return PCE_SYSTEM; }
 				if ((yylval.sval = strdup(yytext)) == NULL) {
 					(void) yyerror(gettext(
 					    "Out of memory"));
-					exit(E_ERROR);
+					exit(EXIT_FAILURE);
 				}
 				return PCV_SYMBOL;
 			}
@@ -233,14 +236,14 @@ system			{ return PCE_SYSTEM; }
 				if ((yylval.sval = strdup(yytext)) == NULL) {
 					(void) yyerror(gettext(
 					    "Out of memory"));
-					exit(E_ERROR);
+					exit(EXIT_FAILURE);
 				}
 				BEGIN INITIAL;
 				return PCV_SYMBOL;
 			}
 .			{
 				(void) yyerror(gettext("Illegal character"));
-				exit(E_ERROR);
+				exit(EXIT_FAILURE);
 			}
 
 %%
@@ -250,18 +253,18 @@ yyerror(const char *s)
 {
 	if (dofile == PO_TRUE) {
 		if (yytext[0] == '\0') {
-			(void) warn(gettext("line %d, %s, token expected\n"),
+			warnx(gettext("line %d, %s, token expected"),
 			    lex_lineno, s);
 			return (0);
 		}
-		(void) warn(gettext("line %d, %s at '%s'\n"), lex_lineno, s,
+		warnx(gettext("line %d, %s at '%s'"), lex_lineno, s,
 		    yytext);
 	} else {
 		if (yytext[0] == '\0') {
-			(void) warn(gettext("%s, token expected\n"), s);
+			warnx(gettext("%s, token expected"), s);
 			return (0);
 		}
-		(void) warn(gettext("%s at '%s'\n"), s, yytext);
+		warnx(gettext("%s at '%s'"), s, yytext);
 	}
 	return (0);
 }

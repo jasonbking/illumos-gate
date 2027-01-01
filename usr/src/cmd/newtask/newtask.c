@@ -22,6 +22,7 @@
 /*
  * Copyright (c) 2013 Gary Mills
  * Copyright 2015, Joyent, Inc.
+ * Copyright 2027 Jason King
  *
  * Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
@@ -43,6 +44,7 @@
 #include <string.h>
 #include <sys/varargs.h>
 #include <unistd.h>
+#include <err.h>
 #include <errno.h>
 #include <signal.h>
 #include <priv_utils.h>
@@ -61,7 +63,6 @@
 #define	GLOBAL_ERR_SZ	1024
 #define	GRAB_RETRY_MAX	100
 
-static const char *pname;
 extern char **environ;
 static char *supath = SUPATH;
 static char *path = PATH;
@@ -89,7 +90,7 @@ static void
 usage(void)
 {
 	(void) fprintf(stderr, gettext("usage: \n\t%s [-v] [-p project] "
-	    "[-c pid | [-Fl] [command [args ...]]]\n"), pname);
+	    "[-c pid | [-Fl] [command [args ...]]]\n"), getprogname());
 	exit(2);
 }
 
@@ -112,9 +113,7 @@ main(int argc, char *argv[])
 
 	nset = setproject_initpriv();
 	if (nset == NULL)
-		die(gettext("privilege initialization failed\n"));
-
-	pname = getpname(argv[0]);
+		errx(EXIT_FAILURE, gettext("privilege initialization failed"));
 
 	while ((c = getopt(argc, argv, OPTIONS_STRING)) != EOF) {
 		switch (c) {
@@ -157,7 +156,7 @@ main(int argc, char *argv[])
 	 */
 	uid = getuid();
 	if ((pw = match_user(uid, projname, 1)) == NULL) {
-		die("%s\n", global_error);
+		errx(EXIT_FAILURE, "%s", global_error);
 	}
 
 	/*
@@ -170,18 +169,19 @@ main(int argc, char *argv[])
 	if (projname == NULL) {
 		if (settaskid(getprojid(), finalize_flag) == -1)
 			if (errno == EAGAIN)
-				die(gettext("resource control limit has been "
+				err(EXIT_FAILURE,
+				    gettext("resource control limit has been "
 				    "reached"));
 			else
-				die(gettext("settaskid failed"));
+				err(EXIT_FAILURE, gettext("settaskid failed"));
 	} else {
 		if ((error = setproject(projname,
 		    pw->pw_name, finalize_flag)) != 0) {
 			setproject_err(pw->pw_name, projname, error, NULL);
 			if (error < 0)
-				die("%s\n", global_error);
+				errx(EXIT_FAILURE, "%s", global_error);
 			else
-				warn("%s\n", global_error);
+				warnx("%s", global_error);
 		}
 	}
 	__priv_relinquish();
@@ -312,7 +312,7 @@ main(int argc, char *argv[])
 	}
 
 	if (execvp(filename, targs) == -1)
-		die(gettext("exec of %s failed"), targs[0]);
+		err(EXIT_FAILURE, gettext("exec of %s failed"), targs[0]);
 
 	/*
 	 * We should never get here.
@@ -355,13 +355,13 @@ update_running_proc(int newproj_flag, char *procname, char *projname)
 	 * we rely on for later calls, for example nscd.
 	 */
 	if ((p = proc_arg_grab(procname, PR_ARG_PIDS, 0, &gret)) == NULL) {
-		warn(gettext("failed to grab for process %s: %s\n"),
+		warnx(gettext("failed to grab for process %s: %s"),
 		    procname, Pgrab_error(gret));
 		return (1);
 	}
 	if (Pcreate_agent(p) != 0) {
 		Prelease(p, 0);
-		warn(gettext("cannot control process %s\n"), procname);
+		warnx(gettext("cannot control process %s"), procname);
 		return (1);
 	}
 
@@ -382,12 +382,12 @@ pgrab_retry:
 
 	/* Cache required information about the process. */
 	if (Pcred(p, &original_prcred, 0) != 0) {
-		preserve_error(gettext("cannot get process credentials %s\n"),
+		preserve_error(gettext("cannot get process credentials %s"),
 		    procname);
 		error = 1;
 	}
 	if ((prprojid = pr_getprojid(p)) == -1) {
-		preserve_error(gettext("cannot get process project id %s\n"),
+		preserve_error(gettext("cannot get process project id %s"),
 		    procname);
 		error = 1;
 	}
@@ -403,7 +403,7 @@ pgrab_retry:
 
 	/* if our data acquisition failed, then we can't continue. */
 	if (error) {
-		warn("%s\n", global_error);
+		warnx("%s", global_error);
 		return (1);
 	}
 
@@ -426,7 +426,7 @@ pgrab_retry:
 		 */
 		if (getprojbyname(projname, &project, &prbuf,
 		    PROJECT_BUFSZ) == NULL) {
-			warn(gettext("unknown project \"%s\"\n"), projname);
+			warnx(gettext("unknown project \"%s\""), projname);
 			return (1);
 		}
 	}
@@ -437,7 +437,7 @@ pgrab_retry:
 	 */
 	if ((passwd_entry = match_user(original_prcred.pr_ruid,
 	    projname, 0)) == NULL) {
-		warn("%s\n", global_error);
+		warnx("%s", global_error);
 		return (1);
 	}
 
@@ -446,13 +446,13 @@ pgrab_retry:
 	 * project and taskid as required.
 	 */
 	if ((p = proc_arg_grab(procname, PR_ARG_PIDS, 0, &gret)) == NULL) {
-		warn(gettext("failed to grab for process %s: %s\n"),
+		warnx(gettext("failed to grab for process %s: %s"),
 		    procname, Pgrab_error(gret));
 		return (1);
 	}
 	if (Pcreate_agent(p) != 0) {
 		Prelease(p, 0);
-		warn(gettext("cannot control process %s\n"), procname);
+		warnx(gettext("cannot control process %s"), procname);
 		return (1);
 	}
 
@@ -467,7 +467,7 @@ pgrab_retry:
 		if (Pcred(p, &current_prcred, 0) != 0) {
 			Pdestroy_agent(p);
 			Prelease(p, 0);
-			warn(gettext("can't get process credentials %s\n"),
+			warnx(gettext("can't get process credentials %s"),
 			    procname);
 			return (1);
 		}
@@ -476,8 +476,8 @@ pgrab_retry:
 			if (grab_retry_count++ < GRAB_RETRY_MAX)
 				goto pgrab_retry;
 
-			warn(gettext("process consistently changed its "
-			    "user id %s\n"), procname);
+			warnx(gettext("process consistently changed its "
+			    "user id %s"), procname);
 			return (1);
 		}
 	}
@@ -497,7 +497,7 @@ pgrab_retry:
 		 * control assignments failed, which is worth warning
 		 * about.
 		 */
-		warn("%s\n", global_error);
+		warnx("%s", global_error);
 		if (error < 0)
 			return (1);
 	}
@@ -604,7 +604,8 @@ set_ids(struct ps_prochandle *p, struct project *project,
 			 */
 			(void) __priv_bracket(PRIV_OFF);
 			Pdestroy_agent(p);
-			die(gettext("cannot relinquish superuser credentials "
+			err(EXIT_FAILURE,
+			    gettext("cannot relinquish superuser credentials "
 			    "for pid %d. The process was killed."),
 			    Pstatus(p)->pr_pid);
 		}

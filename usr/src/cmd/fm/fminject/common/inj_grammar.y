@@ -22,18 +22,20 @@
  *
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ *
+ * Copyright 2027 Jason King
  */
 
 /*
  * FMA Event Injector language parser
  */
 
+#include <err.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <limits.h>
 
 #include <inj.h>
-#include <inj_err.h>
 #include <inj_event.h>
 #include <inj_hash.h>
 #include <inj_lex.h>
@@ -366,7 +368,7 @@ inj_program_read(const char *file)
 		yyinname = "stdin";
 	} else {
 		if ((yyin = fopen(file, "r")) == NULL)
-			die("failed to open %s", file);
+			err(EXIT_FAILURE, "failed to open %s", file);
 
 		yyinname = strrchr(file, '/');
 		if (yyinname != NULL)
@@ -382,7 +384,7 @@ inj_program_read(const char *file)
 		(void) fclose(yyin);
 
 	if (yynerrors != 0) {
-		die("parsing failed - %d error%s\n", yynerrors,
+		errx(EXIT_FAILURE, "parsing failed - %d error%s", yynerrors,
 		    (yynerrors > 1 ? "s" : ""));
 	}
 

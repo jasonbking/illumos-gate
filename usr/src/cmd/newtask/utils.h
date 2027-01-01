@@ -22,6 +22,8 @@
 /*
  * Copyright (c) 1997-2001 by Sun Microsystems, Inc.
  * All rights reserved.
+ *
+ * Copyright 2027 Jason King
  */
 
 #ifndef	_UTILS_H
@@ -33,12 +35,6 @@
 extern "C" {
 #endif
 
-#define	E_ERROR	1
-
-extern void warn(const char *, ...);
-extern void die(const char *, ...);
-
-extern const char *getpname(const char *);
 extern void *safe_malloc(size_t size);
 extern char *getdefault(char *, char *, char *);
 

@@ -22,6 +22,8 @@
 /*
  * Copyright 2003 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ *
+ * Copyright 2027 Jason King
  */
 
 /*
@@ -65,6 +67,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdarg.h>
+#include <err.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <unistd.h>
@@ -75,7 +78,6 @@
 #include <sys/stat.h>
 
 #include "ctf_headers.h"
-#include "utils.h"
 #include "memory.h"
 #include "ctfstabs.h"
 
@@ -90,9 +92,9 @@ static void
 usage(void)
 {
 	(void) fprintf(stderr, "Usage: %s -t genassym [-m model] "
-	    "[-i input_template] [-o output] obj_file\n", getpname());
+	    "[-i input_template] [-o output] obj_file\n", getprogname());
 	(void) fprintf(stderr, "       %s -t forth [-m model] "
-	    "[-i input_template] [-o output] obj_file\n", getpname());
+	    "[-i input_template] [-o output] obj_file\n", getprogname());
 	exit(2);
 }
 
@@ -102,7 +104,7 @@ parse_warn(char *format, ...)
 {
 	va_list alist;
 
-	(void) fprintf(stderr, "%s: Line %d: ", getpname(), lineno);
+	(void) fprintf(stderr, "%s: Line %d: ", getprogname(), lineno);
 
 	va_start(alist, format);
 	(void) vfprintf(stderr, format, alist);
@@ -218,14 +220,14 @@ get_model(ctf_file_t *ctf)
 	/* Neither of these should fail */
 	if ((lid = ctf_lookup_by_name(ctf, "long")) == CTF_ERR ||
 	    (lsz = ctf_type_size(ctf, lid)) == CTF_ERR)
-		die("Couldn't get size of long in object file");
+		err(EXIT_FAILURE, "Couldn't get size of long in object file");
 
 	if (lsz == 8)
 		return ("lp64");
 	else if (lsz == 4)
 		return ("ilp32");
 	else
-		die("Unexpected size of long: %d bytes\n", lsz);
+		errx(EXIT_FAILURE, "Unexpected size of long: %d bytes", lsz);
 
 	return (NULL);
 }
@@ -270,25 +272,29 @@ main(int argc, char **argv)
 	if (tmplfile == NULL || strcmp(tmplfile, "-") == 0)
 		tmpl = stdin;
 	else if ((tmpl = fopen(tmplfile, "r")) == NULL)
-		die("Couldn't open template file %s", tmplfile);
+		err(EXIT_FAILURE, "Couldn't open template file %s", tmplfile);
 
 	/*
 	 * this can fail if ENOENT or if there's no CTF data in the file.
 	 */
 	if ((ctf = ctf_open(objfile, &ctferr)) == NULL) {
-		die("Couldn't open object file %s: %s\n", objfile,
-		    ctf_errmsg(ctferr));
+		errx(EXIT_FAILURE, "Couldn't open object file %s: %s",
+		    objfile, ctf_errmsg(ctferr));
 	}
 
-	if (model == NULL)
+	if (model == NULL) {
 		model = get_model(ctf);
-	else if (strcmp(model, get_model(ctf)) != 0)
-		die("Model argument %s doesn't match the object file\n", model);
+	} else if (strcmp(model, get_model(ctf)) != 0) {
+		errx(EXIT_FAILURE,
+		    "Model argument %s doesn't match the object file", model);
+	}
 
-	if (outfile == NULL || strcmp(outfile, "-") == 0)
+	if (outfile == NULL || strcmp(outfile, "-") == 0) {
 		out = stdout;
-	else if ((out = fopen(outfile, "w")) == NULL)
-		die("Couldn't open output file %s for writing", outfile);
+	} else if ((out = fopen(outfile, "w")) == NULL) {
+		err(EXIT_FAILURE, "Couldn't open output file %s for writing",
+		    outfile);
+	}
 
 	if ((ops->po_init != NULL && ops->po_init(model) < 0) ||
 	    (process_ifile(tmpl, ops) < 0) ||

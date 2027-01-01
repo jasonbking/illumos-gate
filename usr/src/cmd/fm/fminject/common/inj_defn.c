@@ -22,6 +22,8 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ *
+ * Copyright 2027 Jason King
  */
 
 /*
@@ -33,9 +35,10 @@
 #include <libnvpair.h>
 #include <string.h>
 #include <assert.h>
+#include <errno.h>
+#include <err.h>
 
 #include <inj_event.h>
-#include <inj_err.h>
 #include <inj_lex.h>
 #include <inj_string.h>
 #include <inj.h>
@@ -175,7 +178,8 @@ array_dim_check(inj_declmem_t *dlm, inj_defnmem_t *dfm)
 	size_t dfnelems;
 
 	for (dfnelems = 0, l = inj_list_next(&dfm->dfm_list); l != NULL;
-	    l = inj_list_next(l), dfnelems++);
+	    l = inj_list_next(l), dfnelems++)
+		;
 
 	if (dlm->dlm_arrdim != 0 && dlm->dlm_arrdim != dfnelems) {
 		yyerror(" %d: defined array has %d elements, expected %d\n",
@@ -233,7 +237,7 @@ inj_defn_memcmp_signed(const intr_t *intr, inj_declmem_t *dlm,
 	}
 
 	if (errno != 0)
-		die("failed to add member %s\n", dlm->dlm_name);
+		errx(EXIT_FAILURE, "failed to add member %s", dlm->dlm_name);
 
 	return (0);
 }
@@ -269,7 +273,7 @@ inj_defn_memcmp_unsigned(const intr_t *intr, inj_declmem_t *dlm,
 	}
 
 	if (errno != 0)
-		die("failed to add member %s\n", dlm->dlm_name);
+		errx(EXIT_FAILURE, "failed to add member %s", dlm->dlm_name);
 
 	return (0);
 }
@@ -305,7 +309,7 @@ inj_defn_memcmp_intr_array(const intr_t *cont, inj_declmem_t *dlm,
 	inj_defnmem_t *elem;
 	char *arrbase, *arr;
 	size_t arrsz;
-	int err = 0;
+	int nerr = 0;
 	int i;
 
 	if (dfm->dfm_type != DEFNMEM_ARRAY)
@@ -333,7 +337,7 @@ inj_defn_memcmp_intr_array(const intr_t *cont, inj_declmem_t *dlm,
 		    elem->dfm_type != DEFNMEM_IDENT) {
 			yyerror(" %d: array cell %d is invalid\n",
 			    dfm->dfm_lineno, i);
-			err++;
+			nerr++;
 			continue;
 		}
 
@@ -345,7 +349,7 @@ inj_defn_memcmp_intr_array(const intr_t *cont, inj_declmem_t *dlm,
 				yyerror(" %d: array cell %d %s\n",
 				    dfm->dfm_lineno, i, (errno == ERANGE ?
 				    "out of range for type" : "invalid"));
-				err++;
+				nerr++;
 				continue;
 			}
 
@@ -371,7 +375,7 @@ inj_defn_memcmp_intr_array(const intr_t *cont, inj_declmem_t *dlm,
 				yyerror(" %d: array cell %d %s\n",
 				    dfm->dfm_lineno, i, (errno == ERANGE ?
 				    "out of range for type" : "invalid"));
-				err++;
+				nerr++;
 				continue;
 			}
 
@@ -391,12 +395,15 @@ inj_defn_memcmp_intr_array(const intr_t *cont, inj_declmem_t *dlm,
 		}
 	}
 
-	if (err == 0 && (errno = adder(nvl, dlm->dlm_name, arr, nelems)) != 0)
-		die("failed to add array member %s", dlm->dlm_name);
+	if (nerr == 0 &&
+	    (errno = adder(nvl, dlm->dlm_name, arr, nelems)) != 0) {
+		err(EXIT_FAILURE, "failed to add array member %s",
+		    dlm->dlm_name);
+	}
 
 	inj_free(arrbase, arrsz);
 
-	if (err != 0)
+	if (nerr != 0)
 		return (inj_set_errno(EINVAL));
 
 	return (0);
@@ -427,8 +434,10 @@ inj_defn_memcmp_bool(inj_declmem_t *dlm, inj_defnmem_t *dfm, nvlist_t *nvl)
 		return (inj_set_errno(EINVAL));
 
 	if ((errno = nvlist_add_boolean_value(nvl, (char *)dlm->dlm_name,
-	    val)) != 0)
-		die("failed to add boolean member %s", dlm->dlm_name);
+	    val)) != 0) {
+		err(EXIT_FAILURE, "failed to add boolean member %s",
+		    dlm->dlm_name);
+	}
 
 	return (0);
 }
@@ -440,7 +449,7 @@ inj_defn_memcmp_bool_array(inj_declmem_t *dlm, inj_defnmem_t *dfm,
 	inj_defnmem_t *elem;
 	boolean_t *arr;
 	size_t nelems, arrsz;
-	int err = 0;
+	int nerr = 0;
 	int i;
 
 	if (dfm->dfm_type != DEFNMEM_ARRAY)
@@ -455,7 +464,7 @@ inj_defn_memcmp_bool_array(inj_declmem_t *dlm, inj_defnmem_t *dfm,
 		if (elem->dfm_type != DEFNMEM_IDENT) {
 			yyerror(" %d: array cell %d is invalid\n",
 			    dfm->dfm_lineno, i + 1);
-			err++;
+			nerr++;
 			continue;
 		}
 
@@ -463,9 +472,11 @@ inj_defn_memcmp_bool_array(inj_declmem_t *dlm, inj_defnmem_t *dfm,
 			return (inj_set_errno(EINVAL));
 	}
 
-	if (err == 0 && (errno = nvlist_add_boolean_array(nvl,
-	    (char *)dlm->dlm_name, arr, nelems)) != 0)
-		die("failed to add boolean array member %s", dlm->dlm_name);
+	if (nerr == 0 && (errno = nvlist_add_boolean_array(nvl,
+	    (char *)dlm->dlm_name, arr, nelems)) != 0) {
+		err(EXIT_FAILURE, "failed to add boolean array member %s",
+		    dlm->dlm_name);
+	}
 
 	inj_free(arr, arrsz);
 
@@ -485,8 +496,10 @@ inj_defn_memcmp_strenum(inj_declmem_t *dlm, inj_defnmem_t *dfm, nvlist_t *nvl)
 		return (inj_set_errno(EINVAL));
 
 	if ((errno = nvlist_add_string(nvl, (char *)dlm->dlm_name,
-	    (char *)dfm->dfm_str)) != 0)
-		die("failed to add %s member %s", strenum, dlm->dlm_name);
+	    (char *)dfm->dfm_str)) != 0) {
+		err(EXIT_FAILURE, "failed to add %s member %s", strenum,
+		    dlm->dlm_name);
+	}
 
 	return (0);
 }
@@ -503,7 +516,7 @@ inj_defn_memcmp_strenum_array(inj_declmem_t *dlm, inj_defnmem_t *dfm,
 	inj_defnmem_t *elem;
 	size_t nelems, arrsz;
 	const char **arr;
-	int err = 0;
+	int nerr = 0;
 	int i;
 
 	if (dfm->dfm_type != DEFNMEM_ARRAY)
@@ -518,7 +531,7 @@ inj_defn_memcmp_strenum_array(inj_declmem_t *dlm, inj_defnmem_t *dfm,
 		if (elem->dfm_type != defnmemtype) {
 			yyerror(" %d: array cell %d is invalid\n",
 			    dfm->dfm_lineno, i + 1);
-			err++;
+			nerr++;
 			continue;
 		}
 
@@ -527,16 +540,18 @@ inj_defn_memcmp_strenum_array(inj_declmem_t *dlm, inj_defnmem_t *dfm,
 		    NULL) {
 			yyerror(" %d: invalid enum value %s\n",
 			    dfm->dfm_lineno, elem->dfm_str);
-			err++;
+			nerr++;
 			continue;
 		}
 
 		arr[i] = elem->dfm_str;
 	}
 
-	if (err == 0 && (errno = nvlist_add_string_array(nvl,
-	    dlm->dlm_name, (char **)arr, nelems)) != 0)
-		die("failed to add %s array member %s", strenum, dlm->dlm_name);
+	if (nerr == 0 && (errno = nvlist_add_string_array(nvl,
+	    dlm->dlm_name, (char **)arr, nelems)) != 0) {
+		err(EXIT_FAILURE, "failed to add %s array member %s",
+		    strenum, dlm->dlm_name);
+	}
 
 	inj_free(arr, arrsz);
 	return (0);
@@ -587,7 +602,7 @@ inj_defn_memcmp_sub_defined(inj_declmem_t *dlm, inj_defnmem_t *dfm)
 	assert(subdefn->defn_nvl != NULL);
 
 	if ((errno = nvlist_dup(subdefn->defn_nvl, &new, 0)) != 0) {
-		die("failed to duplicate %s list %s",
+		err(EXIT_FAILURE, "failed to duplicate %s list %s",
 		    inj_item2str(subdefn->defn_decl->decl_type), dfm->dfm_str);
 	}
 
@@ -622,8 +637,10 @@ inj_defn_memcmp_sub(inj_declmem_t *dlm, inj_defnmem_t *dfm, nvlist_t *nvl)
 		return (-1); /* errno is set for us */
 
 	if ((errno = nvlist_add_nvlist(nvl, (char *)dlm->dlm_name,
-	    new)) != 0)
-		die("failed to add list member %s", dlm->dlm_name);
+	    new)) != 0) {
+		err(EXIT_FAILURE, "failed to add list member %s",
+		    dlm->dlm_name);
+	}
 
 	return (0);
 }
@@ -635,7 +652,7 @@ inj_defn_memcmp_sub_array(inj_declmem_t *dlm, inj_defnmem_t *dfm, nvlist_t *nvl)
 	size_t nelems, arrsz;
 	inj_defnmem_t *elem;
 	nvlist_t **arr;
-	int err = 0;
+	int nerr = 0;
 	int i;
 
 	if (dfm->dfm_type != DEFNMEM_ARRAY)
@@ -650,14 +667,16 @@ inj_defn_memcmp_sub_array(inj_declmem_t *dlm, inj_defnmem_t *dfm, nvlist_t *nvl)
 		if ((arr[i] = inj_defn_memcmp_sub_makenvl(dlm, elem)) == NULL) {
 			yyerror(" %d: array cell %d is invalid\n",
 			    elem->dfm_lineno, i + 1);
-			err++;
+			nerr++;
 			continue;
 		}
 	}
 
-	if (err == 0 && (errno = nvlist_add_nvlist_array(nvl,
-	    (char *)dlm->dlm_name, arr, nelems)) != 0)
-		die("failed to add nvlist list member %s", dlm->dlm_name);
+	if (nerr == 0 && (errno = nvlist_add_nvlist_array(nvl,
+	    (char *)dlm->dlm_name, arr, nelems)) != 0) {
+		err(EXIT_FAILURE, "failed to add nvlist list member %s",
+		    dlm->dlm_name);
+	}
 
 	inj_free(arr, arrsz);
 
@@ -674,10 +693,10 @@ inj_defn_validate_memlist(inj_declmem_t *dlm, inj_defnmem_t *dfm)
 	const intr_t *intr;
 	nvlist_t *nvl;
 	int rc, nmem, dlnmem, dfnmem;
-	int err = 0;
+	int nerr = 0;
 
 	if ((errno = nvlist_alloc(&nvl, NV_UNIQUE_NAME, 0)) != 0)
-		die("failed to allocate nvl for event");
+		err(EXIT_FAILURE, "failed to allocate nvl for event");
 
 	for (nmem = 1; dlm != NULL && dfm != NULL;
 	    dlm = inj_list_next(dlm), dfm = inj_list_next(dfm), nmem++) {
@@ -747,7 +766,8 @@ inj_defn_validate_memlist(inj_declmem_t *dlm, inj_defnmem_t *dfm)
 			break;
 
 		default:
-			die("unknown decl member type %d on member %s\n",
+			errx(EXIT_FAILURE,
+			    "unknown decl member type %d on member %s",
 			    dlm->dlm_type, dlm->dlm_name);
 		}
 
@@ -755,7 +775,7 @@ inj_defn_validate_memlist(inj_declmem_t *dlm, inj_defnmem_t *dfm)
 			yyerror(" %d: %s for member %s\n", dfm->dfm_lineno,
 			    (errno == ERANGE ? "value out of range" :
 			    "invalid value"), dlm->dlm_name);
-			err++;
+			nerr++;
 		}
 	}
 
@@ -773,10 +793,10 @@ inj_defn_validate_memlist(inj_declmem_t *dlm, inj_defnmem_t *dfm)
 
 	if (dlnmem != dfnmem) {
 		yyerror("%d members found, expected %d", dfnmem, dlnmem);
-		err++;
+		nerr++;
 	}
 
-	if (err > 0) {
+	if (nerr > 0) {
 		nvlist_free(nvl);
 		return (NULL);
 	}
@@ -818,7 +838,7 @@ inj_defn_finish(inj_defn_t *defn, const char *declnm, const char *name,
 	if (type == ITEMTYPE_EVENT) {
 		if ((errno = nvlist_add_string(defn->defn_nvl, "class",
 		    (char *)defn->defn_decl->decl_name)) != 0)
-			die("failed to add class to %s", name);
+			err(EXIT_FAILURE, "failed to add class to %s", name);
 	}
 
 	if ((v = inj_strhash_lookup(hash, name)) != NULL) {

@@ -22,6 +22,8 @@
 # Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
+# Copyright 2027 Jason King
+#
 
 .KEEP_STATE:
 
@@ -32,8 +34,7 @@ SRCS = \
 	fth_enum.c \
 	fth_struct.c \
 	genassym.c \
-	memory.c \
-	utils.c
+	memory.c
 
 include ../../Makefile.ctf
 

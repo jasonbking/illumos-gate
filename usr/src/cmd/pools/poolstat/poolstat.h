@@ -43,25 +43,25 @@ extern "C" {
  */
 
 /* Error messages for poolstat */
-#define	ERR_LOAD_AVERAGE 	"cannot get load average: %s\n"
-#define	ERR_BINDING		"cannot get resource binding: %s\n"
-#define	ERR_STATS_POOL_N	"cannot get statistics for pool '%s'\n"
-#define	ERR_STATS_RES_N		"cannot get statistics for resource '%s': %s\n"
-#define	ERR_STATS_POOL		"cannot get pool statistics: %s\n"
-#define	ERR_STATS_RES		"cannot get resource statistics: %s\n"
-#define	ERR_STATS_FORMAT	"cannot format statistic line: %s\n"
-#define	ERR_KSTAT_OPEN		"kstat open failed: %s\n"
-#define	ERR_KSTAT_DATA		"cannot get kstat data: %s\n"
-#define	ERR_KSTAT_DLOOKUP	"kstat_data_lookup('%s', '%s') failed: %s\n"
+#define	ERR_LOAD_AVERAGE	"cannot get load average: %s"
+#define	ERR_BINDING		"cannot get resource binding: %s"
+#define	ERR_STATS_POOL_N	"cannot get statistics for pool '%s'"
+#define	ERR_STATS_RES_N		"cannot get statistics for resource '%s': %s"
+#define	ERR_STATS_POOL		"cannot get pool statistics: %s"
+#define	ERR_STATS_RES		"cannot get resource statistics: %s"
+#define	ERR_STATS_FORMAT	"cannot format statistic line: %s"
+#define	ERR_KSTAT_OPEN		"kstat open failed: %s"
+#define	ERR_KSTAT_DATA		"cannot get kstat data: %s"
+#define	ERR_KSTAT_DLOOKUP	"kstat_data_lookup('%s', '%s') failed: %s"
 #define	ERR_OPTION_ARGS		"Option -%c requires an argument\n"
 #define	ERR_OPTION		"poolstat: illegal option -- %c\n"
-#define	ERR_CONF_UPDATE		"pool configuration update failed: %s\n"
-#define	ERR_UNSUPP_STYPE	"unsupported statistic type: %s\n"
-#define	ERR_UNSUPP_RTYPE	"unsupported resource type: %s\n"
+#define	ERR_CONF_UPDATE		"pool configuration update failed: %s"
+#define	ERR_UNSUPP_STYPE	"unsupported statistic type: %s"
+#define	ERR_UNSUPP_RTYPE	"unsupported resource type: %s"
 #define	ERR_UNSUPP_STAT_FIELD	"unsupported statistic field: %s\n"
 
-#define	POOL_TYPE_NAME 	"pool"
-#define	PSET_TYPE_NAME 	"pset"
+#define	POOL_TYPE_NAME	"pool"
+#define	PSET_TYPE_NAME	"pset"
 #define	POOL_SYSID	"pool.sys_id"
 #define	PSET_SYSID	"pset.sys_id"
 
@@ -73,11 +73,11 @@ typedef enum { ST_PSET } st_t;
 
 /* data bag used to collect statistics for a processor set	*/
 typedef struct {
-	int64_t 	pset_sb_sysid;
-	uint64_t 	pset_sb_min;
-	uint64_t 	pset_sb_max;
-	uint64_t 	pset_sb_size;
-	double  	pset_sb_used;
+	int64_t		pset_sb_sysid;
+	uint64_t	pset_sb_min;
+	uint64_t	pset_sb_max;
+	uint64_t	pset_sb_size;
+	double		pset_sb_used;
 	double		pset_sb_load;
 	uint64_t	pset_sb_changed;
 } pset_statistic_bag_t;
@@ -85,7 +85,7 @@ typedef struct {
 /* wrapper for different statistic bags	*/
 typedef struct {
 	const char *sb_name;	/* pool or resource name used as identifier */
-	int64_t    sb_sysid; 	/* the sysid 	*/
+	int64_t    sb_sysid;	/* the sysid	*/
 	const char *sb_type;	/* the type can be "pool", or "pset"	*/
 	uint64_t   sb_changed;
 	void* bag;
@@ -115,11 +115,11 @@ extern void sa_kstat_update(statistic_bag_t *sbag, int flags);
 
 /* the length of a statistic line	*/
 #define	MAXLINE 160
-/* default print field 		*/
+/* default print field		*/
 #define	D_FIELD	0x01
-/* -x option print field 	*/
+/* -x option print field	*/
 #define	X_FIELD	0x02
-/* -o option print field 	*/
+/* -o option print field	*/
 #define	O_FIELD	0x04
 
 /* print field in default and extended mode */
@@ -148,8 +148,8 @@ typedef enum { ULL, LL, FL, STR } dt_t;
 /* poolstat_field_format_t contains information for one statistic field */
 typedef struct poolstat_field_format {
 	int		pff_prt;	/* printable flag		*/
-	const char 	*pff_name;	/* name of the statistic	*/
-	const char 	*pff_header;
+	const char	*pff_name;	/* name of the statistic	*/
+	const char	*pff_header;
 	const dt_t	pff_type;	/* the data type		*/
 	int		pff_width;	/* width, excluding whitespace	*/
 	const int	pff_minwidth;

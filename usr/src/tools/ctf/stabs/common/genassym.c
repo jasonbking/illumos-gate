@@ -21,6 +21,8 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ *
+ * Copyright 2027 Jason King
  */
 
 /*
@@ -83,7 +85,6 @@
 #include <sys/types.h>
 
 #include "ctf_headers.h"
-#include "utils.h"
 #include "ctfstabs.h"
 
 static int

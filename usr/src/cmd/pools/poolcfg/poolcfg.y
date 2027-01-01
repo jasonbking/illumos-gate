@@ -45,6 +45,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <err.h>
 #include <errno.h>
 #include <sys/types.h>
 #include <locale.h>
@@ -258,9 +259,10 @@ command: list_command
 		if (conf_edit_error != POE_OK) {
 			if ($1->cmd != parser_conf_create &&
 			    $1->cmd != parser_conf_discover) {
-				die(gettext(ERR_CONF_LOAD), conf_file,
+				errx(EXIT_FAILURE,
+				    gettext(ERR_CONF_LOAD), conf_file,
 				    get_errstr_err(conf_edit_error,
-				        conf_edit_errno));
+				    conf_edit_errno));
 			}
 		}
 		edited = PO_TRUE;
@@ -271,9 +273,10 @@ list_command: info_command
 		if (conf_list_error != POE_OK) {
 			if ($1->cmd != parser_conf_create &&
 			    $1->cmd != parser_conf_discover) {
-				die(gettext(ERR_CONF_LOAD), conf_file,
+				errx(EXIT_FAILURE,
+				    gettext(ERR_CONF_LOAD), conf_file,
 				    get_errstr_err(conf_list_error,
-				        conf_list_errno));
+				    conf_list_errno));
 			}
 		}
 	}
@@ -312,7 +315,7 @@ info_command: PCC_INFO
 			$$->cmd = &parser_cpu_info;
 			break;
 		default:
-			warn(gettext(ERR_UNKNOWN_ENTITY), $2);
+			warnx(gettext(ERR_UNKNOWN_ENTITY), $2);
 			YYERROR;
 		}
 		$$->cmd_tgt1 = $3;
@@ -339,7 +342,7 @@ create_command: PCC_CREATE entity name
 			$$->cmd = &parser_pset_create;
 			break;
 		default:
-			warn(gettext(ERR_UNKNOWN_ENTITY), $2);
+			warnx(gettext(ERR_UNKNOWN_ENTITY), $2);
 			YYERROR;
 		}
 		$$->cmd_tgt1 = $3;
@@ -362,7 +365,7 @@ destroy_command: PCC_DESTROY entity name
 			$$->cmd = &parser_pset_destroy;
 			break;
 		default:
-			warn(gettext(ERR_UNKNOWN_ENTITY), $2);
+			warnx(gettext(ERR_UNKNOWN_ENTITY), $2);
 			YYERROR;
 		}
 		$$->cmd_tgt1 = $3;
@@ -387,7 +390,7 @@ modify_command: PCC_MODIFY modify_entity name
 			$$->cmd = &parser_cpu_modify;
 			break;
 		default:
-			warn(gettext(ERR_UNKNOWN_ENTITY), $2);
+			warnx(gettext(ERR_UNKNOWN_ENTITY), $2);
 			YYERROR;
 		}
 		$$->cmd_tgt1 = $3;
@@ -462,7 +465,7 @@ rename_command: PCC_RENAME entity name PCK_TO name
 			$$->cmd = &parser_pset_rename;
 			break;
 		default:
-			warn(gettext(ERR_UNKNOWN_ENTITY), $2);
+			warnx(gettext(ERR_UNKNOWN_ENTITY), $2);
 			YYERROR;
 		}
 		$$->cmd_tgt1 = $3;
@@ -660,11 +663,10 @@ main(int argc, char *argv[])
 	int opt;
 	int docmd = PO_FALSE;
 
-	(void) getpname(argv[0]);
 	(void) setlocale(LC_ALL, "");
 	(void) textdomain(TEXT_DOMAIN);
 	if (atexit(terminate) != 0) {
-		die(gettext(ERR_SET_TERM), get_errstr());
+		errx(EXIT_FAILURE, gettext(ERR_SET_TERM), get_errstr());
 	}
 
 	conf_file = pool_static_location();
@@ -708,7 +710,8 @@ main(int argc, char *argv[])
 		usage(1);
 
 	if ((conf = pool_conf_alloc()) == NULL) {
-		die(gettext(ERR_ALLOC_ELEMENT), gettext(CONFIGURATION),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_ALLOC_ELEMENT), gettext(CONFIGURATION),
 		    get_errstr());
 	}
 	/*
@@ -741,7 +744,8 @@ main(int argc, char *argv[])
 	if (yyparse() == 0) {
 		if (pool_conf_status(conf) >= POF_VALID) {
 			if (pool_conf_validate(conf, POV_STRICT) == PO_FAIL) {
-				die(gettext(ERR_VALIDATION_FAILED),
+				errx(EXIT_FAILURE,
+				    gettext(ERR_VALIDATION_FAILED),
 				    get_errstr());
 			}
 			/*
@@ -750,14 +754,15 @@ main(int argc, char *argv[])
 			 */
 			if (edited == PO_TRUE) {
 				if (pool_conf_commit(conf, 0) == PO_FAIL) {
-					die(gettext(ERR_CONFIG_SAVE_FAILED),
+					errx(EXIT_FAILURE,
+					    gettext(ERR_CONFIG_SAVE_FAILED),
 					    get_errstr());
 				}
 			}
 			pool_conf_close(conf);
 		}
 	} else {
-		die(gettext(ERR_CMDPARSE_FAILED));
+		errx(EXIT_FAILURE, gettext(ERR_CMDPARSE_FAILED));
 	}
 
 	/*
@@ -779,24 +784,26 @@ parser_conf_info(cmd_t *cmd)
 	pool_value_t *pv = NULL;
 	pool_elem_t *pe;
 
-	if ((pe = pool_conf_to_elem(conf)) == NULL)
-		die(gettext(ERR_GET_ELEMENT_DETAILS),
+	if ((pe = pool_conf_to_elem(conf)) == NULL) {
+		errx(EXIT_FAILURE, gettext(ERR_GET_ELEMENT_DETAILS),
 		    gettext(CONFIGURATION), "unknown", get_errstr());
+	}
 
 	if (tgt != NULL)
 		check_conf_name(cmd);
 	else {
 		if ((pv = pool_value_alloc()) == NULL)
-			die(gettext(ERR_GET_ELEMENT_DETAILS),
+			errx(EXIT_FAILURE, gettext(ERR_GET_ELEMENT_DETAILS),
 			    gettext(CONFIGURATION), "unknown", get_errstr());
 		if (pool_get_property(conf, pe, "system.name", pv) ==
 		    POC_INVAL ||
 		    pool_value_get_string(pv, &tgt) != PO_SUCCESS)
-			die(gettext(ERR_GET_ELEMENT_DETAILS),
+			errx(EXIT_FAILURE, gettext(ERR_GET_ELEMENT_DETAILS),
 			    gettext(CONFIGURATION), "unknown", get_errstr());
 	}
 	if ((info_buf = pool_conf_info(conf, PO_TRUE)) == NULL) {
-		die(gettext(ERR_GET_ELEMENT_DETAILS), gettext(CONFIGURATION),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_GET_ELEMENT_DETAILS), gettext(CONFIGURATION),
 		    tgt, get_errstr());
 	}
 	if (pv != NULL) {
@@ -813,11 +820,13 @@ parser_pool_info(cmd_t *cmd)
 	char *info_buf;
 
 	if ((pool = pool_get_pool(conf, cmd->cmd_tgt1)) == NULL)
-		die(gettext(ERR_LOCATE_ELEMENT), gettext(POOL), cmd->cmd_tgt1,
+		errx(EXIT_FAILURE,
+		    gettext(ERR_LOCATE_ELEMENT), gettext(POOL), cmd->cmd_tgt1,
 		    get_errstr());
 
 	if ((info_buf = pool_info(conf, pool, PO_TRUE)) == NULL)
-		die(gettext(ERR_GET_ELEMENT_DETAILS), gettext(POOL),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_GET_ELEMENT_DETAILS), gettext(POOL),
 		    cmd->cmd_tgt1, get_errstr());
 	(void) printf("%s\n", info_buf);
 	free(info_buf);
@@ -830,11 +839,13 @@ parser_resource_info(cmd_t *cmd, const char *type)
 	char *info_buf;
 
 	if ((resource = pool_get_resource(conf, type, cmd->cmd_tgt1)) == NULL)
-		die(gettext(ERR_LOCATE_ELEMENT), gettext(RESOURCE),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_LOCATE_ELEMENT), gettext(RESOURCE),
 		    cmd->cmd_tgt1, get_errstr());
 
 	if ((info_buf = pool_resource_info(conf, resource, PO_TRUE)) == NULL)
-		die(gettext(ERR_GET_ELEMENT_DETAILS), gettext(RESOURCE),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_GET_ELEMENT_DETAILS), gettext(RESOURCE),
 		    cmd->cmd_tgt1, get_errstr());
 	(void) printf("%s\n", info_buf);
 	free(info_buf);
@@ -853,10 +864,11 @@ parser_cpu_info(cmd_t *cmd)
 	char *info_buf;
 
 	if ((comp = get_cpu(cmd->cmd_tgt1)) == NULL)
-		die(gettext(ERR_LOCATE_ELEMENT), gettext(CPU),
+		errx(EXIT_FAILURE, gettext(ERR_LOCATE_ELEMENT), gettext(CPU),
 		    cmd->cmd_tgt1, get_errstr());
 	if ((info_buf = pool_component_info(conf, comp, PO_TRUE)) == NULL) {
-		die(gettext(ERR_GET_ELEMENT_DETAILS), gettext(CPU),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_GET_ELEMENT_DETAILS), gettext(CPU),
 		    cmd->cmd_tgt1, get_errstr());
 	}
 	(void) printf("%s\n", info_buf);
@@ -877,7 +889,8 @@ parser_conf_create(cmd_t *cmd)
 	if (conf != NULL && pool_conf_status(conf) >= POF_VALID)
 		pool_conf_close(conf);
 	if (pool_conf_open(conf, conf_file, PO_CREAT) != 0) {
-		die(gettext(ERR_CREATE_ELEMENT), gettext(CONFIGURATION),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_CREATE_ELEMENT), gettext(CONFIGURATION),
 		    cmd->cmd_tgt1, get_errstr());
 	}
 	tmp_name = cmd->cmd_tgt1;
@@ -885,7 +898,7 @@ parser_conf_create(cmd_t *cmd)
 	cmd->cmd_tgt2 = tmp_name;
 	parser_conf_rename(cmd);
 	if ((pe = pool_conf_to_elem(conf)) == NULL)
-		die(gettext(ERR_GET_ELEMENT_DETAILS),
+		errx(EXIT_FAILURE, gettext(ERR_GET_ELEMENT_DETAILS),
 		    gettext(CONFIGURATION), "unknown", get_errstr());
 	prop_list_walk(cmd, pe);
 }
@@ -896,7 +909,8 @@ parser_pool_create(cmd_t *cmd)
 	pool_t *pool;
 
 	if ((pool = pool_create(conf, cmd->cmd_tgt1)) == NULL)
-		die(gettext(ERR_CREATE_ELEMENT), gettext(POOL), cmd->cmd_tgt1,
+		errx(EXIT_FAILURE,
+		    gettext(ERR_CREATE_ELEMENT), gettext(POOL), cmd->cmd_tgt1,
 		    get_errstr());
 	prop_list_walk(cmd, pool_to_elem(conf, pool));
 }
@@ -908,7 +922,8 @@ parser_resource_create(cmd_t *cmd, const char *type)
 
 	if ((resource = pool_resource_create(conf, type, cmd->cmd_tgt1))
 	    == NULL)
-		die(gettext(ERR_CREATE_ELEMENT), type, cmd->cmd_tgt1,
+		errx(EXIT_FAILURE,
+		    gettext(ERR_CREATE_ELEMENT), type, cmd->cmd_tgt1,
 		    get_errstr());
 
 	process_min_max(resource);
@@ -932,12 +947,14 @@ parser_rename(cmd_t *cmd, pool_elem_t *pe, const char *name)
 	pool_value_t *pv;
 
 	if ((pv = pool_value_alloc()) == NULL) {
-		die(gettext(ERR_ALLOC_ELEMENT), gettext(RESOURCE),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_ALLOC_ELEMENT), gettext(RESOURCE),
 		    get_errstr());
 	}
 	pool_value_set_string(pv, cmd->cmd_tgt2);
 	if (pool_put_property(conf, pe, name, pv) != 0)
-		die(gettext(ERR_PUT_PROPERTY), name, get_errstr());
+		errx(EXIT_FAILURE,
+		    gettext(ERR_PUT_PROPERTY), name, get_errstr());
 	pool_value_free(pv);
 }
 
@@ -947,7 +964,7 @@ parser_conf_rename(cmd_t *cmd)
 	pool_elem_t *pe;
 
 	if ((pe = pool_conf_to_elem(conf)) == NULL)
-		die(gettext(ERR_GET_ELEMENT_DETAILS),
+		errx(EXIT_FAILURE, gettext(ERR_GET_ELEMENT_DETAILS),
 		    gettext(CONFIGURATION), "unknown", get_errstr());
 
 	if (cmd->cmd_tgt1 != NULL)
@@ -962,7 +979,8 @@ parser_pool_rename(cmd_t *cmd)
 	pool_t *pool;
 
 	if ((pool = pool_get_pool(conf, cmd->cmd_tgt1)) == NULL)
-		die(gettext(ERR_LOCATE_ELEMENT), gettext(POOL), cmd->cmd_tgt1,
+		errx(EXIT_FAILURE,
+		    gettext(ERR_LOCATE_ELEMENT), gettext(POOL), cmd->cmd_tgt1,
 		    get_errstr());
 
 	parser_rename(cmd, pool_to_elem(conf, pool), POOL_NAME);
@@ -974,7 +992,8 @@ parser_pset_rename(cmd_t *cmd)
 	pool_resource_t *resource;
 
 	if ((resource = pool_get_resource(conf, PSET, cmd->cmd_tgt1)) == NULL)
-		die(gettext(ERR_LOCATE_ELEMENT), gettext(PSET), cmd->cmd_tgt1,
+		errx(EXIT_FAILURE,
+		    gettext(ERR_LOCATE_ELEMENT), gettext(PSET), cmd->cmd_tgt1,
 		    get_errstr());
 
 	parser_rename(cmd, pool_resource_to_elem(conf, resource), PSET_NAME);
@@ -992,7 +1011,8 @@ parser_conf_destroy(cmd_t *cmd)
 		check_conf_name(cmd);
 
 	if (pool_conf_remove(conf) != 0)
-		die(gettext(ERR_DESTROY_ELEMENT), gettext(CONFIGURATION),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_DESTROY_ELEMENT), gettext(CONFIGURATION),
 		    cmd->cmd_tgt1, get_errstr());
 }
 
@@ -1002,11 +1022,13 @@ parser_pool_destroy(cmd_t *cmd)
 	pool_t *pool;
 
 	if ((pool = pool_get_pool(conf, cmd->cmd_tgt1)) == NULL)
-		die(gettext(ERR_LOCATE_ELEMENT), gettext(POOL), cmd->cmd_tgt1,
+		errx(EXIT_FAILURE,
+		    gettext(ERR_LOCATE_ELEMENT), gettext(POOL), cmd->cmd_tgt1,
 		    get_errstr());
 
 	if (pool_destroy(conf, pool) != 0)
-		die(gettext(ERR_DESTROY_ELEMENT), gettext(POOL), cmd->cmd_tgt1,
+		errx(EXIT_FAILURE,
+		    gettext(ERR_DESTROY_ELEMENT), gettext(POOL), cmd->cmd_tgt1,
 		    get_errstr());
 }
 
@@ -1016,11 +1038,13 @@ parser_resource_destroy(cmd_t *cmd, const char *type)
 	pool_resource_t *resource;
 
 	if ((resource = pool_get_resource(conf, type, cmd->cmd_tgt1)) == NULL)
-		die(gettext(ERR_LOCATE_ELEMENT), type, cmd->cmd_tgt1,
+		errx(EXIT_FAILURE,
+		    gettext(ERR_LOCATE_ELEMENT), type, cmd->cmd_tgt1,
 		    get_errstr());
 
 	if (pool_resource_destroy(conf, resource) != 0)
-		die(gettext(ERR_DESTROY_ELEMENT), type, cmd->cmd_tgt1,
+		errx(EXIT_FAILURE,
+		    gettext(ERR_DESTROY_ELEMENT), type, cmd->cmd_tgt1,
 		    get_errstr());
 }
 
@@ -1040,7 +1064,7 @@ parser_conf_modify(cmd_t *cmd)
 	pool_elem_t *pe;
 
 	if ((pe = pool_conf_to_elem(conf)) == NULL)
-		die(gettext(ERR_GET_ELEMENT_DETAILS),
+		errx(EXIT_FAILURE, gettext(ERR_GET_ELEMENT_DETAILS),
 		    gettext(CONFIGURATION), "unknown", get_errstr());
 
 	if (cmd->cmd_tgt1 != NULL)
@@ -1055,7 +1079,8 @@ parser_pool_modify(cmd_t *cmd)
 	pool_t *pool;
 
 	if ((pool = pool_get_pool(conf, cmd->cmd_tgt1)) == NULL)
-		die(gettext(ERR_LOCATE_ELEMENT), gettext(POOL), cmd->cmd_tgt1,
+		errx(EXIT_FAILURE,
+		    gettext(ERR_LOCATE_ELEMENT), gettext(POOL), cmd->cmd_tgt1,
 		    get_errstr());
 	prop_list_walk(cmd, pool_to_elem(conf, pool));
 }
@@ -1066,7 +1091,8 @@ parser_resource_modify(cmd_t *cmd, const char *type)
 	pool_resource_t *resource;
 
 	if ((resource = pool_get_resource(conf, type, cmd->cmd_tgt1)) == NULL)
-		die(gettext(ERR_LOCATE_ELEMENT), gettext(RESOURCE),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_LOCATE_ELEMENT), gettext(RESOURCE),
 		    cmd->cmd_tgt1, get_errstr());
 
 	process_min_max(resource);
@@ -1086,7 +1112,7 @@ parser_cpu_modify(cmd_t *cmd)
 	pool_component_t *comp;
 
 	if ((comp = get_cpu(cmd->cmd_tgt1)) == NULL)
-		die(gettext(ERR_LOCATE_ELEMENT), gettext(CPU),
+		errx(EXIT_FAILURE, gettext(ERR_LOCATE_ELEMENT), gettext(CPU),
 		    cmd->cmd_tgt1, get_errstr());
 	prop_list_walk(cmd, pool_component_to_elem(conf, comp));
 }
@@ -1107,22 +1133,26 @@ parser_conf_discover(cmd_t *cmd)
 		return;
 
 	if (uname(&utsname) < 0)
-		die(gettext(ERR_CREATE_ELEMENT), gettext(CONFIGURATION),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_CREATE_ELEMENT), gettext(CONFIGURATION),
 		    "unknown", get_errstr());
 
 	if (conf != NULL && pool_conf_status(conf) >= POF_VALID)
 		pool_conf_close(conf);
 	if (pool_conf_open(conf, pool_dynamic_location(), PO_RDONLY) != 0) {
-		die(gettext(ERR_CREATE_ELEMENT), gettext(CONFIGURATION),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_CREATE_ELEMENT), gettext(CONFIGURATION),
 		    utsname.nodename, get_errstr());
 	}
 	if (pool_conf_export(conf, conf_file, POX_NATIVE) != 0) {
-		die(gettext(ERR_CREATE_ELEMENT), gettext(CONFIGURATION),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_CREATE_ELEMENT), gettext(CONFIGURATION),
 		    utsname.nodename, get_errstr());
 	}
 	(void) pool_conf_close(conf);
 	if (pool_conf_open(conf, conf_file, PO_RDWR) != 0) {
-		die(gettext(ERR_CREATE_ELEMENT), gettext(CONFIGURATION),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_CREATE_ELEMENT), gettext(CONFIGURATION),
 		    utsname.nodename, get_errstr());
 	}
 }
@@ -1139,7 +1169,8 @@ parser_pool_associate(cmd_t *cmd)
 	pool_t *pool;
 
 	if ((pool = pool_get_pool(conf, cmd->cmd_tgt1)) == NULL)
-		die(gettext(ERR_LOCATE_ELEMENT), gettext(POOL), cmd->cmd_tgt1,
+		errx(EXIT_FAILURE,
+		    gettext(ERR_LOCATE_ELEMENT), gettext(POOL), cmd->cmd_tgt1,
 		    get_errstr());
 	assoc_list_walk(cmd, pool);
 }
@@ -1156,7 +1187,8 @@ parser_resource_xtransfer(cmd_t *cmd)
 	pool_resource_t *resource;
 
 	if ((resource = pool_get_resource(conf, PSET, cmd->cmd_tgt1)) == NULL)
-		die(gettext(ERR_LOCATE_ELEMENT), gettext(RESOURCE),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_LOCATE_ELEMENT), gettext(RESOURCE),
 		    cmd->cmd_tgt1, get_errstr());
 	transfer_list_walk(cmd, resource);
 }
@@ -1173,13 +1205,15 @@ parser_resource_transfer(cmd_t *cmd)
 	pool_resource_t *tgt;
 
 	if ((src = pool_get_resource(conf, PSET, cmd->cmd_tgt1)) == NULL)
-		die(gettext(ERR_LOCATE_ELEMENT), gettext(RESOURCE),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_LOCATE_ELEMENT), gettext(RESOURCE),
 		    cmd->cmd_tgt1, get_errstr());
 	if ((tgt = pool_get_resource(conf, PSET, cmd->cmd_tgt2)) == NULL)
-		die(gettext(ERR_LOCATE_ELEMENT), gettext(RESOURCE),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_LOCATE_ELEMENT), gettext(RESOURCE),
 		    cmd->cmd_tgt2, get_errstr());
 	if (pool_resource_transfer(conf, src, tgt, cmd->cmd_qty) != PO_SUCCESS)
-		die(gettext(ERR_XFER_QUANTITY), cmd->cmd_qty,
+		errx(EXIT_FAILURE, gettext(ERR_XFER_QUANTITY), cmd->cmd_qty,
 		    cmd->cmd_tgt1, cmd->cmd_tgt2, get_errstr());
 }
 
@@ -1194,11 +1228,11 @@ static void
 arg_parse(const char *command)
 {
 	if ((yyin = tmpfile()) == NULL)
-		die(gettext(ERR_CMD_FILE_INIT), strerror(errno));
+		errx(EXIT_FAILURE, gettext(ERR_CMD_FILE_INIT), strerror(errno));
 	if (fwrite(command, strlen(command), 1, yyin) != 1)
-		die(gettext(ERR_CMD_FILE_INIT), strerror(errno));
+		errx(EXIT_FAILURE, gettext(ERR_CMD_FILE_INIT), strerror(errno));
 	if (fseek(yyin, 0, SEEK_SET) != 0)
-		die(gettext(ERR_CMD_FILE_INIT), strerror(errno));
+		errx(EXIT_FAILURE, gettext(ERR_CMD_FILE_INIT), strerror(errno));
 }
 
 /*
@@ -1215,7 +1249,7 @@ file_parse(const char *file)
 		return;
 
 	if ((yyin = fopen(file, "r")) == NULL) {
-		die(gettext(ERR_CMD_FILE_INIT), strerror(errno));
+		errx(EXIT_FAILURE, gettext(ERR_CMD_FILE_INIT), strerror(errno));
 	}
 }
 
@@ -1256,7 +1290,7 @@ alloc_cmd(void)
 	cmd_t *cmd;
 
 	if ((cmd = malloc(sizeof (cmd_t))) == NULL) {
-		warn(gettext(ERR_CMD_LINE_ALLOC));
+		warnx(gettext(ERR_CMD_LINE_ALLOC));
 		return (NULL);
 	}
 
@@ -1276,13 +1310,13 @@ alloc_prop(prop_op_t op)
 	prop_t *prop;
 
 	if ((prop = malloc(sizeof (prop_t))) == NULL) {
-		warn(gettext(ERR_PROP_ALLOC));
+		warnx(gettext(ERR_PROP_ALLOC));
 		return (NULL);
 	}
 
 	(void) memset(prop, 0, sizeof (prop_t));
 	if ((prop->prop_value = pool_value_alloc()) == NULL) {
-		warn(gettext(ERR_PROP_ALLOC));
+		warnx(gettext(ERR_PROP_ALLOC));
 		free(prop);
 		return (NULL);
 	}
@@ -1301,7 +1335,7 @@ alloc_assoc(int type, const char *name)
 	assoc_t *assoc;
 
 	if ((assoc = malloc(sizeof (assoc_t))) == NULL) {
-		warn(gettext(ERR_ASSOC_ALLOC));
+		warnx(gettext(ERR_ASSOC_ALLOC));
 		return (NULL);
 	}
 	(void) memset(assoc, 0, sizeof (assoc_t));
@@ -1323,26 +1357,30 @@ check_conf_name(cmd_t *cmd)
 	pool_elem_t *pe;
 
 	if ((pe = pool_conf_to_elem(conf)) == NULL)
-		die(gettext(ERR_GET_ELEMENT_DETAILS),
+		errx(EXIT_FAILURE, gettext(ERR_GET_ELEMENT_DETAILS),
 		    gettext(CONFIGURATION), "unknown", get_errstr());
 
 
 	if ((pv = pool_value_alloc()) == NULL) {
-		die(gettext(ERR_ALLOC_ELEMENT), gettext(RESOURCE),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_ALLOC_ELEMENT), gettext(RESOURCE),
 		    get_errstr());
 	}
 
 	if (pool_get_property(conf, pe, SYSTEM_NAME, pv)
 	    == POC_INVAL)
-		die(gettext(ERR_GET_PROPERTY), gettext(SYSTEM_NAME),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_GET_PROPERTY), gettext(SYSTEM_NAME),
 		    get_errstr());
 
 	if (pool_value_get_string(pv, &name) == PO_FAIL)
-		die(gettext(ERR_GET_PROPERTY), gettext(SYSTEM_NAME),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_GET_PROPERTY), gettext(SYSTEM_NAME),
 		    get_errstr());
 
 	if (strcmp(cmd->cmd_tgt1, name) != 0) {
-		die(gettext(ERR_WRONG_SYSTEM_NAME), cmd->cmd_tgt1);
+		errx(EXIT_FAILURE,
+		    gettext(ERR_WRONG_SYSTEM_NAME), cmd->cmd_tgt1);
 	}
 	pool_value_free(pv);
 }
@@ -1375,12 +1413,12 @@ prop_list_walk(cmd_t *cmd, pool_elem_t *pe)
 		case po_create:
 			if (pool_put_property(conf, pe, prop->prop_name,
 			    prop->prop_value) != 0)
-				die(gettext(ERR_PUT_PROPERTY),
+				errx(EXIT_FAILURE, gettext(ERR_PUT_PROPERTY),
 				    prop->prop_name, get_errstr());
 			break;
 		case po_remove:
 			if (pool_rm_property(conf, pe, prop->prop_name) != 0)
-				die(gettext(ERR_REMOVE_PROPERTY),
+				errx(EXIT_FAILURE, gettext(ERR_REMOVE_PROPERTY),
 				    prop->prop_name, get_errstr());
 			break;
 		}
@@ -1404,16 +1442,18 @@ assoc_list_walk(cmd_t *cmd, pool_t *pool)
 		case PCE_PSET:
 			if ((resource = pool_get_resource(conf,
 			    PSET, assoc->assoc_name)) == NULL)
-				die(gettext(ERR_LOCATE_ELEMENT), gettext(PSET),
+				errx(EXIT_FAILURE,
+				    gettext(ERR_LOCATE_ELEMENT), gettext(PSET),
 				    assoc->assoc_name, get_errstr());
 			break;
 		default:
-			die(gettext(ERR_UNKNOWN_RESOURCE),
+			errx(EXIT_FAILURE, gettext(ERR_UNKNOWN_RESOURCE),
 			    assoc->assoc_type);
 			break;
 		}
 		if (pool_associate(conf, pool, resource) != 0)
-			die(gettext(ERR_ASSOC_RESOURCE), assoc->assoc_name,
+			errx(EXIT_FAILURE,
+			    gettext(ERR_ASSOC_RESOURCE), assoc->assoc_name,
 			    get_errstr());
 	}
 }
@@ -1434,15 +1474,18 @@ transfer_list_walk(cmd_t *cmd, pool_resource_t *tgt)
 		pool_component_t *xfer[2] = {NULL};
 
 		if ((comp = get_cpu(assoc->assoc_name)) == NULL)
-			die(gettext(ERR_LOCATE_ELEMENT), gettext(CPU),
+			errx(EXIT_FAILURE,
+			    gettext(ERR_LOCATE_ELEMENT), gettext(CPU),
 			    assoc->assoc_name, get_errstr());
 		if ((src = pool_get_owning_resource(conf, comp)) == NULL)
-			die(gettext(ERR_XFER_COMPONENT), gettext(COMPONENT),
+			errx(EXIT_FAILURE,
+			    gettext(ERR_XFER_COMPONENT), gettext(COMPONENT),
 			    assoc->assoc_name, cmd->cmd_tgt1, get_errstr());
 		xfer[0] = comp;
 		if (pool_resource_xtransfer(conf, src, tgt, xfer) !=
 		    PO_SUCCESS)
-			die(gettext(ERR_XFER_COMPONENT), gettext(COMPONENT),
+			errx(EXIT_FAILURE,
+			    gettext(ERR_XFER_COMPONENT), gettext(COMPONENT),
 			    assoc->assoc_name, cmd->cmd_tgt1, get_errstr());
 	}
 }
@@ -1496,7 +1539,8 @@ get_cpu(const char *name)
 		if (!isdigit(*c)){
 			pool_value_free(vals[0]);
 			pool_value_free(vals[1]);
-			die(gettext(ERR_LOCATE_ELEMENT), gettext(CPU),
+			errx(EXIT_FAILURE,
+			    gettext(ERR_LOCATE_ELEMENT), gettext(CPU),
 			    cmd->cmd_tgt1, gettext("CPU id should only contain "
 			    "digits"));
 		}
@@ -1570,14 +1614,14 @@ process_min_max(pool_resource_t *resource)
 		pool_elem_t *pe = pool_resource_to_elem(conf, resource);
 
 		if ((pv = pool_value_alloc()) == NULL)
-			die(gettext(ERR_NOMEM));
+			errx(EXIT_FAILURE, gettext(ERR_NOMEM));
 
 		(void) pool_get_property(conf, pe, "type", pv);
 		(void) pool_value_get_string(pv, &type);
 
 		if ((prop_name = malloc(strlen(type) + strlen(max_suffix)
 		    + 1)) == NULL)
-			die(gettext(ERR_NOMEM));
+			errx(EXIT_FAILURE, gettext(ERR_NOMEM));
 
 		(void) sprintf(prop_name, "%s%s", type, max_suffix);
 		(void) pool_get_property(conf, pe, prop_name, pv);

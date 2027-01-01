@@ -28,19 +28,12 @@
 #include <limits.h>
 #include <string.h>
 #include <stdlib.h>
-#include <stdarg.h>
 #include <stdio.h>
 #include <errno.h>
 
 #include <pool.h>
 #include "utils.h"
 
-static const char PNAME_FMT[] = "%s: ";
-static const char ERRNO_FMT[] = ": %s\n";
-
-static const char *pname;
-
-/*LINTLIBRARY*/
 const char *
 get_errstr_err(int errnum, int syserr)
 {
@@ -57,56 +50,4 @@ const char *
 get_errstr(void)
 {
 	return (get_errstr_err(pool_error(), errno));
-}
-
-/*PRINTFLIKE1*/
-void
-warn(const char *format, ...)
-{
-	int err = errno;
-	va_list alist;
-
-	if (pname != NULL)
-		(void) fprintf(stderr, PNAME_FMT, pname);
-
-	va_start(alist, format);
-	(void) vfprintf(stderr, format, alist);
-	va_end(alist);
-
-	if (strrchr(format, '\n') == NULL)
-		(void) fprintf(stderr, ERRNO_FMT, strerror(err));
-}
-
-/*PRINTFLIKE1*/
-void
-die(const char *format, ...)
-{
-	int err = errno;
-	va_list alist;
-
-	if (pname != NULL)
-		(void) fprintf(stderr, PNAME_FMT, pname);
-
-	va_start(alist, format);
-	(void) vfprintf(stderr, format, alist);
-	va_end(alist);
-
-	if (strrchr(format, '\n') == NULL)
-		(void) fprintf(stderr, ERRNO_FMT, strerror(err));
-
-	exit(E_ERROR);
-}
-
-const char *
-getpname(const char *arg0)
-{
-	const char *p = strrchr(arg0, '/');
-
-	if (p == NULL)
-		p = arg0;
-	else
-		p++;
-
-	pname = p;
-	return (p);
 }

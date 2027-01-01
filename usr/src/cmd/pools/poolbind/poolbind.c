@@ -20,6 +20,7 @@
  */
 /*
  * Copyright (c) 2001, 2010, Oracle and/or its affiliates. All rights reserved.
+ * Copyright 2027 Jason King
  */
 
 /*
@@ -41,6 +42,7 @@
 #include <sys/procset.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <err.h>
 #include <errno.h>
 #include <project.h>
 #include <zone.h>
@@ -70,7 +72,7 @@ static struct {
 	{ -1, NULL }
 };
 
-int error = E_PO_SUCCESS;
+int error = EXIT_SUCCESS;
 
 void exec_cmd(char *, char *[]);
 void process_ids(char *, uint_t, idtype_t, char *, int, char *[]);
@@ -94,7 +96,7 @@ print_resource_binding(const char *type, pid_t pid)
 	char *resource_name;
 
 	if ((resource_name = pool_get_resource_binding(type, pid)) == NULL)
-		warn(gettext("getting '%s' binding for %d: %s\n"), type,
+		warnx(gettext("getting '%s' binding for %d: %s"), type,
 		    (int)pid, get_errstr());
 	else
 		(void) printf("%d\t%s\t%s\n", (int)pid, type, resource_name);
@@ -113,7 +115,6 @@ main(int argc, char *argv[])
 	uint_t flags = 0;
 	int status;
 
-	(void) getpname(argv[0]);
 	(void) setlocale(LC_ALL, "");
 	(void) textdomain(TEXT_DOMAIN);
 
@@ -171,9 +172,9 @@ main(int argc, char *argv[])
 	 * Check to see that the pools facility is enabled
 	 */
 	if (pool_get_status(&status) != PO_SUCCESS)
-		die((ERR_OPEN_DYNAMIC), get_errstr());
+		errx(EXIT_FAILURE, ERR_OPEN_DYNAMIC, get_errstr());
 	if (status == POOL_DISABLED)
-		die((ERR_OPEN_DYNAMIC), strerror(ENOTACTIVE));
+		errx(EXIT_FAILURE, ERR_OPEN_DYNAMIC, strerror(ENOTACTIVE));
 
 	if (flags & eFLAG)
 		exec_cmd(pool_name, argv);
@@ -188,14 +189,14 @@ void
 exec_cmd(char *pool_name, char *argv[])
 {
 	if (pool_set_binding(pool_name, P_PID, getpid()) != PO_SUCCESS) {
-		warn(gettext("binding to pool '%s': %s\n"), pool_name,
+		warnx(gettext("binding to pool '%s': %s"), pool_name,
 		    get_errstr());
-		error = E_ERROR;
+		error = EXIT_FAILURE;
 		return;
 	}
 
 	if (execvp(argv[0], argv) == -1)
-		die(gettext("exec of %s failed"), argv[0]);
+		err(EXIT_FAILURE, gettext("exec of %s failed"), argv[0]);
 	/*NOTREACHED*/
 }
 
@@ -227,29 +228,29 @@ process_ids(char *pool_name, uint_t flags, idtype_t idtype, char *idstr,
 			 */
 			if (idtype == P_ZONEID) {
 				if (zone_get_id(argv[i], &id) != 0) {
-					warn(gettext("invalid zone '%s'\n"),
+					warnx(gettext("invalid zone '%s'"),
 					    argv[i]);
-					error = E_ERROR;
+					error = EXIT_FAILURE;
 					continue;
 				}
 				/* make sure the zone is booted */
 				if (id == -1) {
-					warn(gettext("zone '%s' is not "
-					    "active\n"), argv[i]);
-					error = E_ERROR;
+					warnx(gettext("zone '%s' is not "
+					    "active"), argv[i]);
+					error = EXIT_FAILURE;
 					continue;
 				}
 			} else if (idtype == P_PROJID) {
 				if ((id = getprojidbyname(argv[i])) < 0) {
 					warn(gettext("failed to get project "
 					    "id for project: '%s'"), argv[i]);
-					error = E_ERROR;
+					error = EXIT_FAILURE;
 					continue;
 				}
 			} else {
-				warn(gettext("invalid %s '%s'\n"),
+				warnx(gettext("invalid %s '%s'"),
 				    idstr, argv[i]);
-				error = E_ERROR;
+				error = EXIT_FAILURE;
 				continue;
 			}
 		}
@@ -257,19 +258,19 @@ process_ids(char *pool_name, uint_t flags, idtype_t idtype, char *idstr,
 		if (flags & pFLAG) {
 			if (pool_set_binding(pool_name, idtype, id) !=
 			    PO_SUCCESS) {
-				warn(gettext("binding %s %ld to pool '%s': "
-				    "%s\n"), idstr, id, pool_name,
+				warnx(gettext("binding %s %ld to pool '%s': "
+				    "%s"), idstr, id, pool_name,
 				    get_errstr());
-				error = E_ERROR;
+				error = EXIT_FAILURE;
 			}
 			continue;
 		}
 
 		if (flags & qFLAG) {
 			if ((poolname = pool_get_binding(id)) == NULL) {
-				warn(gettext("couldn't determine binding for "
-				    "pid %ld: %s\n"), id, get_errstr());
-				error = E_ERROR;
+				warnx(gettext("couldn't determine binding for "
+				    "pid %ld: %s"), id, get_errstr());
+				error = EXIT_FAILURE;
 			} else {
 				(void) printf("%ld\t%s\n", id, poolname);
 				free(poolname);
@@ -282,9 +283,9 @@ process_ids(char *pool_name, uint_t flags, idtype_t idtype, char *idstr,
 
 			if ((resource_types = malloc(count *
 			    sizeof (const char *))) == NULL) {
-				warn(gettext("couldn't allocate query memory "
-				    "for pid %ld: %s\n"), id, get_errstr());
-				error = E_ERROR;
+				warnx(gettext("couldn't allocate query memory "
+				    "for pid %ld: %s"), id, get_errstr());
+				error = EXIT_FAILURE;
 			}
 			(void) pool_resource_type_list(resource_types, &count);
 

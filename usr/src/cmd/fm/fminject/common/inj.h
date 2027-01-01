@@ -241,6 +241,8 @@ extern void *inj_alloc(size_t);
 extern void *inj_zalloc(size_t);
 extern void inj_free(void *, size_t);
 
+extern int inj_set_errno(int);
+
 #ifdef __cplusplus
 }
 #endif

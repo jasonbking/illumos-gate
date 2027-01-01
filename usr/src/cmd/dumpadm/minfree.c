@@ -63,8 +63,8 @@ minfree_read(const char *dir, unsigned long long *ullp)
 			if (valid_str2ull(buf, ullp))
 				status = 0;
 			else
-				warn(gettext("\"%s/minfree\": invalid minfree "
-				    "value -- %s\n"), dir, buf);
+				warnx(gettext("\"%s/minfree\": invalid minfree "
+				    "value -- %s"), dir, buf);
 		}
 
 		(void) fclose(fp);
@@ -102,7 +102,7 @@ minfree_compute(const char *dir, char *s, unsigned long long *ullp)
 		s[len - 1] = '\0';
 
 		if (!valid_str2int(s, &pct) || pct > 100) {
-			warn(gettext("invalid minfree %% -- %s\n"), s);
+			warnx(gettext("invalid minfree %% -- %s"), s);
 			return (-1);
 		}
 
@@ -130,12 +130,12 @@ minfree_compute(const char *dir, char *s, unsigned long long *ullp)
 			return (0);
 		}
 
-		warn(gettext("invalid minfree value -- %s\n"), s);
+		warnx(gettext("invalid minfree value -- %s"), s);
 		return (-1);
 
 	default:
-		warn(gettext("expected m, k, or %% unit after "
-		    "minfree -- %s\n"), s);
+		warnx(gettext("expected m, k, or %% unit after "
+		    "minfree -- %s"), s);
 		return (-1);
 	}
 }

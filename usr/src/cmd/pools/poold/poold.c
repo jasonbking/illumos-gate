@@ -21,6 +21,8 @@
 /*
  * Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ *
+ * Copyright 2027 Jason King
  */
 
 /*
@@ -114,7 +116,7 @@ check_thread_attached(JNIEnv **env)
 			if (log_dest == LD_JAVA)
 				log_dest = LD_TERMINAL;
 			pu_notice(gettext("incorrect JNI version"));
-			exit(E_ERROR);
+			exit(EXIT_FAILURE);
 		}
 		if ((*jvm)->AttachCurrentThreadAsDaemon(jvm, (void **)env,
 		    NULL) != 0) {
@@ -125,7 +127,7 @@ check_thread_attached(JNIEnv **env)
 			if (log_dest == LD_JAVA)
 				log_dest = LD_TERMINAL;
 			pu_notice(gettext("thread attach failed"));
-			exit(E_ERROR);
+			exit(EXIT_FAILURE);
 		}
 	}
 }
@@ -239,7 +241,7 @@ pu_die(const char *fmt, ...)
 		(*jvm)->DestroyJavaVM(jvm);
 		jvm = NULL;
 	}
-	exit(E_ERROR);
+	exit(EXIT_FAILURE);
 }
 
 /*
@@ -488,7 +490,7 @@ main(int argc, char *argv[])
 			if ((p = popen(cmd, "w")) == NULL || pclose(p) != 0)
 				pu_die("could not enable "
 				    "service: %s\n", SMF_SVC_INSTANCE);
-			return (E_PO_SUCCESS);
+			return (EXIT_SUCCESS);
 		}
 	}
 
@@ -640,7 +642,7 @@ main(int argc, char *argv[])
 			pu_die(gettext("cannot fork"));
 			/*NOTREACHED*/
 		default:
-			return (E_PO_SUCCESS);
+			return (EXIT_SUCCESS);
 		}
 
 	instance_running = 1;
@@ -657,7 +659,7 @@ main(int argc, char *argv[])
 		jvm = NULL;
 	}
 	(void) pthread_mutex_unlock(&jvm_lock);
-	return (E_PO_SUCCESS);
+	return (EXIT_SUCCESS);
 
 destroy:
 	if (lflag && (*env)->ExceptionOccurred(env))

@@ -22,25 +22,21 @@
 /*
  * Copyright (c) 1998 by Sun Microsystems, Inc.
  * All rights reserved.
+ *
+ * Copyright 2027 Jason King
  */
 
 #ifndef	_UTILS_H
 #define	_UTILS_H
 
+#include <err.h>
 #include <libintl.h>
 
 #ifdef	__cplusplus
 extern "C" {
 #endif
 
-#define	E_SUCCESS	0		/* Exit status for success */
-#define	E_ERROR		1		/* Exit status for error */
 #define	E_USAGE		2		/* Exit status for usage error */
-
-extern void warn(const char *, ...);
-extern void die(const char *, ...);
-
-extern const char *getpname(const char *);
 
 extern int valid_abspath(const char *);
 extern int valid_str2int(const char *, int *);

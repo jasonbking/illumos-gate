@@ -34,6 +34,7 @@
 #include <string.h>
 #include <ctype.h>
 #include <limits.h>
+#include <err.h>
 #include <errno.h>
 #include <stddef.h>
 
@@ -64,10 +65,10 @@ static int used_stat_f(char *, int, int, poolstat_field_format_t *, char *);
 static int header_f(char *, int, int, poolstat_field_format_t *, char *);
 
 /* statistics bags used to collect data from various provider	*/
-static statistic_bag_t 	pool_sbag_s;
-static statistic_bag_t 	pset_sbag_s;
-static statistic_bag_t 	*pool_sbag = &pool_sbag_s;
-static statistic_bag_t 	*pset_sbag = &pset_sbag_s;
+static statistic_bag_t	pool_sbag_s;
+static statistic_bag_t	pset_sbag_s;
+static statistic_bag_t	*pool_sbag = &pool_sbag_s;
+static statistic_bag_t	*pset_sbag = &pset_sbag_s;
 
 /* formatter objects for pset, defined in a default printing sequence	*/
 static poolstat_field_format_t pset_ffs[] = {
@@ -140,13 +141,13 @@ static poolstat_list_element_t   *rtypes;
 static pool_conf_t *conf;
 
 /* option flags		*/
-static int 	rflag;
-static int 	pflag;
-static int 	oflag;
+static int	rflag;
+static int	pflag;
+static int	oflag;
 
 /* operands	*/
-static int 	interval = 0;	/* update interval	*/
-static long 	count    = 1; 	/* one run		*/
+static int	interval = 0;	/* update interval	*/
+static long	count    = 1;	/* one run		*/
 
 /* data structure handlers	*/
 static poolstat_list_element_t *
@@ -194,9 +195,8 @@ int
 main(int argc, char *argv[])
 {
 	int		c;
-	int 		error = 0;
+	int		error = 0;
 
-	(void) getpname(argv[0]);
 	(void) setlocale(LC_ALL, "");
 	(void) textdomain(TEXT_DOMAIN);
 
@@ -222,13 +222,13 @@ main(int argc, char *argv[])
 			pnames = create_args_list(optarg, pnames,
 			    " \t");
 			break;
-		case 'r': {	/* resource type 		*/
+		case 'r': {	/* resource type		*/
 			rflag++;
 			rtypes = create_args_list(optarg, rtypes,
 			    " \t,");
 			break;
 			}
-		case 'o': { 	/* format specification		*/
+		case 'o': {	/* format specification		*/
 			oflag++;
 			if (create_prt_sequence_list(optarg, &pset_lf) == NULL)
 				usage();
@@ -291,10 +291,10 @@ main(int argc, char *argv[])
 	}
 
 	if ((conf = pool_conf_alloc()) == NULL)
-		die(gettext(ERR_NOMEM));
+		errx(EXIT_FAILURE, gettext(ERR_NOMEM));
 	if (pool_conf_open(conf, pool_dynamic_location(), PO_RDONLY)
 	    != PO_SUCCESS)
-		die(gettext(ERR_OPEN_DYNAMIC), get_errstr());
+		errx(EXIT_FAILURE, gettext(ERR_OPEN_DYNAMIC), get_errstr());
 
 	/* initialize statistic adapters	*/
 	sa_libpool_init(conf);
@@ -316,7 +316,7 @@ main(int argc, char *argv[])
 		}
 	}
 
-	return (E_PO_SUCCESS);
+	return (EXIT_SUCCESS);
 }
 
 /*
@@ -381,9 +381,9 @@ create_prt_sequence_list(char *arg, poolstat_line_format_t *lf)
 
 	while (arg != NULL && *arg != '\0') {
 		poolstat_field_format_t *ff;	/* current format field */
-		int 	ffIdx;	/* format field index	    */
-		char 	*name;	/* name of field	    */
-		int	n; 	/* no. of chars to strip    */
+		int	ffIdx;	/* format field index	    */
+		char	*name;	/* name of field	    */
+		int	n;	/* no. of chars to strip    */
 
 		n = strspn(arg, " ,\t\r\v\f\n");
 		arg += n;	/* strip multiples separator	*/
@@ -417,7 +417,7 @@ create_prt_sequence_list(char *arg, poolstat_line_format_t *lf)
 			NEW0(lf->plf_last->ple_next);
 			lf->plf_last = lf->plf_last->ple_next;
 		}
-		lf->plf_last->ple_obj = ff; 	/* refer to the format field */
+		lf->plf_last->ple_obj = ff;	/* refer to the format field */
 	}
 
 	return (lf->plf_prt_seq);
@@ -472,15 +472,16 @@ default_f(char *str, int pos, int left, poolstat_field_format_t *ff, char *data)
 		};
 		break;
 	case STR: {
-			char 	*v;
-			int 	sl;
+			char	*v;
+			int	sl;
 			v = *((char **)(void *)(data + ff->pff_offset));
 			sl = strlen(v);
 			/* truncate if it doesn't fit	*/
 			if (sl > ff->pff_width) {
 				char *cp = v +  ff->pff_width - 1;
 				if (ff->pff_width < 4)
-					die(gettext(ERR_STATS_FORMAT),
+					errx(EXIT_FAILURE,
+					    gettext(ERR_STATS_FORMAT),
 					    ff->pff_header);
 				*cp-- = 0;
 				*cp-- = '.';
@@ -503,8 +504,8 @@ bigno_f(char *str, int pos, int left, poolstat_field_format_t *ff, char *data)
 	uint64_t v;
 	char	tag;
 	int	pw = ff->pff_width - 4;
-	double 	pv;
-	int  	used;
+	double	pv;
+	int	used;
 
 	v = *((uint64_t *)(void *)(data + ff->pff_offset));
 	/*
@@ -586,11 +587,11 @@ bigno_f(char *str, int pos, int left, poolstat_field_format_t *ff, char *data)
 /* format usage statistic, if configuration has changed print '-'. */
 static int
 used_stat_f(char *str, int pos, int left, poolstat_field_format_t *ff,
-	char *data)
+    char *data)
 {
 	int	pw = 0;
 	double v = *((double *)(void *)(data + ff->pff_offset));
-	int  	used;
+	int	used;
 
 	if (pool_sbag->sb_changed & POU_POOL) {
 		used = snprintf(str + pos, left, "%*c", ff->pff_width, '-');
@@ -635,11 +636,11 @@ header_f(char *str, int pos, int left, poolstat_field_format_t *ff, char *data)
 static void
 prt_stat_line(poolstat_line_format_t *lf)
 {
-	poolstat_list_element_t *le; 	/* list element in the print sequence */
-	char 	*line;
-	int 	pos	= 0;		/* position in the printed line	*/
-	int 	len 	= MAXLINE;	/* the length of the line	*/
-	int	left 	= len;		/* chars left to use in the line */
+	poolstat_list_element_t *le;	/* list element in the print sequence */
+	char	*line;
+	int	pos	= 0;		/* position in the printed line	*/
+	int	len	= MAXLINE;	/* the length of the line	*/
+	int	left	= len;		/* chars left to use in the line */
 
 	line = ZALLOC(len);
 	for (le = lf->plf_prt_seq; le; le = le->ple_next) {
@@ -656,7 +657,8 @@ prt_stat_line(poolstat_line_format_t *lf)
 				line = REALLOC(line, len);
 				if (((used = ff->pff_format(line, pos, left, ff,
 				    *ff->pff_data_ptr)) + 1) >= left)
-					die(gettext(ERR_STATS_FORMAT), line);
+					errx(EXIT_FAILURE,
+					    gettext(ERR_STATS_FORMAT), line);
 			}
 			left -= used;
 			pos += used;
@@ -679,11 +681,11 @@ static void
 prt_stat_hd(const char *type)
 {
 	poolstat_line_format_t	*lf;	/* line format	*/
-	poolstat_list_element_t *le; 	/* list element in the print sequence */
-	char 	*line;
-	int 	pos	= 0;		/* position in the printed line	 */
-	int 	len 	= MAXLINE;	/* the length of the line	 */
-	int	left 	= len;		/* chars left to use in the line */
+	poolstat_list_element_t *le;	/* list element in the print sequence */
+	char	*line;
+	int	pos	= 0;		/* position in the printed line	 */
+	int	len	= MAXLINE;	/* the length of the line	 */
+	int	left	= len;		/* chars left to use in the line */
 
 	if (strcmp(type, POOL_TYPE_NAME) == 0) {
 		/* pool format needs an extra header	*/
@@ -692,7 +694,7 @@ prt_stat_hd(const char *type)
 	} else if (strcmp(type, PSET_TYPE_NAME) == 0) {
 		lf = &pset_lf;
 	} else {
-		die(gettext(ERR_UNSUPP_RTYPE), type);
+		errx(EXIT_FAILURE, gettext(ERR_UNSUPP_RTYPE), type);
 	}
 	line = ZALLOC(len);
 	for (le = lf->plf_prt_seq; le; le = le->ple_next) {
@@ -709,7 +711,8 @@ prt_stat_hd(const char *type)
 				line = REALLOC(line, len);
 				if (((used = header_f(line, pos, left, ff,
 				    NULL)) + 1) >= left)
-					die(gettext(ERR_STATS_FORMAT), line);
+					errx(EXIT_FAILURE,
+					    gettext(ERR_STATS_FORMAT), line);
 			}
 			left -= used;
 			pos += used;
@@ -761,9 +764,9 @@ static pool_resource_t **
 get_resources(const char *pool_name, const char *rtype, uint_t *nelem)
 {
 	pool_resource_t **resources = NULL;
-	pool_value_t 	*pvals[] = { NULL, NULL, NULL};
-	pool_value_t 	*pv_sys_id;
-	pool_value_t 	*pv_name;
+	pool_value_t	*pvals[] = { NULL, NULL, NULL};
+	pool_value_t	*pv_sys_id;
+	pool_value_t	*pv_name;
 	char		*name_prop; /* set name property	*/
 
 	if (strcmp(rtype, PSET_TYPE_NAME) == 0) {
@@ -771,7 +774,7 @@ get_resources(const char *pool_name, const char *rtype, uint_t *nelem)
 			goto on_error;
 		name_prop = PSET_NAME;
 	} else {
-		die(gettext(ERR_UNSUPP_RTYPE), rtype);
+		errx(EXIT_FAILURE, gettext(ERR_UNSUPP_RTYPE), rtype);
 	}
 
 	if ((pvals[0] = create_pool_value("type")) == NULL)
@@ -784,9 +787,10 @@ get_resources(const char *pool_name, const char *rtype, uint_t *nelem)
 
 	if (pool_name != NULL) {
 		/* collect resources associated to 'pool_name'	*/
-		pool_t 	*pool;
+		pool_t	*pool;
 		if ((pool = pool_get_pool(conf, pool_name)) == NULL)
-			die(gettext(ERR_STATS_POOL_N), pool_name);
+			errx(EXIT_FAILURE,
+			    gettext(ERR_STATS_POOL_N), pool_name);
 		if ((resources = pool_query_pool_resources(
 		    conf, pool, nelem, pvals)) == NULL)
 			goto on_error;
@@ -806,7 +810,7 @@ get_resources(const char *pool_name, const char *rtype, uint_t *nelem)
 
 	return (resources);
 on_error:
-	die(gettext(ERR_STATS_RES), get_errstr());
+	errx(EXIT_FAILURE, gettext(ERR_STATS_RES), get_errstr());
 	/*NOTREACHED*/
 }
 
@@ -818,7 +822,7 @@ prt_resource_stats_by_type(pool_resource_t **resources, const char *rtype)
 {
 	int		i;
 	pool_elem_t	*elem;
-	pool_value_t 	*pv_name;
+	pool_value_t	*pv_name;
 	char		*name_prop;
 
 	poolstat_line_format_t	*lf;
@@ -829,7 +833,7 @@ prt_resource_stats_by_type(pool_resource_t **resources, const char *rtype)
 		lf = &pset_lf;
 		sbag = pset_sbag;
 	} else {
-		die(gettext(ERR_UNSUPP_RTYPE), rtype);
+		errx(EXIT_FAILURE, gettext(ERR_UNSUPP_RTYPE), rtype);
 	}
 
 	if ((pv_name = create_pool_value(name_prop)) == NULL)
@@ -852,7 +856,7 @@ prt_resource_stats_by_type(pool_resource_t **resources, const char *rtype)
 		pool_value_free(pv_name);
 	return;
 on_error:
-	die(gettext(ERR_STATS_RES), get_errstr());
+	errx(EXIT_FAILURE, gettext(ERR_STATS_RES), get_errstr());
 }
 
 /*
@@ -862,16 +866,16 @@ static void
 update_resource_stats(pool_resource_t *resource, const char *rtype)
 {
 	pool_elem_t	*elem;
-	pool_value_t 	*pv_name;
-	char		*name_prop; 		/* set name property	*/
+	pool_value_t	*pv_name;
+	char		*name_prop;		/* set name property	*/
 
 	statistic_bag_t	*sbag;
 
 	if (strcmp(rtype, PSET_TYPE_NAME) == 0) {
 		name_prop = PSET_NAME;
-		sbag 	= pset_sbag;
+		sbag	= pset_sbag;
 	} else {
-		die(gettext(ERR_UNSUPP_RTYPE), rtype);
+		errx(EXIT_FAILURE, gettext(ERR_UNSUPP_RTYPE), rtype);
 	}
 
 	if ((pv_name = create_pool_value(name_prop)) == NULL)
@@ -890,7 +894,7 @@ update_resource_stats(pool_resource_t *resource, const char *rtype)
 	return;
 
 on_error:
-	die(gettext(ERR_STATS_RES), get_errstr());
+	errx(EXIT_FAILURE, gettext(ERR_STATS_RES), get_errstr());
 }
 
 /*
@@ -901,16 +905,16 @@ on_error:
 static void
 prt_pool_stats(poolstat_list_element_t *pn)
 {
-	uint_t 		nelem;
+	uint_t		nelem;
 	pool_elem_t	*elem;
 	int		i;
-	int 		error;
-	pool_t 		**pools = NULL;
-	pool_value_t 	*pvals[] = { NULL, NULL };
-	pool_value_t 	*pv_name = NULL;
-	pool_value_t 	*pv_sys_id = NULL;
+	int		error;
+	pool_t		**pools = NULL;
+	pool_value_t	*pvals[] = { NULL, NULL };
+	pool_value_t	*pv_name = NULL;
+	pool_value_t	*pv_sys_id = NULL;
 	statistic_bag_t	*sbag = pool_sbag;
-	poolstat_list_element_t 	*rtype;
+	poolstat_list_element_t		*rtype;
 	pool_resource_t **resources;
 
 	if ((pv_sys_id = create_pool_value(POOL_SYSID)) == NULL)
@@ -943,12 +947,14 @@ prt_pool_stats(poolstat_list_element_t *pn)
 			} else {
 				if (pool_value_set_string(pv_name,
 				    poolid->ple_obj) == -1)
-					die(gettext(ERR_NOMEM));
+					errx(EXIT_FAILURE, gettext(ERR_NOMEM));
 				pvals[0] = pv_name;
 				pool = pool_query_pools(conf, &nelem, pvals);
 			}
-			if (pool == NULL)
-				die(gettext(ERR_STATS_POOL_N), poolid->ple_obj);
+			if (pool == NULL) {
+				errx(EXIT_FAILURE, gettext(ERR_STATS_POOL_N),
+				    (char *)poolid->ple_obj);
+			}
 			pools[i] = pool[0];
 			FREE(pool);
 		}
@@ -956,7 +962,7 @@ prt_pool_stats(poolstat_list_element_t *pn)
 
 	/* print statistic for all pools found		*/
 	if (!rflag) {
-		/* print the common resource header 	*/
+		/* print the common resource header	*/
 		prt_stat_hd(POOL_TYPE_NAME);
 
 		/* print statistics for the resources bound to the pools */
@@ -1022,5 +1028,5 @@ prt_pool_stats(poolstat_list_element_t *pn)
 
 	return;
 on_error:
-	die(gettext(ERR_STATS_POOL), get_errstr());
+	errx(EXIT_FAILURE, gettext(ERR_STATS_POOL), get_errstr());
 }

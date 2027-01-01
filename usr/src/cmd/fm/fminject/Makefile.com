@@ -23,6 +23,8 @@
 # Copyright 2006 Sun Microsystems, Inc.  All rights reserved.
 # Use is subject to license terms.
 #
+# Copyright 2027 Jason King
+#
 
 .KEEP_STATE:
 .SUFFIXES:
@@ -31,7 +33,6 @@ SRCS += \
 	inj_cmds.c \
 	inj_decl.c \
 	inj_defn.c \
-	inj_err.c \
 	inj_hash.c \
 	inj_list.c \
 	inj_log.c \

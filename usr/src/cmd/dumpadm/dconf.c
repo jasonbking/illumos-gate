@@ -23,6 +23,7 @@
  * Copyright 2015 Nexenta Systems, Inc. All rights reserved.
  * Copyright 2020 Joyent, Inc.
  * Copyright 2024 MNX Cloud, Inc.
+ * Copyright 2027 Jason King
  */
 
 #include <sys/types.h>
@@ -185,8 +186,9 @@ dconf_open(dumpconf_t *dcp, const char *dpath, const char *fpath, int dcmode)
 			for (tokp = tokens; tokp->tok_name != NULL; tokp++) {
 				if (strcmp(name, tokp->tok_name) == 0) {
 					if (tokp->tok_parse(dcp, value) == -1) {
-						warn(gettext("\"%s\", line %d: "
-						    "warning: invalid %s\n"),
+						warnx(gettext(
+						    "\"%s\", line %d: "
+						    "warning: invalid %s"),
 						    fpath, line, name);
 					}
 					break;
@@ -198,12 +200,12 @@ dconf_open(dumpconf_t *dcp, const char *dpath, const char *fpath, int dcmode)
 			 * no matching token was found.
 			 */
 			if (tokp->tok_name == NULL) {
-				warn(gettext("\"%s\", line %d: warning: "
-				    "invalid token: %s\n"), fpath, line, name);
+				warnx(gettext("\"%s\", line %d: warning: "
+				    "invalid token: %s"), fpath, line, name);
 			}
 
 		} else {
-			warn(gettext("\"%s\", line %d: syntax error\n"),
+			warnx(gettext("\"%s\", line %d: syntax error"),
 			    fpath, line);
 		}
 	}
@@ -350,15 +352,15 @@ dconf_dev_ioctl(dumpconf_t *dcp, int cmd)
 
 	switch (errno) {
 	case ENOTSUP:
-		warn(gettext("dumps not supported on %s\n"), dcp->dc_device);
+		warnx(gettext("dumps not supported on %s"), dcp->dc_device);
 		break;
 	case EBUSY:
-		warn(gettext("device %s is already in use\n"), dcp->dc_device);
+		warnx(gettext("device %s is already in use"), dcp->dc_device);
 		break;
 	case EBADR:
 		/* ZFS pool is too fragmented to support a dump device */
-		warn(gettext("device %s is too fragmented to be used as "
-		    "a dump device\n"), dcp->dc_device);
+		warnx(gettext("device %s is too fragmented to be used as "
+		    "a dump device"), dcp->dc_device);
 		break;
 	default:
 		/*
@@ -386,7 +388,12 @@ dconf_update(dumpconf_t *dcp, int checkinuse)
 			warn(gettext("failed to determine if %s is"
 			    " in use"), dcp->dc_device);
 		} else {
-			warn(msg);
+			size_t	len = strlen(msg);
+
+			/* dm_inuse() messages include a trailing newline */
+			if (len > 0 && msg[len - 1] == '\n')
+				msg[len - 1] = '\0';
+			warnx("%s", msg);
 			free(msg);
 			return (-1);
 		}
@@ -416,7 +423,7 @@ dconf_update(dumpconf_t *dcp, int checkinuse)
 			goto err;
 
 		if (swt->swt_n == 0) {
-			warn(gettext("no swap devices are available\n"));
+			warnx(gettext("no swap devices are available"));
 			free(swt);
 			goto err;
 		}
@@ -438,8 +445,8 @@ dconf_update(dumpconf_t *dcp, int checkinuse)
 		}
 
 		if (i == swt->swt_n) {
-			warn(gettext("no swap devices could be configured "
-			    "as the dump device\n"));
+			warnx(gettext("no swap devices could be configured "
+			    "as the dump device"));
 			free(swt);
 			goto err;
 		}
@@ -478,9 +485,9 @@ dconf_update(dumpconf_t *dcp, int checkinuse)
 			}
 
 			if (st.st_size < d) {
-				warn(gettext("dump device %s is too small to "
+				warnx(gettext("dump device %s is too small to "
 				    "hold a system dump\ndump size %llu "
-				    "bytes, device size %lld bytes\n"),
+				    "bytes, device size %lld bytes"),
 				    dcp->dc_device, d, st.st_size);
 				goto err;
 			}
@@ -641,7 +648,7 @@ dconf_str2content(dumpconf_t *dcp, char *buf)
 		return (0);
 	}
 
-	warn(gettext("invalid dump content type -- %s\n"), buf);
+	warnx(gettext("invalid dump content type -- %s"), buf);
 	return (-1);
 }
 
@@ -658,7 +665,7 @@ dconf_str2enable(dumpconf_t *dcp, char *buf)
 		return (0);
 	}
 
-	warn(gettext("invalid enable value -- %s\n"), buf);
+	warnx(gettext("invalid enable value -- %s"), buf);
 	return (-1);
 }
 
@@ -675,7 +682,7 @@ dconf_str2csave(dumpconf_t *dcp, char *buf)
 		return (0);
 	}
 
-	warn(gettext("invalid save compressed value -- %s\n"), buf);
+	warnx(gettext("invalid save compressed value -- %s"), buf);
 	return (-1);
 }
 

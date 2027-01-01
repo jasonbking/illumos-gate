@@ -22,6 +22,8 @@
 /*
  * Copyright 2009 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ *
+ * Copyright 2027 Jason King
  */
 
 /*
@@ -30,12 +32,13 @@
  */
 
 #include <sys/fm/protocol.h>
+#include <err.h>
+#include <errno.h>
 #include <unistd.h>
 
 #include <inj.h>
 #include <inj_event.h>
 #include <inj_lex.h>
-#include <inj_err.h>
 
 /*
  * Command tree construction
@@ -154,12 +157,12 @@ inj_cmd_addhrt(hrtime_t delta)
 	ev->defn_lineno = yylineno;
 
 	if ((errno = nvlist_alloc(&ev->defn_nvl, NV_UNIQUE_NAME, 0)) != 0)
-		die("failed to allocate nvl for %s event", class);
+		err(EXIT_FAILURE, "failed to allocate nvl for %s event", class);
 
 	if ((errno = nvlist_add_string(ev->defn_nvl, FM_CLASS, class)) != 0 ||
 	    (errno = nvlist_add_uint8(ev->defn_nvl, FM_VERSION, 1)) != 0 ||
 	    (errno = nvlist_add_int64(ev->defn_nvl, "delta", delta)) != 0)
-		die("failed to build nvl for %s event", class);
+		err(EXIT_FAILURE, "failed to build nvl for %s event", class);
 
 	cmd->cmd_type = CMD_SEND_EVENT;
 	cmd->cmd_event = ev;
@@ -242,7 +245,7 @@ cmd_run(const inj_mode_ops_t *mode, void *hdl, inj_cmd_t *cmd)
 		break;
 
 	default:
-		warn("ignoring unknown command type: %d\n", cmd->cmd_type);
+		warnx("ignoring unknown command type: %d", cmd->cmd_type);
 	}
 }
 

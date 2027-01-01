@@ -37,6 +37,7 @@
 #include <locale.h>
 #include <string.h>
 #include <priv.h>
+#include <err.h>
 #include <errno.h>
 #include <zone.h>
 #include <pool.h>
@@ -75,17 +76,18 @@ config_print(pool_conf_t *conf)
 
 	if (pool_conf_open(conf, pool_dynamic_location(), PO_RDONLY)
 	    != PO_SUCCESS)
-		die(gettext(ERR_OPEN_DYNAMIC), get_errstr());
+		errx(EXIT_FAILURE, gettext(ERR_OPEN_DYNAMIC), get_errstr());
 
 	if ((pv = pool_value_alloc()) == NULL ||
 	    pool_get_property(conf, pool_conf_to_elem(conf), "system.name",
 	    pv) == POC_INVAL ||
 	    pool_value_get_string(pv, &tgt) != PO_SUCCESS)
-		die(gettext(ERR_GET_ELEMENT_DETAILS),
+		errx(EXIT_FAILURE, gettext(ERR_GET_ELEMENT_DETAILS),
 		    gettext(CONFIGURATION), "unknown", get_errstr());
 
 	if ((buf = pool_conf_info(conf, PO_TRUE)) == NULL)
-		die(gettext(ERR_GET_ELEMENT_DETAILS), gettext(CONFIGURATION),
+		errx(EXIT_FAILURE,
+		    gettext(ERR_GET_ELEMENT_DETAILS), gettext(CONFIGURATION),
 		    tgt, get_errstr());
 	pool_value_free(pv);
 	(void) printf("%s", buf);
@@ -98,9 +100,9 @@ config_destroy(pool_conf_t *conf)
 {
 	if (pool_conf_open(conf, pool_dynamic_location(), PO_RDWR)
 	    != PO_SUCCESS)
-		die(gettext(ERR_OPEN_DYNAMIC), get_errstr());
+		errx(EXIT_FAILURE, gettext(ERR_OPEN_DYNAMIC), get_errstr());
 	if (pool_conf_remove(conf) != PO_SUCCESS)
-		die(gettext(ERR_REMOVE_DYNAMIC), get_errstr());
+		errx(EXIT_FAILURE, gettext(ERR_REMOVE_DYNAMIC), get_errstr());
 }
 
 static void
@@ -108,20 +110,23 @@ config_commit(pool_conf_t *conf, const char *static_conf_name)
 {
 	if (pool_conf_open(conf, static_conf_name, Nflag || !Sflag ?
 	    PO_RDONLY : PO_RDWR) != PO_SUCCESS)
-		die(gettext(ERR_OPEN_STATIC), static_conf_name, get_errstr());
+		errx(EXIT_FAILURE,
+		    gettext(ERR_OPEN_STATIC), static_conf_name, get_errstr());
 
 	if (pool_conf_validate(conf, POV_RUNTIME) != PO_SUCCESS)
-		die(gettext(ERR_VALIDATE_RUNTIME), static_conf_name);
+		errx(EXIT_FAILURE,
+		    gettext(ERR_VALIDATE_RUNTIME), static_conf_name);
 	if (!Nflag) {
 		if (pool_conf_commit(conf, PO_TRUE) != PO_SUCCESS)
-			die(gettext(ERR_COMMIT_DYNAMIC), static_conf_name,
+			errx(EXIT_FAILURE,
+			    gettext(ERR_COMMIT_DYNAMIC), static_conf_name,
 			    get_errstr());
 		/*
 		 * Dump the updated state to the specified location
 		 */
 		if (Sflag) {
 			if (pool_conf_commit(conf, PO_FALSE) != PO_SUCCESS)
-				die(gettext(ERR_COMMIT_STATIC),
+				errx(EXIT_FAILURE, gettext(ERR_COMMIT_STATIC),
 				    static_conf_name, get_errstr());
 		}
 	}
@@ -135,7 +140,6 @@ main(int argc, char *argv[])
 	pool_conf_t *conf = NULL;
 	const char *static_conf_loc;
 
-	(void) getpname(argv[0]);
 	(void) setlocale(LC_ALL, "");
 	(void) textdomain(TEXT_DOMAIN);
 
@@ -196,22 +200,22 @@ main(int argc, char *argv[])
 
 	if (!Nflag && (Cflag + Dflag + Eflag + Xflag != 0) &&
 	    !priv_ineffect(PRIV_SYS_RES_CONFIG))
-		die(gettext(ERR_PERMISSIONS));
+		errx(EXIT_FAILURE, gettext(ERR_PERMISSIONS));
 
 	if (Dflag) {
 		if (pool_set_status(POOL_DISABLED) != PO_SUCCESS)
-			die(gettext(ERR_DISABLE));
+			err(EXIT_FAILURE, gettext(ERR_DISABLE));
 	} else if (Eflag) {
 		if (pool_set_status(POOL_ENABLED) != PO_SUCCESS) {
 			if (errno == EEXIST)
-				die(gettext(ERR_ENABLE
-				    ": System has active processor sets\n"));
+				errx(EXIT_FAILURE, gettext(ERR_ENABLE
+				    ": System has active processor sets"));
 			else
-				die(gettext(ERR_ENABLE));
+				err(EXIT_FAILURE, gettext(ERR_ENABLE));
 		}
 	} else {
 		if ((conf = pool_conf_alloc()) == NULL)
-			die(gettext(ERR_NOMEM));
+			errx(EXIT_FAILURE, gettext(ERR_NOMEM));
 
 		if (Cflag + Sflag + Xflag == 0) {
 			/*
@@ -238,19 +242,22 @@ main(int argc, char *argv[])
 				if (!Nflag && Sflag) {
 					if (pool_conf_open(conf,
 					    pool_dynamic_location(), PO_RDONLY)
-					!= PO_SUCCESS)
-						die(gettext(ERR_OPEN_DYNAMIC),
-						get_errstr());
+					    != PO_SUCCESS)
+						errx(EXIT_FAILURE,
+						    gettext(ERR_OPEN_DYNAMIC),
+						    get_errstr());
 					if (pool_conf_export(conf,
-					    static_conf_loc, POX_NATIVE) !=
-					    PO_SUCCESS)
-						die(gettext(ERR_EXPORT_DYNAMIC),
-						static_conf_loc, get_errstr());
+					    static_conf_loc, POX_NATIVE)
+					    != PO_SUCCESS)
+						errx(EXIT_FAILURE,
+						    gettext(ERR_EXPORT_DYNAMIC),
+						    static_conf_loc,
+						    get_errstr());
 					(void) pool_conf_close(conf);
 				}
 			}
 		}
 		pool_conf_free(conf);
 	}
-	return (E_PO_SUCCESS);
+	return (EXIT_SUCCESS);
 }

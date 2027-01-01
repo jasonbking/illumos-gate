@@ -26,6 +26,7 @@
 
 #include <libintl.h>
 #include <string.h>
+#include <err.h>
 #include <errno.h>
 #include <poll.h>
 
@@ -38,7 +39,7 @@ Realloc(void *ptr, size_t nbytes)
 	if ((ptr = realloc(ptr, nbytes)))
 		return (ptr);
 
-	die(gettext(ERR_NOMEM));
+	errx(EXIT_FAILURE, gettext(ERR_NOMEM));
 	/*NOTREACHED*/
 }
 

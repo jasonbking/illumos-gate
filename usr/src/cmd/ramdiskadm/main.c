@@ -23,6 +23,8 @@
  * Copyright 2002-2003 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  *
+ * Copyright 2027 Jason King
+ *
  * ramdiskadm - administer ramdisk(4D). Allows creation and deletion of
  * ramdisks, and display status. All the ioctls are private between
  * ramdisk and ramdiskadm, and so are very simple - device information is
@@ -40,12 +42,14 @@
 #include <fcntl.h>
 #include <locale.h>
 #include <string.h>
+#include <err.h>
 #include <errno.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <stropts.h>
 #include <ctype.h>
-#include "utils.h"
+
+#define	E_USAGE 2
 
 #define	RD_BLOCK_DEV_PFX	"/dev/" RD_BLOCK_NAME "/"
 #define	RD_CHAR_DEV_PFX		"/dev/" RD_CHAR_NAME "/"
@@ -54,14 +58,12 @@
 #define	FORMAT	"%-*.*s %20llu    %s\n"
 #define	FW	(sizeof (RD_BLOCK_DEV_PFX) - 1 + RD_NAME_LEN)
 
-static char *pname;
-
 static void
 usage(void)
 {
 	(void) fprintf(stderr,
 	    gettext("Usage: %s [ -a <name> <size>[g|m|k|b] | -d <name> ]\n"),
-	    pname);
+	    getprogname());
 	exit(E_USAGE);
 }
 
@@ -80,7 +82,8 @@ wait_until_dev_complete(char *name)
 
 	hdl = di_devlink_init(RD_DRIVER_NAME, DI_MAKE_LINK);
 	if (hdl == NULL) {
-		die(gettext("couldn't create device link for\"%s\""), name);
+		err(EXIT_FAILURE,
+		    gettext("couldn't create device link for\"%s\""), name);
 	}
 	(void) di_devlink_fini(&hdl);
 }
@@ -97,7 +100,8 @@ alloc_ramdisk(int ctl_fd, char *name, uint64_t size)
 	ri.ri_size = size;
 
 	if (ioctl(ctl_fd, RD_CREATE_DISK, &ri) == -1) {
-		die(gettext("couldn't create ramdisk \"%s\""), name);
+		err(EXIT_FAILURE, gettext("couldn't create ramdisk \"%s\""),
+		    name);
 	}
 	wait_until_dev_complete(name);
 
@@ -115,7 +119,8 @@ delete_ramdisk(int ctl_fd, char *name)
 	(void) strlcpy(ri.ri_name, name, sizeof (ri.ri_name));
 
 	if (ioctl(ctl_fd, RD_DELETE_DISK, &ri) == -1) {
-		die(gettext("couldn't delete ramdisk \"%s\""), name);
+		err(EXIT_FAILURE, gettext("couldn't delete ramdisk \"%s\""),
+		    name);
 	}
 }
 
@@ -159,7 +164,8 @@ di_callback(di_node_t node, di_minor_t minor, void *arg)
 		 */
 		if (di_prop_lookup_int64(di_minor_devt(minor), node,
 		    "Size", (int64_t **)&sizep) == -1) {
-			die(gettext("couldn't obtain size of ramdisk"));
+			err(EXIT_FAILURE,
+			    gettext("couldn't obtain size of ramdisk"));
 		}
 
 		/*
@@ -194,12 +200,13 @@ print_ramdisk(void)
 	 * for, and printing information about, ramdisk nodes.
 	 */
 	if ((root = di_init("/", DINFOCPYALL)) == DI_NODE_NIL) {
-		die(gettext("couldn't create device tree snapshot"));
+		err(EXIT_FAILURE,
+		    gettext("couldn't create device tree snapshot"));
 	}
 
 	if (di_walk_minor(root, DDI_PSEUDO, 0, NULL, di_callback) == -1) {
 		di_fini(root);
-		die(gettext("device tree walk failure"));
+		err(EXIT_FAILURE, gettext("device tree walk failure"));
 	}
 
 	di_fini(root);
@@ -219,8 +226,6 @@ main(int argc, char *argv[])
 	int		ctl_fd = 0;
 	static char	rd_ctl[] = "/dev/" RD_CTL_NAME;
 
-	pname = getpname(argv[0]);
-
 	(void) setlocale(LC_ALL, "");
 	(void) textdomain(TEXT_DOMAIN);
 
@@ -231,7 +236,7 @@ main(int argc, char *argv[])
 			name = optarg;
 
 			if (((argc - optind) <= 0) || (*argv[optind] == '-')) {
-				warn(gettext("<size> missing\n"));
+				warnx(gettext("<size> missing"));
 				usage();
 				/*NOTREACHED*/
 			}
@@ -250,7 +255,7 @@ main(int argc, char *argv[])
 				++suffix;
 			}
 			if (size == 0 || *suffix != '\0') {
-				warn(gettext("Illegal <size> \"%s\"\n"),
+				warnx(gettext("Illegal <size> \"%s\""),
 				    argv[optind]);
 				usage();
 				/*NOTREACHED*/
@@ -301,7 +306,7 @@ main(int argc, char *argv[])
 			}
 		}
 		if (!nameok || (p - name) > RD_NAME_LEN) {
-			warn(gettext("illegal <name> \"%s\"\n"), name);
+			warnx(gettext("illegal <name> \"%s\""), name);
 			usage();
 			/*NOTREACHED*/
 		}
@@ -318,10 +323,11 @@ main(int argc, char *argv[])
 	ctl_fd = open(rd_ctl, openflag);
 	if (ctl_fd == -1) {
 		if ((errno == EPERM) || (errno == EACCES)) {
-			die(gettext("you do not have permission to perform "
-			    "that operation.\n"));
+			errx(EXIT_FAILURE,
+			    gettext("you do not have permission to perform "
+			    "that operation."));
 		} else {
-			die("%s", rd_ctl);
+			err(EXIT_FAILURE, "%s", rd_ctl);
 		}
 		/*NOTREACHED*/
 	}
@@ -334,5 +340,5 @@ main(int argc, char *argv[])
 		print_ramdisk();
 	}
 
-	return (E_SUCCESS);
+	return (EXIT_SUCCESS);
 }

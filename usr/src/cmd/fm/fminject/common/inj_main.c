@@ -23,14 +23,18 @@
  * Use is subject to license terms.
  */
 
+#include <err.h>
+#include <errno.h>
+#include <stdlib.h>
 #include <sys/sysevent/eventdefs.h>
 #include <sys/fm/util.h>
 #include <fm/fmd_log.h>
 #include <libsysevent.h>
 
 #include <inj.h>
-#include <inj_err.h>
 #include <inj_string.h>
+
+#define	E_USAGE 2
 
 int verbose;
 int quiet;
@@ -43,7 +47,7 @@ usage(void)
 	    "\t-n  compile program but do not inject any events\n"
 	    "\t-q  enable quiet mode (silence status messages)\n"
 	    "\t-v  enable verbose output (display event details)\n",
-	    getpname());
+	    getprogname());
 
 	return (E_USAGE);
 }
@@ -61,7 +65,7 @@ sev_open(const char *chan)
 
 	if ((errno = sysevent_evc_bind(chan, &hdl,
 	    EVCH_CREAT | EVCH_HOLD_PEND)) != 0)
-		die("can't bind to error channel %s", chan);
+		err(EXIT_FAILURE, "can't bind to error channel %s", chan);
 
 	return (hdl);
 }
@@ -70,7 +74,7 @@ static void
 sev_send(void *arg, nvlist_t *msg)
 {
 	if ((errno = sysevent_evc_publish(arg, EC_FM, ESC_FM_ERROR,
-	    "com.sun", getpname(), msg, EVCH_SLEEP)) != 0)
+	    "com.sun", getprogname(), msg, EVCH_SLEEP)) != 0)
 		warn("failed to send event");
 }
 

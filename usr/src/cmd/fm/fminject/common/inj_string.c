@@ -22,15 +22,18 @@
 /*
  * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
+ *
+ * Copyright 2027 Jason King
  */
 
+#include <assert.h>
 #include <string.h>
 #include <limits.h>
 #include <stdlib.h>
+#include <errno.h>
 #include <sys/types.h>
 
 #include <inj.h>
-#include <inj_err.h>
 #include <inj_string.h>
 
 char *
@@ -151,7 +154,7 @@ inj_strtime(hrtime_t *nsp, const char *units)
 		const char *name;
 		hrtime_t mul;
 	} suffix[] = {
-		{ "ns", 	NANOSEC / NANOSEC },
+		{ "ns",		NANOSEC / NANOSEC },
 		{ "nsec",	NANOSEC / NANOSEC },
 		{ "us",		NANOSEC / MICROSEC },
 		{ "usec",	NANOSEC / MICROSEC },
