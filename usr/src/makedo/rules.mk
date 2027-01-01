@@ -121,7 +121,7 @@ include $(SRC)/Makefile.master
 #			ARCHIVES_64 is for the 64-bit library, default: ARCHIVES
 #	FILES		other files to install, three words for each: the mode, the
 #			directory to install it in, and where it is in the
-#			component's directory
+#			component's directory; a % in a name is written as \%
 #	FILESAS		the same with another name, three words for each: the mode,
 #			the path to install it as, and where it is
 #	DIRS		directories to make that nothing is installed in, such as ones

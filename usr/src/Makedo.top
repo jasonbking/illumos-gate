@@ -87,17 +87,17 @@ COMMANDS =	Adm/sun Adm abi/appcert/etc abi/appcert/scripts \
 		cmd-crypto/etc cmd-crypto/kmfcfg cmd-crypto/pktool \
 		cmd-crypto/scripts cmd-crypto/tpmadm cmd-inet/etc/default \
 		cmd-inet/etc/dhcp cmd-inet/etc/ike cmd-inet/etc/init.d \
-		cmd-inet/etc/ppp cmd-inet/etc/secret cmd-inet/etc \
-		cmd-inet/lib/ipmgmtd cmd-inet/lib/netcfgd cmd-inet/lib/nwamd \
-		cmd-inet/sbin/dhcpagent cmd-inet/sbin/dhcpinfo \
-		cmd-inet/sbin/ifparse cmd-inet/sbin/netstrategy \
-		cmd-inet/usr.bin/chat cmd-inet/usr.bin/dns-sd \
-		cmd-inet/usr.bin/ftp cmd-inet/usr.bin/nc \
-		cmd-inet/usr.bin/netstat cmd-inet/usr.bin/pppd/plugins \
-		cmd-inet/usr.bin/pppdump cmd-inet/usr.bin/pppd \
-		cmd-inet/usr.bin/pppstats cmd-inet/usr.bin/rdist \
-		cmd-inet/usr.bin/talk cmd-inet/usr.bin/telnet \
-		cmd-inet/usr.bin/tftp cmd-inet/usr.bin \
+		cmd-inet/etc/ppp cmd-inet/etc/secret cmd-inet/etc/sock2path.d \
+		cmd-inet/etc cmd-inet/lib/ipmgmtd cmd-inet/lib/netcfgd \
+		cmd-inet/lib/nwamd cmd-inet/sbin/dhcpagent \
+		cmd-inet/sbin/dhcpinfo cmd-inet/sbin/ifparse \
+		cmd-inet/sbin/netstrategy cmd-inet/usr.bin/chat \
+		cmd-inet/usr.bin/dns-sd cmd-inet/usr.bin/ftp \
+		cmd-inet/usr.bin/nc cmd-inet/usr.bin/netstat \
+		cmd-inet/usr.bin/pppd/plugins cmd-inet/usr.bin/pppdump \
+		cmd-inet/usr.bin/pppd cmd-inet/usr.bin/pppstats \
+		cmd-inet/usr.bin/rdist cmd-inet/usr.bin/talk \
+		cmd-inet/usr.bin/telnet cmd-inet/usr.bin/tftp cmd-inet/usr.bin \
 		cmd-inet/usr.lib/bridged cmd-inet/usr.lib/ilbd/ilb \
 		cmd-inet/usr.lib/ilbd cmd-inet/usr.lib/in.chargend \
 		cmd-inet/usr.lib/in.daytimed cmd-inet/usr.lib/in.discardd \
@@ -175,11 +175,11 @@ COMMANDS =	Adm/sun Adm abi/appcert/etc abi/appcert/scripts \
 		fs.d/ufs/quot fs.d/ufs/repquota fs.d/ufs/tunefs \
 		fs.d/ufs/volcopy fs.d/zfs/bootinstall/etc fs.d/zfs/bootinstall \
 		fs.d/zfs/fstyp fs.d fstyp fuser fwflash/plugins/transport \
-		fwflash/plugins fwflash gcore gencat geniconvtbl genmsg \
-		getconf getdevpolicy getent getfacl getmajor getopt gettext \
-		gettxt gpioadm grep groups growfs grpck gss/etc \
-		gss/gsscred_clean gss/gsscred gss/gssd hal/addons/acpi \
-		hal/addons/cpufreq hal/addons/network-devices \
+		fwflash/plugins fwflash gcore gencat geniconvtbl/samples \
+		geniconvtbl genmsg getconf getdevpolicy getent getfacl \
+		getmajor getopt gettext gettxt gpioadm grep groups growfs \
+		grpck gss/etc gss/gsscred_clean gss/gsscred gss/gssd \
+		hal/addons/acpi hal/addons/cpufreq hal/addons/network-devices \
 		hal/addons/storage hal/fdi hal/hald-runner hal/hald \
 		hal/probing/acpi hal/probing/network-printer \
 		hal/probing/printer hal/probing/storage hal/probing/volume \
