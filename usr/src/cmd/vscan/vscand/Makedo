@@ -13,7 +13,7 @@ PROG =		vscand
 BINDIR =	usr/lib/vscan
 OBJECTS =	vs_main.o vs_eng.o vs_icap.o vs_svc.o vs_door.o vs_stats.o
 CPPFIRST =	-I$(D)
-CPPOPTS =	-D_FILE_OFFSET_BITS=64 -DDEBUG
+CPPOPTS =	-D_FILE_OFFSET_BITS=64 $(DEBUGDEF)
 WARN =		-_gcc=-Wno-switch
 SMATCH =	off
 STD =		$(CSTD_GNU99)

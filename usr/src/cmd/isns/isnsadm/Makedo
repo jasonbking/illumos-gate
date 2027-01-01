@@ -12,7 +12,7 @@
 PROG =		isnsadm
 BINDIR =	usr/sbin
 OBJECTS =	cmdparse.o isnsadm.o isnsadm_msg.o
-CPPOPTS =	-I$(D) -I/usr/include/libxml2 -Icmd/isns/isnsd
+CPPOPTS =	-I$(D) -I$(ADJUNCT_PROTO)/usr/include/libxml2 -Icmd/isns/isnsd
 WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
 SMATCH =	off
 CTF =		no

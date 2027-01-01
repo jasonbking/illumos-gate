@@ -11,7 +11,7 @@
 
 PROG =		zonestatd
 BINDIR =	usr/lib/zones
-CPPOPTS =	-I/usr/include/libxml2
+CPPOPTS =	-I$(ADJUNCT_PROTO)/usr/include/libxml2
 WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
 VERBOSE =	no
 LIBS =		kstat pool exacct scf contract cmdutils umem

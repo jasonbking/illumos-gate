@@ -17,16 +17,24 @@
 #
 #	SRCS		its sources
 #
-$(D)/$(PROG): $(SRCS)
-	$(NATIVECC) $(NATIVE_CFLAGS) $(NATIVE_CFLAGS.my) $(CPPOPTS) -o $@ \
-	    $(SRCS) $(LIBS:%=-l%)
-$(D)/$(PROG): CERRWARN += $(WARN)
-$(D)/$(PROG): NATIVE_CFLAGS.my :=
+.local NATIVEOBJS O
+NATIVEOBJS :=
+.for s in $(SRCS)
+O :=		$(D)/$(s|base|noext).o
+NATIVEOBJS :=	$(NATIVEOBJS) $(O)
+$(O): $(s)
+	$(NATIVECC) $(NATIVE_CFLAGS) $(NATIVE_CFLAGS.my) $(CPPOPTS) -c -o $@ $<
+.endfor
+$(D)/$(PROG): $(NATIVEOBJS)
+	$(NATIVECC) $(NATIVE_CFLAGS) $(NATIVE_CFLAGS.my) -o $@ $(NATIVEOBJS) \
+	    $(LIBS:%=-l%)
+$(NATIVEOBJS) $(D)/$(PROG): CERRWARN += $(WARN)
+$(NATIVEOBJS) $(D)/$(PROG): NATIVE_CFLAGS.my :=
 .if "$(VERBOSE)" != "no"
-$(D)/$(PROG): NATIVE_CFLAGS.my := $(CCVERBOSE)
+$(NATIVEOBJS) $(D)/$(PROG): NATIVE_CFLAGS.my := $(CCVERBOSE)
 .endif
 .if !empty(STD)
-$(D)/$(PROG): CSTD = $(STD)
+$(NATIVEOBJS) $(D)/$(PROG): CSTD = $(STD)
 .endif
 all: $(D)/$(PROG)
-CLOBBER +=	$(D)/$(PROG)
+CLOBBER +=	$(NATIVEOBJS) $(D)/$(PROG)

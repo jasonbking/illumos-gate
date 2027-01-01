@@ -12,7 +12,7 @@
 PROG =		bind-helper
 BINDIR =	usr/lib/smbsrv
 OBJECTS =	bind-helper.o
-CPPOPTS =	-DDEBUG
+CPPOPTS =	$(DEBUGDEF)
 STD =		$(CSTD_GNU99)
 CTF =		no
 LIBS =		socket nsl

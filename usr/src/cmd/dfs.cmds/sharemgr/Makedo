@@ -13,7 +13,7 @@ PROG =		sharemgr
 BINDIR =	usr/sbin
 LINKS =		share unshare
 OBJECTS =	sharemgr_main.o commands.o shareutil.o
-CPPOPTS =	-I/usr/include/libxml2
+CPPOPTS =	-I$(ADJUNCT_PROTO)/usr/include/libxml2
 VERBOSE =	no
 CTF =		objs
 LDOPTS =	-Wl,-zassert-deflib=libxml2.so

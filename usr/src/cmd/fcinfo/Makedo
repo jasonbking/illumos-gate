@@ -17,7 +17,7 @@ OBJECTS =	fcinfo.o fcinfo-list.o fcadm-list.o printAttrs.o fcoeadm.o \
 SRCDIRS =	$(D) common/cmdparse
 CPPOPTS =	-D_LARGEFILE64_SOURCE=1 -D_REENTRANT -I$(D) \
 		-Ilib/hbaapi/common -Icommon/cmdparse -Ilib/libfcoe/common \
-		-DDEBUG
+		$(DEBUGDEF)
 WARN =		-_gcc=-Wno-unused-variable
 SMATCH =	off
 VERBOSE =	no

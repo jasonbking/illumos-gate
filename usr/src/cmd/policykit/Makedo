@@ -12,8 +12,10 @@
 PROG =		polkit-is-privileged
 BINDIR =	usr/sbin
 CPPOPTS =	-I$(ROOT)/usr/include/libpolkit -DDBUS_API_SUBJECT_TO_CHANGE \
-		-I/usr/include/dbus-1.0 -I/usr/lib/dbus-1.0/include \
-		-I/usr/include/glib-2.0 -I/usr/lib/glib-2.0/include \
+		-I$(ADJUNCT_PROTO)/usr/include/dbus-1.0 \
+		-I$(ADJUNCT_PROTO)/usr/lib/dbus-1.0/include \
+		-I$(ADJUNCT_PROTO)/usr/include/glib-2.0 \
+		-I$(ADJUNCT_PROTO)/usr/lib/glib-2.0/include \
 		-DPACKAGE_VERSION=\"0.2\"
 WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-function
 SMATCH =	off

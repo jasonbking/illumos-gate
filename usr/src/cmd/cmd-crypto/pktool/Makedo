@@ -13,7 +13,8 @@ PROG =		pktool
 OBJECTS =	pktool.o common.o setpin.o list.o delete.o import.o \
 		inittoken.o export.o tokens.o gencert.o gencsr.o download.o \
 		genkey.o signcsr.o genkeypair.o
-CPPOPTS =	-DDEBUG -I$(D) -Ilib/libkmf/include -I/usr/include/libxml2 \
+CPPOPTS =	-DDEBUG -I$(D) -Ilib/libkmf/include \
+		-I$(ADJUNCT_PROTO)/usr/include/libxml2 \
 		-Ilib/libkmf/ber_der/inc
 WARN =		$(CNOWARN_UNINIT)
 SMATCH =	off

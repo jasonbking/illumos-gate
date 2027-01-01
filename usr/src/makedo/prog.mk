@@ -202,9 +202,9 @@ $(N) $(T): CSTD = $(STD.my)
 .endif
 
 .if empty(O)
-$(T): $(D)/$(PROG).c | install_h
+$(T): $(D)/$(PROG).c $(ARCHIVES) | install_h
 	$(CC_$(b)) $(CFLAGS_$(b)) $(CPPFLAGS) $(LDFLAGS.cmd) $(LDCHECKS) \
-	    -o $@ $< $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LIBS.my:%=-l%) \
+	    -o $@ $< $(ARCHIVES.my) $(LDLIBS_$(b)) $(LDSTACKPROTECT) $(LIBS.my:%=-l%) \
 	    $(LIBS_$(b).my:%=-l%) \
 	    $(LDLAZY)
 	$(POST_PROCESS)

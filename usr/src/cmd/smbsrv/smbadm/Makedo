@@ -12,7 +12,7 @@
 PROG =		smbadm
 BINDIR =	usr/sbin
 OBJECTS =	smbadm.o smbinfo.o
-CPPOPTS =	-DDEBUG
+CPPOPTS =	$(DEBUGDEF)
 SMOFF =		free
 STD =		$(CSTD_GNU99)
 CTF =		objs

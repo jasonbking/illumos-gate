@@ -16,7 +16,7 @@ OBJECTS =	contract.o deathrow.o dict.o env.o expand.o file.o fork.o \
 		specials.o startd.o transition.o wait.o utmpx.o proc.o \
 		definit.o manifest_hash.o
 SRCDIRS =	$(D) common/definit cmd/svc/common
-CPPOPTS =	-DDEBUG -I$(D) -Icmd/svc/common -Icommon/definit
+CPPOPTS =	$(DEBUGDEF) -I$(D) -Icmd/svc/common -Icommon/definit
 WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-switch $(CNOWARN_UNINIT)
 SMOFF =		impossible_mask,signed_integer_overflow_check
 CTF =		objs

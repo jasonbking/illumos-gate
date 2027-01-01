@@ -14,8 +14,10 @@ OBJECTS =	rmmount.o rmm_common.o vold.o
 SRCDIRS =	$(D) cmd/rmvolmgr
 CPPOPTS =	-DDBUS_API_SUBJECT_TO_CHANGE \
 		-DDBUS_SYSTEMD_DIR=\"/etc/dbus-1/system.d\" \
-		-I/usr/include/dbus-1.0 -I/usr/lib/dbus-1.0/include \
-		-I/usr/include/glib-2.0 -I/usr/lib/glib-2.0/include \
+		-I$(ADJUNCT_PROTO)/usr/include/dbus-1.0 \
+		-I$(ADJUNCT_PROTO)/usr/lib/dbus-1.0/include \
+		-I$(ADJUNCT_PROTO)/usr/include/glib-2.0 \
+		-I$(ADJUNCT_PROTO)/usr/lib/glib-2.0/include \
 		-I$(ROOT)/usr/include/hal -Icmd/rmvolmgr
 WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-value \
 		-_gcc=-Wno-extra -_gcc=-Wno-parentheses -_gcc=-Wno-address \

@@ -17,7 +17,8 @@ OBJECTS =	main.o mmc.o device.o transport.o util.o msgs.o misc_scsi.o \
 CPPOPTS =	-D_REENTRANT -D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 \
 		-DDBUS_API_SUBJECT_TO_CHANGE \
 		-DDBUS_SYSTEMD_DIR=\"/etc/dbus-1/system.d\" \
-		-I/usr/include/dbus-1.0 -I/usr/lib/dbus-1.0/include
+		-I$(ADJUNCT_PROTO)/usr/include/dbus-1.0 \
+		-I$(ADJUNCT_PROTO)/usr/lib/dbus-1.0/include
 WARN =		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-value \
 		-_gcc=-Wno-extra -_gcc=-Wno-parentheses -_gcc=-Wno-address \
 		-_gcc=-Wno-unused-function $(CNOWARN_UNINIT) \

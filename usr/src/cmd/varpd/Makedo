@@ -12,7 +12,7 @@
 PROG =		varpd
 BINDIR =	usr/lib/varpd
 OBJECTS =	varpd.o
-CPPOPTS =	-D_REENTRANT -DDEBUG
+CPPOPTS =	-D_REENTRANT $(DEBUGDEF)
 STD =		$(CSTD_GNU99)
 CTF =		objs
 LIBS =		varpd umem scf

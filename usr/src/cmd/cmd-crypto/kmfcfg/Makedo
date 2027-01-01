@@ -12,7 +12,8 @@
 PROG =		kmfcfg
 OBJECTS =	kmfcfg.o list.o delete.o util.o create.o modify.o export.o \
 		import.o install.o uninstall.o
-CPPOPTS =	-I/usr/include/libxml2 -Ilib/libkmf/include -I$(D)
+CPPOPTS =	-I$(ADJUNCT_PROTO)/usr/include/libxml2 -Ilib/libkmf/include \
+		-I$(D)
 VERBOSE =	no
 CTF =		no
 LDOPTS =	-Wl,-zassert-deflib=libxml2.so

@@ -12,7 +12,7 @@
 PROG =		beadm
 BINDIR =	sbin
 OBJECTS =	beadm.o
-CPPOPTS =	-DDEBUG
+CPPOPTS =	$(DEBUGDEF)
 WARN =		-_gcc=-Wno-parentheses
 VERBOSE =	no
 CTF =		no

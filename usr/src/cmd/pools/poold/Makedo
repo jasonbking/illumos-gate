@@ -9,17 +9,71 @@
 # http://www.illumos.org/license/CDDL.
 #
 
+# The program that starts the Java part. Its libraries aren't converted yet.
 PROG =		poold
 BINDIR =	usr/lib/pool
 BITS =		64
 OBJECTS =	poold.o
-CPPOPTS =	-Icmd/pools/common -I/usr/java/include \
-		-I/usr/java/include/solaris
+
+.local JAVA_LIB POOLD
+JAVA_LIB =	$(JAVA_ROOT)/jre/lib/$(MACH64)/server
+$(BLD_JAVA_11)JAVA_LIB = $(JAVA_ROOT)/lib/server
+CPPOPTS =	-Icmd/pools/common -I$(JAVA_ROOT)/include \
+		-I$(JAVA_ROOT)/include/solaris
 SMATCH =	off
 VERBOSE =	no
 CTF =		no
-LDOPTS =	-R/usr/java/jre/lib/amd64/server \
-		-L/usr/java/jre/lib/amd64/server
+LDOPTS =	-R$(JAVA_LIB) -L$(JAVA_LIB)
 LIBS =		pool jvm
+FILES =		444 usr/lib/pool poold.properties \
+		444 lib/svc/manifest/system poold.xml \
+		555 lib/svc/method svc-poold
+
+JARFILE =	JPool.jar
+JARDIR =	usr/lib/pool
+POOLD :=	$(D)/com/sun/solaris
+JAVASRCS :=	$(POOLD)/domain/pools/DRM.java \
+		$(POOLD)/domain/pools/DecisionHistory.java \
+		$(POOLD)/domain/pools/Expression.java \
+		$(POOLD)/domain/pools/LogDRM.java \
+		$(POOLD)/domain/pools/Monitor.java \
+		$(POOLD)/domain/pools/Move.java \
+		$(POOLD)/domain/pools/Objective.java \
+		$(POOLD)/domain/pools/Poold.java \
+		$(POOLD)/domain/pools/ResourceMonitor.java \
+		$(POOLD)/domain/pools/Solver.java \
+		$(POOLD)/domain/pools/Statistic.java \
+		$(POOLD)/domain/pools/StatisticList.java \
+		$(POOLD)/domain/pools/SystemMonitor.java \
+		$(POOLD)/domain/pools/SystemSolver.java \
+		$(POOLD)/service/exception/SuccinctStackTraceFormatter.java \
+		$(POOLD)/service/kstat/Kstat.java \
+		$(POOLD)/service/kstat/KstatChainUpdateException.java \
+		$(POOLD)/service/kstat/KstatCtl.java \
+		$(POOLD)/service/kstat/KstatException.java \
+		$(POOLD)/service/kstat/KstatReadException.java \
+		$(POOLD)/service/kstat/KstatTypeNotSupportedException.java \
+		$(POOLD)/service/locality/LocalityDomain.java \
+		$(POOLD)/service/locality/LocalityGroup.java \
+		$(POOLD)/service/logging/Facility.java \
+		$(POOLD)/service/logging/Severity.java \
+		$(POOLD)/service/logging/SyslogHandler.java \
+		$(POOLD)/service/logging/SysloglikeFormatter.java \
+		$(POOLD)/service/pools/Component.java \
+		$(POOLD)/service/pools/Configuration.java \
+		$(POOLD)/service/pools/Element.java \
+		$(POOLD)/service/pools/HRTime.java \
+		$(POOLD)/service/pools/Pool.java \
+		$(POOLD)/service/pools/PoolInternal.java \
+		$(POOLD)/service/pools/PoolsException.java \
+		$(POOLD)/service/pools/Property.java \
+		$(POOLD)/service/pools/PropertyWalk.java \
+		$(POOLD)/service/pools/Resource.java \
+		$(POOLD)/service/pools/UnsignedInt64.java \
+		$(POOLD)/service/pools/Value.java \
+		$(POOLD)/service/timer/RecurringEventTimer.java \
+		$(POOLD)/service/timer/SimpleRecurringEventTimer.java
 
 .include <prog.mk>
+.include <java.mk>
+$(ROOT)/usr/lib/pool/JPool.jar: FILEMODE = 444

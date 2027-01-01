@@ -11,8 +11,8 @@
 
 PROG =		availdevs
 BINDIR =	usr/lib/zfs
-CPPOPTS =	-I/usr/include/libxml2 -D_LARGEFILE64_SOURCE=1 -D_REENTRANT \
-		-DDEBUG
+CPPOPTS =	-I$(ADJUNCT_PROTO)/usr/include/libxml2 -D_LARGEFILE64_SOURCE=1 \
+		-D_REENTRANT $(DEBUGDEF)
 VERBOSE =	no
 LDOPTS =	-Wl,-zassert-deflib=libxml2.so
 LIBS =		zfs_jni nvpair zfs xml2

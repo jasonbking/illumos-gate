@@ -14,7 +14,7 @@ BINDIR =	usr/sbin
 OBJECTS =	sasinfo.o sasinfo-list.o printAttrs.o cmdparse.o
 SRCDIRS =	$(D) common/cmdparse
 CPPOPTS =	-D_LARGEFILE64_SOURCE=1 -D_REENTRANT -I$(D) -Ilib/smhba/common \
-		-Ilib/hbaapi/common -Icommon/cmdparse -DDEBUG
+		-Ilib/hbaapi/common -Icommon/cmdparse $(DEBUGDEF)
 WARN =		-_gcc=-Wno-unused-value
 SMOFF =		indenting
 VERBOSE =	no

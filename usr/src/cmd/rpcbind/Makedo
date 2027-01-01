@@ -18,7 +18,7 @@ OBJECTS =	check_bound.o pmap_svc.o rpcb_svc.o rpcb_svc_com.o \
 		rpcb_check.o
 SRCDIRS =	$(D) cmd/fs.d/nfs/lib
 CPPFIRST =	-I$(D)
-CPPOPTS =	-DPORTMAP -D_REENTRANT
+CPPOPTS =	$(NDEBUGDEF) -DPORTMAP -D_REENTRANT
 SMATCH =	off
 VERBOSE =	no
 CTF =		no
