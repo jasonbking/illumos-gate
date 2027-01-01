@@ -1,0 +1,38 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+# This compiles the rules in ../files during the build
+PROG =		esc
+SRCS =		cmd/fm/eversholt/esc/common/escmain.c $(D)/escparse.c \
+		cmd/fm/eversholt/common/alloc.c \
+		cmd/fm/eversholt/common/check.c \
+		cmd/fm/eversholt/common/eftread.c \
+		cmd/fm/eversholt/common/esclex.c cmd/fm/eversholt/common/io.c \
+		cmd/fm/eversholt/common/literals.c \
+		cmd/fm/eversholt/common/lut.c cmd/fm/eversholt/common/out.c \
+		cmd/fm/eversholt/common/ptree.c \
+		cmd/fm/eversholt/common/stable.c \
+		cmd/fm/eversholt/common/stats.c cmd/fm/eversholt/common/tree.c \
+		cmd/fm/eversholt/common/eftwrite.c
+CPPOPTS =	-DESC $(DEBUGDEF) -Icmd/fm/eversholt/common -I$(D) \
+		-Icmd/fm/eversholt/esc/common
+WARN =		$(CNOWARN_UNINIT) -_gcc=-Wno-switch -_gcc=-Wno-parentheses
+VERBOSE =	no
+SMOFF =		all_func_returns
+LIBS =		umem
+
+.include <native.mk>
+
+# The others include y.tab.h
+$(D)/escparse.c + $(D)/y.tab.h: cmd/fm/eversholt/common/escparse.y
+	cd $(@D); $(YACC) -dtv $(SRC)/$<; $(MV) y.tab.c escparse.c
+$(D)/esclex.o: | $(D)/y.tab.h
+CLOBBER +=	$(D)/escparse.c $(D)/y.tab.h $(D)/y.output

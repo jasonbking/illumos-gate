@@ -1,0 +1,107 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		shell
+VERS =		.1
+OBJECTS =	bltins/alarm.o bltins/cd_pwd.o bltins/cflow.o bltins/enum.o \
+		bltins/getopts.o bltins/hist.o bltins/lib.o bltins/misc.o \
+		bltins/poll_solaris.o bltins/print.o bltins/read.o \
+		bltins/regress.o bltins/shiocmd_solaris.o bltins/sleep.o \
+		bltins/test.o bltins/trap.o bltins/typeset.o bltins/ulimit.o \
+		bltins/umask.o bltins/whence.o data/aliases.o data/builtins.o \
+		data/keywords.o data/lexstates.o data/limits.o data/msg.o \
+		data/options.o data/signals.o data/strdata.o data/testops.o \
+		data/variables.o edit/completion.o edit/edit.o edit/emacs.o \
+		edit/hexpand.o edit/history.o edit/vi.o sh/args.o sh/arith.o \
+		sh/array.o sh/defs.o sh/deparse.o sh/expand.o sh/fault.o \
+		sh/fcin.o sh/init.o sh/io.o sh/jobs.o sh/lex.o sh/macro.o \
+		sh/main.o sh/name.o sh/nvdisc.o sh/nvtree.o sh/nvtype.o \
+		sh/parse.o sh/path.o sh/streval.o sh/string.o sh/subshell.o \
+		sh/tdump.o sh/timers.o sh/trestore.o sh/waitevent.o sh/xec.o
+ASTSRC =	contrib/ast/src/cmd/ksh93
+ASTDIRS =	bltins data edit sh
+ASTCOPIES =	include/history.h include/nval.h include/shell.h
+SMATCH =	off
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-value \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-unused-function \
+		$(CNOWARN_UNINIT) -_gcc=-Wno-clobbered \
+		-_gcc=-Wno-char-subscripts
+LIBS =		cmd dll ast socket m c
+
+include $(D)/shell.mk
+include cmd/ast/ast.mk
+
+$(D)/$(MACH)/pics/bltins/print.o $(D)/$(MACH64)/pics/bltins/print.o: CERRWARN += \
+    -_gcc14=-Wno-dangling-pointer -_gcc15=-Wno-dangling-pointer
+
+.local TESTDIR TESTS
+TESTDIR :=	$(ROOT)/opt/ksh93-tests
+TESTS =		alias.sh append.sh arith.sh arrays.sh arrays2.sh attributes.sh \
+		basic.sh bracket.sh builtins.sh case.sh comvar.sh comvario.sh \
+		coprocess.sh cubetype.sh enum.sh exit.sh expand.sh \
+		functions.sh glob.sh grep.sh heredoc.sh io.sh leaks.sh \
+		locale.sh math.sh nameref.sh namespace.sh options.sh path.sh \
+		pointtype.sh pty.sh quoting.sh quoting2.sh readcsv.sh \
+		recttype.sh restricted.sh return.sh select.sh sigchld.sh \
+		signal.sh statics.sh subshell.sh substring.sh tilde.sh \
+		timetype.sh treemove.sh types.sh variables.sh vartree1.sh \
+		vartree2.sh README.tests illumos_13434_chunked_heredoc.sh \
+		illumos_4149_builtin_head.sh \
+		sun_solaris_array_default_datatype.sh \
+		sun_solaris_builtin_poll.sh sun_solaris_builtin_sum.sh \
+		sun_solaris_builtin_tail.sh \
+		sun_solaris_command_substitution.sh \
+		sun_solaris_compound_misc.sh sun_solaris_compound_nameref.sh \
+		sun_solaris_compoundvario.sh \
+		sun_solaris_cr_xxxxxxxx_template.sh \
+		sun_solaris_cr_6687139_command_substitution_exec_redirection_allocation_loop.sh \
+		sun_solaris_cr_6713682_compound_var_bleeds_through_subshell.sh \
+		sun_solaris_cr_6722134_background_CHLD_trap.sh \
+		sun_solaris_cr_6753538_subshell_leaks_umask.sh \
+		sun_solaris_cr_6754020_weird_square_bracket_expansion.sh \
+		sun_solaris_cr_6763594_command_failure_execs_twice.sh \
+		sun_solaris_cr_6766246_pattern_matching_bug.sh \
+		sun_solaris_cr_6769332_substitutions_terminate_shell_after_257_iterations.sh \
+		sun_solaris_cr_6777491_lacks_arithmetric_function_iszero.sh \
+		sun_solaris_cr_6778077_sigthaw_trap.sh \
+		sun_solaris_cr_6789247_printf_hexfloat_rounding.sh \
+		sun_solaris_cr_6800929_large_command_substitution_hang.sh \
+		sun_solaris_cr_6805792_varmovetest1.sh \
+		sun_solaris_cr_6805794_character_to_wchar_not_working.sh \
+		sun_solaris_cr_6805795_negative_zero.sh \
+		sun_solaris_cr_6807179_shellpattern_uses_getpwnam.sh \
+		sun_solaris_cr_6835835_builtin_cat_n_broken.sh \
+		sun_solaris_cr_6848486_echo_test_with_test_undefined_executes_test_builtin.sh \
+		sun_solaris_cr_6855875_typeset_hexfloat_has_too_few_digits.sh \
+		sun_solaris_cr_6862121_shbinexec_kernel_module_defunct.sh \
+		sun_solaris_cr_6881017_background_process_in_subshell_hangs_caller.sh \
+		sun_solaris_cr_6887363_shell_sometimes_mishandles_return_value_of_its_child_process.sh \
+		sun_solaris_cr_6904557_wc_no_longer_counts_number_of_bytes_correctly.sh \
+		sun_solaris_cr_6904575_cut_-d_with_multibyte_character_no_longer_works.sh \
+		sun_solaris_cr_6904878_join_-t_no_longer_works_with_multibyte_char_separator.sh \
+		sun_solaris_cr_6907460_EXIT_trap_handlers_are_sometimes_executed_twice.sh \
+		sun_solaris_getconf.sh sun_solaris_locale_misc.sh \
+		sun_solaris_local_compound_nameref001.sh \
+		sun_solaris_staticvariables.sh sun_solaris_vartree001.sh \
+		sun_solaris_vartree002.sh sun_solaris_vartree003.sh
+
+.for t in shtests $(TESTS:%=tests/%)
+$(TESTDIR)/$(t): FILEMODE = 644
+$(D): $(TESTDIR)/$(t)
+.endfor
+$(TESTDIR)/shtests: FILEMODE = 755
+$(TESTDIR)/shtests: $(ASTSRC)/tests/shtests | $(TESTDIR)
+	$(INS.file)
+$(TESTDIR)/tests/%: $(ASTSRC)/tests/% | $(TESTDIR)/tests
+	$(INS.file)
+$(TESTDIR)/tests/%: $(D)/common/tests/% | $(TESTDIR)/tests
+	$(INS.file)
+ROOTDIRS +=	$(TESTDIR) $(TESTDIR)/tests

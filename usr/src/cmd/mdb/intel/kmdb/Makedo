@@ -1,0 +1,120 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+# The kernel module misc/kmdbmod, which has all of kmdb
+.local A C T KMDBINC SETDYNFLAG TERMINFO COREOBJS COREASOBJS PROMOBJS KCTLOBJS MAPHDRS \
+    STANDLIBS
+A :=		$(D)/$(MACH64)
+C :=		cmd/mdb/common
+T :=		$(A)/kmdbmod
+SETDYNFLAG :=	cmd/mdb/tools/setdynflag/setdynflag
+TERMINFO :=	$(ROOT)/usr/share/lib/terminfo
+
+COREOBJS =	kmdb_makecontext.o mdb_amd64util.o mdb_x86util.o kaif.o \
+		kmdb_dpi_isadep.o kmdb_fault_isadep.o kmdb_kdi_isadep.o \
+		kmdb_promif_isadep.o kvm_isadep.o ffs.o kaif_start.o mdb.o \
+		mdb_addrvec.o mdb_argvec.o mdb_callb.o mdb_cmdbuf.o mdb_cmds.o \
+		kmdb_conf.o kmdb_context.o kmdb_create.o mdb_ctf.o \
+		kmdb_ctf_open.o mdb_debug.o kmdb_demangle.o mdb_disasm.o \
+		kmdb_dl.o kmdb_dpi.o mdb_dump.o mdb_err.o mdb_evset.o \
+		kmdb_fault.o kmdb_fdio.o mdb_fmt.o mdb_frame.o mdb_gelf.o \
+		mdb_help.o mdb_io.o kmdb_kdi.o kmdb_kvm.o mdb_logio.o \
+		mdb_linkerset.o mdb_list.o mdb_macalias.o kmdb_main.o \
+		mdb_modapi.o mdb_module.o kmdb_module.o kmdb_module_load.o \
+		mdb_nm.o mdb_nv.o mdb_pipeio.o mdb_print.o kmdb_promio.o \
+		kmdb_promif.o mdb_set.o kmdb_shell.o mdb_signal.o mdb_stack.o \
+		mdb_string.o mdb_strio.o kmdb_stubs.o mdb_tab.o mdb_target.o \
+		kmdb_terminfo.o mdb_termio.o mdb_typedef.o mdb_umem.o \
+		kmdb_umemglue.o mdb_value.o mdb_vcb.o mdb_walkers.o mdb_wcb.o \
+		mdb_whatis.o kmdb_wr.o mdb_lex.o mdb_grammar.o
+PROMOBJS =	prom_env.o prom_getchar.o prom_init.o prom_printf.o \
+		prom_putchar.o
+COREASOBJS =	kmdb_asmutil.o kmdb_setcontext.o kaif_invoke.o kmdb_start.o
+KCTLOBJS =	kctl_isadep.o kctl_auxv.o kctl_dmod.o kctl_err.o kctl_main.o \
+		kctl_mod.o kctl_string.o kctl_wr.o
+STANDLIBS =	cmd/mdb/intel/libstandctf/$(MACH64)/libstandctf.so \
+		lib/libumem/$(MACH64)/libstandumem.so \
+		cmd/mdb/intel/libstand/$(MACH64)/libstand.a \
+		$(ROOT)/usr/lib/$(MACH64)/libstanddisasm.so \
+		$(ROOT)/usr/lib/$(MACH64)/libstandsaveargs.so \
+		cmd/mdb/intel/mdb_ks/$(MACH64)/mdb_ks
+# The modules can use what these declare
+MAPHDRS =	$(C)/kmdb/kmdb_dpi.h $(C)/kmdb/kmdb_kctl.h \
+		$(C)/kmdb/kmdb_kdi.h $(C)/kmdb/kmdb_wr.h $(C)/mdb/mdb_ctf.h \
+		$(C)/mdb/mdb_ks.h $(C)/mdb/mdb_modapi.h $(C)/mdb/mdb_param.h \
+		$(C)/mdb/mdb_whatis.h $(D)/kmdb_dpi_isadep.h \
+		cmd/mdb/intel/mdb/mdb_x86util.h
+OBJECTS =	$(COREOBJS) $(PROMOBJS) $(KCTLOBJS) kmdb_modlinktest.o
+ASOBJECTS =	$(COREASOBJS)
+SRCDIRS =	$(A) $(D) $(D)/kctl cmd/mdb/intel/$(MACH64)/kmdb \
+		cmd/mdb/intel/mdb $(C)/kmdb $(C)/kmdb/kctl $(C)/mdb \
+		uts/intel/promif common/dis/i386 common/net/util common/util
+GENHDRS =	$(A)/kmdb_context_off.h cmd/mdb/intel/mdb/mdb_grammar.h
+KMDBINC =	-I$(A) -I$(D) -Icmd/mdb/intel/mdb -Icmd/mdb/intel/$(MACH64) \
+		-Icmd/mdb/intel -I$(C) -I$(C)/libstand -Iuts/i86pc \
+		-Icommon/dis/i386
+CPPOPTS =	-D_ELF64 -DDIS_TEXT $(DEBUGDEF) -D_MDB -D_KMDB $(KMDBINC)
+ASOPTS =	$(KMDBINC)
+STD =		$(CSTD_GNU99)
+WARN =		-_gcc=-Wno-char-subscripts -_gcc=-Wno-clobbered \
+		-_gcc=-Wno-unused-variable -_gcc=-Wno-parentheses
+
+.include <kmdb.mk>
+
+$(T): $(T).core $(KCTLOBJS:%=$(A)/%) $(SETDYNFLAG) $(A)/kmdb_modlinktest.o
+	$(LD) -ztype=kmod -o $@ $< -Nmisc/ctf $(KCTLOBJS:%=$(A)/%)
+	$(CTFMERGE) $(CTFMRGFLAGS) -l "$(UTS_LABEL)" -o $@ \
+	    $(COREOBJS:%=$(A)/%) $(PROMOBJS:%=$(A)/%) $(KCTLOBJS:%=$(A)/%)
+	$(POST_PROCESS)
+	$(SETDYNFLAG) -f DF_1_IGNMULDEF,DF_1_NOKSYMS $@
+$(T).core: $(COREOBJS:%=$(A)/%) $(PROMOBJS:%=$(A)/%) $(COREASOBJS:%=$(A)/%) \
+    $(STANDLIBS) $(A)/mapfile
+	$(LD) -r $(BREDUCE) $(ZNOVERSION) $(ZDEFS) -Wl,-M$(A)/mapfile -o $@ \
+	    $(COREOBJS:%=$(A)/%) $(PROMOBJS:%=$(A)/%) $(COREASOBJS:%=$(A)/%) \
+	    $(STANDLIBS)
+FILES =		0755 kernel/misc/$(MACH64) $(MACH64)/kmdbmod
+
+# The mapfile has what MAPHDRS declares. The link test uses all of that, to check
+# that it can be declared and used.
+$(A)/mapfile.i: $(C)/kmdb/mapfile_skel $(MAPHDRS) \
+    cmd/mdb/tools/scripts/hdr2map.sh | $(A)
+	/usr/bin/ksh93 cmd/mdb/tools/scripts/hdr2map.sh -t $< $(MAPHDRS) > $@
+$(A)/mapfile: $(A)/mapfile.i
+	$(CPP) -P -D__$(MACH64) -U__$(MACH) < $< > $@
+$(A)/kmdb_modlinktest.c: $(A)/mapfile.i cmd/mdb/tools/scripts/map2linktest.sh
+	/usr/bin/ksh93 cmd/mdb/tools/scripts/map2linktest.sh < $< > $@
+
+$(A)/kmdb_context_off.h: $(D)/kmdb_context_off.in | $(A) install_h
+	$(OFFSETS_CREATE64) < $< > $@
+$(A)/kmdb_context_off.h: TEXT_DOMAIN = SUNW_OST_OSCMD
+$(A)/kmdb_context_off.h: CFLAGS64 += $(CTF_FLAGS_64) $(STANDFLAGS_64)
+$(A)/kmdb_context_off.h: CPPFLAGS += $(CPPOPTS)
+$(A)/kmdb_context_off.h: CERRWARN += $(WARN)
+$(A)/kmdb_context_off.h: CSTD = $(STD)
+$(A)/kmdb_context_off.h: DTS_ERRNO =
+$(A)/kmdb_context_off.h: CCSTACKPROTECT =
+
+$(A)/kmdb_terminfo.c: $(C)/kmdb/kmdb_terminfo_skel.c $(C)/mdb/mdb_termio.c \
+    cmd/mdb/tools/scripts/tigen.sh | $(A) $(TERMINFO)
+	TERMINFO=$(TERMINFO) /usr/bin/ksh93 cmd/mdb/tools/scripts/tigen.sh -s $< \
+	    -t $(C)/mdb/mdb_termio.c ansi at386 dtterm h19 sun sun-cmd \
+	    sun-color vt100 vt52 wyse30 wyse50 wyse60 xterm xterms > $@
+
+$(PROMOBJS:%=$(A)/%): CPPFLAGS += -D_BOOT -D_KERNEL -D_MACHDEP \
+    -Dassfail=kmdb_prom_assfail
+$(KCTLOBJS:%=$(A)/%): CPPFLAGS += -D_KERNEL
+$(A)/kmdb_conf.o $(A)/kctl_main.o: CPPFLAGS += -DKMDB_VERSION='"kmdb 1.0 Proto"'
+$(A)/kmdb_ctf_open.o: CPPFLAGS += -Icommon/ctf
+$(A)/ffs.o: CPPFLAGS += -Dffs=mdb_ffs
+$(A)/mdb_lex.o $(A)/mdb_grammar.o: CERRWARN += -_gcc=-Wno-unused-label
+$(RELEASE_BUILD)$(A)/kaif.o: CERRWARN += -_gcc=-Wno-unused
+CLOBBER +=	$(T) $(T).core $(A)/mapfile.i $(A)/mapfile $(A)/kmdb_modlinktest.c \
+		$(A)/kmdb_context_off.h $(A)/kmdb_terminfo.c

@@ -1,0 +1,34 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+# These are the shell's builtin commands that POSIX also wants as programs
+PROG =		alias
+OBJECTS =	alias.o
+MODE =		555
+LINKS =		bg cd cksum cmp comm command cut fc fg getopts hash jobs join \
+		kill paste print read rev sum tee test type ulimit umask \
+		unalias uniq wait wc
+SMATCH =	off
+WARN =		-_gcc=-Wno-parentheses
+STD =		$(CSTD_GNU99)
+CTF =		no
+COPTS =		-_gnu=-Wno-unknown-pragmas
+CPPFIRST =	-Icontrib/ast/src/cmd/ksh93/include -Icmd/ast/libshell/$(MACH) \
+		-I$(ROOT)/usr/include/ast
+LIBS =		shell cmd ast umem
+
+SYMLINKS =	usr/xpg4/bin/sh ../../bin/ksh93
+.for c in alias bg cd command fc fg getopts hash jobs kill read test \
+    type ulimit umask unalias wait
+SYMLINKS +=	usr/xpg4/bin/$(c) ../../bin/alias
+.endfor
+
+.include <prog.mk>

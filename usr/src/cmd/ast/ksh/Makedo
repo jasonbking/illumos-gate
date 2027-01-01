@@ -1,0 +1,51 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+SRCDIRS =	contrib/ast/src/cmd/ksh93/sh
+SMATCH =	off
+STD =		$(CSTD_GNU99)
+CTF =		no
+COPTS =		-_gnu=-Wno-unknown-pragmas
+LIBS =		shell umem
+
+include cmd/ast/libshell/shell.mk
+
+# The 32-bit one goes to another directory, and the other links are to the 64-bit
+# one
+PROG =		ksh
+OBJECTS =	pmain.o
+BITS =		32 64
+BINDIR =	usr/bin
+BINDIR_32 =	usr/bin/i86
+BINDIR_64 =	usr/bin
+LINKS =		ksh93 rksh rksh93
+SYMLINKS =	usr/bin/$(MACH64)/ksh ../../bin/ksh \
+		usr/bin/$(MACH64)/ksh93 ../../bin/ksh93 \
+		usr/bin/$(MACH64)/rksh ../../bin/rksh \
+		usr/bin/$(MACH64)/rksh93 ../../bin/rksh93 \
+		sbin/sh ../usr/bin/i86/ksh93 \
+		sbin/jsh ../usr/bin/ksh93 \
+		usr/bin/jsh ksh93 \
+		usr/bin/sh i86/ksh93 \
+		usr/lib/rsh ../bin/ksh93
+
+.include <prog.mk>
+
+# A link that's made before what it points to looks missing the next time
+$(ROOT)/usr/bin/$(MACH64)/ksh: | $(ROOT)/usr/bin/ksh
+$(ROOT)/usr/bin/$(MACH64)/rksh: | $(ROOT)/usr/bin/rksh
+$(ROOT)/usr/bin/$(MACH64)/rksh93: | $(ROOT)/usr/bin/rksh93
+$(ROOT)/usr/bin/$(MACH64)/ksh93 $(ROOT)/sbin/jsh $(ROOT)/usr/bin/jsh \
+    $(ROOT)/usr/lib/rsh: | $(ROOT)/usr/bin/ksh93
+$(ROOT)/sbin/sh $(ROOT)/usr/bin/sh: | $(ROOT)/usr/bin/i86/ksh93
+
+$(D)/$(MACH)/pmain.o $(D)/$(MACH64)/pmain.o: CERRWARN += \
+    -_gcc=-Wno-implicit-function-declaration

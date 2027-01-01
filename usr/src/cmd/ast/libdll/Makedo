@@ -21,6 +21,7 @@ CPPOPTS =	'-DHOSTTYPE="sol$(RELEASE_MINOR).$(MACH)"' \
 		-D_PACKAGE_ast -D_BLD_DLL -D_BLD_dll
 CPPFIRST =	-I$(ROOT)/usr/include/ast
 WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT)
+SMOFF =		all_func_returns,strcpy_overflow
 LIBS =		ast c
 
 include cmd/ast/ast.mk

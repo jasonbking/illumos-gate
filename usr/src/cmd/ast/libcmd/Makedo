@@ -1,0 +1,53 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		cmd
+VERS =		.1
+OBJECTS =	basename.o cat.o chgrp.o cksum.o chmod.o chown.o cmdinit.o \
+		cmp.o comm.o cp.o cut.o date.o dirname.o expr.o fds.o fmt.o \
+		fold.o fts_fix.o getconf.o head.o id.o join.o lib.o ln.o \
+		logname.o md5sum.o mkdir.o mkfifo.o mktemp.o mv.o paste.o \
+		pathchk.o pids.o rev.o revlib.o rm.o rmdir.o stty.o sum.o \
+		sync.o tail.o tee.o tty.o uname.o uniq.o vmstate.o wc.o \
+		wclib.o
+ASTLICENSE =	since=1992,author=gsf+dgk
+ASTCOPIES =	cmd.h
+ASTMORE =	cmdext.h
+CPPOPTS =	-D_BLD_cmd -D_PACKAGE_ast -D_BLD_DLL \
+		'-DERROR_CATALOG="libcmd"'
+CPPOPTS +=	'-DUSAGE_LICENSE= \
+		"[-author?Glenn Fowler <gsf@research.att.com>]" \
+		"[-author?David Korn <dgk@research.att.com>]" \
+		"[-copyright?Copyright (c) 1992-2012 AT&T Intellectual Property]" \
+		"[-license?http://www.eclipse.org/org/documents/epl-v10.html]" \
+		"[--catalog?libcmd]"'
+CPPFIRST =	-I$(ASTSRC) -I$(ROOT)/usr/include/ast
+SMATCH =	off
+WARN =		-_gcc=-Wno-unused-value -_gcc=-Wno-parentheses \
+		$(CNOWARN_UNINIT) -_gcc=-Wno-unused-variable \
+		-_gcc=-Wno-implicit-function-declaration
+LIBS =		sum ast socket nsl c
+
+# This declares the commands
+.for a in $(MACH) $(MACH64)
+$(D)/$(a)/ast/cmdext.h: $(OBJECTS:%.o=contrib/ast/src/lib/libcmd/%.c) \
+    cmd/ast/tools/proto contrib/ast/lib/package/ast.lic | $(D)/$(a)/ast
+	{ echo '#include <shcmd.h>'; \
+	    $(SED) -e '/^b_[a-z_][a-z_0-9]*(/!d' -e 's/^b_//' -e 's/(.*//' \
+	    -e 's/.*/extern int     b_&(int, char**, Shbltin_t*);/' \
+	    $(OBJECTS:%.o=contrib/ast/src/lib/libcmd/%.c) | $(SORT) -u; } > $@.tmp
+	cd $(@D)/..; $(SRC)/cmd/ast/tools/proto -p -s \
+	    -l $(SRC)/contrib/ast/lib/package/ast.lic -o '$(ASTLICENSE)' \
+	    -f ast/$(@F).tmp | $(ASTSED) > ast/$(@F)
+	$(RM) $@.tmp
+.endfor
+
+include cmd/ast/ast.mk

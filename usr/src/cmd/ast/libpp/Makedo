@@ -1,0 +1,41 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+LIB =		pp
+VERS =		.1
+BITS =		32
+OBJECTS =	ppargs.o ppbuiltin.o ppcall.o ppcomment.o ppcontext.o \
+		ppcontrol.o ppcpp.o ppdata.o pperror.o ppexpr.o ppfsm.o \
+		ppincref.o ppinput.o ppkey.o pplex.o ppline.o ppmacref.o \
+		ppmisc.o ppop.o pppragma.o ppprintf.o ppproto.o ppsearch.o \
+		pptrace.o
+ASTCOPIES =	pp.h ppkey.h
+GENHDRS =	$(D)/$(MACH)/ppdef.h $(D)/$(MACH)/pptab.h
+CPPOPTS =	-D_PACKAGE_ast
+CPPOPTS +=	'-DUSAGE_LICENSE= \
+		"[-author?Glenn Fowler <gsf@research.att.com>]" \
+		"[-copyright?Copyright (c) 1986-2012 AT&T Intellectual Property]" \
+		"[-license?http://www.eclipse.org/org/documents/epl-v10.html]" \
+		"[--catalog?libpp]"'
+CPPFIRST =	-I$(ROOT)/usr/include/ast
+SMATCH =	off
+WARN =		-_gcc=-Wno-parentheses $(CNOWARN_UNINIT) \
+		-_gcc=-Wno-char-subscripts -_gcc=-Wno-empty-body \
+		-_gcc=-Wno-unused-value
+LIBS =		ast c
+
+include cmd/ast/ast.mk
+
+$(D)/$(MACH)/ppdef.h: GENTABOPT = -d
+$(D)/$(MACH)/pptab.h: GENTABOPT = -t
+$(D)/$(MACH)/ppdef.h $(D)/$(MACH)/pptab.h: $(ASTSRC)/pp.tab cmd/ast/tools/gentab
+	cmd/ast/tools/gentab $(GENTABOPT) $< > $@
+CLOBBER +=	$(D)/$(MACH)/ppdef.h $(D)/$(MACH)/pptab.h

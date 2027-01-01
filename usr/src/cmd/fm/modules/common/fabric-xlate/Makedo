@@ -1,0 +1,21 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+OBJECTS =	fabric-xlate.o fx_epkt.o fx_fabric.o fx_fire.o fx_subr.o
+CPPOPTS =	-I$(ADJUNCT_PROTO)/usr/include/libxml2 -I$(D) \
+		-Iuts/sun4v/io/px -Iuts/common
+LDOPTS =	-Wl,-zassert-deflib=libxml2.so
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-switch $(CNOWARN_UNINIT)
+SMATCH =	off
+LIBS =		uutil xml2
+FMLIBS =	topo
+
+.include <fmd.mk>

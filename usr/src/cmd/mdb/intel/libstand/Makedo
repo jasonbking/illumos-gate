@@ -1,0 +1,30 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+# Parts of libc for kmdb
+OBJECTS =	stat.o bcmp.o bcopy.o bsearch.o bzero.o ctime.o ctype.o \
+		errno.o getopt.o memchr.o memcmp.o memcpy.o memccpy.o \
+		memmove.o memset.o qsort.o string.o strtol.o strtoul.o
+ASOBJECTS =	setjmp.o
+SRCDIRS =	$(D) cmd/mdb/intel/$(MACH64)/libstand cmd/mdb/common/libstand \
+		common/util
+CPPFIRST =	-Icmd/mdb/common/libstand -I$(D)
+CPPOPTS =	-D_KMDB
+WARN =		-_gcc=-Wno-parentheses
+
+.include <kmdb.mk>
+
+$(D)/$(MACH64)/libstand.a: $(OBJECTS:%=$(D)/$(MACH64)/%) \
+    $(ASOBJECTS:%=$(D)/$(MACH64)/%)
+	$(RM) $@
+	$(AR) r $@ $^
+$(D): $(D)/$(MACH64)/libstand.a
+CLOBBER +=	$(D)/$(MACH64)/libstand.a

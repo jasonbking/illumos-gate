@@ -1,0 +1,44 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+CPPOPTS =	-D_PACKAGE_ast
+CPPOPTS +=	'-DUSAGE_LICENSE= \
+		"[-author?Glenn Fowler <gsf@research.att.com>]" \
+		"[-copyright?Copyright (c) 2000-2012 AT&T Intellectual Property]" \
+		"[-license?http://www.eclipse.org/org/documents/epl-v10.html]" \
+		"[--catalog?msgcc]"'
+CPPFIRST =	-I$(ROOT)/usr/include/ast
+BINDIR =	usr/ast/bin
+SRCDIRS =	contrib/ast/src/cmd/msgcc
+SMATCH =	off
+WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-empty-body $(CNOWARN_UNINIT)
+STD =		$(CSTD_GNU99)
+CTF =		no
+COPTS =		-_gnu=-Wno-unknown-pragmas
+
+.for p in msgcvt msggen msgget msgcpp
+PROG :=		$(p)
+OBJECTS :=	$(p).o
+LIBS :=		ast
+.if $(p) == msgcpp
+LIBS +=		pp
+.endif
+.include <prog.mk>
+.endfor
+
+# A script around those
+$(D)/msgcc: contrib/ast/src/cmd/msgcc/msgcc.sh
+	{ echo '#!/usr/bin/ksh93'; \
+	    echo 'export PATH=/usr/ast/bin:/usr/xpg6/bin:/usr/xpg4/bin:/usr/bin:$${PATH}'; \
+	    echo 'builtin date'; cat $<; } > $@
+	chmod a+rx $@
+FILES =		0555 usr/ast/bin msgcc
+CLOBBER +=	$(D)/msgcc

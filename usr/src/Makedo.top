@@ -27,11 +27,11 @@ LIBRARIES =	adm ads adt_jni aio avl brand bsm c cmdutils contract crypt \
 		cryptoutil ctf curses custr device devid devinfo disasm \
 		diskmgt dladm dlpi door dwarf efi exacct fakekernel fdisk \
 		fsmgt fstyp gen gss idmap idspace inetutil intl krb5 kstat m \
-		m1 mapid md md5 mlrpc mp nsl nvpair ofmt pool proc project \
-		pthread rcm rename reparse rstp rt saveargs scf sched sec \
-		secdb share smbfs smbios socket sysevent tecla termcap thread \
-		tsnet tsol umem uuid uutil w xnet zfs zfs_core zfsbootenv \
-		zonecfg zpool zutil
+		m1 mapid md md5 mlrpc mp nsl nvpair ofmt picl picltree pool \
+		proc project pthread rcm rename reparse rstp rt saveargs scf \
+		sched sec secdb share smbfs smbios socket sysevent tecla \
+		termcap thread tsnet tsol umem uuid uutil w xnet zfs zfs_core \
+		zfsbootenv zonecfg zpool zutil
 
 PKCS11 =	libpkcs11
 
@@ -47,7 +47,9 @@ OTHERLIBS =	gss_mechs/mech_dummy gss_mechs/mech_krb5 gss_mechs/mech_spnego krb5/
 SGSLIBRARIES =	conv elf rtld_db
 
 COMMANDS =	abi/appcert/scripts abi/appcert/static_prof abi/apptracecmd \
-		acctadm addbadsec ahciem amdzen arch asa ast/libdll ast/tools \
+		acctadm addbadsec ahciem amdzen arch asa ast/ksh \
+		ast/ksh/builtins ast/libast ast/libcmd ast/libdll ast/libpp \
+		ast/libshell ast/libsum ast/msgcc ast/shcomp ast/tools \
 		audio/audioctl audio/audioplay audio/audiorecord \
 		audio/audiotest audio/samples/au audit audit_warn auditconfig \
 		auditd auditreduce auditset auths autopush availdevs banner \
@@ -67,18 +69,34 @@ COMMANDS =	abi/appcert/scripts abi/appcert/static_prof abi/apptracecmd \
 		dlmgmtd dlstat dmesg dumpadm dumpcs echo eeprom efibootmgr \
 		eject emul64ioctl enhance eqn/eqnchar.d etdump expand exstr \
 		factor false fcinfo fcoesvc fdetach fdformat fdisk filesync \
-		flowadm flowstat fmthard fmtmsg fold format fstyp fuser \
-		fwflash gcore gencat getdevpolicy getent getfacl getmajor \
-		getopt gettext gettxt gpioadm grep groups growfs grpck \
-		gss/gsscred gss/gsscred_clean halt halt/smf.i386 head hostid \
-		hostid/smf hostname hotplug hotplugd ibd_upgrade id \
-		idmap/idmap idmap/nltest idmap/test-getdc infocmp intrd ipcrm \
-		ipdadm ipf/etc ipf/examples isaexec isainfo isalist iscsiadm \
-		iscsid iscsitsvc isns/isnsadm itadm kbd killall krb5/kdestroy \
-		krb5/klist krb5/krb5-config ktest kvmstat lastcomm \
-		ldapcachemgr lgrpinfo line listen locale locator lockstat \
-		logadm logger logins logname look ls luxadm mach mail \
-		mailwrapper make/bin make/lib/bsd make/lib/makestate \
+		flowadm flowstat fm/eversholt/files fm/eversholt/native fm/fmd \
+		fm/modules/common/cpumem-retire fm/modules/common/disk-lights \
+		fm/modules/common/disk-monitor \
+		fm/modules/common/disk-transport fm/modules/common/eversholt \
+		fm/modules/common/ext-event-transport \
+		fm/modules/common/fabric-xlate fm/modules/common/fdd-msg \
+		fm/modules/common/io-retire fm/modules/common/ip-transport \
+		fm/modules/common/sensor-transport \
+		fm/modules/common/ses-log-transport \
+		fm/modules/common/sp-monitor \
+		fm/modules/common/sw-diag-response/software-diagnosis \
+		fm/modules/common/sw-diag-response/software-response \
+		fm/modules/common/syslog-msgs fm/modules/common/zfs-diagnosis \
+		fm/modules/common/zfs-retire fm/schemes/cpu fm/schemes/dev \
+		fm/schemes/fmd fm/schemes/hc fm/schemes/legacy-hc \
+		fm/schemes/mem fm/schemes/mod fm/schemes/pcie fm/schemes/pkg \
+		fm/schemes/svc fm/schemes/sw fm/schemes/zfs fmthard fmtmsg \
+		fold format fstyp fuser fwflash gcore gencat getdevpolicy \
+		getent getfacl getmajor getopt gettext gettxt gpioadm grep \
+		groups growfs grpck gss/gsscred gss/gsscred_clean halt \
+		halt/smf.i386 head hostid hostid/smf hostname hotplug hotplugd \
+		ibd_upgrade id idmap/idmap idmap/nltest idmap/test-getdc \
+		infocmp intrd ipcrm ipdadm ipf/etc ipf/examples isaexec \
+		isainfo isalist iscsiadm iscsid iscsitsvc isns/isnsadm itadm \
+		kbd killall krb5/kdestroy krb5/klist krb5/krb5-config ktest \
+		kvmstat lastcomm ldapcachemgr lgrpinfo line listen locale \
+		locator lockstat logadm logger logins logname look ls luxadm \
+		mach mail mailwrapper make/bin make/lib/bsd make/lib/makestate \
 		make/lib/mksh make/lib/vroot makekey man mandoc mdb \
 		mdb/common/modules/arp mdb/common/modules/cpc \
 		mdb/common/modules/crypto mdb/common/modules/disk_label \
@@ -112,14 +130,20 @@ COMMANDS =	abi/appcert/scripts abi/appcert/static_prof abi/apptracecmd \
 		mdb/common/modules/stmf mdb/common/modules/stmf_sbd \
 		mdb/common/modules/svc.startd mdb/common/modules/ufs \
 		mdb/common/modules/uhci mdb/common/modules/usba \
-		mdb/common/modules/zfs mdb/intel/modules/smbios \
-		mdb/tools/setdynflag mesg mkdir mkfifo mkfile mkmsgs mknod \
-		mkpwdict mktemp more mpathadm msgid mt mv mvdir ndmpadm \
-		ndmpstat newform newgrp news newtask nlsadmin nscd od pack \
-		pagesize pathchk pbind pcidb pcieadm pcitool pfexec pfexecd pg \
-		pginfo pgstat platexec plimit plockstat policykit \
-		pools/pooladm pools/poolbind pools/poold powertop ppgsz prctl \
-		print/conv_fix print/lpget print/lpset print/ppdmgr \
+		mdb/common/modules/zfs mdb/intel/kmdb mdb/intel/libstand \
+		mdb/intel/libstandctf mdb/intel/mdb mdb/intel/mdb_ks \
+		mdb/intel/modules/smbios mdb/tools/setdynflag mesg mkdir \
+		mkfifo mkfile mkmsgs mknod mkpwdict mktemp more mpathadm msgid \
+		mt mv mvdir ndmpadm ndmpstat newform newgrp news newtask \
+		nlsadmin nscd od pack pagesize pathchk pbind pcidb pcieadm \
+		pcitool pfexec pfexecd pg pginfo pgstat picl/picld \
+		picl/plugins/common/devtree picl/plugins/common/frutree \
+		picl/plugins/common/memcfg picl/plugins/common/piclevent \
+		picl/plugins/lib/picld_pluginutil picl/prtpicl platexec plimit \
+		plockstat policykit pools/pooladm pools/poolbind pools/poold \
+		pools/poold/libjkstat pools/poold/libjlgrp \
+		pools/poold/libjpool pools/poold/libjsyslog powertop ppgsz \
+		prctl print/conv_fix print/lpget print/lpset print/ppdmgr \
 		print/scripts print/selector printf priocntl profiles projadd \
 		projects prstat prtconf prtdiag prtvtoc ps psradm psrinfo \
 		psrset pwck pwconv pwd raidctl raidz_test ramdiskadm rctladm \

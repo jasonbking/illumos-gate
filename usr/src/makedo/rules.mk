@@ -88,6 +88,10 @@ include $(SRC)/Makefile.master
 #
 #	PROG		name of a command
 #	BINDIR		where to install it, default: usr/bin
+#	BINDIR_32	where to install the 32-bit or 64-bit one, if that isn't
+#	BINDIR_64	BINDIR or its $(MACH64) directory
+#	ISAEXEC		names in BINDIR that are links to isaexec, which runs the
+#			one for the kind of processor
 #	VARIANTS	xpg4 and/or xpg6, to build the command for those as well
 #	XPG4_OBJECTS	more objects for the VARIANTS
 #	LINKS		other names of the command, with a / for ones in another
@@ -123,7 +127,7 @@ include $(SRC)/Makefile.master
 #	VERBOSE		if this is no, CCVERBOSE isn't used; for a library, both
 #			uses it for the 64-bit one as well, and 64 for just that
 #			one; for a command, this can also name what to use it for:
-#			std, xpg4 and/or xpg6
+#			std, xpg4 and/or xpg6, or 32 and/or 64
 #	SMATCH SMOFF	options for smatch, see Makefile.smatch
 #
 COMPONENT =	LIB VERS ROOTFS DEVLINK COMPAT HDRS HDRDIR HDRDEST GENHDRS \
@@ -141,7 +145,8 @@ COMPONENT =	LIB VERS ROOTFS DEVLINK COMPAT HDRS HDRDIR HDRDEST GENHDRS \
 		KMDBDIR MDB_OBJECTS CXX ARCHIVE ARCHIVES JARFILE JARDIR \
 		JAVASRCS CLASSPATH JAVAOPTS MANIFEST SRCS CPPFIRST_32 \
 		CPPFIRST_64 ASTLICENSE ASTHDRS PLUGINDIR_64 RUNPATH_64 \
-		ARCHIVES_64
+		ARCHIVES_64 FMDTYPE FMLIBS ASTSRC ASTDIRS ASTCOPIES ASTMORE \
+		BINDIR_32 BINDIR_64 ISAEXEC ASTSED ASTNOTE
 
 # For CPPOPTS: one of these is empty, depending on whether it's a DEBUG build
 DEBUGDEF =

@@ -19,10 +19,11 @@
 # variables have other values by the time that they run.
 .local A B M O T I N S LIBS.my LAZYLIBS.my CPPOPTS.my CPPFIRST.my WARN.my STD.my \
     LDOPTS.my COPTS.my LIBS_32.my LIBS_64.my CPPOPTS_32.my \
-    CPPOPTS_64.my LDOPTS_32.my LDOPTS_64.my ARCHIVES.my
+    CPPOPTS_64.my LDOPTS_32.my LDOPTS_64.my ARCHIVES.my CPPFIRST_32.my \
+    CPPFIRST_64.my
 
 .for v in LIBS LIBS_32 LIBS_64 LAZYLIBS CPPOPTS CPPOPTS_32 CPPOPTS_64 CPPFIRST \
-    WARN STD LDOPTS LDOPTS_32 LDOPTS_64 COPTS ARCHIVES
+    CPPFIRST_32 CPPFIRST_64 WARN STD LDOPTS LDOPTS_32 LDOPTS_64 COPTS ARCHIVES
 $(v).my :=	$($(v))
 .endfor
 
@@ -95,7 +96,6 @@ $(A):
 	$(MKDIR) -p $@
 BUILT +=	$(A)
 .endif
-$(A)/$(PROG) $(VARIANTS:%=$(A)/$(PROG).%): | $(A)
 .endif
 
 # The standards that a command can follow only have a 32-bit one
@@ -109,6 +109,9 @@ O :=		$(OBJECTS:%=$(A)/%) $(OBJECTS_$(b):%=$(A)/%)
 I :=		$(ROOT)/$(BINDIR)
 .else
 I :=		$(ROOT)/$(BINDIR)$(SUBDIR_$(b))
+.endif
+.if !empty(BINDIR_$(b))
+I :=		$(ROOT)/$(BINDIR_$(b))
 .endif
 .for d in $(SRCDIRS_$(b)) $(SRCDIRS)
 .if empty(BUILT|match $(A)/%.o:$(d))
@@ -161,7 +164,7 @@ $(N) $(T): TEXT_DOMAIN = SUNW_OST_OSCMD
 .else
 $(N) $(T): TEXT_DOMAIN := $(TEXTDOMAIN)
 .endif
-.if empty(VERBOSE) || !empty(VERBOSE|match $(v))
+.if empty(VERBOSE) || !empty(VERBOSE|match $(v) $(b))
 $(N) $(T): CFLAGS_$(b) += $(CCVERBOSE)
 .endif
 .if !empty(ROOTFS)
@@ -178,12 +181,15 @@ $(T): LDFLAGS.cmd += $(LDOPTS.my) $(LDOPTS_$(b).my) \
 .if !empty(LAZYLIBS)
 $(T): LDLAZY = $(ZLAZYLOAD) $(LAZYLIBS.my:%=-l%) $(ZNOLAZYLOAD)
 .endif
+.if $(B|count) != 1
+$(N) $(T): | $(A)
+.endif
 .if !empty(GENHDRS)
 $(N) $(T): | $(GENHDRS)
 .endif
 $(N) $(T): CPPFLAGS += $(CPPOPTS.my) $(CPPOPTS_$(b).my)
-.if !empty(CPPFIRST)
-$(N) $(T): CPPFLAGS.first = $(CPPFIRST.my)
+.if !empty(CPPFIRST) || !empty(CPPFIRST_$(b))
+$(N) $(T): CPPFLAGS.first = $(CPPFIRST_$(b).my) $(CPPFIRST.my)
 .endif
 .if "$(CXX)" == "yes"
 $(T): LINKCMD = $(CCC_$(b)) $(CCFLAGS_$(b)) $(CPPFLAGS) $(NORUNPATH)
@@ -278,6 +284,16 @@ LIBS_$(T) :=	$(LIBS) $(LIBS_$(b)) $(LAZYLIBS) c
 .endfor
 .endif
 
+# These find the one for the kind of processor
+.for l in $(ISAEXEC)
+I :=		$(ROOT)/$(BINDIR)
+$(I)/$(l): $(ROOT)/usr/lib/isaexec | $(I)
+	$(RM) $@
+	$(LN) $< $@
+$(D): $(I)/$(l)
+ROOTDIRS +=	$(ROOT)/$(BINDIR)
+.endfor
+
 # These can only be made once what they link to is there
 .for l t in $(SYMLINKS)
 $(ROOT)/$(l): | $(PROG:%=$(ROOT)/$(BINDIR)/%) \
@@ -295,6 +311,7 @@ PROG :=
 ARCHIVE :=
 OBJECTS :=
 LINKS :=
+ISAEXEC :=
 SCRIPTS :=
 SYMLINKS :=
 SCRIPTSED :=

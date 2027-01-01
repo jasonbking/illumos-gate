@@ -1,0 +1,40 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+# This gives modules access to the kernel's structures. kmdb has its own one
+# linked in.
+MODULE =	mdb_ks
+KMDB =		no
+OBJECTS =	mdb_ks.o
+SRCDIRS =	cmd/mdb/common/modules/mdb_ks
+CPPOPTS =	-Iuts/i86pc
+WARN =		-_gcc=-Wno-type-limits
+
+.include <mdb.mk>
+
+STD =		$(CSTD_GNU99)
+VERBOSE =	yes
+
+.include <kmdb.mk>
+
+.local SETDYNFLAG T
+SETDYNFLAG :=	cmd/mdb/tools/setdynflag/setdynflag
+T :=		$(D)/$(MACH64)/mdb_ks
+$(T).o: SMOFF += all_func_returns,index_overflow
+$(T).o: CPPFLAGS += -D_ELF64 -D_KERNEL -D_KMDB -Icmd/mdb/common \
+    -D_mdb_init=mdb_ks_init -D_mdb_fini=mdb_ks_fini
+$(T): $(T).o $(SETDYNFLAG)
+	$(LD) -r -dy -Nmisc/kmdbmod -o $@ $<
+	$(CTFMERGE) $(CTFMRGFLAGS) -l "$(UTS_LABEL)" -o $@ $<
+	$(POST_PROCESS)
+	$(SETDYNFLAG) -f DF_1_NOKSYMS $@
+$(D): $(T)
+CLOBBER +=	$(T)

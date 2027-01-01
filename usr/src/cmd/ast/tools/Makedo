@@ -9,7 +9,7 @@
 # http://www.illumos.org/license/CDDL.
 #
 
-# This makes headers from the FEATURE files
+# proto makes headers from the FEATURE files
 PROG =		proto
 SRCS =		contrib/ast/src/cmd/INIT/proto.c
 STD =		$(CSTD_GNU99)
@@ -19,3 +19,9 @@ VERBOSE =	no
 SMATCH =	off
 
 .include <native.mk>
+
+# gentab makes libpp's tables
+$(D)/gentab: contrib/ast/src/lib/libpp/gentab.sh
+	{ echo 'USAGE_LICENSE="[-author?ATT]"'; cat $<; } > $@
+	chmod +x $@
+CLOBBER +=	$(D)/gentab

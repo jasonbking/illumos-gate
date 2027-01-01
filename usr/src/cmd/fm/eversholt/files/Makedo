@@ -1,0 +1,35 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+# The rules for the diagnosis engine in ../../modules/common/eversholt, compiled
+.local ESC PLAT COMMONEFT PLATEFT
+ESC :=		cmd/fm/eversholt/native/esc
+PLAT :=		$(D)/$(MACH)/i86pc
+
+COMMONEFT =	disk neptune_xaui neptune_xfp pci pciex pciexrc sca500 sca1000 \
+		sensor storage nic
+PLATEFT =	amd64 gcpu gcpu_amd intel
+
+# They include headers, which esc gives to cpp
+$(PLAT)/%.eft: $(D)/common/%.esc $(ESC) | install_h
+	_ESC_CPP=$(CPP) $(ESC) -D_ESC -I$(ROOT)/usr/include $(ESCOPTS) -o $@ $<
+$(PLAT)/%.eft: $(PLAT)/%.esc $(ESC) | install_h
+	_ESC_CPP=$(CPP) $(ESC) -D_ESC -I$(ROOT)/usr/include -o $@ $<
+$(PLAT)/pciexrc.eft: ESCOPTS = -Iuts/sun4v/io/px
+$(PLAT)/pciexrc.eft: uts/sun4v/io/px/px_err.h
+
+.for f in $(COMMONEFT)
+FILES +=	0444 usr/lib/fm/eft $(MACH)/i86pc/$(f).eft
+.endfor
+.for f in $(PLATEFT)
+FILES +=	0444 usr/platform/i86pc/lib/fm/eft $(MACH)/i86pc/$(f).eft
+.endfor
+CLOBBER +=	$(COMMONEFT:%=$(PLAT)/%.eft) $(PLATEFT:%=$(PLAT)/%.eft)

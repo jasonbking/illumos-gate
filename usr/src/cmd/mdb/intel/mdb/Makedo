@@ -1,0 +1,60 @@
+#
+# This file and its contents are supplied under the terms of the
+# Common Development and Distribution License ("CDDL"), version 1.0.
+# You may only use this file in accordance with the terms of version
+# 1.0 of the CDDL.
+#
+# A full copy of the text of the CDDL should have accompanied this
+# source.  A copy of the CDDL is also available via the Internet at
+# http://www.illumos.org/license/CDDL.
+#
+
+PROG =		mdb
+BITS =		32 64
+BINDIR_32 =	usr/bin/i86
+LINKS =		adb
+ISAEXEC =	mdb adb
+OBJECTS =	kvm_isadep.o mdb_ia32util.o proc_x86util.o ffs.o mdb.o \
+		mdb_addrvec.o mdb_argvec.o mdb_callb.o mdb_cmdbuf.o mdb_cmds.o \
+		mdb_conf.o mdb_context.o mdb_create.o mdb_ctf.o mdb_ctf_open.o \
+		mdb_debug.o mdb_demangle.o mdb_disasm.o mdb_dump.o mdb_err.o \
+		mdb_evset.o mdb_fdio.o mdb_fmt.o mdb_frame.o mdb_gelf.o \
+		mdb_help.o mdb_io.o mdb_kb_kvm.o mdb_kproc.o mdb_kvm.o \
+		mdb_linkerset.o mdb_logio.o mdb_list.o mdb_macalias.o \
+		mdb_main.o mdb_memio.o mdb_modapi.o mdb_module.o \
+		mdb_module_load.o mdb_nm.o mdb_nv.o mdb_pipeio.o mdb_print.o \
+		mdb_proc.o mdb_pservice.o mdb_rawfile.o mdb_set.o mdb_shell.o \
+		mdb_signal.o mdb_stack.o mdb_stdlib.o mdb_string.o mdb_strio.o \
+		mdb_tab.o mdb_target.o mdb_tdb.o mdb_termio.o mdb_typedef.o \
+		mdb_umem.o mdb_value.o mdb_vcb.o mdb_walkers.o mdb_wcb.o \
+		mdb_whatis.o mdb_lex.o mdb_grammar.o
+OBJECTS_32 =	kvm_ia32dep.o proc_ia32dep.o
+OBJECTS_64 =	kvm_amd64dep.o mdb_amd64util.o mdb_x86util.o mdb_bhyve.o \
+		proc_amd64dep.o
+SRCDIRS =	$(D) cmd/mdb/common/mdb common/net/util common/util
+GENHDRS =	$(D)/mdb_grammar.h
+CPPOPTS =	$(DEBUGDEF) -D_MDB -I$(D) -Icmd/mdb/intel -Icmd/mdb/common
+CPPOPTS_64 =	-D_ELF64
+STD =		$(CSTD_GNU99)
+CTF =		objs
+VERBOSE =	32
+WARN =		-_gcc=-Wno-char-subscripts -_gcc=-Wno-clobbered \
+		-_gcc=-Wno-parentheses -_gcc=-Wno-unused-variable
+LIBS =		curses kvm proc rtld_db ctf umem disasm scf demangle-sys
+LIBS_64 =	saveargs vmm
+
+.include <prog.mk>
+
+# kmdb uses these too
+$(D)/mdb_grammar.c + $(D)/mdb_grammar.h: cmd/mdb/common/mdb/mdb_grammar.y
+	cd $(@D); $(YACC) -d -v $(SRC)/$<; $(MV) y.tab.h mdb_grammar.h; \
+	    $(MV) y.tab.c mdb_grammar.c
+$(D)/mdb_lex.c: cmd/mdb/common/mdb/mdb_lex.l
+	$(LEX) -t -v $< > $@
+CLOBBER +=	$(D)/mdb_grammar.c $(D)/mdb_grammar.h $(D)/mdb_lex.c $(D)/y.output
+
+.for a in $(MACH) $(MACH64)
+$(D)/$(a)/mdb_lex.o $(D)/$(a)/mdb_grammar.o: CCVERBOSE =
+$(D)/$(a)/mdb_lex.o $(D)/$(a)/mdb_grammar.o: CERRWARN += -_gcc=-Wno-unused-label
+$(D)/$(a)/ffs.o: CPPFLAGS += -Dffs=mdb_ffs
+.endfor
