@@ -682,14 +682,15 @@ MAPFILE.INT =		mapfile-intf
 # assignments.
 #
 LDLIBS32 =	$(ENVLDLIBS1) $(ENVLDLIBS2) $(ENVLDLIBS3)
-LDLIBS32 +=	$(ADJUNCT_PROTO:%=-L%/usr/lib -L%/lib)
+LDLIBS32 +=	$(ADJUNCT_PROTO:%=-L%/usr/lib) $(ADJUNCT_PROTO:%=-L%/lib)
 LDLIBS.cmd =	$(LDLIBS32)
 LDLIBS.lib =	$(LDLIBS32)
 
 LDLIBS64 =	$(ENVLDLIBS1:%=%/$(MACH64)) \
 		$(ENVLDLIBS2:%=%/$(MACH64)) \
 		$(ENVLDLIBS3:%=%/$(MACH64))
-LDLIBS64 +=     $(ADJUNCT_PROTO:%=-L%/usr/lib/$(MACH64) -L%/lib/$(MACH64))
+LDLIBS64 +=	$(ADJUNCT_PROTO:%=-L%/usr/lib/$(MACH64)) \
+		$(ADJUNCT_PROTO:%=-L%/lib/$(MACH64))
 
 #
 # Define compilation macros.
