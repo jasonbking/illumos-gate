@@ -27,4 +27,9 @@ SYMLINKS =	usr/bin/lp ../sbin/print-service \
 		usr/sbin/lpmove print-service \
 		usr/sbin/lpadmin print-service
 
+# A link that's made before what it points to looks missing the next time
+.for l t in $(SYMLINKS)
+$(ROOT)/$(l): | $(ROOT)/usr/sbin/print-service
+.endfor
+
 .include <prog.mk>
