@@ -438,12 +438,11 @@ static void dump_sblock(void);
  * disks attached to XMIT 2.X controller exhibts un-predictable behaviour.
  */
 #define	XMIT_2_X_ALIGN	8
-#pragma	align XMIT_2_X_ALIGN(fsun, altfsun, cgun)
 
 union {
 	struct fs fs;
 	char pad[SBSIZE];
-} fsun, altfsun;
+} fsun __aligned(XMIT_2_X_ALIGN), altfsun __aligned(XMIT_2_X_ALIGN);
 #define	sblock	fsun.fs
 #define	altsblock	altfsun.fs
 
@@ -452,7 +451,7 @@ struct	csum *fscs;
 union cgun {
 	struct cg cg;
 	char pad[MAXBSIZE];
-} cgun;
+} cgun __aligned(XMIT_2_X_ALIGN);
 
 #define	acg	cgun.cg
 /*

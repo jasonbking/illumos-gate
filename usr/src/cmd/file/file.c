@@ -92,8 +92,7 @@
 #define	ASCOMCHAR '!'
 #endif
 
-#pragma	align	16(fbuf)
-static char	fbuf[FBSZ];
+static char	fbuf[FBSZ] __aligned(16);
 
 /*
  * Magic file variables

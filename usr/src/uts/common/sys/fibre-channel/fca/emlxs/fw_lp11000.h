@@ -20,8 +20,7 @@ extern "C" {
 #define	emlxs_lp11000_sli4		0x00000000
 
 #ifdef	EMLXS_FW_IMAGE_DEF
-#pragma align 8(emlxs_lp11000_image)
-static uint8_t emlxs_lp11000_image[] =
+static uint8_t emlxs_lp11000_image[] __aligned(8) =
 {
 /* 0x00000 */ 0xE1, 0xA0, 0x00, 0x00,   0xE1, 0xA0, 0x00, 0x00, /* ........ */
 /* 0x00008 */ 0xE1, 0xA0, 0x10, 0x01,   0x00, 0x00, 0x00, 0x00, /* ........ */

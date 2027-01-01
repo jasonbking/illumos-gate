@@ -42,8 +42,7 @@ typedef struct snapshot_bucket {
 #define	SN_HASH_SIZE	64
 #define	SN_HASH_MASK	(SN_HASH_SIZE - 1)
 
-#pragma align 64(snapshot_hash)
-static snapshot_bucket_t snapshot_hash[SN_HASH_SIZE];
+static snapshot_bucket_t snapshot_hash[SN_HASH_SIZE] __aligned(64);
 
 #define	SNAPSHOT_BUCKET(h)	(&snapshot_hash[(h) & SN_HASH_MASK])
 

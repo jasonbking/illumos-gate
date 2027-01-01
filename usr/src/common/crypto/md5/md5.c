@@ -163,13 +163,14 @@ static uint8_t PADDING[64] = { 0x80, /* all zeros */ };
  * Going to load these consts in 8B chunks, so need to enforce 8B alignment
  */
 
-/* CSTYLED */
-#pragma align 64 (md5_consts)
+#define	MD5_CONSTS_ALIGN	__aligned(64)
 #define	_MD5_CHECK_ALIGNMENT
 
+#else
+#define	MD5_CONSTS_ALIGN
 #endif /* sun4v */
 
-static const uint32_t md5_consts[] = {
+static const uint32_t md5_consts[] MD5_CONSTS_ALIGN = {
 	MD5_CONST_0,	MD5_CONST_1,	MD5_CONST_2,	MD5_CONST_3,
 	MD5_CONST_4,	MD5_CONST_5,	MD5_CONST_6,	MD5_CONST_7,
 	MD5_CONST_8,	MD5_CONST_9,	MD5_CONST_10,	MD5_CONST_11,

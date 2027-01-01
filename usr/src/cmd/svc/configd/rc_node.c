@@ -595,8 +595,7 @@ static uu_list_t	*rc_notify_list;
 #define	HASH_SIZE	512
 #define	HASH_MASK	(HASH_SIZE - 1)
 
-#pragma align 64(cache_hash)
-static cache_bucket_t cache_hash[HASH_SIZE];
+static cache_bucket_t cache_hash[HASH_SIZE] __aligned(64);
 
 #define	CACHE_BUCKET(h)		(&cache_hash[(h) & HASH_MASK])
 

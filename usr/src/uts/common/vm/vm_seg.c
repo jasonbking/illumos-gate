@@ -140,9 +140,6 @@ static kmutex_t seg_pcache_mtx;	/* protects seg_pdisabled counter */
 static kmutex_t seg_pasync_mtx;	/* protects async thread scheduling */
 static kcondvar_t seg_pasync_cv;
 
-#pragma align 64(pctrl1)
-#pragma align 64(pctrl2)
-#pragma align 64(pctrl3)
 
 /*
  * Keep frequently used variables together in one cache line.
@@ -158,7 +155,7 @@ static struct p_ctrl1 {
 #ifdef _LP64
 	ulong_t pad[1];
 #endif /* _LP64 */
-} pctrl1;
+} pctrl1 __aligned(64);
 
 static struct p_ctrl2 {
 	kmutex_t p_mem_mtx;	/* protects window counter and p_halinks */
@@ -167,7 +164,7 @@ static struct p_ctrl2 {
 	uchar_t	 p_ahcur;	/* current active links for insert/delete */
 	uchar_t  p_athr_on;	/* async reclaim thread is running. */
 	pcache_link_t p_ahhead[2]; /* active buckets linkages */
-} pctrl2;
+} pctrl2 __aligned(64);
 
 static struct p_ctrl3 {
 	clock_t	p_pcp_maxage;		/* max pcp age in ticks */
@@ -178,7 +175,7 @@ static struct p_ctrl3 {
 #ifdef _LP64
 	ulong_t pad[3];
 #endif /* _LP64 */
-} pctrl3;
+} pctrl3 __aligned(64);
 
 #define	seg_pdisabled			pctrl1.p_disabled
 #define	seg_pmaxwindow			pctrl1.p_maxwin

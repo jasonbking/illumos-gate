@@ -27,7 +27,7 @@
  * Use is subject to license terms.
  */
 
-#pragma align 32 (__vlibm_TBL_sqrtf)
+#include <sys/ccompile.h>
 
 /*
  i = [0,255]
@@ -37,7 +37,7 @@
  TBL[512+2*i+1] = sqrt(*(double*)&(0x3ff0000000000000LL + (i << 44)));
 */
 
-const double __vlibm_TBL_sqrtf[] = {
+const double __vlibm_TBL_sqrtf[] __aligned(32) = {
  1.0000000000000000000, 0.7071067811865474617,
  0.9961089494163424263, 0.7084865030471646508,
  0.9922480620155038622, 0.7098635432250340882,

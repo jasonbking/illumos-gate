@@ -72,8 +72,7 @@
  */
 #define	CLIENT_HASH_SIZE	64
 
-#pragma align 64(client_hash)
-static client_bucket_t client_hash[CLIENT_HASH_SIZE];
+static client_bucket_t client_hash[CLIENT_HASH_SIZE] __aligned(64);
 
 static uu_avl_pool_t *entity_pool;
 static uu_avl_pool_t *iter_pool;

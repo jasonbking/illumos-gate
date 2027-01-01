@@ -171,10 +171,11 @@ extern	fltset_t faults;	/* faults to trace */
 extern	fileset_t readfd;	/* read() file descriptors to dump */
 extern	fileset_t writefd;	/* write() file descriptors to dump */
 
-#pragma align CACHE_LN_SZ(truss_lock, count_lock)
-extern	mutex_t	truss_lock;	/* protects almost everything */
+/* protects almost everything */
+extern	mutex_t	truss_lock __aligned(CACHE_LN_SZ);
 extern	cond_t	truss_cv;	/* condition variable associated w truss_lock */
-extern	mutex_t count_lock;	/* lock protecting count struct Cp */
+/* lock protecting count struct Cp */
+extern	mutex_t count_lock __aligned(CACHE_LN_SZ);
 
 extern	htbl_t	*fcall_tbl;	/* function call hash table (per-proc) */
 
