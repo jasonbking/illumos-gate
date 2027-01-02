@@ -17,7 +17,7 @@ CPPOPTS =	-Icmd/abi/spectrans/parser -I$(D)
 WARN =		-_gcc=-Wno-switch
 SMATCH =	off
 CTF =		no
-LDOPTS =	-Lcmd/abi/spectrans/parser/i386
-LIBS =		parse gen
+ARCHIVES =	cmd/abi/spectrans/parser/libparse.a
+LIBS =		gen
 
 .include <prog.mk>

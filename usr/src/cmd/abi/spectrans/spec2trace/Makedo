@@ -19,8 +19,8 @@ WARN =		-_gcc=-Wno-parentheses -_gcc=-Wno-switch \
 		-_gcc=-Wno-unused-variable
 SMATCH =	off
 CTF =		no
-LDOPTS =	-Lcmd/abi/spectrans/parser/i386
-LIBS =		parse gen
+ARCHIVES =	cmd/abi/spectrans/parser/libparse.a
+LIBS =		gen
 
 .include <prog.mk>
 

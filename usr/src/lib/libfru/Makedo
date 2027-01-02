@@ -17,6 +17,7 @@ OBJECTS =	Parser.o PayloadReader.o libfru.o Ancestor.o nameSyntaxYacc.o \
 SRCDIRS =	$(D)/libfru $(D)/libgenutil $(D)/gen
 GENHDRS =	$(D)/gen/y.tab.h
 CXX =		yes
+CTF =		no
 CPPOPTS =	-I$(D)/include -Ilib/libpicl -Ilib/libfruutils \
 		-Icmd/picl/plugins/inc
 COPTS =		-mt

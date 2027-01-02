@@ -173,7 +173,7 @@ $(A)/pics/%.o: $(d)/%.S | $(A)/pics install_h
 .if "$(CXX)" == "yes"
 $(A)/pics/%.o: $(d)/%.cc | $(A)/pics install_h
 	$(CCC_$(b)) $(CCFLAGS_$(b)) $(CPPFLAGS) -c -o $@ $<
-	$(POST_PROCESS_O)
+	$(POST_PROCESS_CC_O)
 .endif
 BUILT +=	$(A)/pics/%.o:$(d)
 .endif
@@ -299,7 +299,8 @@ $(T): $(P) $(X) $(MAPFILES.my)
 	    $(CRTI) $(OBJS) $(EXTOBJS) $(LDLIBS_$(b)) $(LDSTACKPROTECT) \
 	    $(LDLIST) $(CRTN)
 	$(POST_PROCESS_SO) ; $(DYNCTF)
-.if "$(CTF)" != "no"
+# ctfmerge fails when it gets no objects, as with only ASOBJECTS
+.if "$(CTF)" != "no" && !empty(P)
 $(T): DYNCTF = $(CTFMERGE) $(CTFMRGFLAGS) -t -f -L VERSION -o $@ $(OBJS)
 .else
 $(T): DYNCTF = :

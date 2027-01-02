@@ -59,6 +59,7 @@ OBJECTS =	Lockable.o HBA.o HBAPort.o Handle.o HandlePort.o IOError.o \
 		Sun_fcAdapterCreateWWN.o Sun_fcAdapterReturnWWN.o
 SRCDIRS =	$(D)/common
 CXX =		yes
+CTF =		no
 CPPOPTS =	-D_POSIX_PTHREAD_SEMANTICS -I$(D)/common -Ilib/hbaapi/common \
 		-DBUILD_TIME='"Wed Sep 24 12:00:00 2008"'
 COPTS =		-_g++=-std=c++98

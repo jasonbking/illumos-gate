@@ -35,4 +35,6 @@ LIBS =		umem
 $(D)/escparse.c + $(D)/y.tab.h: cmd/fm/eversholt/common/escparse.y
 	cd $(@D); $(YACC) -dtv $(SRC)/$<; $(MV) y.tab.c escparse.c
 $(D)/esclex.o: | $(D)/y.tab.h
+$(D)/escparse.o: NATIVE_CPP.my += -DYYDEBUG
+$(D)/escparse.o: CERRWARN += -_gcc=-Wno-unused-label
 CLOBBER +=	$(D)/escparse.c $(D)/y.tab.h $(D)/y.output

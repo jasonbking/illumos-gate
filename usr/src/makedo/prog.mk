@@ -125,7 +125,7 @@ $(A)/%.o: $(d)/%.c | install_h
 .if "$(CXX)" == "yes"
 $(A)/%.o: $(d)/%.cc | install_h
 	$(CCC_$(b)) $(CCFLAGS_$(b)) $(CPPFLAGS) -c -o $@ $<
-	$(POST_PROCESS_O)
+	$(POST_PROCESS_CC_O)
 .endif
 BUILT +=	$(A)/%.o:$(d)
 .endif
