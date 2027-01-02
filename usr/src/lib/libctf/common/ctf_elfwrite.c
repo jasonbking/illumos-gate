@@ -53,7 +53,6 @@ ctf_write_elf(ctf_file_t *fp, Elf *src, Elf *dst, int flags)
 	int compress = (flags & CTF_ELFWRITE_F_COMPRESS);
 	int *secxlate = NULL;
 	int srcidx, dstidx, pad, i;
-	int curnmoff = 0;
 	int changing = 0;
 	int ret;
 	size_t nshdr, nphdr, strndx;
@@ -147,7 +146,6 @@ ctf_write_elf(ctf_file_t *fp, Elf *src, Elf *dst, int flags)
 			secxlate[srcidx] = -1;
 		} else {
 			secxlate[srcidx] = dstidx++;
-			curnmoff += strlen(sname) + 1;
 		}
 
 		new_offset = (off_t)dehdr.e_phoff;

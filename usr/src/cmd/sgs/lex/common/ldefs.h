@@ -240,8 +240,8 @@ extern int optim;
 extern int *verify, *advance, *stoff;
 extern int scon;
 extern CHR *psave;
-extern CHR *getl();
-extern BYTE *myalloc();
+extern CHR *getl(CHR *);
+extern BYTE *myalloc(int, int);
 
 void phead1(void);
 void phead2(void);

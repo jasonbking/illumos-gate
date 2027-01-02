@@ -901,20 +901,12 @@ void
 ctf_diff_fini(ctf_diff_t *cds)
 {
 	ctf_diff_guess_t *cdg;
-	size_t fsize, rsize;
 
 	if (cds == NULL)
 		return;
 
 	cds->cds_ifp->ctf_refcnt--;
 	cds->cds_ofp->ctf_refcnt--;
-
-	fsize = sizeof (ctf_id_t) * cds->cds_ifp->ctf_typemax;
-	rsize = sizeof (ctf_id_t) * cds->cds_ofp->ctf_typemax;
-	if (cds->cds_ifp->ctf_flags & LCTF_CHILD)
-		fsize += CTF_CHILD_START * sizeof (ctf_id_t);
-	if (cds->cds_ofp->ctf_flags & LCTF_CHILD)
-		rsize += CTF_CHILD_START * sizeof (ctf_id_t);
 
 	if (cds->cds_ifuncs != NULL)
 		ctf_free(cds->cds_ifuncs,

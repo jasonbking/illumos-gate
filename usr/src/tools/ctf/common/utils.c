@@ -24,6 +24,12 @@
  * All rights reserved.
  */
 
+/*
+ * The build machine's <sys/ccompile.h> may lack __INITFN. Include ours before
+ * anything that might include that one.
+ */
+#include <uts/common/sys/ccompile.h>
+
 #include <string.h>
 #include <stdlib.h>
 #include <stdarg.h>

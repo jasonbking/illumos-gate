@@ -50,11 +50,14 @@ typedef struct malloc_data {
 
 /*
  * Because we do not support ptcumem on non-x86 today, we have to create these
- * weak aliases.
+ * weak aliases. We call these ourselves, which clang doesn't allow for
+ * functions named in #pragma weak.
  */
 #ifndef _x86
-#pragma weak malloc = umem_malloc
-#pragma weak free = umem_malloc_free
+extern __typeof__(malloc) malloc
+    __attribute__((__weak__, __alias__("umem_malloc")));
+extern __typeof__(free) free
+    __attribute__((__weak__, __alias__("umem_malloc_free")));
 #endif /* !_x86 */
 
 void *

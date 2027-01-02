@@ -27,9 +27,23 @@ MAPFILES = $(SRCDIR)/mapfile-vers
 LDLIBS += -lc
 NATIVE_LIBS += libc.so
 
+#
+# The build machine's <sys/ccompile.h> may be older than the source we're
+# building, which needs __INIT_STATIC.
+#
+CCOMPILEHEADER = sys/ccompile.h
+CPPFLAGS += -I.
+CLOBBERFILES += $(CCOMPILEHEADER)
+
 FILEMODE= 755
 
 all: $(LIBS)
+
+$(PICS): $(CCOMPILEHEADER)
+
+$(CCOMPILEHEADER): $(SRC)/uts/common/sys/ccompile.h
+	@mkdir -p sys
+	$(RM) $@; $(CP) $(SRC)/uts/common/sys/ccompile.h $@
 
 lint:
 

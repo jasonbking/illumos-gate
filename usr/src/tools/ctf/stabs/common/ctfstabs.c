@@ -212,7 +212,7 @@ process_ifile(FILE *tmpl, proc_ops_t *ops)
 static char *
 get_model(ctf_file_t *ctf)
 {
-	ssize_t lsz;
+	ssize_t lsz = 0;
 	ctf_id_t lid;
 
 	/* Neither of these should fail */

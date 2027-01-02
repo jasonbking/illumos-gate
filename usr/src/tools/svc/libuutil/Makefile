@@ -40,7 +40,13 @@ CPPFLAGS +=	-I. -DNATIVE_BUILD
 #
 AVLDIR =	$(SRC)/common/avl
 AVLHEADERS =	sys/avl.h sys/avl_impl.h
-CLOBBERFILES += $(AVLHEADERS) $(LIBS)
+
+#
+# The build machine's <sys/ccompile.h> may be older than the source we're
+# building, which needs __INIT_STATIC.
+#
+CCOMPILEHEADER = sys/ccompile.h
+CLOBBERFILES += $(AVLHEADERS) $(CCOMPILEHEADER) $(LIBS)
 
 LIBLINKS =	libuutil.so
 
@@ -52,7 +58,7 @@ all: $(LIBS)
 
 install: all $(ROOTONBLDLIBMACH)/$(DYNLIB)  $(ROOTONBLDLIBMACH)/$(LIBLINKS)
 
-$(PICS): $(AVLHEADERS)
+$(PICS): $(AVLHEADERS) $(CCOMPILEHEADER)
 
 sys/%: $(SRC)/uts/common/sys/%
 	@mkdir -p sys

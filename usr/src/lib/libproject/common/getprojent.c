@@ -25,6 +25,7 @@
  */
 
 #include <sys/types.h>
+#include <sys/ccompile.h>
 #include <user_attr.h>
 #include <pwd.h>
 #include <grp.h>
@@ -37,16 +38,6 @@
 #include <string.h>
 #include <sys/param.h>
 #include <sys/mman.h>
-
-#pragma weak setprojent = _setprojent
-#pragma weak endprojent = _endprojent
-#pragma weak getprojent = _getprojent
-#pragma weak fgetprojent = _fgetprojent
-#pragma weak getprojbyid = _getprojbyid
-#pragma weak getprojbyname = _getprojbyname
-#pragma weak getdefaultproj = _getdefaultproj
-#pragma weak inproj = _inproj
-#pragma weak getprojidbyname = _getprojidbyname
 
 #define	DEFAULT_PROJECT	1
 #define	NORMAL_PROJECT	0
@@ -64,21 +55,21 @@ _nss_initf_project(nss_db_params_t *p)
 	p->default_config = NSS_DEFCONF_PROJECT;
 }
 
-void
-_setprojent(void)
+__weak_symbol void
+setprojent(void)
 {
 	nss_setent(&db_root, _nss_initf_project, &context);
 }
 
-void
-_endprojent(void)
+__weak_symbol void
+endprojent(void)
 {
 	nss_endent(&db_root, _nss_initf_project, &context);
 	nss_delete(&db_root);
 }
 
-struct project *
-_getprojent(struct project *result, void *buffer, size_t buflen)
+__weak_symbol struct project *
+getprojent(struct project *result, void *buffer, size_t buflen)
 {
 	nss_XbyY_args_t arg;
 
@@ -87,8 +78,8 @@ _getprojent(struct project *result, void *buffer, size_t buflen)
 	return ((struct project *)NSS_XbyY_FINI(&arg));
 }
 
-struct project *
-_fgetprojent(FILE *f, struct project *result, void *buffer, size_t buflen)
+__weak_symbol struct project *
+fgetprojent(FILE *f, struct project *result, void *buffer, size_t buflen)
 {
 	extern void _nss_XbyY_fgets(FILE *, nss_XbyY_args_t *);
 	nss_XbyY_args_t arg;
@@ -98,8 +89,8 @@ _fgetprojent(FILE *f, struct project *result, void *buffer, size_t buflen)
 	return ((struct project *)NSS_XbyY_FINI(&arg));
 }
 
-struct project *
-_getprojbyid(projid_t projid, struct project *result,
+__weak_symbol struct project *
+getprojbyid(projid_t projid, struct project *result,
     void *buffer, size_t buflen)
 {
 	nss_XbyY_args_t arg;
@@ -111,8 +102,8 @@ _getprojbyid(projid_t projid, struct project *result,
 	return ((struct project *)NSS_XbyY_FINI(&arg));
 }
 
-struct project *
-_getprojbyname(const char *name, struct project *result,
+__weak_symbol struct project *
+getprojbyname(const char *name, struct project *result,
     void *buffer, size_t buflen)
 {
 	nss_XbyY_args_t arg;
@@ -191,8 +182,8 @@ ismember(struct project *proj, const char *user, gid_t gid, int is_default)
 	return (res);
 }
 
-struct project *
-_getdefaultproj(const char *user, struct project *result,
+__weak_symbol struct project *
+getdefaultproj(const char *user, struct project *result,
     void *buffer, size_t buflen)
 {
 	char projname[PROJNAME_MAX + 1];
@@ -254,8 +245,8 @@ _getdefaultproj(const char *user, struct project *result,
 	return (NULL);
 }
 
-int
-_inproj(const char *user, const char *name, void *buffer, size_t buflen)
+__weak_symbol int
+inproj(const char *user, const char *name, void *buffer, size_t buflen)
 {
 	char projname[PROJNAME_MAX + 1];
 	char grbuf[NSS_BUFLEN_GROUP];
@@ -333,8 +324,8 @@ _inproj(const char *user, const char *name, void *buffer, size_t buflen)
  * Just a quick wrapper around getprojbyname so that the caller does not
  * need to allocate the buffer.
  */
-projid_t
-_getprojidbyname(const char *name)
+__weak_symbol projid_t
+getprojidbyname(const char *name)
 {
 	struct project proj;
 	char buf[PROJECT_BUFSZ];
